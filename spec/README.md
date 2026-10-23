@@ -1,6 +1,6 @@
 # Niyet Belgesi Şartnamesi (şema 1)
 
-> **Durum:** Taslak; kullanıcı incelemesinde (A1.1, 2026-10-23).
+> **Durum:** Kabul edildi (A1.1; yazım 2026-10-23, kullanıcı onayı 2026-10-24). Şema sürümü 1.
 > **Ne:** aurmotion'ın kalbi olan niyet belgesinin bağlayıcı tanımı: tipler, kısıt dili, operasyonlar, kanonik kodlama, durum hash'i ve şema sürümleme. `atelier-doc` (A1.2) ve `atelier-solver` (A1.3) bu metnin uygulamasıdır. Metinle kod ayrışırsa hata koddadır; metin yanlışsa önce metin düzeltilir.
 > **Kaynaklar:** [`cekirdek-mimari.md`](../docs/cekirdek-mimari.md) §2–§4 ve §8.1, [`veri-mimarisi.md`](../docs/veri-mimarisi.md) §3, [`mimari.md`](../docs/mimari.md) §2–§3, ADR [0001](../docs/adr/0001-motor-cekirdegi-rust.md)–[0003](../docs/adr/0003-semaya-bagli-operasyon-gunlugu.md). Bu adımın kararları: ADR [0016](../docs/adr/0016-rust-tiplerinden-typescript-ve-json-schema.md), [0017](../docs/adr/0017-kanonik-kodlama-ve-zaman.md), [0018](../docs/adr/0018-kisit-dili-fark-kisitlari.md).
 
@@ -53,9 +53,10 @@ Bilinçli olarak dışarıda bırakılanlar. Her biri gerektiğinde yeni şema s
   - Token'a `@` önekiyle değil, alan türüyle başvurulur.
   - Kilitler yol tabanlıdır.
   - Ses alanları şema 1'de yok.
-- `docs/cekirdek-mimari.md` §2'deki `en_yakın(müzik.ölçü_başı, …)` bu dilde yalnızca ileri yapışan `snap` olur ([03](03-kisit-dili.md) §5).
-- `docs/cekirdek-mimari.md` §4 zaman çözücü için "Cassowary sınıfı" öneriyordu. Şartname fark kısıtlarını seçiyor (ADR 0018, onay bekliyor).
-- `docs/cekirdek-mimari.md` §8.1 "süreleri kareye yuvarlar" diyordu. Şartname süreleri değil **anları** niceler. Kare süresinin tam katı olan süreler aynı kalır; diğerleri başlangıca göre bir kare oynayabilir ([01](01-kanonik-kodlama.md) §6.4).
+- `docs/cekirdek-mimari.md` v0.4 bu şartnameye göre güncellendi:
+  - §2: `en_yakın(müzik.ölçü_başı, …)`, yalnızca ileri yapışan `sonraki(…)` oldu ([03](03-kisit-dili.md) §5).
+  - §4: "Cassowary sınıfı" çözücü önerisinin yerini fark kısıtları aldı (ADR 0018).
+  - §8.1: Süreler değil **anlar** nicelenir. Kare süresinin tam katı olan süreler aynı kalır; diğerleri başlangıca göre bir kare oynayabilir ([01](01-kanonik-kodlama.md) §6.4).
 - `docs/veri-mimarisi.md` §3.1'deki kayıt zarfı kullanılır. Tek fark: `hlc`, JSON'da `{ms, counter}` olarak iki alandır ([04](04-operasyonlar.md) §1).
 - "Döngüsel kısıt" ifadesi burada "karşılanamayan döngü" olarak kesinleşir ([03](03-kisit-dili.md) §7.1).
 - "Özellik düzeyinde son yazan kazanır" kuralında özellik, yazılabilir bir yoldur. İstemci değiştirdiği en derin yolu yazar ([04](04-operasyonlar.md) §3).

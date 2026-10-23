@@ -1,6 +1,6 @@
 # 0016. Rust tiplerinden JSON Schema ve TypeScript: schemars + json-schema-to-typescript
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
 - **Tarih:** 2026-10-23
 - **Kaynak:** [0001](0001-motor-cekirdegi-rust.md) (tipler Rust'ta tek kaynak), [`spec/`](../../spec/README.md), [`teknoloji-yigini.md`](../teknoloji-yigini.md) §5, [`mimari.md`](../mimari.md) §4
 

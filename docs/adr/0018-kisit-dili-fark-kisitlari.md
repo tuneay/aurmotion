@@ -1,6 +1,6 @@
 # 0018. Kısıt dili: fark kısıtları ve en erken çözüm
 
-- **Durum:** Önerildi. Kabul edilirse [`cekirdek-mimari.md`](../cekirdek-mimari.md) §4'teki "Cassowary sınıfı çözücü" önerisinin yerini alır. §2 örneğindeki `en_yakın` ise ileri yapıştırmaya dönüşür.
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı). [`cekirdek-mimari.md`](../cekirdek-mimari.md) §4'teki "Cassowary sınıfı çözücü" önerisinin yerini aldı. §2 örneğindeki `en_yakın`, ileri yapıştırma (`sonraki`) oldu; belge v0.4'te güncellendi.
 - **Tarih:** 2026-10-23
 - **Kaynak:** [`spec/03-kisit-dili.md`](../../spec/03-kisit-dili.md), [0002](0002-niyet-belgesi.md)
 

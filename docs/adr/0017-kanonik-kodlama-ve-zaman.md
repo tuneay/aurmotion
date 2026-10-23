@@ -1,6 +1,6 @@
 # 0017. Kanonik kodlama: tam sayılı kanonik JSON; zaman milisaniye ve vuruş
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
 - **Tarih:** 2026-10-23
 - **Kaynak:** [`spec/01-kanonik-kodlama.md`](../../spec/01-kanonik-kodlama.md), [`spec/05-hash-ve-surumleme.md`](../../spec/05-hash-ve-surumleme.md), [0003](0003-semaya-bagli-operasyon-gunlugu.md)
 
