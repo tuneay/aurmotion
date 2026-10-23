@@ -206,7 +206,7 @@ BİTTİ TANIMI: `cargo build`, `cargo test`, `cargo clippy -- -D warnings` ve Ty
 | A0.2 · CI | ✅ tamamlandı | `.github/workflows/ci.yml`; işler `scripts/check.sh` üzerinden yerelde birebir çalışır |
 | A0.3 · `CLAUDE.md` | ✅ tamamlandı | |
 | A0.4 · ADR'ler | ✅ tamamlandı | `docs/adr/` 0001–0014 |
-| ⏸ Zemin incelemesi | ⏳ kullanıcı onayı bekliyor | Depo `tuneay/aurmotion` (özel); videolar depo dışında ([ADR 0014](adr/0014-referans-videolari-depo-disinda.md)) |
+| ⏸ Zemin incelemesi | ✅ onaylandı | 2026-10-23, kullanıcı onayı. Depo `tuneay/aurmotion` (özel); videolar depo dışında ([ADR 0014](adr/0014-referans-videolari-depo-disinda.md)) |
 | P1 · Pencere kompozisyonu deneyi | ⬜ | A0'dan sonra |
 | P2 · Font doğrulama | ⬜ | A0'dan sonra |
 | P3 · Ses analizi çekirdeği | ⬜ | A0'dan sonra |
