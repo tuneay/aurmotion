@@ -194,6 +194,7 @@ Her adımın promptu, oturum başlamadan [`oturumlar/`](oturumlar/) klasörüne 
 | P4 · Referans kütüphanesi büyütme | ⬜ | Videolar kullanıcıdan |
 | A1 · Belge ve çözücü | ⬜ | |
 | A1.1 · Niyet belgesi şartnamesi | ✅ tamamlandı | A1.1 oturumu, 2026-10-23; kullanıcı onayı 2026-10-24. [`spec/`](../spec/README.md) şema 1: beş bölüm ve beş örnek belge (M2 bölümü dahil), beklenen çözümleriyle. ADR 0016–0018 kabul edildi; `cekirdek-mimari.md` v0.4'e güncellendi. M2 kopyası ve yer tutucular (renk, işaret, font) onaylı taslak. Sıradaki: A1.2 |
+| A1.2 · `atelier-doc` | ✅ tamamlandı | A1.2 oturumu, 2026-10-24. Spec/01, 02, 04 ve 05'in uygulaması: katı JSON okuyucu ve kanonik yazıcı ([ADR 0022](adr/0022-niyet-belgesi-ayristiricisi.md)), Unicode 16.0.0 tabloları, bütün tipler, yapısal doğrulama, yedi operasyon, kilitler, kabul hattı, dal günlüğü, anlık görüntü, BLAKE3 durum hash'i. ADR 0016 kabul testi geçti; `packages/types` Rust'tan üretiliyor, CI tazeliğini denetliyor (`scripts/check.sh types`). Beş örneğin altın baytları ve hash'leri sabit (spec/05 §1); her biri tek doğuş batch'iyle kuruluyor. 51 Rust testi (özellik tabanlı testler ve kararlı proptest fuzzing dahil) ve 3 şema testi. Şartnamedeki boşluklar kullanıcı onayıyla kapatıldı (`wrong_type`, derinlik 64, yol ve UUID dilbilgisi). Çözülebilirlik (A1.3) ve primitif sözleşmesi (A1.4) birer trait. Sıradaki: A1.3 ve A2 |
 | A2 · Başsız render (M1) | ⬜ | |
 | A3 · Hareket kalitesi (M2) | ⬜ | |
 | A4 · Yapay zekâ beyni (M3) | ⬜ | |
