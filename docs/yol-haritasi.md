@@ -212,7 +212,7 @@ BİTTİ TANIMI: `cargo build`, `cargo test`, `cargo clippy -- -D warnings` ve Ty
 | P3 · Ses analizi çekirdeği | ⬜ | A0'dan sonra |
 | P4 · Referans kütüphanesi büyütme | ⬜ | Videolar kullanıcıdan |
 | A1 · Belge ve çözücü | ⬜ | |
-| A1.1 · Niyet belgesi şartnamesi | 🟡 incelemede | A1.1 oturumu, 2026-10-23. `spec/`: beş bölüm ve beş örnek belge (M2 bölümü dahil), beklenen çözümleriyle. ADR 0016–0018 önerildi. ⏸ Kullanıcı incelemesi bekleniyor |
+| A1.1 · Niyet belgesi şartnamesi | ✅ tamamlandı | A1.1 oturumu, 2026-10-23; kullanıcı onayı 2026-10-24. [`spec/`](../spec/README.md) şema 1: beş bölüm ve beş örnek belge (M2 bölümü dahil), beklenen çözümleriyle. ADR 0016–0018 kabul edildi; `cekirdek-mimari.md` v0.4'e güncellendi. M2 kopyası ve yer tutucular (renk, işaret, font) onaylı taslak. Sıradaki: A1.2 |
 | A2 · Başsız render (M1) | ⬜ | |
 | A3 · Hareket kalitesi (M2) | ⬜ | |
 | A4 · Yapay zekâ beyni (M3) | ⬜ | |
