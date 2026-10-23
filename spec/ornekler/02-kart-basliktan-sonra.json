@@ -1,0 +1,202 @@
+{
+  "schema": 1,
+  "nodes": {
+    "film": {
+      "kind": "film",
+      "genre": "feature",
+      "narrative_contract": "Kullanıcı bir kural yazar, aurmotion anahtar kareleri çözer, film her değişiklikte kendini yeniden kurar.",
+      "canvas": { "width_px": 1920, "height_px": 1080 },
+      "fps": { "num": 60, "den": 1 },
+      "background": "color.paper",
+      "tempo": { "bpm_milli": 120000, "origin_ms": 0, "beats_per_bar": 4 },
+      "timing": { "mode": "hug" },
+      "arrange": "sequence"
+    },
+    "s1": {
+      "kind": "scene",
+      "parent": "film",
+      "order": "a",
+      "intent": "Zamanlamanın kurallardan geldiğini göster",
+      "product_truth": "aurmotion belgesi anahtar kare değil kısıt saklar",
+      "timing": { "mode": "hug" },
+      "arrange": "parallel"
+    },
+    "title": {
+      "kind": "layer",
+      "parent": "s1",
+      "order": "a",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": { "mode": "fill" },
+      "props": {
+        "text": { "text": "Zamanı kurallar belirler" },
+        "style": { "token": "type.display" },
+        "color": { "token": "color.ink" },
+        "align": { "enum": "center" },
+        "x": { "px": 960 },
+        "y": { "px": 480 }
+      },
+      "motions": {
+        "enter": {
+          "role": "enter",
+          "curve": "spring.smooth",
+          "cause": "Sahnenin ana cümlesi önce yerleşir",
+          "props": { "style": { "enum": "reveal" } }
+        },
+        "exit": {
+          "role": "exit",
+          "curve": "ease.exit",
+          "duration": { "ms": 300 },
+          "cause": "Kesmeye hızlanarak gider; kesme en hızlı karede olur",
+          "props": { "style": { "enum": "accelerate_out" } }
+        }
+      },
+      "keyframes": {}
+    },
+    "card": {
+      "kind": "layer",
+      "parent": "s1",
+      "order": "b",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": { "mode": "fill" },
+      "props": {
+        "text": { "text": "Anahtar kareler çözücüden gelir" },
+        "style": { "token": "type.display" },
+        "color": { "token": "color.ink" },
+        "align": { "enum": "center" },
+        "x": { "px": 960 },
+        "y": { "px": 620 }
+      },
+      "motions": {
+        "enter": {
+          "role": "enter",
+          "curve": "spring.snappy",
+          "cause": "Başlığın sonucunu taşır; başlığa bağlı olduğunu örtüşerek gösterir",
+          "props": { "style": { "enum": "reveal" } }
+        },
+        "exit": {
+          "role": "exit",
+          "curve": "ease.exit",
+          "duration": { "ms": 300 },
+          "cause": "Başlıkla birlikte kesmeye gider",
+          "props": { "style": { "enum": "accelerate_out" } }
+        }
+      },
+      "keyframes": {}
+    },
+    "s2": {
+      "kind": "scene",
+      "parent": "film",
+      "order": "b",
+      "intent": "Değişikliğin dalga etkisinin elle değil çözücüyle geldiğini söyle",
+      "product_truth": "aurmotion bir kısıt değişince filmi yeniden çözer",
+      "timing": { "mode": "fixed", "duration": { "beats": 8, "div": 1 } },
+      "arrange": "parallel",
+      "transition_in": {
+        "bond": "match_cut",
+        "via": "closing",
+        "overlap": { "ms": 0 },
+        "cause": "Kartın satırı kapanış cümlesine aynı yerde dönüşür"
+      }
+    },
+    "closing": {
+      "kind": "layer",
+      "parent": "s2",
+      "order": "a",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": { "mode": "fill" },
+      "props": {
+        "text": { "text": "Film kendini yeniden çözer" },
+        "style": { "token": "type.display" },
+        "color": { "token": "color.ink" },
+        "align": { "enum": "center" },
+        "x": { "px": 960 },
+        "y": { "px": 620 }
+      },
+      "motions": {
+        "enter": {
+          "role": "enter",
+          "curve": "ease.glide",
+          "duration": { "ms": 600 },
+          "cause": "Kartın konumundan süzülerek yerleşir; eşleşme kesmesini tamamlar",
+          "props": { "style": { "enum": "reveal" } }
+        },
+        "exit": {
+          "role": "exit",
+          "curve": "ease.exit",
+          "duration": { "ms": 300 },
+          "cause": "Film biter; cümle hızlanarak çıkar",
+          "props": { "style": { "enum": "accelerate_out" } }
+        }
+      },
+      "keyframes": {}
+    }
+  },
+  "constraints": {
+    "card_overlaps_title": {
+      "kind": "offset",
+      "from": "title.enter.end",
+      "to": "card.enter.start",
+      "delta": { "ms": -120 },
+      "cause": "Kart, başlık oturmadan 120 ms önce girer; iki hareket tek cümle gibi okunur"
+    },
+    "cut_on_downbeat": {
+      "kind": "snap",
+      "anchor": "s2.start",
+      "grid": "bar",
+      "shift": { "ms": 0 },
+      "cause": "İkinci sahne ölçü başında açılır"
+    }
+  },
+  "tokens": {
+    "spring.smooth": {
+      "kind": "spring",
+      "duration_ms": 500,
+      "bounce_milli": 0,
+      "source": "atelier.motion@1"
+    },
+    "spring.snappy": {
+      "kind": "spring",
+      "duration_ms": 500,
+      "bounce_milli": 150,
+      "source": "atelier.motion@1"
+    },
+    "ease.glide": {
+      "kind": "bezier",
+      "x1_milli": 0,
+      "y1_milli": 250,
+      "x2_milli": 0,
+      "y2_milli": 950,
+      "min_ms": 360,
+      "max_ms": 780,
+      "source": "atelier.motion@1"
+    },
+    "ease.exit": {
+      "kind": "exp_in",
+      "tau_ms": 125,
+      "min_ms": 270,
+      "max_ms": 700,
+      "source": "atelier.motion@1"
+    },
+    "type.display": {
+      "kind": "type",
+      "font": "font_display",
+      "size_px": 72,
+      "weight": 600,
+      "tracking_milli_em": 0,
+      "line_height_milli": 1070,
+      "source": "document"
+    },
+    "color.paper": { "kind": "color", "srgb": "#f2efe8", "source": "document" },
+    "color.ink": { "kind": "color", "srgb": "#141311", "source": "document" }
+  },
+  "assets": {
+    "font_display": {
+      "kind": "font",
+      "note": "Görüntü yazısı; P2'de doğrulanan çekirdek aileden atanacak"
+    }
+  },
+  "locks": {}
+}

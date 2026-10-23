@@ -16,4 +16,5 @@ aurmotion'ın kâğıt üstündeki mimarisi. Her belge tek bir konunun sahibidir
 | 8 | [`cozumler.md`](cozumler.md) | Claude'un motion design'daki 13 yetersizliği ve her biri için programın çözümü |
 | 9 | [`direktif-mimarisi.md`](direktif-mimarisi.md) | Programı "eğitmek": 7 katmanlı direktif yapısı, direktif CI, öğrenme döngüsü |
 | 10 | [`arastirma/01-motion-design-ve-ai-slop.md`](arastirma/01-motion-design-ve-ai-slop.md) | Kanıt tabanı: Apple'ın sayıları, slop araştırması, rakipler, standartlar, kural kodları (HRK, TYP, GRS, SES, MRK, SRK) |
+| — | [`../spec/README.md`](../spec/README.md) | Niyet belgesi şartnamesi (bağlayıcı): tipler, kısıt dili, operasyonlar, kanonik kodlama, hash, şema sürümleme; örnek belgeler |
 | — | [`../references/README.md`](../references/README.md) | Referans kütüphanesi: sınıflandırma, kırılım formatı, teknik kataloğu |
