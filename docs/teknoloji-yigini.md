@@ -135,6 +135,14 @@ Figma'nın kanıtladığı model de bu: ağır yüzey GPU'da, arayüz web teknol
 1. Zaman çizelgesi web görünümü içinde Canvas/WebGPU ile çizilir, yalnızca tuval yerli kalır.
 2. Electron'a geçilir; motor yerli bir Node eklentisi olarak bağlanır.
 
+**P1 sonucu (2026-10-24):** Kapı, dört kuralla geçildi ([ölçüm raporu](p1-pencere-kompozisyonu-raporu.md), [ADR 0019](adr/0019-mac-kabugu-tauri-kalir.md)). Tek dikiş, pencere dikey boyutlanırken web panelinin altında açılan şeritti; kaynağı WKWebView'un süreç dışı yeniden düzeniydi. Kurallar:
+1. **Eşzamanlı yüzey boyutlandırma:** Yerli yüzeyler yeni boyutu, görünümleri taşıyan aynı Core Animation işleminde çizer (`presentsWithTransaction`).
+2. **Web panelleri dikeyde boyutlanmaz:** Ekran yüksekliğinde, üste sabit durur, pencere onları kırpar. Görünen yükseklik panele ayrıca bildirilir.
+3. **İlk kare çizilmeden pencere gösterilmez:** Açılışta boş pencere arka planı görünmez.
+4. **Tuvalin üstüne yalnızca yerli öğe çıkar:** HTML, web görünümünün sınırında kesilir. Tuvalin üstüne taşan menü, popover ve ipucu yerlidir (`NSMenu`, `NSPopover`).
+
+Girdiden görüntüye gecikme pencere içinde p50 ≈33 ms ölçüldü. Web görünümü olmadan da aynı; yani kabuktan bağımsız, macOS pencere bileşimine ait. 16 ms bütçesi A7'de tam ekran doğrudan sunum ve olay anında render ile yeniden ölçülür.
+
 ### 3.4 Gözle görülen yerli dokunuşlar
 Kullanıcının "bu gerçek bir Mac uygulaması" hissini aldığı noktalar Tauri içinde de yerli olarak kullanılır:
 - yerli menü çubuğu ve sağ tık menüleri

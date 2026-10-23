@@ -19,7 +19,7 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0003](0003-semaya-bagli-operasyon-gunlugu.md) | Şemaya bağlı, olay kaynaklı operasyon günlüğü (CRDT değil) | Kabul edildi |
 | [0004](0004-vello-ve-renderer-soyutlamasi.md) | 2D vektör: Vello, renderer soyutlamasının arkasında; Skia yedeği | Kabul edildi · kapı A2.5'te |
 | [0005](0005-ara-renderer-yok.md) | Ara renderer yok; gerçek motor başsız başlar | Kabul edildi |
-| [0006](0006-masaustu-tauri-react-yerli-yuzeyler.md) | Masaüstü: Tauri 2 + React paneller + yerli GPU yüzeyleri; karar kapısı | Kabul edildi · kapı P1'de |
+| [0006](0006-masaustu-tauri-react-yerli-yuzeyler.md) | Masaüstü: Tauri 2 + React paneller + yerli GPU yüzeyleri; karar kapısı | Kabul edildi · P1 kapısı geçti ([0019](0019-mac-kabugu-tauri-kalir.md)) |
 | [0007](0007-once-macos.md) | Önce macOS | Kabul edildi |
 | [0008](0008-beyin-bulutta-eller-masaustunde.md) | Yapay zekâ beyni bulutta, motor masaüstünde; çevrimdışı YZ yok | Kabul edildi |
 | [0009](0009-aws-bulut-yigini.md) | Bulut: AWS (`eu-central-1`) yığını | Kabul edildi |
@@ -29,3 +29,4 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0013](0013-typescript-bicimlendirme-ve-lint-biome.md) | TypeScript biçimlendirme ve lint: Biome | Kabul edildi |
 | [0014](0014-referans-videolari-depo-disinda.md) | Referans videoları depo dışında, özetleri depoda | Kabul edildi |
 | [0015](0015-urun-adi-aurmotion.md) | Ürün adı aurmotion; proje paketi uzantısı `.aurmotion` | Kabul edildi |
+| [0019](0019-mac-kabugu-tauri-kalir.md) | Mac kabuğu Tauri 2 olarak kalır; dört kompozisyon kuralı (P1) | Kabul edildi |

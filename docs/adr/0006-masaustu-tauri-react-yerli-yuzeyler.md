@@ -1,6 +1,6 @@
 # 0006. Masaüstü: Tauri 2 + React paneller + yerli GPU yüzeyleri
 
-- **Durum:** Kabul edildi · karar kapısı P1'de
+- **Durum:** Kabul edildi · P1 kapısı geçti, kurallar: [0019](0019-mac-kabugu-tauri-kalir.md)
 - **Tarih:** 2026-10-23
 - **Kaynak:** [`teknoloji-yigini.md`](../teknoloji-yigini.md) §3, [`cekirdek-mimari.md`](../cekirdek-mimari.md) §5
 

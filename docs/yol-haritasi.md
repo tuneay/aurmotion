@@ -188,7 +188,7 @@ Her adımın promptu, oturum başlamadan [`oturumlar/`](oturumlar/) klasörüne 
 | A0.3 · `CLAUDE.md` | ✅ tamamlandı | |
 | A0.4 · ADR'ler | ✅ tamamlandı | `docs/adr/` 0001–0014 |
 | ⏸ Zemin incelemesi | ✅ onaylandı | 2026-10-23, kullanıcı onayı. Depo `tuneay/aurmotion` (özel); videolar depo dışında ([ADR 0014](adr/0014-referans-videolari-depo-disinda.md)) |
-| P1 · Pencere kompozisyonu deneyi | ⬜ | A0'dan sonra |
+| P1 · Pencere kompozisyonu deneyi | ✅ tamamlandı | 2026-10-24. Tauri 2 kalır, dört kompozisyon kuralıyla ([ADR 0019](adr/0019-mac-kabugu-tauri-kalir.md)). Tek dikiş (dikey boyutlandırmada WKWebView şeridi) ekran yüksekliğinde web paneliyle 0'a indi. Gecikme p50 ≈33 ms, kabuktan bağımsız; 16 ms A7'de yeniden ölçülür. [Rapor](p1-pencere-kompozisyonu-raporu.md), deney `experiments/p1-window-composition/` |
 | P2 · Font doğrulama | ⬜ | A0'dan sonra |
 | P3 · Ses analizi çekirdeği | ⬜ | A0'dan sonra |
 | P4 · Referans kütüphanesi büyütme | ⬜ | Videolar kullanıcıdan |
