@@ -1,6 +1,6 @@
 # 0019. Mac kabuğu Tauri 2 olarak kalır; dört kompozisyon kuralı
 
-- **Durum:** Kabul edildi
+- **Durum:** Kabul edildi (kullanıcı onayı 2026-10-24)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`p1-pencere-kompozisyonu-raporu.md`](../p1-pencere-kompozisyonu-raporu.md), [`teknoloji-yigini.md`](../teknoloji-yigini.md) §3.3
 
