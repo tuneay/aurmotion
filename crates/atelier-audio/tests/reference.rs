@@ -11,7 +11,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use atelier_audio::{decode_file, loudness, onset_envelope, tempo};
+use atelier_audio::{LevelProfile, decode_file, loudness, onset_envelope, tempo};
 
 fn references_dir() -> PathBuf {
     std::env::var_os("ATELIER_REFERENCES_DIR").map_or_else(
@@ -89,4 +89,62 @@ fn reproduces_0007_loudness_and_tempo() {
     assert_within("range", level.range_lu.unwrap(), 8.5, 0.2);
     assert_within("true peak", level.true_peak_dbtp.unwrap(), -2.3, 0.2);
     assert_within("tempo", beat.bpm, 94.0, 1.0);
+}
+
+/// `references/product-explainer/0001-…/breakdown.md` §5, "Ölçüldü, nefes → vuruş": before
+/// each major transition a 10–20 dB dip, then a sharp rise near the cut, measured at 50 ms
+/// resolution. Rows: transition (s), dip level (dB), rise relative to the cut (ms).
+const BREATHS_0001: [(f64, f64, f64); 6] = [
+    (10.63, -26.6, 120.0),
+    (29.85, -22.2, 0.0),
+    (35.37, -25.2, -70.0),
+    (44.77, -24.5, 80.0),
+    (48.50, -25.6, 50.0),
+    (59.50, -27.7, 100.0),
+];
+
+#[test]
+fn reproduces_0001_breaths_before_cuts() {
+    let Some(path) =
+        verified_source("product-explainer/0001-elevenlabs-agents-architect/source.mp4")
+    else {
+        return;
+    };
+    let profile = LevelProfile::new(&decode_file(&path).unwrap());
+    for (cut, dip_db, rise_ms) in BREATHS_0001 {
+        let b = profile.breath(cut).unwrap();
+        let offset_ms = (b.rise_s - cut) * 1e3;
+        eprintln!(
+            "0001 cut {cut:5.2}: dip {:6.1} dB at {:5.2} (table {dip_db}), before {:6.1}, \
+             after {:6.1}, depth {:4.1}, contrast {:4.1}, rise {:4.1} dB at {offset_ms:+4.0} ms \
+             (table {rise_ms:+})",
+            b.dip_db,
+            b.dip_s,
+            b.before_db,
+            b.after_db,
+            b.depth_db(),
+            b.contrast_db(),
+            b.rise_db,
+        );
+        // The rise sits within ±120 ms of the cut. The cut is rounded onto the 10 ms step
+        // grid, so the measured offset carries up to half a step of rounding.
+        assert!(
+            offset_ms.abs() <= 125.0,
+            "cut {cut}: rise at {offset_ms:+.0} ms"
+        );
+        // And agrees with the breakdown within its 50 ms resolution.
+        assert!(
+            (offset_ms - rise_ms).abs() <= 50.0,
+            "cut {cut}: rise at {offset_ms:+.0} ms, breakdown {rise_ms:+} ms"
+        );
+        // The dip comes before the rise and lies at least 10 dB below the hit. The
+        // breakdown's upper bound of 20 dB does not hold here: two cuts measure 21.0 and
+        // 22.7 dB (reported in docs/yol-haritasi.md §6, P3).
+        assert!(b.dip_s < b.rise_s, "cut {cut}: dip after the rise");
+        assert!(
+            b.contrast_db() >= 10.0,
+            "cut {cut}: contrast {:.1} dB",
+            b.contrast_db()
+        );
+    }
 }

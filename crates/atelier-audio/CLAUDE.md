@@ -11,6 +11,7 @@ Ses analizi çekirdeği (P3). Kütüphane kararı: [ADR 0021](../../docs/adr/002
 | `loudness` | Bütünleşik LUFS, LRA, gerçek tepe | ITU-R BS.1770-4, EBU Tech 3341/3342 |
 | `tempo` | Onset zarfı, tempo, vuruş ızgarası | Müller, *Fundamentals of Music Processing* §6.1–6.2 |
 | `fft` | Radix-2 FFT, yalnızca genlik spektrumu | |
+| `breath` | 50 ms RMS seviyeleri, kesme etrafında "nefes → vuruş" (çukur ve yükseliş) | 0001 ve 0007 kırılımlarının ölçüm yöntemi |
 
 ## Kurallar
 
@@ -22,7 +23,7 @@ Ses analizi çekirdeği (P3). Kütüphane kararı: [ADR 0021](../../docs/adr/002
 
 ## Testler
 
-- **Birim testleri sentetik sinyallerle çalışır ve CI'da koşar:** sinüsler, Tech 3341/3342 vakaları ve tıklama dizileri.
+- **Birim testleri sentetik sinyallerle çalışır ve CI'da koşar:** sinüsler, Tech 3341/3342 vakaları, tıklama dizileri ve seviye basamakları.
 - **Referans testleri** `tests/reference.rs` dosyasındadır. Video yoksa açık bir mesajla atlanır (ADR 0014). Varsa önce `references/sources.sha256` ile doğrulanır. Bir worktree'de videolar yoktur; ana depoyu gösterin:
 
   ```bash
