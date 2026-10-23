@@ -18,6 +18,10 @@ atelier-render = { path = "crates/atelier-render" }
 atelier-solver = { path = "crates/atelier-solver" }
 atelier-text = { path = "crates/atelier-text" }
 
+# Third-party crates. Exact versions; rationale and license in the linked ADR.
+# ADR 0021: MP4/AAC decoding only, no SIMD (pulls rustfft) and no other codecs.
+symphonia = { version = "=0.6.1", default-features = false, features = ["aac", "isomp4"] }
+
 [workspace.lints.rust]
 unsafe_code = "deny"
 missing_docs = "warn"
