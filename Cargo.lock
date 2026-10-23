@@ -62,6 +62,10 @@ dependencies = [
 [[package]]
 name = "atelier-solver"
 version = "0.0.0"
+dependencies = [
+ "atelier-doc",
+ "proptest",
+]
 
 [[package]]
 name = "atelier-sync"
