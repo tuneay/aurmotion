@@ -190,7 +190,7 @@ Her adımın promptu, oturum başlamadan [`oturumlar/`](oturumlar/) klasörüne 
 | ⏸ Zemin incelemesi | ✅ onaylandı | 2026-10-23, kullanıcı onayı. Depo `tuneay/aurmotion` (özel); videolar depo dışında ([ADR 0014](adr/0014-referans-videolari-depo-disinda.md)) |
 | P1 · Pencere kompozisyonu deneyi | ⬜ | A0'dan sonra |
 | P2 · Font doğrulama | ⬜ | A0'dan sonra |
-| P3 · Ses analizi çekirdeği | ✅ tamamlandı | 2026-10-23. `atelier-audio`: MP4/AAC çözme (symphonia 0.6.1), BS.1770 loudness, gerçek tepe, tempo ve vuruş ızgarası ([ADR 0021](adr/0021-ses-cozme-ve-kendi-dsp.md)). 0007: −17,58 LUFS, LRA 8,52 LU, −2,32 dBTP, 94,00 BPM. 0001'in çukur ölçümü yeniden üretilmedi (kesme zamanları ve çukur dedektörü gerekiyor) |
+| P3 · Ses analizi çekirdeği | ✅ tamamlandı | 2026-10-23. `atelier-audio`: MP4/AAC çözme (symphonia 0.6.1), BS.1770 loudness, gerçek tepe, tempo ve vuruş ızgarası ([ADR 0021](adr/0021-ses-cozme-ve-kendi-dsp.md)). 0007: −17,58 LUFS, LRA 8,52 LU, −2,32 dBTP, 94,00 BPM. 0001'in 6 geçişinde yükseliş kesmeye ±120 ms içinde, kırılımdan en fazla 40 ms farklı; çukur seviyeleri kırılımdan en fazla 2,0 dB farklı. Sapma: çukur-vuruş farkı 16,1–22,7 dB, yani iki geçiş kırılımın 20 dB üst sınırını aşıyor; çevreye (önceki 2 sn medyanı) göre derinlik 5,2–12,3 dB |
 | P4 · Referans kütüphanesi büyütme | ⬜ | Videolar kullanıcıdan |
 | A1 · Belge ve çözücü | ⬜ | |
 | A2 · Başsız render (M1) | ⬜ | |
