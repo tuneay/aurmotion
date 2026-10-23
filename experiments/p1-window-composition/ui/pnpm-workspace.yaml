@@ -1,0 +1,5 @@
+# Own pnpm root: keeps this spike out of the repository's pnpm workspace and lockfile.
+packages: []
+
+engineStrict: true
+saveExact: true
