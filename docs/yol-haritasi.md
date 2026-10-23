@@ -190,7 +190,7 @@ Her adımın promptu, oturum başlamadan [`oturumlar/`](oturumlar/) klasörüne 
 | ⏸ Zemin incelemesi | ✅ onaylandı | 2026-10-23, kullanıcı onayı. Depo `tuneay/aurmotion` (özel); videolar depo dışında ([ADR 0014](adr/0014-referans-videolari-depo-disinda.md)) |
 | P1 · Pencere kompozisyonu deneyi | ⬜ | A0'dan sonra |
 | P2 · Font doğrulama | ⬜ | A0'dan sonra |
-| P3 · Ses analizi çekirdeği | ⬜ | A0'dan sonra |
+| P3 · Ses analizi çekirdeği | ✅ tamamlandı | 2026-10-23. `atelier-audio`: MP4/AAC çözme (symphonia 0.6.1), BS.1770 loudness, gerçek tepe, tempo ve vuruş ızgarası ([ADR 0021](adr/0021-ses-cozme-ve-kendi-dsp.md)). 0007: −17,58 LUFS, LRA 8,52 LU, −2,32 dBTP, 94,00 BPM. 0001'in çukur ölçümü yeniden üretilmedi (kesme zamanları ve çukur dedektörü gerekiyor) |
 | P4 · Referans kütüphanesi büyütme | ⬜ | Videolar kullanıcıdan |
 | A1 · Belge ve çözücü | ⬜ | |
 | A2 · Başsız render (M1) | ⬜ | |
