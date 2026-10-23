@@ -27,6 +27,16 @@ Primitif biçimi A1.4'ün işi. Örnekler şu **taslak** sözleşmeleri varsayar
 
 Taslak sözleşmelerde **bütün parametreler zorunludur**; isteğe bağlı parametre yoktur. Varsayılan değer olmaması kuralı ([02](../02-belge-modeli.md) §0) primitif parametrelerine de uygulanır.
 
+**Altın değerler** (A1.2, 2026-10-24; [05](../05-hash-ve-surumleme.md) §1): her belgenin kanonik bayt dizisi `crates/atelier-doc/tests/golden/` altında sabit. Her belge, boş durumdan tek bir doğuş `batch`'iyle aynı baytlara kurulur ([04](../04-operasyonlar.md) §8).
+
+| Belge | Durum hash'i |
+|---|---|
+| `01-tek-baslik` | `8aee74e9bd5363643c1fa751ca04f6240cd65570a2bd3472c747c249da1c441b` |
+| `02-kart-basliktan-sonra` | `10e8872318d56ff8f9894759e87c1fe9b01428e2a78076a0f12607692bce2e3c` |
+| `03-m2-0001-54-67` | `935124056e4c93d6144ee58b8f7b1728a770b66bb74cd3dc174b2561f42c8fc8` |
+| `04-celiski` | `da5153eaddb2cb30060031125d20be6ab631cd84cc7b4c69413812442e23abfb` |
+| `05-elle-sabitleme` | `3db9df3453f5c82ba7656c3941d7ab94bac4ec41540b4f6406c84e8c3ca05833` |
+
 Tablolarda zamanlar film başından ms'dir. Rasyonel değerler kesirle birlikte verilir; kareler [01](../01-kanonik-kodlama.md) §6.4'e göre nicelenmiştir.
 
 ---
