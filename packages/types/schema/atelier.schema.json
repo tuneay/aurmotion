@@ -1,0 +1,3320 @@
+{
+  "$defs": {
+    "Actor": {
+      "additionalProperties": false,
+      "description": "Who wrote a record.",
+      "properties": {
+        "id": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Source"
+            }
+          ],
+          "description": "A user id, or `role@directive_version` for an agent."
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ActorKind"
+            }
+          ],
+          "description": "User, agent or system."
+        }
+      },
+      "required": ["kind", "id"],
+      "type": "object"
+    },
+    "ActorKind": {
+      "description": "The kinds of actor (`spec/04` §1).",
+      "oneOf": [
+        {
+          "const": "user",
+          "description": "A person.",
+          "type": "string"
+        },
+        {
+          "const": "agent",
+          "description": "An AI agent; locks apply.",
+          "type": "string"
+        },
+        {
+          "const": "system",
+          "description": "The engine itself; the only one that migrates.",
+          "type": "string"
+        }
+      ]
+    },
+    "Anchor": {
+      "description": "An instant the solver computes: `title.enter.end`, `film.start` (`spec/03` §1).",
+      "pattern": "^[a-z][a-z0-9_]{0,63}(\\.(?!(start|end)\\.)[a-z][a-z0-9_]{0,63})?\\.(start|end)$",
+      "type": "string"
+    },
+    "Arrange": {
+      "description": "How a container lays out its children in time.",
+      "oneOf": [
+        {
+          "const": "sequence",
+          "description": "One after another, in `order`.",
+          "type": "string"
+        },
+        {
+          "const": "parallel",
+          "description": "Within the parent's span; the constraints place them.",
+          "type": "string"
+        }
+      ]
+    },
+    "Asset": {
+      "additionalProperties": false,
+      "description": "An asset slot (`spec/02` §8).",
+      "properties": {
+        "hash": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ContentHash"
+            }
+          ],
+          "description": "The content's BLAKE3 hash; absent while the asset is asked for but not provided."
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/AssetKind"
+            }
+          ],
+          "description": "What it is."
+        },
+        "note": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "What it is and where it came from."
+        }
+      },
+      "required": ["kind", "note"],
+      "type": "object"
+    },
+    "AssetKind": {
+      "description": "An asset kind.",
+      "oneOf": [
+        {
+          "const": "font",
+          "description": "A font.",
+          "type": "string"
+        },
+        {
+          "const": "image",
+          "description": "An image.",
+          "type": "string"
+        },
+        {
+          "const": "video",
+          "description": "A video.",
+          "type": "string"
+        },
+        {
+          "const": "audio",
+          "description": "Audio.",
+          "type": "string"
+        },
+        {
+          "const": "vector",
+          "description": "A vector drawing.",
+          "type": "string"
+        }
+      ]
+    },
+    "Batch": {
+      "additionalProperties": false,
+      "description": "`batch` payload.",
+      "properties": {
+        "ops": {
+          "description": "Two or more operations; no batch and no `migrate_schema` inside.",
+          "items": {
+            "$ref": "#/$defs/Op"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["ops"],
+      "type": "object"
+    },
+    "Beats": {
+      "additionalProperties": false,
+      "description": "A musical duration: `beats/div` beats.",
+      "properties": {
+        "beats": {
+          "description": "Numerator, |n| ≤ 10 000.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "div": {
+          "description": "Denominator: 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48 or 64.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["beats", "div"],
+      "type": "object"
+    },
+    "Bond": {
+      "description": "What ties two shots together (FELSEFE principle 5).",
+      "oneOf": [
+        {
+          "const": "persistent_element",
+          "description": "A persistent element.",
+          "type": "string"
+        },
+        {
+          "const": "match_cut",
+          "description": "A match cut.",
+          "type": "string"
+        },
+        {
+          "const": "camera_move",
+          "description": "A camera move.",
+          "type": "string"
+        },
+        {
+          "const": "none",
+          "description": "No bond; allowed by the schema, caught by the linter (SRK-01).",
+          "type": "string"
+        }
+      ]
+    },
+    "Canvas": {
+      "additionalProperties": false,
+      "description": "The design canvas in design pixels; each side 16–16 384.",
+      "properties": {
+        "height_px": {
+          "description": "Height.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "width_px": {
+          "description": "Width.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["width_px", "height_px"],
+      "type": "object"
+    },
+    "Code": {
+      "description": "Every rejection code of the specification. The serialized name is the spec's name.",
+      "oneOf": [
+        {
+          "const": "syntax",
+          "description": "Invalid JSON or UTF-8, an unpaired surrogate escape, or nesting deeper than 64.",
+          "type": "string"
+        },
+        {
+          "const": "wrong_type",
+          "description": "A value of the wrong JSON type, an undefined `kind`/`mode`/enum value, or a malformed\nsingle-key union.",
+          "type": "string"
+        },
+        {
+          "const": "duplicate_key",
+          "description": "The same key twice in one object.",
+          "type": "string"
+        },
+        {
+          "const": "unknown_field",
+          "description": "A record field the schema does not define.",
+          "type": "string"
+        },
+        {
+          "const": "missing_field",
+          "description": "A required field is absent.",
+          "type": "string"
+        },
+        {
+          "const": "null",
+          "description": "A `null` value.",
+          "type": "string"
+        },
+        {
+          "const": "not_integer",
+          "description": "A fractional or exponent number, or `-0`.",
+          "type": "string"
+        },
+        {
+          "const": "int_range",
+          "description": "An integer outside ±(2⁵³ − 1).",
+          "type": "string"
+        },
+        {
+          "const": "not_nfc",
+          "description": "Text that is not in NFC.",
+          "type": "string"
+        },
+        {
+          "const": "forbidden_char",
+          "description": "A forbidden or, in Unicode 16.0.0, unassigned code point.",
+          "type": "string"
+        },
+        {
+          "const": "syntax_id",
+          "description": "An identifier or formatted string that breaks its grammar.",
+          "type": "string"
+        },
+        {
+          "const": "not_reduced",
+          "description": "A rational that is not in lowest terms.",
+          "type": "string"
+        },
+        {
+          "const": "schema_version",
+          "description": "A schema version this engine does not know, or a record for another version.",
+          "type": "string"
+        },
+        {
+          "const": "root",
+          "description": "The root node is missing or malformed.",
+          "type": "string"
+        },
+        {
+          "const": "tree_cycle",
+          "description": "The parent chain loops or does not reach the root.",
+          "type": "string"
+        },
+        {
+          "const": "kind_parent",
+          "description": "A parent kind the node kind does not allow.",
+          "type": "string"
+        },
+        {
+          "const": "duplicate_order",
+          "description": "Two siblings share an `order`.",
+          "type": "string"
+        },
+        {
+          "const": "fill_not_allowed",
+          "description": "`fill` on the root or under a `sequence` parent.",
+          "type": "string"
+        },
+        {
+          "const": "transition_position",
+          "description": "`transition_in` where it cannot be.",
+          "type": "string"
+        },
+        {
+          "const": "via_scope",
+          "description": "`transition_in.via` out of scope, or present/absent against `bond`.",
+          "type": "string"
+        },
+        {
+          "const": "dangling_reference",
+          "description": "A reference to something that does not exist or has the wrong kind.",
+          "type": "string"
+        },
+        {
+          "const": "unknown_primitive",
+          "description": "A primitive the contract does not know (A1.4).",
+          "type": "string"
+        },
+        {
+          "const": "unknown_slot",
+          "description": "A motion slot the primitive does not declare (A1.4).",
+          "type": "string"
+        },
+        {
+          "const": "prop_schema",
+          "description": "A parameter outside the primitive's schema (A1.4).",
+          "type": "string"
+        },
+        {
+          "const": "role_duplicate",
+          "description": "More than one `enter` or `exit` on a layer.",
+          "type": "string"
+        },
+        {
+          "const": "duration_rule",
+          "description": "`duration` on a spring motion, or missing on any other.",
+          "type": "string"
+        },
+        {
+          "const": "duration_range",
+          "description": "A motion duration outside its token's range.",
+          "type": "string"
+        },
+        {
+          "const": "keyframe_curve",
+          "description": "`from` without `curve` or the reverse, or a spring `curve`.",
+          "type": "string"
+        },
+        {
+          "const": "tempo_missing",
+          "description": "A beat duration or a `snap` without a tempo.",
+          "type": "string"
+        },
+        {
+          "const": "range",
+          "description": "A value outside its field's range, text length included.",
+          "type": "string"
+        },
+        {
+          "const": "reading_window",
+          "description": "A fixed reading window shorter than the text's hard reading time (A1.4).",
+          "type": "string"
+        },
+        {
+          "const": "locked",
+          "description": "An agent record touches a locked path.",
+          "type": "string"
+        },
+        {
+          "const": "actor_not_allowed",
+          "description": "An actor that may not send this operation.",
+          "type": "string"
+        },
+        {
+          "const": "duplicate_id",
+          "description": "`insert_node` for an id that exists.",
+          "type": "string"
+        },
+        {
+          "const": "not_found",
+          "description": "`move_node` for an id that does not exist.",
+          "type": "string"
+        },
+        {
+          "const": "root_immutable",
+          "description": "`move_node` on the root.",
+          "type": "string"
+        },
+        {
+          "const": "unwritable_path",
+          "description": "A path that cannot be written, or whose parent does not exist.",
+          "type": "string"
+        },
+        {
+          "const": "required_field",
+          "description": "`unset` on a required field.",
+          "type": "string"
+        },
+        {
+          "const": "batch_shape",
+          "description": "A `batch` with fewer than two operations, a nested batch or a `migrate_schema`.",
+          "type": "string"
+        },
+        {
+          "const": "infeasible",
+          "description": "The constraints cannot all hold (A1.3).",
+          "type": "string"
+        },
+        {
+          "const": "snap_blocked",
+          "description": "A snap cannot be placed (A1.3).",
+          "type": "string"
+        },
+        {
+          "const": "keyframe_collision",
+          "description": "Two keyframes of one property at the same instant (A1.3).",
+          "type": "string"
+        },
+        {
+          "const": "keyframe_outside_span",
+          "description": "A keyframe outside its node's span (A1.3).",
+          "type": "string"
+        },
+        {
+          "const": "keyframe_order",
+          "description": "A keyframe's `from` is not the one just before it (A1.3).",
+          "type": "string"
+        },
+        {
+          "const": "time_range",
+          "description": "An anchor beyond one hour (A1.3).",
+          "type": "string"
+        }
+      ]
+    },
+    "Constraint": {
+      "description": "An explicit constraint (`spec/03` §3).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "`to ≥ from + min_gap`.",
+          "properties": {
+            "cause": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Description"
+                }
+              ],
+              "description": "Why."
+            },
+            "from": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Anchor"
+                }
+              ],
+              "description": "The earlier anchor."
+            },
+            "kind": {
+              "const": "order",
+              "type": "string"
+            },
+            "min_gap": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Time"
+                }
+              ],
+              "description": "The least gap; may be negative (an upper bound)."
+            },
+            "to": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Anchor"
+                }
+              ],
+              "description": "The later anchor."
+            }
+          },
+          "required": ["kind", "from", "to", "min_gap", "cause"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "`to = from + delta`.",
+          "properties": {
+            "cause": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Description"
+                }
+              ],
+              "description": "Why."
+            },
+            "delta": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Time"
+                }
+              ],
+              "description": "The fixed difference; negative is an overlap."
+            },
+            "from": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Anchor"
+                }
+              ],
+              "description": "The reference anchor."
+            },
+            "kind": {
+              "const": "offset",
+              "type": "string"
+            },
+            "to": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Anchor"
+                }
+              ],
+              "description": "The placed anchor."
+            }
+          },
+          "required": ["kind", "from", "to", "delta", "cause"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The anchor lands on the next grid point at or after it, plus `shift`.",
+          "properties": {
+            "anchor": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Anchor"
+                }
+              ],
+              "description": "The anchor that snaps."
+            },
+            "cause": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Description"
+                }
+              ],
+              "description": "Why."
+            },
+            "grid": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Grid"
+                }
+              ],
+              "description": "Beats or bars."
+            },
+            "kind": {
+              "const": "snap",
+              "type": "string"
+            },
+            "shift": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Time"
+                }
+              ],
+              "description": "Added to the grid point; negative cuts just before the beat."
+            }
+          },
+          "required": ["kind", "anchor", "grid", "shift", "cause"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "`anchor = at_ms`.",
+          "properties": {
+            "anchor": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Anchor"
+                }
+              ],
+              "description": "The pinned anchor."
+            },
+            "at_ms": {
+              "description": "Milliseconds from the film's start, 0–3 600 000.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "cause": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Description"
+                }
+              ],
+              "description": "Why."
+            },
+            "kind": {
+              "const": "pin",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "anchor", "at_ms", "cause"],
+          "type": "object"
+        }
+      ]
+    },
+    "ContentHash": {
+      "description": "A BLAKE3 content hash in lowercase hex.",
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "Description": {
+      "description": "A reason or description (`cause`, `intent`, `note`…): 1–500 scalar values, one line.",
+      "maxLength": 500,
+      "minLength": 1,
+      "pattern": "^[^\\u0000-\\u001f]*$",
+      "type": "string"
+    },
+    "Fps": {
+      "additionalProperties": false,
+      "description": "A frame rate `num/den`, in lowest terms; `den` is 1 or 1001.",
+      "properties": {
+        "den": {
+          "description": "Denominator.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "num": {
+          "description": "Numerator.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["num", "den"],
+      "type": "object"
+    },
+    "Genre": {
+      "description": "Feature films show the real interface; brand films show its metaphor.",
+      "oneOf": [
+        {
+          "const": "feature",
+          "description": "A feature film.",
+          "type": "string"
+        },
+        {
+          "const": "brand",
+          "description": "A brand film.",
+          "type": "string"
+        }
+      ]
+    },
+    "Grid": {
+      "description": "A snap grid.",
+      "oneOf": [
+        {
+          "const": "beat",
+          "description": "Every beat.",
+          "type": "string"
+        },
+        {
+          "const": "bar",
+          "description": "Every downbeat.",
+          "type": "string"
+        }
+      ]
+    },
+    "Hlc": {
+      "additionalProperties": false,
+      "description": "A hybrid logical clock reading, two fields so each stays a safe integer.",
+      "properties": {
+        "counter": {
+          "description": "0–65 535.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "ms": {
+          "description": "Unix milliseconds, 0 ≤ ms < 2⁴⁸.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["ms", "counter"],
+      "type": "object"
+    },
+    "Id": {
+      "description": "A node, constraint, motion, keyframe, asset, lock or property name; an enum value.",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "type": "string"
+    },
+    "InsertNode": {
+      "additionalProperties": false,
+      "description": "`insert_node` payload.",
+      "properties": {
+        "id": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The new node's id."
+        },
+        "node": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Node"
+            }
+          ],
+          "description": "The complete node, `parent` and `order` included."
+        }
+      },
+      "required": ["id", "node"],
+      "type": "object"
+    },
+    "Issue": {
+      "additionalProperties": false,
+      "description": "One finding: what is wrong and where.",
+      "properties": {
+        "code": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Code"
+            }
+          ],
+          "description": "The rejection code."
+        },
+        "detail": {
+          "description": "What, for people and agents. Deterministic text; never part of a hash.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Where: a `/`-separated path into the document or record; empty for the root.",
+          "type": "string"
+        }
+      },
+      "required": ["code", "path", "detail"],
+      "type": "object"
+    },
+    "JsonValue": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "format": "int64",
+          "type": "integer"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "items": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "type": "object"
+        }
+      ],
+      "description": "Any value of the document model: no null, integers only."
+    },
+    "Keyframe": {
+      "additionalProperties": false,
+      "description": "A hand-pinned keyframe (`spec/02` §6).",
+      "properties": {
+        "at": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/KeyframeAt"
+            }
+          ],
+          "description": "The instant: an anchor plus an offset."
+        },
+        "curve": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/TokenId"
+            }
+          ],
+          "description": "The curve from `from`; required with `from`, forbidden without; never a spring."
+        },
+        "from": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The previous keyframe of the same property, if the value travels from it."
+        },
+        "property": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "An animatable parameter of the primitive."
+        },
+        "value": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/KeyframeValue"
+            }
+          ],
+          "description": "The value."
+        }
+      },
+      "required": ["property", "at", "value"],
+      "type": "object"
+    },
+    "KeyframeAt": {
+      "additionalProperties": false,
+      "description": "A keyframe's instant.",
+      "properties": {
+        "anchor": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Anchor"
+            }
+          ],
+          "description": "The anchor it rides on."
+        },
+        "offset": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Time"
+            }
+          ],
+          "description": "The offset from the anchor."
+        }
+      },
+      "required": ["anchor", "offset"],
+      "type": "object"
+    },
+    "KeyframeValue": {
+      "description": "The values a keyframe may hold (`spec/02` §6).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Design pixels.",
+          "properties": {
+            "px": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["px"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Thousandths.",
+          "properties": {
+            "milli": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["milli"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Thousandths of a degree.",
+          "properties": {
+            "mdeg": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["mdeg"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A color token.",
+          "properties": {
+            "token": {
+              "$ref": "#/$defs/TokenId"
+            }
+          },
+          "required": ["token"],
+          "type": "object"
+        }
+      ]
+    },
+    "Lock": {
+      "additionalProperties": false,
+      "description": "\"Do not touch\", for agents (`spec/02` §9, `spec/04` §5).",
+      "properties": {
+        "cause": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "Why it is locked."
+        },
+        "path": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Path"
+            }
+          ],
+          "description": "The locked path or path prefix."
+        }
+      },
+      "required": ["path", "cause"],
+      "type": "object"
+    },
+    "MigrateSchema": {
+      "additionalProperties": false,
+      "description": "`migrate_schema` payload.",
+      "properties": {
+        "from": {
+          "description": "The current version.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "to": {
+          "description": "`from + 1`.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["from", "to"],
+      "type": "object"
+    },
+    "Motion": {
+      "additionalProperties": false,
+      "description": "A motion intent (`spec/02` §5).",
+      "properties": {
+        "cause": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "Why this motion."
+        },
+        "curve": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/TokenId"
+            }
+          ],
+          "description": "The motion's only curve source: a spring, bezier, `exp_in` or linear token."
+        },
+        "duration": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Time"
+            }
+          ],
+          "description": "Forbidden for a spring (its duration is T); required otherwise."
+        },
+        "props": {
+          "additionalProperties": false,
+          "description": "The primitive's parameters for this slot.",
+          "patternProperties": {
+            "^[a-z][a-z0-9_]{0,63}$": {
+              "$ref": "#/$defs/PropValue"
+            }
+          },
+          "type": "object"
+        },
+        "role": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Role"
+            }
+          ],
+          "description": "Enter, exit or in place."
+        }
+      },
+      "required": ["role", "curve", "cause", "props"],
+      "type": "object"
+    },
+    "MoveNode": {
+      "additionalProperties": false,
+      "description": "`move_node` payload.",
+      "properties": {
+        "id": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The node to move."
+        },
+        "order": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Order"
+            }
+          ],
+          "description": "The new sibling order."
+        },
+        "parent": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The new parent."
+        }
+      },
+      "required": ["id", "parent", "order"],
+      "type": "object"
+    },
+    "Ms": {
+      "additionalProperties": false,
+      "description": "Milliseconds.",
+      "properties": {
+        "ms": {
+          "description": "Milliseconds.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["ms"],
+      "type": "object"
+    },
+    "Node": {
+      "description": "A node of the tree (`spec/02` §1).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "The root, always id `film`.",
+          "properties": {
+            "arrange": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Arrange"
+                }
+              ],
+              "description": "How the children are laid out in time."
+            },
+            "background": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/TokenId"
+                }
+              ],
+              "description": "The canvas ground: a color token."
+            },
+            "canvas": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Canvas"
+                }
+              ],
+              "description": "The design canvas."
+            },
+            "fps": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Fps"
+                }
+              ],
+              "description": "The master frame rate."
+            },
+            "genre": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Genre"
+                }
+              ],
+              "description": "Feature film or brand film."
+            },
+            "kind": {
+              "const": "film",
+              "type": "string"
+            },
+            "narrative_contract": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Description"
+                }
+              ],
+              "description": "\"The user does X, the product changes Y, Z happens.\""
+            },
+            "tempo": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Tempo"
+                }
+              ],
+              "description": "The beat grid; without it, beat durations and `snap` are not allowed."
+            },
+            "timing": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Timing"
+                }
+              ],
+              "description": "`hug` or `fixed`."
+            }
+          },
+          "required": [
+            "kind",
+            "genre",
+            "narrative_contract",
+            "canvas",
+            "fps",
+            "background",
+            "timing",
+            "arrange"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A shot.",
+          "properties": {
+            "arrange": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Arrange"
+                }
+              ],
+              "description": "How the children are laid out in time."
+            },
+            "intent": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Description"
+                }
+              ],
+              "description": "Why the shot exists."
+            },
+            "kind": {
+              "const": "scene",
+              "type": "string"
+            },
+            "order": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Order"
+                }
+              ],
+              "description": "Sibling order."
+            },
+            "parent": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                }
+              ],
+              "description": "`film` or a group; no ancestor is a scene."
+            },
+            "product_truth": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Description"
+                }
+              ],
+              "description": "The product truth the shot shows."
+            },
+            "timing": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Timing"
+                }
+              ],
+              "description": "The time size."
+            },
+            "transition_in": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Transition"
+                }
+              ],
+              "description": "The transition from the previous sibling."
+            },
+            "ui_source": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                }
+              ],
+              "description": "The interface source asset of a shot that shows an interface."
+            }
+          },
+          "required": ["kind", "parent", "order", "intent", "product_truth", "timing", "arrange"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A time and arrangement container.",
+          "properties": {
+            "arrange": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Arrange"
+                }
+              ],
+              "description": "How the children are laid out in time."
+            },
+            "kind": {
+              "const": "group",
+              "type": "string"
+            },
+            "order": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Order"
+                }
+              ],
+              "description": "Sibling order."
+            },
+            "parent": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                }
+              ],
+              "description": "`film`, a scene or a group."
+            },
+            "timing": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Timing"
+                }
+              ],
+              "description": "The time size."
+            }
+          },
+          "required": ["kind", "parent", "order", "timing", "arrange"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An instance of a primitive.",
+          "properties": {
+            "keyframes": {
+              "additionalProperties": false,
+              "description": "Hand-pinned keyframes.",
+              "patternProperties": {
+                "^[a-z][a-z0-9_]{0,63}$": {
+                  "$ref": "#/$defs/Keyframe"
+                }
+              },
+              "type": "object"
+            },
+            "kind": {
+              "const": "layer",
+              "type": "string"
+            },
+            "motions": {
+              "additionalProperties": false,
+              "description": "Motion intents, keyed by the primitive's motion slot.",
+              "patternProperties": {
+                "^[a-z][a-z0-9_]{0,63}$": {
+                  "$ref": "#/$defs/Motion"
+                }
+              },
+              "type": "object"
+            },
+            "order": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Order"
+                }
+              ],
+              "description": "Sibling order."
+            },
+            "parent": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                }
+              ],
+              "description": "`film`, a scene or a group."
+            },
+            "props": {
+              "additionalProperties": false,
+              "description": "The primitive's parameters.",
+              "patternProperties": {
+                "^[a-z][a-z0-9_]{0,63}$": {
+                  "$ref": "#/$defs/PropValue"
+                }
+              },
+              "type": "object"
+            },
+            "text_role": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/TextRole"
+                }
+              ],
+              "description": "Whether the text is read, texture, or there is none."
+            },
+            "timing": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Timing"
+                }
+              ],
+              "description": "The time size."
+            },
+            "use": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/PrimitiveRef"
+                }
+              ],
+              "description": "The primitive at an immutable version."
+            }
+          },
+          "required": [
+            "kind",
+            "parent",
+            "order",
+            "use",
+            "text_role",
+            "timing",
+            "props",
+            "motions",
+            "keyframes"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Op": {
+      "description": "One structural change (`spec/04` §2).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Adds a node; children are added separately.",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/InsertNode"
+            },
+            "type": {
+              "const": "insert_node",
+              "type": "string"
+            }
+          },
+          "required": ["type", "payload"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Removes only that node; not cascading.",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/RemoveNode"
+            },
+            "type": {
+              "const": "remove_node",
+              "type": "string"
+            }
+          },
+          "required": ["type", "payload"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Moves a node to a new parent and order.",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/MoveNode"
+            },
+            "type": {
+              "const": "move_node",
+              "type": "string"
+            }
+          },
+          "required": ["type", "payload"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Writes a value at a writable path.",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/Set"
+            },
+            "type": {
+              "const": "set",
+              "type": "string"
+            }
+          },
+          "required": ["type", "payload"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Removes an optional field or a map entry.",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/Unset"
+            },
+            "type": {
+              "const": "unset",
+              "type": "string"
+            }
+          },
+          "required": ["type", "payload"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "At least two operations, all or none.",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/Batch"
+            },
+            "type": {
+              "const": "batch",
+              "type": "string"
+            }
+          },
+          "required": ["type", "payload"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Moves the document to the next schema version.",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/MigrateSchema"
+            },
+            "type": {
+              "const": "migrate_schema",
+              "type": "string"
+            }
+          },
+          "required": ["type", "payload"],
+          "type": "object"
+        }
+      ]
+    },
+    "Order": {
+      "description": "A fractional index; siblings sort by its bytes.",
+      "pattern": "^[0-9a-z]{0,63}[1-9a-z]$",
+      "type": "string"
+    },
+    "Path": {
+      "description": "A place in the state: 1–6 `/`-separated `TokenId` parts (`spec/04` §3).",
+      "pattern": "^(?=[a-z0-9_.]{1,64}(/|$))[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*(/(?=[a-z0-9_.]{1,64}(/|$))[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*){0,5}$",
+      "type": "string"
+    },
+    "PrimitiveRef": {
+      "description": "A primitive at an immutable version: `text@1`.",
+      "pattern": "^[a-z][a-z0-9_]{0,63}@[1-9][0-9]{0,8}$",
+      "type": "string"
+    },
+    "PropValue": {
+      "description": "A self-describing value: one key, the key names the type (`spec/02` §4).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "User-visible text.",
+          "properties": {
+            "text": {
+              "$ref": "#/$defs/Text"
+            }
+          },
+          "required": ["text"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A unitless count.",
+          "properties": {
+            "int": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["int"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A boolean.",
+          "properties": {
+            "bool": {
+              "type": "boolean"
+            }
+          },
+          "required": ["bool"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A symbol the primitive declares.",
+          "properties": {
+            "enum": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": ["enum"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A length or position in design pixels.",
+          "properties": {
+            "px": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["px"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A ratio in thousandths.",
+          "properties": {
+            "milli": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["milli"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An angle in thousandths of a degree.",
+          "properties": {
+            "mdeg": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["mdeg"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A duration or time difference.",
+          "properties": {
+            "time": {
+              "$ref": "#/$defs/Time"
+            }
+          },
+          "required": ["time"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A token reference.",
+          "properties": {
+            "token": {
+              "$ref": "#/$defs/TokenId"
+            }
+          },
+          "required": ["token"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An asset reference.",
+          "properties": {
+            "asset": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": ["asset"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A node reference.",
+          "properties": {
+            "node": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": ["node"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An ordered list, at most 256 elements.",
+          "properties": {
+            "list": {
+              "items": {
+                "$ref": "#/$defs/PropValue"
+              },
+              "type": "array"
+            }
+          },
+          "required": ["list"],
+          "type": "object"
+        }
+      ]
+    },
+    "Proposal": {
+      "description": "A record as a client sends it: the envelope without `seq` (`spec/04` §1).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Adds a node; children are added separately.",
+          "properties": {
+            "actor": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Actor"
+                }
+              ],
+              "description": "Who."
+            },
+            "branch_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which branch."
+            },
+            "document_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which document."
+            },
+            "hlc": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Hlc"
+                }
+              ],
+              "description": "When, for ordering offline records."
+            },
+            "op_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Client-made; makes a second delivery a no-op."
+            },
+            "parent_seq": {
+              "description": "The last `seq` the client had seen.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "payload": {
+              "$ref": "#/$defs/InsertNode"
+            },
+            "schema_ver": {
+              "description": "The schema version the record was written in.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": {
+              "const": "insert_node",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op_id",
+            "document_id",
+            "branch_id",
+            "parent_seq",
+            "actor",
+            "hlc",
+            "schema_ver",
+            "type",
+            "payload"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Removes only that node; not cascading.",
+          "properties": {
+            "actor": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Actor"
+                }
+              ],
+              "description": "Who."
+            },
+            "branch_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which branch."
+            },
+            "document_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which document."
+            },
+            "hlc": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Hlc"
+                }
+              ],
+              "description": "When, for ordering offline records."
+            },
+            "op_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Client-made; makes a second delivery a no-op."
+            },
+            "parent_seq": {
+              "description": "The last `seq` the client had seen.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "payload": {
+              "$ref": "#/$defs/RemoveNode"
+            },
+            "schema_ver": {
+              "description": "The schema version the record was written in.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": {
+              "const": "remove_node",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op_id",
+            "document_id",
+            "branch_id",
+            "parent_seq",
+            "actor",
+            "hlc",
+            "schema_ver",
+            "type",
+            "payload"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Moves a node to a new parent and order.",
+          "properties": {
+            "actor": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Actor"
+                }
+              ],
+              "description": "Who."
+            },
+            "branch_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which branch."
+            },
+            "document_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which document."
+            },
+            "hlc": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Hlc"
+                }
+              ],
+              "description": "When, for ordering offline records."
+            },
+            "op_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Client-made; makes a second delivery a no-op."
+            },
+            "parent_seq": {
+              "description": "The last `seq` the client had seen.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "payload": {
+              "$ref": "#/$defs/MoveNode"
+            },
+            "schema_ver": {
+              "description": "The schema version the record was written in.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": {
+              "const": "move_node",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op_id",
+            "document_id",
+            "branch_id",
+            "parent_seq",
+            "actor",
+            "hlc",
+            "schema_ver",
+            "type",
+            "payload"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Writes a value at a writable path.",
+          "properties": {
+            "actor": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Actor"
+                }
+              ],
+              "description": "Who."
+            },
+            "branch_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which branch."
+            },
+            "document_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which document."
+            },
+            "hlc": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Hlc"
+                }
+              ],
+              "description": "When, for ordering offline records."
+            },
+            "op_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Client-made; makes a second delivery a no-op."
+            },
+            "parent_seq": {
+              "description": "The last `seq` the client had seen.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "payload": {
+              "$ref": "#/$defs/Set"
+            },
+            "schema_ver": {
+              "description": "The schema version the record was written in.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": {
+              "const": "set",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op_id",
+            "document_id",
+            "branch_id",
+            "parent_seq",
+            "actor",
+            "hlc",
+            "schema_ver",
+            "type",
+            "payload"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Removes an optional field or a map entry.",
+          "properties": {
+            "actor": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Actor"
+                }
+              ],
+              "description": "Who."
+            },
+            "branch_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which branch."
+            },
+            "document_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which document."
+            },
+            "hlc": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Hlc"
+                }
+              ],
+              "description": "When, for ordering offline records."
+            },
+            "op_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Client-made; makes a second delivery a no-op."
+            },
+            "parent_seq": {
+              "description": "The last `seq` the client had seen.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "payload": {
+              "$ref": "#/$defs/Unset"
+            },
+            "schema_ver": {
+              "description": "The schema version the record was written in.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": {
+              "const": "unset",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op_id",
+            "document_id",
+            "branch_id",
+            "parent_seq",
+            "actor",
+            "hlc",
+            "schema_ver",
+            "type",
+            "payload"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "At least two operations, all or none.",
+          "properties": {
+            "actor": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Actor"
+                }
+              ],
+              "description": "Who."
+            },
+            "branch_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which branch."
+            },
+            "document_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which document."
+            },
+            "hlc": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Hlc"
+                }
+              ],
+              "description": "When, for ordering offline records."
+            },
+            "op_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Client-made; makes a second delivery a no-op."
+            },
+            "parent_seq": {
+              "description": "The last `seq` the client had seen.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "payload": {
+              "$ref": "#/$defs/Batch"
+            },
+            "schema_ver": {
+              "description": "The schema version the record was written in.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": {
+              "const": "batch",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op_id",
+            "document_id",
+            "branch_id",
+            "parent_seq",
+            "actor",
+            "hlc",
+            "schema_ver",
+            "type",
+            "payload"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Moves the document to the next schema version.",
+          "properties": {
+            "actor": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Actor"
+                }
+              ],
+              "description": "Who."
+            },
+            "branch_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which branch."
+            },
+            "document_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which document."
+            },
+            "hlc": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Hlc"
+                }
+              ],
+              "description": "When, for ordering offline records."
+            },
+            "op_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Client-made; makes a second delivery a no-op."
+            },
+            "parent_seq": {
+              "description": "The last `seq` the client had seen.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "payload": {
+              "$ref": "#/$defs/MigrateSchema"
+            },
+            "schema_ver": {
+              "description": "The schema version the record was written in.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": {
+              "const": "migrate_schema",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op_id",
+            "document_id",
+            "branch_id",
+            "parent_seq",
+            "actor",
+            "hlc",
+            "schema_ver",
+            "type",
+            "payload"
+          ],
+          "type": "object"
+        }
+      ],
+      "type": "object"
+    },
+    "Record": {
+      "description": "A row of the log: a proposal the server accepted, with its `seq`.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Adds a node; children are added separately.",
+          "properties": {
+            "actor": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Actor"
+                }
+              ],
+              "description": "Who."
+            },
+            "branch_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which branch."
+            },
+            "document_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which document."
+            },
+            "hlc": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Hlc"
+                }
+              ],
+              "description": "When, for ordering offline records."
+            },
+            "op_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Client-made; makes a second delivery a no-op."
+            },
+            "parent_seq": {
+              "description": "The last `seq` the client had seen.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "payload": {
+              "$ref": "#/$defs/InsertNode"
+            },
+            "schema_ver": {
+              "description": "The schema version the record was written in.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "seq": {
+              "description": "The server's order, from 1, without gaps.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": {
+              "const": "insert_node",
+              "type": "string"
+            }
+          },
+          "required": [
+            "seq",
+            "op_id",
+            "document_id",
+            "branch_id",
+            "parent_seq",
+            "actor",
+            "hlc",
+            "schema_ver",
+            "type",
+            "payload"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Removes only that node; not cascading.",
+          "properties": {
+            "actor": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Actor"
+                }
+              ],
+              "description": "Who."
+            },
+            "branch_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which branch."
+            },
+            "document_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which document."
+            },
+            "hlc": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Hlc"
+                }
+              ],
+              "description": "When, for ordering offline records."
+            },
+            "op_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Client-made; makes a second delivery a no-op."
+            },
+            "parent_seq": {
+              "description": "The last `seq` the client had seen.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "payload": {
+              "$ref": "#/$defs/RemoveNode"
+            },
+            "schema_ver": {
+              "description": "The schema version the record was written in.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "seq": {
+              "description": "The server's order, from 1, without gaps.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": {
+              "const": "remove_node",
+              "type": "string"
+            }
+          },
+          "required": [
+            "seq",
+            "op_id",
+            "document_id",
+            "branch_id",
+            "parent_seq",
+            "actor",
+            "hlc",
+            "schema_ver",
+            "type",
+            "payload"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Moves a node to a new parent and order.",
+          "properties": {
+            "actor": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Actor"
+                }
+              ],
+              "description": "Who."
+            },
+            "branch_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which branch."
+            },
+            "document_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which document."
+            },
+            "hlc": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Hlc"
+                }
+              ],
+              "description": "When, for ordering offline records."
+            },
+            "op_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Client-made; makes a second delivery a no-op."
+            },
+            "parent_seq": {
+              "description": "The last `seq` the client had seen.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "payload": {
+              "$ref": "#/$defs/MoveNode"
+            },
+            "schema_ver": {
+              "description": "The schema version the record was written in.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "seq": {
+              "description": "The server's order, from 1, without gaps.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": {
+              "const": "move_node",
+              "type": "string"
+            }
+          },
+          "required": [
+            "seq",
+            "op_id",
+            "document_id",
+            "branch_id",
+            "parent_seq",
+            "actor",
+            "hlc",
+            "schema_ver",
+            "type",
+            "payload"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Writes a value at a writable path.",
+          "properties": {
+            "actor": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Actor"
+                }
+              ],
+              "description": "Who."
+            },
+            "branch_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which branch."
+            },
+            "document_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which document."
+            },
+            "hlc": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Hlc"
+                }
+              ],
+              "description": "When, for ordering offline records."
+            },
+            "op_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Client-made; makes a second delivery a no-op."
+            },
+            "parent_seq": {
+              "description": "The last `seq` the client had seen.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "payload": {
+              "$ref": "#/$defs/Set"
+            },
+            "schema_ver": {
+              "description": "The schema version the record was written in.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "seq": {
+              "description": "The server's order, from 1, without gaps.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": {
+              "const": "set",
+              "type": "string"
+            }
+          },
+          "required": [
+            "seq",
+            "op_id",
+            "document_id",
+            "branch_id",
+            "parent_seq",
+            "actor",
+            "hlc",
+            "schema_ver",
+            "type",
+            "payload"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Removes an optional field or a map entry.",
+          "properties": {
+            "actor": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Actor"
+                }
+              ],
+              "description": "Who."
+            },
+            "branch_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which branch."
+            },
+            "document_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which document."
+            },
+            "hlc": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Hlc"
+                }
+              ],
+              "description": "When, for ordering offline records."
+            },
+            "op_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Client-made; makes a second delivery a no-op."
+            },
+            "parent_seq": {
+              "description": "The last `seq` the client had seen.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "payload": {
+              "$ref": "#/$defs/Unset"
+            },
+            "schema_ver": {
+              "description": "The schema version the record was written in.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "seq": {
+              "description": "The server's order, from 1, without gaps.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": {
+              "const": "unset",
+              "type": "string"
+            }
+          },
+          "required": [
+            "seq",
+            "op_id",
+            "document_id",
+            "branch_id",
+            "parent_seq",
+            "actor",
+            "hlc",
+            "schema_ver",
+            "type",
+            "payload"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "At least two operations, all or none.",
+          "properties": {
+            "actor": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Actor"
+                }
+              ],
+              "description": "Who."
+            },
+            "branch_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which branch."
+            },
+            "document_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which document."
+            },
+            "hlc": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Hlc"
+                }
+              ],
+              "description": "When, for ordering offline records."
+            },
+            "op_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Client-made; makes a second delivery a no-op."
+            },
+            "parent_seq": {
+              "description": "The last `seq` the client had seen.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "payload": {
+              "$ref": "#/$defs/Batch"
+            },
+            "schema_ver": {
+              "description": "The schema version the record was written in.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "seq": {
+              "description": "The server's order, from 1, without gaps.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": {
+              "const": "batch",
+              "type": "string"
+            }
+          },
+          "required": [
+            "seq",
+            "op_id",
+            "document_id",
+            "branch_id",
+            "parent_seq",
+            "actor",
+            "hlc",
+            "schema_ver",
+            "type",
+            "payload"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Moves the document to the next schema version.",
+          "properties": {
+            "actor": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Actor"
+                }
+              ],
+              "description": "Who."
+            },
+            "branch_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which branch."
+            },
+            "document_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Which document."
+            },
+            "hlc": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Hlc"
+                }
+              ],
+              "description": "When, for ordering offline records."
+            },
+            "op_id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Uuid"
+                }
+              ],
+              "description": "Client-made; makes a second delivery a no-op."
+            },
+            "parent_seq": {
+              "description": "The last `seq` the client had seen.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "payload": {
+              "$ref": "#/$defs/MigrateSchema"
+            },
+            "schema_ver": {
+              "description": "The schema version the record was written in.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "seq": {
+              "description": "The server's order, from 1, without gaps.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": {
+              "const": "migrate_schema",
+              "type": "string"
+            }
+          },
+          "required": [
+            "seq",
+            "op_id",
+            "document_id",
+            "branch_id",
+            "parent_seq",
+            "actor",
+            "hlc",
+            "schema_ver",
+            "type",
+            "payload"
+          ],
+          "type": "object"
+        }
+      ],
+      "type": "object"
+    },
+    "Rejection": {
+      "additionalProperties": false,
+      "description": "What the sender of a rejected record gets back (`spec/04` §4).",
+      "properties": {
+        "code": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Code"
+            }
+          ],
+          "description": "The rejection code: the first issue's code."
+        },
+        "issues": {
+          "description": "Every issue found, ordered by path, then code.",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          },
+          "type": "array"
+        },
+        "op_id": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Uuid"
+            }
+          ],
+          "description": "The rejected record."
+        }
+      },
+      "required": ["op_id", "code", "issues"],
+      "type": "object"
+    },
+    "RemoveNode": {
+      "additionalProperties": false,
+      "description": "`remove_node` payload.",
+      "properties": {
+        "id": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The node to remove; absent is a no-op."
+        }
+      },
+      "required": ["id"],
+      "type": "object"
+    },
+    "Role": {
+      "description": "A motion's role.",
+      "oneOf": [
+        {
+          "const": "enter",
+          "description": "Starts at the node's start.",
+          "type": "string"
+        },
+        {
+          "const": "exit",
+          "description": "Ends at the node's end.",
+          "type": "string"
+        },
+        {
+          "const": "standard",
+          "description": "In place.",
+          "type": "string"
+        }
+      ]
+    },
+    "Set": {
+      "additionalProperties": false,
+      "description": "`set` payload.",
+      "properties": {
+        "path": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Path"
+            }
+          ],
+          "description": "A writable path."
+        },
+        "value": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/JsonValue"
+            }
+          ],
+          "description": "The value, written whole."
+        }
+      },
+      "required": ["path", "value"],
+      "type": "object"
+    },
+    "Source": {
+      "description": "Where a token came from (`atelier.motion@1`, `document`); also an actor id.",
+      "pattern": "^[a-z0-9_.:@/-]{1,128}$",
+      "type": "string"
+    },
+    "Srgb": {
+      "description": "An sRGB color: `#rrggbb`, lowercase.",
+      "pattern": "^#[0-9a-f]{6}$",
+      "type": "string"
+    },
+    "Tempo": {
+      "additionalProperties": false,
+      "description": "The beat grid (`spec/02` §1.1, `spec/03` §5).",
+      "properties": {
+        "beats_per_bar": {
+          "description": "Beats in a bar, 1–16.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "bpm_milli": {
+          "description": "Thousandths of a BPM, 20 000–400 000.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "origin_ms": {
+          "description": "The film time of a downbeat, |n| ≤ 3 600 000.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["bpm_milli", "origin_ms", "beats_per_bar"],
+      "type": "object"
+    },
+    "Text": {
+      "description": "User-visible text (`{\"text\": …}`): 1–500 scalar values, line breaks allowed.",
+      "maxLength": 500,
+      "minLength": 1,
+      "pattern": "^[^\\u0000-\\u0009\\u000b-\\u001f]*$",
+      "type": "string"
+    },
+    "TextRole": {
+      "description": "What a layer's text is for (TYP-01).",
+      "oneOf": [
+        {
+          "const": "read",
+          "description": "Text that is meant to be read; subject to reading time.",
+          "type": "string"
+        },
+        {
+          "const": "texture",
+          "description": "Texture text: streaming answers, status strips, code.",
+          "type": "string"
+        },
+        {
+          "const": "none",
+          "description": "No text.",
+          "type": "string"
+        }
+      ]
+    },
+    "Time": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Ms"
+            }
+          ],
+          "description": "Milliseconds, |n| ≤ 3 600 000."
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Beats"
+            }
+          ],
+          "description": "`beats/div` beats, in lowest terms."
+        }
+      ],
+      "description": "A time or time difference (`spec/01` §6.2): milliseconds or beats, never both."
+    },
+    "Timing": {
+      "description": "The time size: \"Auto Layout for time\" (`spec/02` §2).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "The duration comes from the content and the constraints.",
+          "properties": {
+            "mode": {
+              "const": "hug",
+              "type": "string"
+            }
+          },
+          "required": ["mode"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The end equals the parent's end.",
+          "properties": {
+            "mode": {
+              "const": "fill",
+              "type": "string"
+            }
+          },
+          "required": ["mode"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "End = start + duration.",
+          "properties": {
+            "duration": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Time"
+                }
+              ],
+              "description": "The duration, ≥ 0."
+            },
+            "mode": {
+              "const": "fixed",
+              "type": "string"
+            }
+          },
+          "required": ["mode", "duration"],
+          "type": "object"
+        }
+      ]
+    },
+    "Token": {
+      "description": "A token's value, copied into the document (`spec/02` §7).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "A spring: Apple's perceptual model.",
+          "properties": {
+            "bounce_milli": {
+              "description": "b, 0–999 thousandths.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "duration_ms": {
+              "description": "T, 1–5000 ms.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "kind": {
+              "const": "spring",
+              "type": "string"
+            },
+            "source": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                }
+              ],
+              "description": "Where it was copied from."
+            }
+          },
+          "required": ["kind", "duration_ms", "bounce_milli", "source"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A cubic bezier and its allowed duration range.",
+          "properties": {
+            "kind": {
+              "const": "bezier",
+              "type": "string"
+            },
+            "max_ms": {
+              "description": "Longest allowed duration; ≤ 10 000.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "min_ms": {
+              "description": "Shortest allowed duration; 1 ≤ min ≤ max.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "source": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                }
+              ],
+              "description": "Where it was copied from."
+            },
+            "x1_milli": {
+              "description": "0–1000.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "x2_milli": {
+              "description": "0–1000.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "y1_milli": {
+              "description": "−1000–2000.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "y2_milli": {
+              "description": "−1000–2000.",
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "x1_milli",
+            "y1_milli",
+            "x2_milli",
+            "y2_milli",
+            "min_ms",
+            "max_ms",
+            "source"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Exponential acceleration; never slows down.",
+          "properties": {
+            "kind": {
+              "const": "exp_in",
+              "type": "string"
+            },
+            "max_ms": {
+              "description": "Longest allowed duration.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "min_ms": {
+              "description": "Shortest allowed duration.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "source": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                }
+              ],
+              "description": "Where it was copied from."
+            },
+            "tau_ms": {
+              "description": "τ, 1–5000 ms.",
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["kind", "tau_ms", "min_ms", "max_ms", "source"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Linear, by deliberate choice only.",
+          "properties": {
+            "kind": {
+              "const": "linear",
+              "type": "string"
+            },
+            "max_ms": {
+              "description": "Longest allowed duration.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "min_ms": {
+              "description": "Shortest allowed duration.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "source": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                }
+              ],
+              "description": "Where it was copied from."
+            }
+          },
+          "required": ["kind", "min_ms", "max_ms", "source"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "One color.",
+          "properties": {
+            "kind": {
+              "const": "color",
+              "type": "string"
+            },
+            "source": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                }
+              ],
+              "description": "Where it was copied from."
+            },
+            "srgb": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Srgb"
+                }
+              ],
+              "description": "The color."
+            }
+          },
+          "required": ["kind", "srgb", "source"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An ordered set of colors.",
+          "properties": {
+            "kind": {
+              "const": "palette",
+              "type": "string"
+            },
+            "source": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                }
+              ],
+              "description": "Where it was copied from."
+            },
+            "srgb": {
+              "description": "1–16 colors, in order.",
+              "items": {
+                "$ref": "#/$defs/Srgb"
+              },
+              "type": "array"
+            }
+          },
+          "required": ["kind", "srgb", "source"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A type style.",
+          "properties": {
+            "font": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                }
+              ],
+              "description": "A `font` asset."
+            },
+            "kind": {
+              "const": "type",
+              "type": "string"
+            },
+            "line_height_milli": {
+              "description": "Thousandths, 500–3000.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "size_px": {
+              "description": "1–2000.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "source": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                }
+              ],
+              "description": "Where it was copied from."
+            },
+            "tracking_milli_em": {
+              "description": "Thousandths of an em, −200–200.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "weight": {
+              "description": "The `wght` axis value, 1–1000.",
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "font",
+            "size_px",
+            "weight",
+            "tracking_milli_em",
+            "line_height_milli",
+            "source"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "TokenId": {
+      "description": "`Id` parts joined by dots: `spring.smooth`.",
+      "pattern": "^(?=.{1,64}$)[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$",
+      "type": "string"
+    },
+    "Transition": {
+      "additionalProperties": false,
+      "description": "The transition into a scene from its previous sibling (`spec/02` §3).",
+      "properties": {
+        "bond": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Bond"
+            }
+          ],
+          "description": "The kind of bond."
+        },
+        "cause": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "Why this transition."
+        },
+        "overlap": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Time"
+            }
+          ],
+          "description": "Overlap with the previous sibling, ≥ 0; `{\"ms\": 0}` is a hard cut."
+        },
+        "via": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The element that carries the bond, a descendant of this scene; absent iff `none`."
+        }
+      },
+      "required": ["bond", "overlap", "cause"],
+      "type": "object"
+    },
+    "Unset": {
+      "additionalProperties": false,
+      "description": "`unset` payload.",
+      "properties": {
+        "path": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Path"
+            }
+          ],
+          "description": "An optional field or a map entry."
+        }
+      },
+      "required": ["path"],
+      "type": "object"
+    },
+    "Uuid": {
+      "description": "A UUID, lowercase 8-4-4-4-12.",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The root record (`spec/02` §0).",
+  "properties": {
+    "assets": {
+      "additionalProperties": false,
+      "description": "Asset slots and content hashes.",
+      "patternProperties": {
+        "^[a-z][a-z0-9_]{0,63}$": {
+          "$ref": "#/$defs/Asset"
+        }
+      },
+      "type": "object"
+    },
+    "constraints": {
+      "additionalProperties": false,
+      "description": "Explicit constraints.",
+      "patternProperties": {
+        "^[a-z][a-z0-9_]{0,63}$": {
+          "$ref": "#/$defs/Constraint"
+        }
+      },
+      "type": "object"
+    },
+    "locks": {
+      "additionalProperties": false,
+      "description": "\"Do not touch\" locks.",
+      "patternProperties": {
+        "^[a-z][a-z0-9_]{0,63}$": {
+          "$ref": "#/$defs/Lock"
+        }
+      },
+      "type": "object"
+    },
+    "nodes": {
+      "additionalProperties": false,
+      "description": "Nodes, flat; the tree is built by `parent`.",
+      "patternProperties": {
+        "^[a-z][a-z0-9_]{0,63}$": {
+          "$ref": "#/$defs/Node"
+        }
+      },
+      "type": "object"
+    },
+    "schema": {
+      "description": "Schema version; `1`.",
+      "format": "int64",
+      "type": "integer"
+    },
+    "tokens": {
+      "additionalProperties": false,
+      "description": "The values of every token the document uses.",
+      "patternProperties": {
+        "^(?=.{1,64}$)[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$": {
+          "$ref": "#/$defs/Token"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "required": ["schema", "nodes", "constraints", "tokens", "assets", "locks"],
+  "title": "Document",
+  "type": "object"
+}
