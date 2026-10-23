@@ -1,6 +1,6 @@
 # 0022. Niyet belgesi ayrıştırıcısı: kendi katı JSON okuyucumuz, serde yalnızca tipleme
 
-- **Durum:** Önerildi (A1.2; bağımlılıklar kullanıcı onayıyla eklendi, kararın kendisi onay bekliyor)
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`spec/01-kanonik-kodlama.md`](../../spec/01-kanonik-kodlama.md) §2, §3, §7, §8; [0016](0016-rust-tiplerinden-typescript-ve-json-schema.md), [0017](0017-kanonik-kodlama-ve-zaman.md); `crates/atelier-doc/CLAUDE.md`
 

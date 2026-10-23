@@ -34,7 +34,7 @@ Niyet belgesi: tipler, ayrıştırma, kanonik kodlama, operasyonlar, kabul hatt�
 
 ## Yorumlar
 
-Şartnamenin açık bıraktığı, kullanıcı onayıyla kapatılan yerler `spec/`'e yazıldı (`spec/README.md`, Durum satırı). Koda özgü bir yorum kaldı:
+Şartnamenin açık bıraktığı, kullanıcı onayıyla kapatılan yerler `spec/`'e yazıldı (`spec/README.md`, Durum satırı). Koda özgü bir yorum kaldı; kullanıcı onayladı (2026-10-24):
 - **`nodes` alanı bütün olarak yazılamaz.** Düğümler yalnızca `insert_node`, `remove_node` ve `move_node` ile değişir. Şartname `nodes/<Id>`'yi yasaklar; `nodes`'u bütün olarak yazmak o kuralı dolanmak olurdu.
 
 ## Testler
