@@ -189,7 +189,7 @@ Her adımın promptu, oturum başlamadan [`oturumlar/`](oturumlar/) klasörüne 
 | A0.4 · ADR'ler | ✅ tamamlandı | `docs/adr/` 0001–0014 |
 | ⏸ Zemin incelemesi | ✅ onaylandı | 2026-10-23, kullanıcı onayı. Depo `tuneay/aurmotion` (özel); videolar depo dışında ([ADR 0014](adr/0014-referans-videolari-depo-disinda.md)) |
 | P1 · Pencere kompozisyonu deneyi | ⬜ | A0'dan sonra |
-| P2 · Font doğrulama | ⬜ | A0'dan sonra |
+| P2 · Font doğrulama | ✅ tamamlandı (§7'nin 1–4. adımları) | P2 oturumu, 2026-10-23. 16 aile (8 serif, 5 sans, 3 mono): kaynak, OFL 1.1 lisans hash'i, Türkçe ve Latin Gen.-A kapsamı, eksenler; kart taslakları [`fonts/`](../fonts/INDEX.md). Türkçe 16/16 tam. Font dosyaları depo dışında ([ADR 0020](adr/0020-font-dosyalari-depo-disinda.md)). 5–7. adımlar A2.2'de |
 | P3 · Ses analizi çekirdeği | ⬜ | A0'dan sonra |
 | P4 · Referans kütüphanesi büyütme | ⬜ | Videolar kullanıcıdan |
 | A1 · Belge ve çözücü | ⬜ | |

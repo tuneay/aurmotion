@@ -69,6 +69,7 @@ packages/types           Rust'tan üretilen TypeScript tipleri
 docs/  docs/adr/         Türkçe belgeler ve karar kayıtları
 docs/oturumlar/          Oturum promptları (yol haritası §5)
 references/              Referans kütüphanesi (videolar depo dışında, ADR 0014)
+fonts/                   Font manifesti, doğrulama kayıtları, kartlar (dosyalar depo dışında, ADR 0020)
 scripts/check.sh         CI'ın çalıştırdığı kontrollerin aynısı
 ```
 

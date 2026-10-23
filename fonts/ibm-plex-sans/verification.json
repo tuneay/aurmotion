@@ -1,0 +1,218 @@
+{
+  "id": "ibm-plex-sans",
+  "name": "IBM Plex Sans",
+  "role": "sans",
+  "source": {
+    "repo": "https://github.com/IBM/plex",
+    "commit": "71f558992315a12ca1f06a2215d57962a1992162"
+  },
+  "licenses": [
+    {
+      "file": "LICENSE.txt",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "ofl_1_1_body": true,
+      "copyright": [
+        "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\""
+      ],
+      "reserved_font_names": [
+        "Plex"
+      ]
+    }
+  ],
+  "fonts": [
+    {
+      "file": "IBM Plex Sans Var-Roman.ttf",
+      "sha256": "3ed3ea3b1b3854afdf3306e9ab60773ec03cd7466bf0017131c166d943408713",
+      "size": 537852,
+      "family": "IBM Plex Sans Var",
+      "style": "Regular",
+      "version": "Version 3.000",
+      "vendor": "IBM",
+      "license_name_id_13": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL",
+      "glyphs": 1025,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascender": 1025,
+        "hhea_descender": -275,
+        "hhea_line_gap": 0,
+        "typo_ascender": 1025,
+        "typo_descender": -275,
+        "typo_line_gap": 0,
+        "win_ascent": 1025,
+        "win_descent": 275,
+        "use_typo_metrics": false,
+        "x_height": 516,
+        "cap_height": 698
+      },
+      "axes": [
+        {
+          "tag": "wght",
+          "name": "Weight",
+          "min": 100.0,
+          "default": 400.0,
+          "max": 700.0
+        },
+        {
+          "tag": "wdth",
+          "name": "Width",
+          "min": 85.0,
+          "default": 100.0,
+          "max": 100.0
+        }
+      ],
+      "named_instances": [
+        "Thin",
+        "ExtraLight",
+        "Light",
+        "Regular",
+        "Text",
+        "Medium",
+        "SemiBold",
+        "Bold",
+        "Thin Condensed",
+        "ExtraLight Condensed",
+        "Light Condensed",
+        "Condensed",
+        "Text Condensed",
+        "Medium Condensed",
+        "SemiBold Condensed",
+        "Bold Condensed"
+      ],
+      "coverage": {
+        "turkish": {
+          "covered": 18,
+          "total": 18,
+          "missing": []
+        },
+        "turkish_lira": true,
+        "turkish_locl": false,
+        "fi_ligature": true,
+        "basic_latin": {
+          "covered": 95,
+          "total": 95,
+          "missing": []
+        },
+        "latin_1_letters": {
+          "covered": 62,
+          "total": 62,
+          "missing": []
+        },
+        "latin_extended_a": {
+          "covered": 128,
+          "total": 128,
+          "missing": []
+        },
+        "greek_basic": {
+          "covered": 56,
+          "total": 56,
+          "missing": []
+        },
+        "cyrillic_basic": {
+          "covered": 66,
+          "total": 66,
+          "missing": []
+        }
+      }
+    },
+    {
+      "file": "IBM Plex Sans Var-Italic.ttf",
+      "sha256": "ad691c8be9352a5c024e3d158856b3a073841280347c25bfba2ce75cc349b7ad",
+      "size": 600116,
+      "family": "IBM Plex Sans Var",
+      "style": "Italic",
+      "version": "Version 3.000",
+      "vendor": "IBM",
+      "license_name_id_13": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL",
+      "glyphs": 1017,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascender": 1025,
+        "hhea_descender": -275,
+        "hhea_line_gap": 0,
+        "typo_ascender": 1025,
+        "typo_descender": -275,
+        "typo_line_gap": 0,
+        "win_ascent": 1025,
+        "win_descent": 275,
+        "use_typo_metrics": false,
+        "x_height": 516,
+        "cap_height": 698
+      },
+      "axes": [
+        {
+          "tag": "wght",
+          "name": "Weight",
+          "min": 100.0,
+          "default": 400.0,
+          "max": 700.0
+        },
+        {
+          "tag": "wdth",
+          "name": "Width",
+          "min": 85.0,
+          "default": 100.0,
+          "max": 100.0
+        }
+      ],
+      "named_instances": [
+        "Thin Italic",
+        "ExtraLight Italic",
+        "Light Italic",
+        "Italic",
+        "Text Italic",
+        "Medium Italic",
+        "SemiBold Italic",
+        "Bold Italic",
+        "Thin Condensed Italic",
+        "ExtraLight Condensed Italic",
+        "Light Condensed Italic",
+        "Condensed Italic",
+        "Text Condensed Italic",
+        "Medium Condensed Italic",
+        "SemiBold Condensed Italic",
+        "Bold Condensed Italic"
+      ],
+      "coverage": {
+        "turkish": {
+          "covered": 18,
+          "total": 18,
+          "missing": []
+        },
+        "turkish_lira": true,
+        "turkish_locl": false,
+        "fi_ligature": true,
+        "basic_latin": {
+          "covered": 95,
+          "total": 95,
+          "missing": []
+        },
+        "latin_1_letters": {
+          "covered": 62,
+          "total": 62,
+          "missing": []
+        },
+        "latin_extended_a": {
+          "covered": 128,
+          "total": 128,
+          "missing": []
+        },
+        "greek_basic": {
+          "covered": 56,
+          "total": 56,
+          "missing": []
+        },
+        "cyrillic_basic": {
+          "covered": 66,
+          "total": 66,
+          "missing": []
+        }
+      }
+    }
+  ],
+  "checks": {
+    "license_ofl_1_1": true,
+    "license_in_font_names_ofl": true,
+    "turkish_complete": true,
+    "latin_extended_a_complete": true
+  }
+}

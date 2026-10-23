@@ -29,3 +29,4 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0013](0013-typescript-bicimlendirme-ve-lint-biome.md) | TypeScript biçimlendirme ve lint: Biome | Kabul edildi |
 | [0014](0014-referans-videolari-depo-disinda.md) | Referans videoları depo dışında, özetleri depoda | Kabul edildi |
 | [0015](0015-urun-adi-aurmotion.md) | Ürün adı aurmotion; proje paketi uzantısı `.aurmotion` | Kabul edildi |
+| [0020](0020-font-dosyalari-depo-disinda.md) | Font dosyaları depo dışında; manifest, lisans ve kartlar depoda | Kabul edildi |

@@ -1,0 +1,186 @@
+{
+  "id": "jetbrains-mono",
+  "name": "JetBrains Mono",
+  "role": "mono",
+  "source": {
+    "repo": "https://github.com/JetBrains/JetBrainsMono",
+    "commit": "19371302b95d218af43299bce79ddbddd0bc364d"
+  },
+  "licenses": [
+    {
+      "file": "OFL.txt",
+      "sha256": "a76abf002c49097d146e86740a3105a5d00450b1592e820a1109a8c5680cd697",
+      "ofl_1_1_body": true,
+      "copyright": [
+        "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)"
+      ],
+      "reserved_font_names": []
+    }
+  ],
+  "fonts": [
+    {
+      "file": "JetBrainsMono[wght].ttf",
+      "sha256": "3cfafa86e28b87184d592fef82846e8c10cb48653c62efcda34f082da225ec34",
+      "size": 300144,
+      "family": "JetBrains Mono",
+      "style": "Regular",
+      "version": "Version 2.305",
+      "vendor": "JB",
+      "license_name_id_13": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org",
+      "glyphs": 1754,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascender": 1020,
+        "hhea_descender": -300,
+        "hhea_line_gap": 0,
+        "typo_ascender": 1020,
+        "typo_descender": -300,
+        "typo_line_gap": 0,
+        "win_ascent": 1165,
+        "win_descent": 400,
+        "use_typo_metrics": true,
+        "x_height": 550,
+        "cap_height": 730
+      },
+      "axes": [
+        {
+          "tag": "wght",
+          "name": "Weight",
+          "min": 100.0,
+          "default": 400.0,
+          "max": 800.0
+        }
+      ],
+      "named_instances": [
+        "Thin",
+        "ExtraLight",
+        "Light",
+        "Regular",
+        "Medium",
+        "SemiBold",
+        "Bold",
+        "ExtraBold"
+      ],
+      "coverage": {
+        "turkish": {
+          "covered": 18,
+          "total": 18,
+          "missing": []
+        },
+        "turkish_lira": false,
+        "turkish_locl": true,
+        "fi_ligature": false,
+        "basic_latin": {
+          "covered": 95,
+          "total": 95,
+          "missing": []
+        },
+        "latin_1_letters": {
+          "covered": 62,
+          "total": 62,
+          "missing": []
+        },
+        "latin_extended_a": {
+          "covered": 128,
+          "total": 128,
+          "missing": []
+        },
+        "greek_basic": {
+          "covered": 56,
+          "total": 56,
+          "missing": []
+        },
+        "cyrillic_basic": {
+          "covered": 66,
+          "total": 66,
+          "missing": []
+        }
+      }
+    },
+    {
+      "file": "JetBrainsMono-Italic[wght].ttf",
+      "sha256": "c5c2a1d29297d2a40ec4a0114447c6b7a1477678ab2d9aa4b755356e1a02cead",
+      "size": 308832,
+      "family": "JetBrains Mono",
+      "style": "Italic",
+      "version": "Version 2.305",
+      "vendor": "JB",
+      "license_name_id_13": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org",
+      "glyphs": 1741,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascender": 1020,
+        "hhea_descender": -300,
+        "hhea_line_gap": 0,
+        "typo_ascender": 1020,
+        "typo_descender": -300,
+        "typo_line_gap": 0,
+        "win_ascent": 1165,
+        "win_descent": 400,
+        "use_typo_metrics": true,
+        "x_height": 550,
+        "cap_height": 730
+      },
+      "axes": [
+        {
+          "tag": "wght",
+          "name": "Weight",
+          "min": 100.0,
+          "default": 400.0,
+          "max": 800.0
+        }
+      ],
+      "named_instances": [
+        "Thin Italic",
+        "ExtraLight Italic",
+        "Light Italic",
+        "Italic",
+        "Medium Italic",
+        "SemiBold Italic",
+        "Bold Italic",
+        "ExtraBold Italic"
+      ],
+      "coverage": {
+        "turkish": {
+          "covered": 18,
+          "total": 18,
+          "missing": []
+        },
+        "turkish_lira": false,
+        "turkish_locl": true,
+        "fi_ligature": false,
+        "basic_latin": {
+          "covered": 95,
+          "total": 95,
+          "missing": []
+        },
+        "latin_1_letters": {
+          "covered": 62,
+          "total": 62,
+          "missing": []
+        },
+        "latin_extended_a": {
+          "covered": 128,
+          "total": 128,
+          "missing": []
+        },
+        "greek_basic": {
+          "covered": 56,
+          "total": 56,
+          "missing": []
+        },
+        "cyrillic_basic": {
+          "covered": 66,
+          "total": 66,
+          "missing": []
+        }
+      }
+    }
+  ],
+  "checks": {
+    "license_ofl_1_1": true,
+    "license_in_font_names_ofl": true,
+    "turkish_complete": true,
+    "latin_extended_a_complete": true
+  }
+}

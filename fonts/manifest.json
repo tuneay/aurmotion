@@ -1,0 +1,383 @@
+{
+  "families": [
+    {
+      "id": "fraunces",
+      "name": "Fraunces",
+      "role": "serif",
+      "repo": "undercasetype/Fraunces",
+      "commit": "7ccdec31c6028118dce3e47fe864e3744460371d",
+      "files": [
+        {
+          "path": "OFL.txt",
+          "size": 4391,
+          "sha256": "bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b"
+        },
+        {
+          "path": "fonts/variable/Fraunces[SOFT,WONK,opsz,wght].ttf",
+          "size": 384052,
+          "sha256": "0776a870a0856b296e11639505ac0cf9be5e7800bb1849dfa21a1bd182455fc0"
+        },
+        {
+          "path": "fonts/variable/Fraunces-Italic[SOFT,WONK,opsz,wght].ttf",
+          "size": 437844,
+          "sha256": "8a7191f26ca546c39cb9e68cbf66a0a107b9ad6153c718c716a13523ee9cdb0c"
+        }
+      ]
+    },
+    {
+      "id": "newsreader",
+      "name": "Newsreader",
+      "role": "serif",
+      "repo": "productiontype/Newsreader",
+      "commit": "cfcb4f7af0e52c25e8df2a2431814c8e5fe2e155",
+      "files": [
+        {
+          "path": "OFL.txt",
+          "size": 4394,
+          "sha256": "fdfad38143ec470553cae82a1e45320bdd1b9ec70415d37bd0171051d8a4ded8"
+        },
+        {
+          "path": "fonts/variable/ttf/Newsreader[opsz,wght].ttf",
+          "size": 451664,
+          "sha256": "8a08d13f8a6c0d51be379a60af84f945f65369a67e509ee3c3bdcc421254d7c1"
+        },
+        {
+          "path": "fonts/variable/ttf/Newsreader-Italic[opsz,wght].ttf",
+          "size": 495684,
+          "sha256": "796668611f80b64d5adf182fde3b6f29ed83b4e7cbec7b96937e84ac01364792"
+        }
+      ]
+    },
+    {
+      "id": "source-serif-4",
+      "name": "Source Serif 4",
+      "role": "serif",
+      "repo": "adobe-fonts/source-serif",
+      "commit": "80d3f8894c09c937bebfa9011247d2e1c79fd6f4",
+      "files": [
+        {
+          "path": "LICENSE.md",
+          "size": 4491,
+          "sha256": "c21d7293d87b6d7ab1d0229a2f55b77f33a7613a6a4e66f6693d68d7d8d09464"
+        },
+        {
+          "path": "VAR/SourceSerif4Variable-Roman.ttf",
+          "size": 1204208,
+          "sha256": "14d360ee1b76655da9276628b229e11671bc1f5d1083636144db6677d452cf55"
+        },
+        {
+          "path": "VAR/SourceSerif4Variable-Italic.ttf",
+          "size": 850036,
+          "sha256": "6a059a64838978d54e8fab71ed86b0d82e948c0e12b2664d0c15166326dcff82"
+        }
+      ]
+    },
+    {
+      "id": "roboto-serif",
+      "name": "Roboto Serif",
+      "role": "serif",
+      "repo": "google/fonts",
+      "commit": "e7db6ca603fd4862010383ff17ffd6cc4ffac1c0",
+      "files": [
+        {
+          "path": "ofl/robotoserif/OFL.txt",
+          "size": 4489,
+          "sha256": "34dbfbb43e0b4fdeef445d77b9ac0b988e5ad7a9bbf16808c97b66c66d51f553"
+        },
+        {
+          "path": "ofl/robotoserif/RobotoSerif[GRAD,opsz,wdth,wght].ttf",
+          "size": 3944924,
+          "sha256": "351ced75f3851806aa6d846b669361521eb1925cfc530396df9c1a1b77061ddb"
+        },
+        {
+          "path": "ofl/robotoserif/RobotoSerif-Italic[GRAD,opsz,wdth,wght].ttf",
+          "size": 4680368,
+          "sha256": "695ffbe6bfd0893a8de90b1ea13632e7e838bc7427b818584e1daf82b36b99de"
+        }
+      ]
+    },
+    {
+      "id": "bodoni-moda",
+      "name": "Bodoni Moda",
+      "role": "serif",
+      "repo": "indestructible-type/Bodoni",
+      "commit": "30ce6cdc354ef179a3b72ba0f0e71826e599348c",
+      "files": [
+        {
+          "path": "OFL.txt",
+          "size": 4399,
+          "sha256": "86279342767d5f3e6b07b49dd591f196dcb0ec9ec8b9ea339c09221e61863d46"
+        },
+        {
+          "path": "fonts/variable/BodoniModa[opsz,wght].ttf",
+          "size": 162104,
+          "sha256": "550f5e34ee0a828d7941b1fe9bc58b34e5260d3f33a61532e6d0a0114e79a5cf"
+        },
+        {
+          "path": "fonts/variable/BodoniModa-Italic[opsz,wght].ttf",
+          "size": 176300,
+          "sha256": "dfff1619f8f6871c6372f8855b67211f9a73b4e93d45aca868cd8f46a48622de"
+        }
+      ]
+    },
+    {
+      "id": "cormorant",
+      "name": "Cormorant",
+      "role": "serif",
+      "repo": "CatharsisFonts/Cormorant",
+      "commit": "016784836d2ad47bc4c62b7f504a0a5875d85aeb",
+      "files": [
+        {
+          "path": "OFL.txt",
+          "size": 4387,
+          "sha256": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956"
+        },
+        {
+          "path": "fonts/variable/Cormorant[wght].ttf",
+          "size": 563700,
+          "sha256": "7a3143ca31cb6a2ef2a4c3c73197ff743c75a42a93f69af380cece1cb2a587cb"
+        },
+        {
+          "path": "fonts/variable/Cormorant-Italic[wght].ttf",
+          "size": 346548,
+          "sha256": "0855673a2d0d67e77bb1924e04cb699365e471a2d0627936e055fd84f0970047"
+        }
+      ]
+    },
+    {
+      "id": "eb-garamond",
+      "name": "EB Garamond",
+      "role": "serif",
+      "repo": "octaviopardo/EBGaramond12",
+      "commit": "106a4a6d377987459ae5e68673a4570f13b957fb",
+      "files": [
+        {
+          "path": "OFL.txt",
+          "size": 4454,
+          "sha256": "058611bd968817d532cedeab6acaa055e882d365a88523df00e7917ad7a0f704"
+        },
+        {
+          "path": "fonts/variable/EBGaramond[wght].ttf",
+          "size": 851176,
+          "sha256": "684fcc0db2239b43497341d596d68422ea60ef7522cf2e857071ad84e4ade2a4"
+        },
+        {
+          "path": "fonts/variable/EBGaramond-Italic[wght].ttf",
+          "size": 754468,
+          "sha256": "b76b365299331ddff5f8077648ef3b6fbb67f3bd15bebb955a42c6e57904aed0"
+        }
+      ]
+    },
+    {
+      "id": "young-serif",
+      "name": "Young Serif",
+      "role": "serif",
+      "repo": "noirblancrouge/YoungSerif",
+      "commit": "8a6c3ceeed5e52bd77b0dfad6b76e99096b9fd4b",
+      "files": [
+        {
+          "path": "OFL.txt",
+          "size": 4398,
+          "sha256": "737d8d343b674c6894f373de71a044b6782c130f2aebf180933d63ddf7a3dc19"
+        },
+        {
+          "path": "fonts/variable/Young-Serif[wght].ttf",
+          "size": 272892,
+          "sha256": "1171a770b099b47fd0af6848d9901bbd6efb02a0953b6ea8ba36facfcbf12700"
+        },
+        {
+          "path": "fonts/variable/Young-Serif-Italic[wght].ttf",
+          "size": 312728,
+          "sha256": "9dfb28cebf5103710df998f108827a01d17370530285d68113dde3ce9e7b1013"
+        }
+      ]
+    },
+    {
+      "id": "geist",
+      "name": "Geist",
+      "role": "sans",
+      "repo": "vercel/geist-font",
+      "commit": "75d647056bcbd9eaba3a14b1b58290d0692685d6",
+      "files": [
+        {
+          "path": "OFL.txt",
+          "size": 4383,
+          "sha256": "c683bfbcc7e087f5d37a54ef628f10387c451a83ddc459b151403a164ac46c90"
+        },
+        {
+          "path": "fonts/Geist/variable/Geist[wght].ttf",
+          "size": 169056,
+          "sha256": "73894e0448cae90a92b6c2f8732b7bb9acb7b94c418bff559dad4a18e1de9659"
+        },
+        {
+          "path": "fonts/Geist/variable/Geist-Italic[wght].ttf",
+          "size": 174584,
+          "sha256": "a464348abe41a6392f18d04c0ac2ad3c26619357ff5fdd76aff3059116f45e62"
+        }
+      ]
+    },
+    {
+      "id": "ibm-plex-sans",
+      "name": "IBM Plex Sans",
+      "role": "sans",
+      "repo": "IBM/plex",
+      "commit": "71f558992315a12ca1f06a2215d57962a1992162",
+      "files": [
+        {
+          "path": "packages/plex-sans-variable/LICENSE.txt",
+          "size": 4456,
+          "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+        },
+        {
+          "path": "packages/plex-sans-variable/fonts/complete/ttf/IBM Plex Sans Var-Roman.ttf",
+          "size": 537852,
+          "sha256": "3ed3ea3b1b3854afdf3306e9ab60773ec03cd7466bf0017131c166d943408713"
+        },
+        {
+          "path": "packages/plex-sans-variable/fonts/complete/ttf/IBM Plex Sans Var-Italic.ttf",
+          "size": 600116,
+          "sha256": "ad691c8be9352a5c024e3d158856b3a073841280347c25bfba2ce75cc349b7ad"
+        }
+      ]
+    },
+    {
+      "id": "hanken-grotesk",
+      "name": "Hanken Grotesk",
+      "role": "sans",
+      "repo": "marcologous/hanken-grotesk",
+      "commit": "eff37d18946b018ad239cf5fd3992db5d19b82a0",
+      "files": [
+        {
+          "path": "OFL.txt",
+          "size": 4402,
+          "sha256": "e02ccb89a86839b22feff7872ff5cc355cc0f58318d29eee20e2cf83a612f16d"
+        },
+        {
+          "path": "fonts/variable/HankenGrotesk[wght].ttf",
+          "size": 144016,
+          "sha256": "7efbb61ee55ecf02207271500a40b63cf1c4450f3cc924af6ab99d5a4e2b2cf1"
+        },
+        {
+          "path": "fonts/variable/HankenGrotesk-Italic[wght].ttf",
+          "size": 143316,
+          "sha256": "f93209e6cd4991dbddc5c58866a53e2238633a19e7f70a8a1b4e2efcb6d84fd0"
+        }
+      ]
+    },
+    {
+      "id": "schibsted-grotesk",
+      "name": "Schibsted Grotesk",
+      "role": "sans",
+      "repo": "schibsted/schibsted-grotesk",
+      "commit": "d485f61f105e1b3935f4d21dfb4d371359798603",
+      "files": [
+        {
+          "path": "OFL.txt",
+          "size": 4406,
+          "sha256": "3b4f3063b6ac7c1e403e2c4a5e8ef3a58190ff83ed7b15af66511858699139ce"
+        },
+        {
+          "path": "fonts/variable/SchibstedGrotesk[wght].ttf",
+          "size": 176068,
+          "sha256": "6ceeadf6be8e1fd7687011c7fa38ed0edd1abe967a0b73d97caec183552e823d"
+        },
+        {
+          "path": "fonts/variable/SchibstedGrotesk-Italic[wght].ttf",
+          "size": 181440,
+          "sha256": "b49fedb6f3a2ff9b43e13351888641505dc8e5f300941e597eecbc3f52ba357b"
+        }
+      ]
+    },
+    {
+      "id": "bricolage-grotesque",
+      "name": "Bricolage Grotesque",
+      "role": "sans",
+      "repo": "ateliertriay/bricolage",
+      "commit": "84745e5b96261ae5f8c6c856e262fe78d1d6efdd",
+      "files": [
+        {
+          "path": "OFL.txt",
+          "size": 4403,
+          "sha256": "4b5a7d8f37f5602621c8a8d7358a6a2e71317e6c231c661e15aef0275d3e07ba"
+        },
+        {
+          "path": "fonts/variable/BricolageGrotesque[opsz,wdth,wght].ttf",
+          "size": 408496,
+          "sha256": "413e7357809ddd12fd80a96a8a396de0e401638d4acd3cb3e37532f0472ac682"
+        }
+      ]
+    },
+    {
+      "id": "ibm-plex-mono",
+      "name": "IBM Plex Mono",
+      "role": "mono",
+      "repo": "IBM/plex",
+      "commit": "71f558992315a12ca1f06a2215d57962a1992162",
+      "files": [
+        {
+          "path": "packages/plex-mono-variable/LICENSE.txt",
+          "size": 4456,
+          "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+        },
+        {
+          "path": "packages/plex-mono-variable/fonts/complete/ttf/IBM Plex Mono Var-Roman.ttf",
+          "size": 204988,
+          "sha256": "7e514ee3a359d82b2f572751dc2184f380a72160299c040b4c978a7093013743"
+        },
+        {
+          "path": "packages/plex-mono-variable/fonts/complete/ttf/IBM Plex Mono Var-Italic.ttf",
+          "size": 228104,
+          "sha256": "6242bbf32814be87c33a7f2eeaed2bdc90ea0088dac25be712ba7fe8981bd6d4"
+        }
+      ]
+    },
+    {
+      "id": "jetbrains-mono",
+      "name": "JetBrains Mono",
+      "role": "mono",
+      "repo": "JetBrains/JetBrainsMono",
+      "commit": "19371302b95d218af43299bce79ddbddd0bc364d",
+      "files": [
+        {
+          "path": "OFL.txt",
+          "size": 4399,
+          "sha256": "a76abf002c49097d146e86740a3105a5d00450b1592e820a1109a8c5680cd697"
+        },
+        {
+          "path": "fonts/variable/JetBrainsMono[wght].ttf",
+          "size": 300144,
+          "sha256": "3cfafa86e28b87184d592fef82846e8c10cb48653c62efcda34f082da225ec34"
+        },
+        {
+          "path": "fonts/variable/JetBrainsMono-Italic[wght].ttf",
+          "size": 308832,
+          "sha256": "c5c2a1d29297d2a40ec4a0114447c6b7a1477678ab2d9aa4b755356e1a02cead"
+        }
+      ]
+    },
+    {
+      "id": "geist-mono",
+      "name": "Geist Mono",
+      "role": "mono",
+      "repo": "vercel/geist-font",
+      "commit": "75d647056bcbd9eaba3a14b1b58290d0692685d6",
+      "files": [
+        {
+          "path": "OFL.txt",
+          "size": 4383,
+          "sha256": "c683bfbcc7e087f5d37a54ef628f10387c451a83ddc459b151403a164ac46c90"
+        },
+        {
+          "path": "fonts/GeistMono/variable/GeistMono[wght].ttf",
+          "size": 171968,
+          "sha256": "87c2aff9723544a9adaea19d92e42a33705c9723624801b6e0224c2206a6af0d"
+        },
+        {
+          "path": "fonts/GeistMono/variable/GeistMono-Italic[wght].ttf",
+          "size": 182676,
+          "sha256": "632bed258f849dec44d33b3cd2b0c8399821d530c087ed95ac7131016f7f895f"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,340 @@
+{
+  "id": "roboto-serif",
+  "name": "Roboto Serif",
+  "role": "serif",
+  "source": {
+    "repo": "https://github.com/google/fonts",
+    "commit": "e7db6ca603fd4862010383ff17ffd6cc4ffac1c0"
+  },
+  "licenses": [
+    {
+      "file": "OFL.txt",
+      "sha256": "34dbfbb43e0b4fdeef445d77b9ac0b988e5ad7a9bbf16808c97b66c66d51f553",
+      "ofl_1_1_body": true,
+      "copyright": [
+        "Copyright 2020 The Roboto Serif Project Authors (https://github.com/googlefonts/RobotoSerif)"
+      ],
+      "reserved_font_names": []
+    }
+  ],
+  "fonts": [
+    {
+      "file": "RobotoSerif[GRAD,opsz,wdth,wght].ttf",
+      "sha256": "351ced75f3851806aa6d846b669361521eb1925cfc530396df9c1a1b77061ddb",
+      "size": 3944924,
+      "family": "Roboto Serif",
+      "style": "20pt Regular",
+      "version": "Version 1.008",
+      "vendor": "COMM",
+      "license_name_id_13": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL",
+      "glyphs": 1264,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascender": 927,
+        "hhea_descender": -244,
+        "hhea_line_gap": 0,
+        "typo_ascender": 927,
+        "typo_descender": -244,
+        "typo_line_gap": 0,
+        "win_ascent": 1048,
+        "win_descent": 251,
+        "use_typo_metrics": true,
+        "x_height": 518,
+        "cap_height": 710
+      },
+      "axes": [
+        {
+          "tag": "wdth",
+          "name": "Width",
+          "min": 50.0,
+          "default": 100.0,
+          "max": 150.0
+        },
+        {
+          "tag": "opsz",
+          "name": "Optical Size",
+          "min": 8.0,
+          "default": 20.0,
+          "max": 144.0
+        },
+        {
+          "tag": "wght",
+          "name": "Weight",
+          "min": 100.0,
+          "default": 400.0,
+          "max": 900.0
+        },
+        {
+          "tag": "GRAD",
+          "name": "Grade",
+          "min": -50.0,
+          "default": 0.0,
+          "max": 100.0
+        }
+      ],
+      "named_instances": [
+        "Thin",
+        "ExtraLight",
+        "Light",
+        "Regular",
+        "Medium",
+        "SemiBold",
+        "Bold",
+        "ExtraBold",
+        "Black"
+      ],
+      "coverage": {
+        "turkish": {
+          "covered": 18,
+          "total": 18,
+          "missing": []
+        },
+        "turkish_lira": true,
+        "turkish_locl": true,
+        "fi_ligature": true,
+        "basic_latin": {
+          "covered": 95,
+          "total": 95,
+          "missing": []
+        },
+        "latin_1_letters": {
+          "covered": 62,
+          "total": 62,
+          "missing": []
+        },
+        "latin_extended_a": {
+          "covered": 127,
+          "total": 128,
+          "missing": [
+            "U+017F"
+          ]
+        },
+        "greek_basic": {
+          "covered": 4,
+          "total": 56,
+          "missing": [
+            "U+0391",
+            "U+0392",
+            "U+0393",
+            "U+0395",
+            "U+0396",
+            "U+0397",
+            "U+0398",
+            "U+0399",
+            "U+039A",
+            "U+039B",
+            "U+039C",
+            "U+039D",
+            "U+039E",
+            "U+039F",
+            "U+03A0",
+            "U+03A1",
+            "U+03A3",
+            "U+03A4",
+            "U+03A5",
+            "U+03A6",
+            "U+03A7",
+            "U+03A8",
+            "U+03AA",
+            "U+03AB",
+            "U+03AC",
+            "U+03AD",
+            "U+03AE",
+            "U+03AF",
+            "U+03B0",
+            "U+03B1",
+            "U+03B2",
+            "U+03B3",
+            "U+03B4",
+            "U+03B5",
+            "U+03B6",
+            "U+03B7",
+            "U+03B8",
+            "U+03B9",
+            "U+03BA",
+            "U+03BB",
+            "U+03BD",
+            "U+03BE",
+            "U+03BF",
+            "U+03C1",
+            "U+03C2",
+            "U+03C3",
+            "U+03C4",
+            "U+03C5",
+            "U+03C6",
+            "U+03C7",
+            "U+03C8",
+            "U+03C9"
+          ]
+        },
+        "cyrillic_basic": {
+          "covered": 66,
+          "total": 66,
+          "missing": []
+        }
+      }
+    },
+    {
+      "file": "RobotoSerif-Italic[GRAD,opsz,wdth,wght].ttf",
+      "sha256": "695ffbe6bfd0893a8de90b1ea13632e7e838bc7427b818584e1daf82b36b99de",
+      "size": 4680368,
+      "family": "Roboto Serif",
+      "style": "20pt Italic",
+      "version": "Version 1.008",
+      "vendor": "COMM",
+      "license_name_id_13": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL",
+      "glyphs": 1243,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascender": 927,
+        "hhea_descender": -244,
+        "hhea_line_gap": 0,
+        "typo_ascender": 927,
+        "typo_descender": -244,
+        "typo_line_gap": 0,
+        "win_ascent": 1048,
+        "win_descent": 251,
+        "use_typo_metrics": true,
+        "x_height": 518,
+        "cap_height": 710
+      },
+      "axes": [
+        {
+          "tag": "wdth",
+          "name": "Width",
+          "min": 50.0,
+          "default": 100.0,
+          "max": 150.0
+        },
+        {
+          "tag": "opsz",
+          "name": "Optical Size",
+          "min": 8.0,
+          "default": 20.0,
+          "max": 144.0
+        },
+        {
+          "tag": "wght",
+          "name": "Weight",
+          "min": 100.0,
+          "default": 400.0,
+          "max": 900.0
+        },
+        {
+          "tag": "GRAD",
+          "name": "Grade",
+          "min": -50.0,
+          "default": 0.0,
+          "max": 100.0
+        }
+      ],
+      "named_instances": [
+        "Thin Italic",
+        "ExtraLight Italic",
+        "Light Italic",
+        "Italic",
+        "Medium Italic",
+        "SemiBold Italic",
+        "Bold Italic",
+        "ExtraBold Italic",
+        "Black Italic"
+      ],
+      "coverage": {
+        "turkish": {
+          "covered": 18,
+          "total": 18,
+          "missing": []
+        },
+        "turkish_lira": true,
+        "turkish_locl": true,
+        "fi_ligature": true,
+        "basic_latin": {
+          "covered": 95,
+          "total": 95,
+          "missing": []
+        },
+        "latin_1_letters": {
+          "covered": 62,
+          "total": 62,
+          "missing": []
+        },
+        "latin_extended_a": {
+          "covered": 127,
+          "total": 128,
+          "missing": [
+            "U+017F"
+          ]
+        },
+        "greek_basic": {
+          "covered": 4,
+          "total": 56,
+          "missing": [
+            "U+0391",
+            "U+0392",
+            "U+0393",
+            "U+0395",
+            "U+0396",
+            "U+0397",
+            "U+0398",
+            "U+0399",
+            "U+039A",
+            "U+039B",
+            "U+039C",
+            "U+039D",
+            "U+039E",
+            "U+039F",
+            "U+03A0",
+            "U+03A1",
+            "U+03A3",
+            "U+03A4",
+            "U+03A5",
+            "U+03A6",
+            "U+03A7",
+            "U+03A8",
+            "U+03AA",
+            "U+03AB",
+            "U+03AC",
+            "U+03AD",
+            "U+03AE",
+            "U+03AF",
+            "U+03B0",
+            "U+03B1",
+            "U+03B2",
+            "U+03B3",
+            "U+03B4",
+            "U+03B5",
+            "U+03B6",
+            "U+03B7",
+            "U+03B8",
+            "U+03B9",
+            "U+03BA",
+            "U+03BB",
+            "U+03BD",
+            "U+03BE",
+            "U+03BF",
+            "U+03C1",
+            "U+03C2",
+            "U+03C3",
+            "U+03C4",
+            "U+03C5",
+            "U+03C6",
+            "U+03C7",
+            "U+03C8",
+            "U+03C9"
+          ]
+        },
+        "cyrillic_basic": {
+          "covered": 66,
+          "total": 66,
+          "missing": []
+        }
+      }
+    }
+  ],
+  "checks": {
+    "license_ofl_1_1": true,
+    "license_in_font_names_ofl": true,
+    "turkish_complete": true,
+    "latin_extended_a_complete": false
+  }
+}

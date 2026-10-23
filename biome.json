@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**", "!**/*.md", "!docs", "!references", "!pnpm-lock.yaml"]
+    "includes": ["**", "!**/*.md", "!docs", "!references", "!fonts", "!pnpm-lock.yaml"]
   },
   "formatter": {
     "enabled": true,

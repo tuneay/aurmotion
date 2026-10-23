@@ -1,0 +1,326 @@
+{
+  "id": "hanken-grotesk",
+  "name": "Hanken Grotesk",
+  "role": "sans",
+  "source": {
+    "repo": "https://github.com/marcologous/hanken-grotesk",
+    "commit": "eff37d18946b018ad239cf5fd3992db5d19b82a0"
+  },
+  "licenses": [
+    {
+      "file": "OFL.txt",
+      "sha256": "e02ccb89a86839b22feff7872ff5cc355cc0f58318d29eee20e2cf83a612f16d",
+      "ofl_1_1_body": true,
+      "copyright": [
+        "Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)"
+      ],
+      "reserved_font_names": []
+    }
+  ],
+  "fonts": [
+    {
+      "file": "HankenGrotesk[wght].ttf",
+      "sha256": "7efbb61ee55ecf02207271500a40b63cf1c4450f3cc924af6ab99d5a4e2b2cf1",
+      "size": 144016,
+      "family": "Hanken Grotesk",
+      "style": "Regular",
+      "version": "Version 3.014;Glyphs 3.1.1 (3134)",
+      "vendor": "HDCO",
+      "license_name_id_13": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL",
+      "glyphs": 775,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascender": 1000,
+        "hhea_descender": -303,
+        "hhea_line_gap": 0,
+        "typo_ascender": 1000,
+        "typo_descender": -303,
+        "typo_line_gap": 0,
+        "win_ascent": 1000,
+        "win_descent": 303,
+        "use_typo_metrics": true,
+        "x_height": 493,
+        "cap_height": 697
+      },
+      "axes": [
+        {
+          "tag": "wght",
+          "name": "Weight",
+          "min": 100.0,
+          "default": 400.0,
+          "max": 900.0
+        }
+      ],
+      "named_instances": [
+        "Thin",
+        "ExtraLight",
+        "Light",
+        "Regular",
+        "Medium",
+        "SemiBold",
+        "Bold",
+        "ExtraBold",
+        "Black"
+      ],
+      "coverage": {
+        "turkish": {
+          "covered": 18,
+          "total": 18,
+          "missing": []
+        },
+        "turkish_lira": false,
+        "turkish_locl": true,
+        "fi_ligature": true,
+        "basic_latin": {
+          "covered": 95,
+          "total": 95,
+          "missing": []
+        },
+        "latin_1_letters": {
+          "covered": 62,
+          "total": 62,
+          "missing": []
+        },
+        "latin_extended_a": {
+          "covered": 127,
+          "total": 128,
+          "missing": [
+            "U+017F"
+          ]
+        },
+        "greek_basic": {
+          "covered": 56,
+          "total": 56,
+          "missing": []
+        },
+        "cyrillic_basic": {
+          "covered": 0,
+          "total": 66,
+          "missing": [
+            "U+0410",
+            "U+0411",
+            "U+0412",
+            "U+0413",
+            "U+0414",
+            "U+0415",
+            "U+0416",
+            "U+0417",
+            "U+0418",
+            "U+0419",
+            "U+041A",
+            "U+041B",
+            "U+041C",
+            "U+041D",
+            "U+041E",
+            "U+041F",
+            "U+0420",
+            "U+0421",
+            "U+0422",
+            "U+0423",
+            "U+0424",
+            "U+0425",
+            "U+0426",
+            "U+0427",
+            "U+0428",
+            "U+0429",
+            "U+042A",
+            "U+042B",
+            "U+042C",
+            "U+042D",
+            "U+042E",
+            "U+042F",
+            "U+0430",
+            "U+0431",
+            "U+0432",
+            "U+0433",
+            "U+0434",
+            "U+0435",
+            "U+0436",
+            "U+0437",
+            "U+0438",
+            "U+0439",
+            "U+043A",
+            "U+043B",
+            "U+043C",
+            "U+043D",
+            "U+043E",
+            "U+043F",
+            "U+0440",
+            "U+0441",
+            "U+0442",
+            "U+0443",
+            "U+0444",
+            "U+0445",
+            "U+0446",
+            "U+0447",
+            "U+0448",
+            "U+0449",
+            "U+044A",
+            "U+044B",
+            "U+044C",
+            "U+044D",
+            "U+044E",
+            "U+044F",
+            "U+0401",
+            "U+0451"
+          ]
+        }
+      }
+    },
+    {
+      "file": "HankenGrotesk-Italic[wght].ttf",
+      "sha256": "f93209e6cd4991dbddc5c58866a53e2238633a19e7f70a8a1b4e2efcb6d84fd0",
+      "size": 143316,
+      "family": "Hanken Grotesk",
+      "style": "Italic",
+      "version": "Version 3.014;Glyphs 3.1.1 (3134)",
+      "vendor": "HDCO",
+      "license_name_id_13": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL",
+      "glyphs": 775,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascender": 1000,
+        "hhea_descender": -303,
+        "hhea_line_gap": 0,
+        "typo_ascender": 1000,
+        "typo_descender": -303,
+        "typo_line_gap": 0,
+        "win_ascent": 1000,
+        "win_descent": 303,
+        "use_typo_metrics": true,
+        "x_height": 493,
+        "cap_height": 697
+      },
+      "axes": [
+        {
+          "tag": "wght",
+          "name": "Weight",
+          "min": 100.0,
+          "default": 400.0,
+          "max": 900.0
+        }
+      ],
+      "named_instances": [
+        "Thin Italic",
+        "ExtraLight Italic",
+        "Light Italic",
+        "Italic",
+        "Medium Italic",
+        "SemiBold Italic",
+        "Bold Italic",
+        "ExtraBold Italic",
+        "Black Italic"
+      ],
+      "coverage": {
+        "turkish": {
+          "covered": 18,
+          "total": 18,
+          "missing": []
+        },
+        "turkish_lira": false,
+        "turkish_locl": true,
+        "fi_ligature": true,
+        "basic_latin": {
+          "covered": 95,
+          "total": 95,
+          "missing": []
+        },
+        "latin_1_letters": {
+          "covered": 62,
+          "total": 62,
+          "missing": []
+        },
+        "latin_extended_a": {
+          "covered": 127,
+          "total": 128,
+          "missing": [
+            "U+017F"
+          ]
+        },
+        "greek_basic": {
+          "covered": 56,
+          "total": 56,
+          "missing": []
+        },
+        "cyrillic_basic": {
+          "covered": 0,
+          "total": 66,
+          "missing": [
+            "U+0410",
+            "U+0411",
+            "U+0412",
+            "U+0413",
+            "U+0414",
+            "U+0415",
+            "U+0416",
+            "U+0417",
+            "U+0418",
+            "U+0419",
+            "U+041A",
+            "U+041B",
+            "U+041C",
+            "U+041D",
+            "U+041E",
+            "U+041F",
+            "U+0420",
+            "U+0421",
+            "U+0422",
+            "U+0423",
+            "U+0424",
+            "U+0425",
+            "U+0426",
+            "U+0427",
+            "U+0428",
+            "U+0429",
+            "U+042A",
+            "U+042B",
+            "U+042C",
+            "U+042D",
+            "U+042E",
+            "U+042F",
+            "U+0430",
+            "U+0431",
+            "U+0432",
+            "U+0433",
+            "U+0434",
+            "U+0435",
+            "U+0436",
+            "U+0437",
+            "U+0438",
+            "U+0439",
+            "U+043A",
+            "U+043B",
+            "U+043C",
+            "U+043D",
+            "U+043E",
+            "U+043F",
+            "U+0440",
+            "U+0441",
+            "U+0442",
+            "U+0443",
+            "U+0444",
+            "U+0445",
+            "U+0446",
+            "U+0447",
+            "U+0448",
+            "U+0449",
+            "U+044A",
+            "U+044B",
+            "U+044C",
+            "U+044D",
+            "U+044E",
+            "U+044F",
+            "U+0401",
+            "U+0451"
+          ]
+        }
+      }
+    }
+  ],
+  "checks": {
+    "license_ofl_1_1": true,
+    "license_in_font_names_ofl": true,
+    "turkish_complete": true,
+    "latin_extended_a_complete": false
+  }
+}

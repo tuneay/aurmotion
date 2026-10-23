@@ -1,0 +1,286 @@
+{
+  "id": "cormorant",
+  "name": "Cormorant",
+  "role": "serif",
+  "source": {
+    "repo": "https://github.com/CatharsisFonts/Cormorant",
+    "commit": "016784836d2ad47bc4c62b7f504a0a5875d85aeb"
+  },
+  "licenses": [
+    {
+      "file": "OFL.txt",
+      "sha256": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956",
+      "ofl_1_1_body": true,
+      "copyright": [
+        "Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)"
+      ],
+      "reserved_font_names": []
+    }
+  ],
+  "fonts": [
+    {
+      "file": "Cormorant[wght].ttf",
+      "sha256": "7a3143ca31cb6a2ef2a4c3c73197ff743c75a42a93f69af380cece1cb2a587cb",
+      "size": 563700,
+      "family": "Cormorant",
+      "style": "Light",
+      "version": "Version 4.001",
+      "vendor": "NONE",
+      "license_name_id_13": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org",
+      "glyphs": 3241,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascender": 924,
+        "hhea_descender": -287,
+        "hhea_line_gap": 0,
+        "typo_ascender": 924,
+        "typo_descender": -287,
+        "typo_line_gap": 0,
+        "win_ascent": 1097,
+        "win_descent": 283,
+        "use_typo_metrics": true,
+        "x_height": 386,
+        "cap_height": 625
+      },
+      "axes": [
+        {
+          "tag": "wght",
+          "name": "Weight",
+          "min": 300.0,
+          "default": 300.0,
+          "max": 700.0
+        }
+      ],
+      "named_instances": [
+        "Light",
+        "Regular",
+        "Medium",
+        "SemiBold",
+        "Bold"
+      ],
+      "coverage": {
+        "turkish": {
+          "covered": 18,
+          "total": 18,
+          "missing": []
+        },
+        "turkish_lira": true,
+        "turkish_locl": true,
+        "fi_ligature": true,
+        "basic_latin": {
+          "covered": 95,
+          "total": 95,
+          "missing": []
+        },
+        "latin_1_letters": {
+          "covered": 62,
+          "total": 62,
+          "missing": []
+        },
+        "latin_extended_a": {
+          "covered": 128,
+          "total": 128,
+          "missing": []
+        },
+        "greek_basic": {
+          "covered": 4,
+          "total": 56,
+          "missing": [
+            "U+0391",
+            "U+0392",
+            "U+0393",
+            "U+0395",
+            "U+0396",
+            "U+0397",
+            "U+0398",
+            "U+0399",
+            "U+039A",
+            "U+039B",
+            "U+039C",
+            "U+039D",
+            "U+039E",
+            "U+039F",
+            "U+03A0",
+            "U+03A1",
+            "U+03A3",
+            "U+03A4",
+            "U+03A5",
+            "U+03A6",
+            "U+03A7",
+            "U+03A8",
+            "U+03AA",
+            "U+03AB",
+            "U+03AC",
+            "U+03AD",
+            "U+03AE",
+            "U+03AF",
+            "U+03B0",
+            "U+03B1",
+            "U+03B2",
+            "U+03B3",
+            "U+03B4",
+            "U+03B5",
+            "U+03B6",
+            "U+03B7",
+            "U+03B8",
+            "U+03B9",
+            "U+03BA",
+            "U+03BB",
+            "U+03BD",
+            "U+03BE",
+            "U+03BF",
+            "U+03C1",
+            "U+03C2",
+            "U+03C3",
+            "U+03C4",
+            "U+03C5",
+            "U+03C6",
+            "U+03C7",
+            "U+03C8",
+            "U+03C9"
+          ]
+        },
+        "cyrillic_basic": {
+          "covered": 66,
+          "total": 66,
+          "missing": []
+        }
+      }
+    },
+    {
+      "file": "Cormorant-Italic[wght].ttf",
+      "sha256": "0855673a2d0d67e77bb1924e04cb699365e471a2d0627936e055fd84f0970047",
+      "size": 346548,
+      "family": "Cormorant",
+      "style": "Italic",
+      "version": "Version 4.001",
+      "vendor": "NONE",
+      "license_name_id_13": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org",
+      "glyphs": 1895,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascender": 924,
+        "hhea_descender": -287,
+        "hhea_line_gap": 0,
+        "typo_ascender": 924,
+        "typo_descender": -287,
+        "typo_line_gap": 0,
+        "win_ascent": 1097,
+        "win_descent": 283,
+        "use_typo_metrics": true,
+        "x_height": 386,
+        "cap_height": 625
+      },
+      "axes": [
+        {
+          "tag": "wght",
+          "name": "Weight",
+          "min": 300.0,
+          "default": 300.0,
+          "max": 700.0
+        }
+      ],
+      "named_instances": [
+        "Light Italic",
+        "Italic",
+        "Medium Italic",
+        "SemiBold Italic",
+        "Bold Italic"
+      ],
+      "coverage": {
+        "turkish": {
+          "covered": 18,
+          "total": 18,
+          "missing": []
+        },
+        "turkish_lira": true,
+        "turkish_locl": true,
+        "fi_ligature": true,
+        "basic_latin": {
+          "covered": 95,
+          "total": 95,
+          "missing": []
+        },
+        "latin_1_letters": {
+          "covered": 62,
+          "total": 62,
+          "missing": []
+        },
+        "latin_extended_a": {
+          "covered": 128,
+          "total": 128,
+          "missing": []
+        },
+        "greek_basic": {
+          "covered": 4,
+          "total": 56,
+          "missing": [
+            "U+0391",
+            "U+0392",
+            "U+0393",
+            "U+0395",
+            "U+0396",
+            "U+0397",
+            "U+0398",
+            "U+0399",
+            "U+039A",
+            "U+039B",
+            "U+039C",
+            "U+039D",
+            "U+039E",
+            "U+039F",
+            "U+03A0",
+            "U+03A1",
+            "U+03A3",
+            "U+03A4",
+            "U+03A5",
+            "U+03A6",
+            "U+03A7",
+            "U+03A8",
+            "U+03AA",
+            "U+03AB",
+            "U+03AC",
+            "U+03AD",
+            "U+03AE",
+            "U+03AF",
+            "U+03B0",
+            "U+03B1",
+            "U+03B2",
+            "U+03B3",
+            "U+03B4",
+            "U+03B5",
+            "U+03B6",
+            "U+03B7",
+            "U+03B8",
+            "U+03B9",
+            "U+03BA",
+            "U+03BB",
+            "U+03BD",
+            "U+03BE",
+            "U+03BF",
+            "U+03C1",
+            "U+03C2",
+            "U+03C3",
+            "U+03C4",
+            "U+03C5",
+            "U+03C6",
+            "U+03C7",
+            "U+03C8",
+            "U+03C9"
+          ]
+        },
+        "cyrillic_basic": {
+          "covered": 66,
+          "total": 66,
+          "missing": []
+        }
+      }
+    }
+  ],
+  "checks": {
+    "license_ofl_1_1": true,
+    "license_in_font_names_ofl": true,
+    "turkish_complete": true,
+    "latin_extended_a_complete": true
+  }
+}
