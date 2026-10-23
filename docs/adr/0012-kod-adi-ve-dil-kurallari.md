@@ -16,7 +16,7 @@ Ekip ve ürün belgeleri Türkçe. Kod ekosistemi, bağımlılıklar ve araçlar
   - crate'ler `atelier-*`
   - npm paketleri `@atelier/*`
 - **Ürün adı değişse de kod değişmez.**
-- **Ürün adı:** 2026-10-23'te **aurmotion** olarak belirlendi; önceki geçici ad "Upvera Studio" idi. GitHub deposu `tuneay/aurmotion`. Belgelerdeki ad ayrı bir değişiklikte güncellenecek; kod bu değişiklikten etkilenmez.
+- **Ürün adı:** 2026-10-23'te **aurmotion** olarak belirlendi; önceki geçici ad "Upvera Studio" idi. GitHub deposu `tuneay/aurmotion`. Yazım, uzantı ve belgelerin yeni ada geçişi: [0015](0015-urun-adi-aurmotion.md). Kod bu değişiklikten etkilenmedi.
 - **İngilizce olanlar:** kod, kod yorumları, commit mesajları, dal adları ve yapılandırma dosyalarındaki yorumlar.
 - **Türkçe olanlar:** ürün belgeleri (`FELSEFE.md`, `docs/`, ADR'ler, `CLAUDE.md`).
 - **Terim eşlemesi:** Belgelerdeki Türkçe terimlerin koddaki İngilizce karşılıkları `CLAUDE.md`'deki sözlükte tutulur. Kodda aynı kavram için tek bir ad kullanılır.

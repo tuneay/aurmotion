@@ -1,4 +1,4 @@
-# Upvera Studio: Mimari (v0.3)
+# aurmotion: Mimari (v0.3)
 
 > Amaç: Claude'un kod yazarak ürettiği motion videoları emsal seviyesine (bkz. `references/`), sonra da onun ötesine taşımak.
 > Bu belge `FELSEFE.md` ile birlikte okunur. Felsefe "neden", bu belge "nasıl".
@@ -50,11 +50,11 @@ Her render **gözler ve kulaklar** (ölçüm ve görsel eleştiri katmanı) tara
  8 BİLGİ & ZEVK KATMANI ◀── her seçim, ret ve düzeltme buraya akar
 ```
 
-### 0.1 Konumlandırma: Claude Motion taban, Upvera muhakeme katmanı
+### 0.1 Konumlandırma: Claude Motion taban, aurmotion muhakeme katmanı
 
 Anthropic'in **Claude Motion**'ı (Team ve Enterprise planlarında beta) bizim kullandığımız modelle ve aynı tezle çalışıyor: animasyon kodla yazılıyor, video modeli kullanılmıyor, tek bir eleman değişince gerisi aynı kalıyor, çıktı yalnızca MP4. Remotion becerileri, HyperFrames, Figma Motion ve Canva'nın satın aldığı Cavalry aynı katmanı dolduruyor. **"Kodla animasyon ve tek kelime düzenleme" artık taban.**
 
-Upvera'nın farkı beş yerde ve hepsi ölçülebilir:
+aurmotion'ın farkı beş yerde ve hepsi ölçülebilir:
 
 | # | Fark | Nasıl ölçülür |
 |---|---|---|
@@ -124,10 +124,10 @@ Serbest kod yazmak yerine Claude **tipli bir sahne belgesi** üretir; gerektiği
 
 ```json
 {
-  "film": { "genre": "feature", "narrative_contract": "Kullanıcı bağlantıyı açar, Upvera aracı tanır, entegrasyon hazır olur" },
+  "film": { "genre": "feature", "narrative_contract": "Kullanıcı bağlantıyı açar, aurmotion aracı tanır, entegrasyon hazır olur" },
   "id": "sh_17_connect",
   "intent": "Entegrasyon genişliğini ritimle göster",
-  "product_truth": "Upvera 4 aracı yerli olarak bağlar",
+  "product_truth": "aurmotion 4 aracı yerli olarak bağlar",
   "ui_source": "figma://file/abc/frame/integrations@3x",
   "duration": { "beats": 8 },
   "in":  { "type": "morph_from", "source": "sh_16.tile_main", "bond": "persistent_element" },
@@ -138,7 +138,7 @@ Serbest kod yazmak yerine Claude **tipli bir sahne belgesi** üretir; gerektiği
     { "id": "bg", "use": "GrainGradient",
       "props": { "palette": "@palette.sand", "flow": 0.3, "grain": 0.06 } },
     { "id": "label", "use": "Text",
-      "props": { "text": "Connect Upvera to", "style": "@type.display.light" },
+      "props": { "text": "Connect aurmotion to", "style": "@type.display.light" },
       "motion": { "role": "enter", "spring": "@spring.smooth", "cause": "Cümlenin sabit kısmı; önce yerleşir" } },
     { "id": "target", "use": "WordSwap",
       "props": { "words": ["Claude", "Figma", "Notion", "Slack"],
@@ -381,7 +381,7 @@ Ayrıntı ve gerekçeler `docs/cekirdek-mimari.md` §4–§5'te. Özet:
 
 ### Kuzey yıldızı testleri
 1. **Emsali yeniden üretebiliyor muyuz?** ElevenLabs referansının (0001) 54–67 sn arasındaki bölümünü (Connect → Improve → Elevate → logo kilidi) kendi hattımızla, kendi markamızla ve aynı teknik kalitede yeniden üret; tasarımcılardan oluşan bir panelle kör A/B testi yap.
-2. **Tabanı yenebiliyor muyuz?** Aynı brief'le Upvera'nın ve Claude Motion'ın ürettiği filmler kör A/B testine girer. Rakip artık tanımlı; geçemediğimiz her test bir ürün sorunudur.
+2. **Tabanı yenebiliyor muyuz?** Aynı brief'le aurmotion'ın ve Claude Motion'ın ürettiği filmler kör A/B testine girer. Rakip artık tanımlı; geçemediğimiz her test bir ürün sorunudur.
 
 > Etik not: Emsaller **teknik ve zanaat** öğrenmek içindir. Başka bir markanın kimliği (logo, renk, motif, font) müşteri işlerine kopyalanmaz.
 

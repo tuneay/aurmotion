@@ -166,7 +166,7 @@ Araştırmanın en önemli bulgusu: **slop, sayısal varsayılanların boş bır
 
 ## 9. After Effects'e karşı
 
-| Alan | After Effects | Upvera |
+| Alan | After Effects | aurmotion |
 |---|---|---|
 | Zamanlama | Mutlak anahtar kare, elle kaydırma | Niyet ve kısıt; otomatik yeniden çözüm |
 | Değişikliğin dalga etkisi | Elle | Çözücü |

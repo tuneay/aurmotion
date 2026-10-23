@@ -1,6 +1,6 @@
 # references/: Referans Kütüphanesi
 
-Upvera Studio'nun **zevk hafızası**. Buradaki her video, ajanlar için öğrenilecek bir zanaat ve eleştirmenler için bir kalibrasyon noktasıdır.
+aurmotion'ın **zevk hafızası**. Buradaki her video, ajanlar için öğrenilecek bir zanaat ve eleştirmenler için bir kalibrasyon noktasıdır.
 
 > **Neden `references`?** Kod, pipeline ve direktifler bu klasöre yol olarak başvuracak. Bu yüzden ad kısa, ASCII, evrensel ve kalıcı olmalı. Klasörün adı bir daha değişmez; büyüyen şey içeriği.
 

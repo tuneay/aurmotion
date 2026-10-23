@@ -209,7 +209,7 @@ The presets all default to **0.5 s**: `.smooth` (bounce 0), `.snappy` (0.15) and
 | WWDC18 "momentum" (80% damping) | n/a | 0.20 | 0.80 | depends on response | | ~1.5% |
 | CASpringAnimation default and Remotion default (m1, k100, c10) | 0.63 | 0.50 | 0.50 | 100 | 10 | ~16.3% |
 
-- **Important for Upvera (Remotion):** Remotion's `spring()` defaults are **mass 1, damping 10, stiffness 100** ([Remotion spring docs](https://www.remotion.dev/docs/spring)). That is the same as CASpringAnimation's defaults ([stiffness](https://developer.apple.com/documentation/quartzcore/caspringanimation/stiffness.md), [damping](https://developer.apple.com/documentation/quartzcore/caspringanimation/damping.md), [mass](https://developer.apple.com/documentation/quartzcore/caspringanimation/mass.md)), which equal **bounce 0.5**. That is above Apple's "too exaggerated" limit of 0.4. **The default Remotion spring is not Apple-like.**
+- **Important for aurmotion (Remotion):** Remotion's `spring()` defaults are **mass 1, damping 10, stiffness 100** ([Remotion spring docs](https://www.remotion.dev/docs/spring)). That is the same as CASpringAnimation's defaults ([stiffness](https://developer.apple.com/documentation/quartzcore/caspringanimation/stiffness.md), [damping](https://developer.apple.com/documentation/quartzcore/caspringanimation/damping.md), [mass](https://developer.apple.com/documentation/quartzcore/caspringanimation/mass.md)), which equal **bounce 0.5**. That is above Apple's "too exaggerated" limit of 0.4. **The default Remotion spring is not Apple-like.**
   - Apple-like configs: `{mass:1, stiffness:157.9, damping:25.13}` (smooth 0.5 s), `{…damping:21.36}` (snappy), `{…damping:17.59}` (bouncy).
   - For a duration T: `stiffness = (2π/T)²`, `damping = (1−b)·4π/T`.
   - Remotion's `durationInFrames` *stretches* the curve ([Remotion spring docs](https://www.remotion.dev/docs/spring)), so prefer the physical config to keep Apple's perceptual timing. This assumes Remotion integrates in seconds (frame/fps), which I did not verify.
@@ -341,7 +341,7 @@ Core Animation's default curve is **cubic-bezier(0.25, 0.1, 0.25, 1.0)**, which 
 - [UNOFFICIAL, secondary] A viewing guide (15 June 2026) says "Liquid Glass is now mandatory" in SwiftUI (269). It also lists "Create UI prototypes using agents in Xcode" (227), which suggests having an agent build an animation tuning panel. — [Use Your Loaf WWDC26 guide](https://useyourloaf.com/blog/wwdc-2026-viewing-guide/)
 
 ### Inferences
-- The Liquid Glass motion vocabulary translates into Upvera primitives:
+- The Liquid Glass motion vocabulary translates into aurmotion primitives:
   - **morph** (shared-element shape interpolation between containers) instead of cut or cross-fade
   - **materialize** (animate blur, refraction or lens strength from 0) instead of opacity fades for glass UI
   - **press = scale-down plus a light bloom**, approximated by the 0.95 → 1.0 keyframes from 10151
@@ -445,7 +445,7 @@ Core Animation's default curve is **cubic-bezier(0.25, 0.1, 0.25, 1.0)**, which 
 - At video resolutions (1080p and up), hero headlines are usually 80–200 px. Both sources converge on tracking near 0 to slightly negative and on Semibold. Extremely tight tracking (below about −0.03em) or thin weights would be off-brand. That last point is an inference, not a cited Apple rule.
 
 ### Gaps
-- **SF Pro licensing:** whether Upvera may legally render SF Pro into commercial videos for non-Apple products was **not researched here**. Apple's font license is generally restrictive, so this must be checked before shipping SF Pro as a default face.
+- **SF Pro licensing:** whether aurmotion may legally render SF Pro into commercial videos for non-Apple products was **not researched here**. Apple's font license is generally restrictive, so this must be checked before shipping SF Pro as a default face.
 - The HIG tracking tables for SF Compact (watchOS) and New York, and the visionOS Extra Large Title sizes, were not extracted.
 - No Apple guidance was found specifically on *animating* large headlines, beyond the WWDC24 10151 TextRenderer example (Q5).
 

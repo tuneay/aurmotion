@@ -224,7 +224,7 @@ Her başlık şu yapıda: **Sorun → Kök neden → Çözüm → Nasıl ölçer
 
 ---
 
-## Y13. Tek düzelik ("Upvera slop")
+## Y13. Tek düzelik ("Ev slop'u")
 
 **Sorun:** Primitive kütüphanesi kalite tabanını yükseltir, ama herkes aynı primitifleri aynı şekilde kullanırsa bütün filmler birbirine benzemeye başlar. Kütüphanedeki B çıtalı üç video (0002, 0004, 0005) bunun canlı örneği: farklı markalar, hatta farklı stüdyolar, ama aynı mavi gradyan, cam efekti, parıltı ve dokusuz yüzey. Yan yana konduklarında birbirlerinin yerine geçebiliyorlar. Çıta A olan 0001 ise ilk karesinden kendisi: en iyi anları **kendi logosundan ve motiflerinden** türetilmiş.
 

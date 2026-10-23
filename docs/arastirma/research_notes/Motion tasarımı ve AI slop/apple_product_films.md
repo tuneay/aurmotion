@@ -51,7 +51,7 @@ No Apple-authored "rulebook" exists in public. The principles come from three pl
 - The consistency comes from a **fixed template**: hero product on a neutral stage → material or process close-ups → engineering or exploded animation → product in context → hero end frame. The voice, music and accents change; the template does not. Agents should treat this as a skeleton.
 - "Product as hero" in practice means **nothing else competes for attention in the frame**: one subject, one idea, one accent colour, and a neutral (black, white or grey) stage.
 - Griffin's "motivated motion" is a useful hard rule for code-generated video. Every camera move, light change or particle needs an in-world cause (chip energy, a hand, a hinge opening, a light source). Unmotivated motion reads as cheap, or as "AI slop".
-- Apple's 2025–2026 "made for real / no CG shortcuts" messaging suggests the premium signal is now **physical plausibility**: real shadows, real reflections, real hands and imperfect light. Upvera's renders should aim for photographic plausibility rather than hyper-glossy CG.
+- Apple's 2025–2026 "made for real / no CG shortcuts" messaging suggests the premium signal is now **physical plausibility**: real shadows, real reflections, real hands and imperfect light. aurmotion's renders should aim for photographic plausibility rather than hyper-glossy CG.
 
 ### Gaps
 - No public Apple document or ex-Apple Marcom film-team interview states the principles directly. Everything above is either a director's account of a single film or commentary.
@@ -92,7 +92,7 @@ Qualitatively, sources agree on these traits:
 - **[GENERAL BENCHMARK, not Apple]** ASL (Barry Salt) = running time ÷ number of shots. Modern feature films sit around 4–6 s, versus 8–11 s in Classical Hollywood. — [Filmmakers Academy](https://www.filmmakersacademy.com/glossary/average-shot-length-of-films/) (snippet). Researchers warn that a mean hides structure, so median and distribution should also be reported. — [Cinemetrics](https://cinemetrics.uchicago.edu/article/4bae8cac-cceb-452a-b6e6-1aa2df4fa76a) (snippet)
 
 ### Inferences
-- **Camera move vocabulary for Upvera agents:**
+- **Camera move vocabulary for aurmotion agents:**
   - slow push-in
   - slow orbit or rotation (product or camera, not both)
   - top-down or straight-on graphic reveal
@@ -188,7 +188,7 @@ Apple's on-screen and keynote text is extremely sparse. Gallo's count of the WWD
   - Numbers (for example "2x faster") get their own card.
 - **Dwell time:** no source exists. Use the standard reading-time heuristic as a starting hypothesis to validate against measured Apple films (§2 measurement task). A starting hypothesis is about 1 s base plus about 0.3 s per word, with a minimum of about 1.5 s for a 1–3-word card.
 - **Kinetic style:** no source exists. Apple keynote text is generally observed to enter with soft opacity and small-offset moves rather than bouncy or elastic moves. This is consistent with the documented "ease, no linear" opinion. Treat as a hypothesis to verify frame by frame.
-- Since SF Pro licensing restricts use to Apple platforms, Upvera should **not ship SF Pro in client videos**. Use an open grotesk with optical sizes or a variable font, for example Inter Display, as a stand-in. (Licensing was not researched here; check it.)
+- Since SF Pro licensing restricts use to Apple platforms, aurmotion should **not ship SF Pro in client videos**. Use an open grotesk with optical sizes or a variable font, for example Inter Display, as a stand-in. (Licensing was not researched here; check it.)
 
 ### Gaps
 - No measurement of words per on-screen card, text dwell time or text animation curves in Apple product films. Gallo's count covers keynote slides only.
@@ -277,7 +277,7 @@ For keynotes, the verified names are director Brian Oakes, colourist Stefan Sonn
 
 ### Inferences
 - Credited external studio work for Apple sits mostly at the **campaign or art-film and launch-commercial** level. The canonical "Introducing [product]" films and keynote explainer animations show no public credits, which suggests Apple's in-house Marcom video and design teams make them. This is an inference from the absence of credits, not a confirmed fact.
-- For Upvera's reference library, the Buck and ManvsMachine iMac Pro films represent the "expressive, art-led" register. The in-house "Introducing" films are the "restrained, documentary-product" register. Agents should know which register they are in.
+- For aurmotion's reference library, the Buck and ManvsMachine iMac Pro films represent the "expressive, art-led" register. The in-house "Introducing" films are the "restrained, documentary-product" register. Agents should know which register they are in.
 
 ### Gaps
 - Not verified because search budget ran out: Hornet, Builders Club, Antibody, Imaginary Forces and Tendril credits; Psyop's own Apple case-study page; Motionographer, Ciclope, D&AD and shots.net entries.

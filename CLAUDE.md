@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-**aurmotion:** yapay zekâ yerli bir motion design stüdyosu, "After Effects'in yapay zekâ yerli halefi". Kodda ürün adı geçmez; nötr kod adı **`atelier`**'dir ([ADR 0012](docs/adr/0012-kod-adi-ve-dil-kurallari.md)). Belgelerde geçen "Upvera Studio", ürünün eski geçici adıdır.
+**aurmotion:** yapay zekâ yerli bir motion design stüdyosu, "After Effects'in yapay zekâ yerli halefi". Kodda ürün adı geçmez; nötr kod adı **`atelier`**'dir ([ADR 0012](docs/adr/0012-kod-adi-ve-dil-kurallari.md)). Ad her yerde küçük harfle yazılır ([ADR 0015](docs/adr/0015-urun-adi-aurmotion.md)).
 
 Bu dosya her ajan oturumunun giriş kapısıdır. Kısa tutulur; ayrıntı bağlantılı belgelerdedir.
 

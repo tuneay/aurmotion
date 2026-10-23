@@ -1,6 +1,6 @@
 # AI Slop in Visual Design, Video and Motion Design: Definitions, Perception, Causes, Tells, Avoidance, Measurement
 
-Research notes for Upvera Studio (AI motion studio on the Claude API). Researched 2026-10-23. The web search budget ran out before every planned query was done, so some gaps below are "not searched" rather than "no evidence exists" (marked as such).
+Research notes for aurmotion (AI motion studio on the Claude API). Researched 2026-10-23. The web search budget ran out before every planned query was done, so some gaps below are "not searched" rather than "no evidence exists" (marked as such).
 
 Source-type legend used below: [STUDY] = survey, experiment, or measurement with stated method; [PRESS] = news or trade reporting; [OPINION] = essay, blog, or vendor content; [GUIDE] = official design guidance or spec; [PAPER] = academic paper.
 
@@ -34,8 +34,8 @@ Source-type legend used below: [STUDY] = survey, experiment, or measurement with
 - [wiki/PRESS] Wikipedia's AI slop article catalogues ad cases under the slop label. Its ad examples are Coca-Cola (2024, again 2025), McDonald's Netherlands (2025), Paramount's *Novocaine* promo, A24's *Civil War* posters, Activision fake game ads, and Svedka's Super Bowl LX spot — [Wikipedia: AI slop](https://en.wikipedia.org/wiki/AI_slop)
 
 ### Inferences
-- Upvera's internal definition can combine Willison's "unrequested, unreviewed" criterion with Kommers' "superficial competence + asymmetry of effort". A video that is technically clean but interchangeable, unreviewed, or effortless to produce is slop even with no visible glitches. This matches Upvera's framing better than a "glitch-only" definition.
-- The design-world meaning has moved from failure artifacts (2022–2024: fingers, morphing) to fluent genericness (2025–2026: purple gradients, Inter, bento). Upvera's code-based pipeline is mostly immune to the first kind and highly exposed to the second.
+- aurmotion's internal definition can combine Willison's "unrequested, unreviewed" criterion with Kommers' "superficial competence + asymmetry of effort". A video that is technically clean but interchangeable, unreviewed, or effortless to produce is slop even with no visible glitches. This matches aurmotion's framing better than a "glitch-only" definition.
+- The design-world meaning has moved from failure artifacts (2022–2024: fingers, morphing) to fluent genericness (2025–2026: purple gradients, Inter, bento). aurmotion's code-based pipeline is mostly immune to the first kind and highly exposed to the second.
 
 ### Gaps
 - Oxford's and Collins' 2025 choices were not checked. The American Dialect Society claim rests on Wikipedia only.
@@ -81,7 +81,7 @@ The evidence splits. Explicit attitudes are clearly negative: 45–58% would tru
 
 ### Inferences
 - The robust pattern: labels and visible tells drive the penalty, while blind quality drives effectiveness. For a code-generated motion studio, the practical goal is "no visible AI tells + strong brand presence + craft". Disclosure policy is a separate brand-trust decision.
-- NIQ's "weaker memory activation even for high-quality AI ads" and Kantar's "weaker brand presence" point to the same need. Upvera's lint should include brand-presence checks (logo or product on screen time, brand colors, distinctive brand assets) as well as anti-tell checks.
+- NIQ's "weaker memory activation even for high-quality AI ads" and Kantar's "weaker brand presence" point to the same need. aurmotion's lint should include brand-presence checks (logo or product on screen time, brand colors, distinctive brand assets) as well as anti-tell checks.
 - Kantar's static-expressions finding generalises to motion: elements that hold without secondary motion or an emotional arc read as lifeless. The fix is purposeful variation over time, not more motion.
 
 ### Gaps
@@ -112,11 +112,11 @@ Brands learned partially: Coca-Cola 2025 dropped AI humans for animals. Yet prod
 - [PRESS] Other brands named in coverage of AI-ad criticism: Levi Strauss; Lego (apologised for some generative AI use) — [Rolling Stone CA](https://ca.rollingstone.com/culture/brands-are-beginning-to-turn-against-ai)
 
 ### Inferences
-- The recurring visual complaints map directly onto Upvera rules:
+- The recurring visual complaints map directly onto aurmotion rules:
   - Identity or continuity drift (Toys"R"Us faces, Coke wheels) maps to "no continuity between scenes".
   - Static expression and no arc (Kantar on Coke 2024) maps to holds with no life.
   - "Soulless" or "no warmth" maps to generic music, generic copy and no concept.
-- McDonald's shows that craft effort does not rescue a weak or off-tone concept. Upvera's checks need a concept/tone gate (brief-to-message fit), not only visual lint.
+- McDonald's shows that craft effort does not rescue a weak or off-tone concept. aurmotion's checks need a concept/tone gate (brief-to-message fit), not only visual lint.
 - Quip shows that some polished-but-generic aesthetics get read as AI even when human-made. Avoiding the "look" matters regardless of the production method.
 
 ### Gaps
@@ -152,7 +152,7 @@ Closed AI-to-AI loops converge to about 12 generic visual motifs ("visual elevat
 - [OPINION] Popular Remotion prompt recipes prescribe a fixed story arc (avatar, to-do list, crossed-out fix, logo reveal, CTA), and tutorials default to "dark background + restrained springs". Shared recipes create shared looks — [Tella](https://www.tella.com/blog/how-to-use-remotion-agent-skills-with-claude-code); [Blotato](https://www.blotato.com/blog/make-ai-videos-with-claude-code)
 
 ### Inferences
-- For Upvera (Claude writing motion code), the main risks are distributional convergence, shared templates and recipes, and a medium ceiling with no assets, not image-model artifacts.
+- For aurmotion (Claude writing motion code), the main risks are distributional convergence, shared templates and recipes, and a medium ceiling with no assets, not image-model artifacts.
 - Anti-default lists create second-order defaults: Space Grotesk replaced Inter. Any banned-token list should be complemented by brand-derived positive constraints and by rotation or diversity checks across a project's outputs.
 - Verbalized Sampling suggests a practical generation tactic: ask Claude for N distinct concepts or styles with self-estimated probabilities, then pick from the low-probability tail before writing code.
 - Iteration without new information (more reference, new constraints, real assets) is likely to converge further, per the "improve this" ratchet. Critique loops should inject specific deltas.
@@ -277,7 +277,7 @@ On-screen text timing can be measured against subtitle standards (Netflix: at mo
 **On-screen text duration (measurable reference)**
 - [GUIDE] Netflix English (USA) Timed Text Style Guide: up to 20 characters per second for adult programs and 17 for children's; at most 42 characters per line and 2 lines — [Netflix Partner Help](https://partnerhelp.netflixstudios.com/hc/en-us/articles/217350977-English-USA-Timed-Text-Style-Guide). General requirements: minimum 5/6 s per event (20 frames at 24 fps), maximum 7 s, at least a 2-frame gap — [Netflix General Requirements](https://backlothelp.netflix.com/hc/en-us/articles/215758617). Other languages are slower (e.g., Korean 12 cps, Simplified Chinese 9 cps) — [Netflix Korean guide](https://backlothelp.netflix.com/hc/en-us/articles/216001127)
 
-### Inferences: candidate lint rules mapped to Upvera's constitution
+### Inferences: candidate lint rules mapped to aurmotion's constitution
 Thresholds below are proposals derived from the cited guidance. They are not validated perception thresholds.
 
 **Validated by sources (keep):**
@@ -386,7 +386,7 @@ At brand level, some companies now publicly commit to "no AI people" (Aerie, Dov
 - [PAPER] Hintze et al.: anti-convergence mechanisms (temperature modulation, novelty rewards, adversarial perturbation) and continuous human curation; horizontal human–AI interaction sustains diversity — [PMC12827715](https://pmc.ncbi.nlm.nih.gov/articles/PMC12827715/)
 
 ### Inferences
-- Upvera's pipeline could formalise a five-layer defence:
+- aurmotion's pipeline could formalise a five-layer defence:
   1. A reference and brand intake (assets, palette, fonts, music) before any generation.
   2. Divergent concept generation (verbalized sampling across N directions), then human or critic curation.
   3. An explicit motion spec per scene: roles, easing per role, stagger rules, holds, transitions/continuity element.
@@ -420,7 +420,7 @@ AI-video forensics (MotionPhys: optical-flow physical consistency) targets prove
 - [OPINION] Superdesign uses a simple count-based heuristic: four or more of six tells means "average" — [Superdesign](https://superdesign.dev/blog/fix-generic-ai-landing-page)
 
 ### Inferences
-Upvera could build a "genericness" metric in four layers:
+aurmotion could build a "genericness" metric in four layers:
 1. Rule hits, Impeccable-style, on generated TSX/CSS and on rendered frames.
 2. Embedding distance of each new video's key frames, using an image embedding such as CLIP or DINO (an inference; the Hintze paper used text embeddings), against (i) a corpus of known-slop references and (ii) the studio's own previous outputs, to catch house-style convergence.
 3. Motion-signature statistics per video:

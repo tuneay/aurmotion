@@ -1,4 +1,4 @@
-# Code-based and AI-driven motion graphics tools: the 2025–2026 landscape (for Upvera Studio)
+# Code-based and AI-driven motion graphics tools: the 2025–2026 landscape (for aurmotion)
 
 Research date: 2026-10-23. Official pages (Remotion, Rive, Jitter, LottieFiles, Anthropic) were read on 2026-10-23 unless noted otherwise. Method note: the shared web-search budget ran out partway through, so community sentiment from Reddit, HN, X and G2 is thinner than planned. Several items in the Gaps sections below come from that limit, not from an absence of evidence.
 
@@ -7,7 +7,7 @@ Research date: 2026-10-23. Official pages (Remotion, Rive, Jitter, LottieFiles, 
 ## 1. Remotion: version, features, distributed rendering, licensing, AI integrations, limitations, complaints
 
 ### Takeaway
-Remotion is still on v4.x (v4.0.538, 22 Oct 2026). v5.0 is announced but not released. Since its official Agent Skills appeared in early 2026 it has become the default way for coding agents to make video. Its license explicitly allows an AI service that generates and renders Remotion code, priced at $0.01/render with a $100/month minimum for "Automators". The main technical risks for Upvera are: no GPU on Lambda (which matters for our GLSL plan), determinism rules that are easy to break, Chrome-heavy rendering, and a well-documented generic "Claude + Remotion look".
+Remotion is still on v4.x (v4.0.538, 22 Oct 2026). v5.0 is announced but not released. Since its official Agent Skills appeared in early 2026 it has become the default way for coding agents to make video. Its license explicitly allows an AI service that generates and renders Remotion code, priced at $0.01/render with a $100/month minimum for "Automators". The main technical risks for aurmotion are: no GPU on Lambda (which matters for our GLSL plan), determinism rules that are easy to break, Chrome-heavy rendering, and a well-documented generic "Claude + Remotion look".
 
 ### Cited Findings
 **Version and recent features**
@@ -105,13 +105,13 @@ Remotion is still on v4.x (v4.0.538, 22 Oct 2026). v5.0 is announced but not rel
   - Proposed fixes: shot lists, hard cuts via `<Series>`, strong type contrast, real screenshots, prebuilt components, and `npx remotion still` frames for self-review.
 
 ### Inferences
-- The license fits Upvera's architecture. Claude generates the Scene IR and Remotion code, and users never upload raw code. Cost is about $0.01/render plus compute; previews are free.
+- The license fits aurmotion's architecture. Claude generates the Scene IR and Remotion code, and users never upload raw code. Cost is about $0.01/render plus compute; previews are free.
   - Watch for 5.0 terms: contractors count toward team size, and telemetry or reporting becomes mandatory.
-  - If Upvera ever exposes "bring your own Remotion code" or a raw-code editor that accepts imported code, it would breach the license.
+  - If aurmotion ever exposes "bring your own Remotion code" or a raw-code editor that accepts imported code, it would breach the license.
 - The WebGL/GLSL plan conflicts with Lambda, which has no GPU. Shader-heavy scenes will either render in software (swangle, slow) or need dedicated GPU workers (Cloud Run GPU, or VMs).
   - Pixel-identical surgical edits require pinning the exact Chromium build, GL backend, fonts and color space.
   - The same frame rendered with ANGLE on GPU A versus swangle could differ. This is an inference, not tested.
-- The new `@remotion/effects` primitives (lensBlur, fractalNoise, turbulentDisplace, pageTurn) suggest Remotion is moving toward shader-style effects natively. Upvera's own GLSL library must clearly exceed these to justify its cost.
+- The new `@remotion/effects` primitives (lensBlur, fractalNoise, turbulentDisplace, pageTurn) suggest Remotion is moving toward shader-style effects natively. aurmotion's own GLSL library must clearly exceed these to justify its cost.
 - The documented "generic look" (centred headline, gradient, fade-up) is exactly the failure that human-signed primitives plus a vision critic address. This is the clearest evidence that unconstrained "LLM writes Remotion" is commoditised and stylistically converging.
 
 ### Gaps
@@ -141,7 +141,7 @@ Motion Canvas (MIT) is still the most-starred generator-based tool. However, ups
   - CLI and MCP workflows were mentioned in a search summary.
 
 ### Inferences
-- The generator/signal model gives finer sequencing control than React's frame-function model. But the ecosystem is shrinking (low downloads, uncertain upstream), so building Upvera on Motion Canvas or Revideo would mean owning maintenance.
+- The generator/signal model gives finer sequencing control than React's frame-function model. But the ecosystem is shrinking (low downloads, uncertain upstream), so building aurmotion on Motion Canvas or Revideo would mean owning maintenance.
 - Revideo's pivot into Midrender ("agent reads code → walkthrough video") shows the same convergence as Remotion skills. Open-source engines are becoming back-ends for agentic products. Product walkthroughs are a crowded niche: Midrender, Claude Motion, Hera Launch.
 
 ### Gaps
@@ -214,9 +214,9 @@ Their common pattern is that AI output stays as editable layers and keyframes, n
 
 ### Inferences
 - Editable AI output is now baseline in design tools: Lottie Copilot produces keyframes, Jitter produces parametric effects, and Rive produces scripts. "Prompt → flat MP4" competitors look weak next to them.
-- Jitter's "custom AI effect → reusable, shareable tool" is close to Upvera's "parametric primitive" idea, but Jitter's version is user-generated and unsigned. Upvera's differentiator is curated, human-signed primitives with a quality bar, plus deterministic composition across a whole film.
+- Jitter's "custom AI effect → reusable, shareable tool" is close to aurmotion's "parametric primitive" idea, but Jitter's version is user-generated and unsigned. aurmotion's differentiator is curated, human-signed primitives with a quality bar, plus deterministic composition across a whole film.
 - Rive is moving toward agentic (CLI plus Claude Code) creation of interactive runtime assets. It competes for interactive/UI motion, not linear explainer video.
-- Lottie's effect limits (no real blur, glow or 3D) mean Upvera's Lottie export would cover only a subset of primitives. A "Lottie-safe" subset would need to be flagged by linters.
+- Lottie's effect limits (no real blur, glow or 3D) mean aurmotion's Lottie export would cover only a subset of primitives. A "Lottie-safe" subset would need to be flagged by linters.
 
 ### Gaps
 - No 2025–2026 Rive pricing backlash was found. The search returned only Rivian, then the budget ran out.
@@ -228,7 +228,7 @@ Their common pattern is that AI output stays as editable layers and keyframes, n
 ## 4. Other code-first options: GSAP, Theatre.js, HyperFrames, Manim, Cavalry, AE scripting, template APIs, FFmpeg
 
 ### Takeaway
-HyperFrames, HeyGen's Apache-2.0 HTML-to-video framework, is the strongest new code-first rival to Remotion and has become very popular (about 70.6k GitHub stars). GSAP is now free, but its license forbids visual no-code animation builders that compete with Webflow, which is a direct risk for Upvera. Theatre.js has stalled. Cavalry now belongs to Canva. Template video APIs (Creatomate, Shotstack) compete on price per minute, not design quality.
+HyperFrames, HeyGen's Apache-2.0 HTML-to-video framework, is the strongest new code-first rival to Remotion and has become very popular (about 70.6k GitHub stars). GSAP is now free, but its license forbids visual no-code animation builders that compete with Webflow, which is a direct risk for aurmotion. Theatre.js has stalled. Cavalry now belongs to Canva. Template video APIs (Creatomate, Shotstack) compete on price per minute, not design quality.
 
 ### Cited Findings
 **HyperFrames (HeyGen)**
@@ -271,8 +271,8 @@ HyperFrames, HeyGen's Apache-2.0 HTML-to-video framework, is the strongest new c
   - Claims Remotion has "126K+ installs". Unclear whether this means the skill or the package.
 
 ### Inferences
-- HyperFrames is a credible hedge or alternative render back-end for Upvera: Apache-2.0, no per-render fee, HTML-native, and with golden-frame regression already in-repo. Its "byte-exact only on Linux" caveat confirms that the pixel-identical guarantee will require a pinned Linux render farm, regardless of framework.
-- Do not ship GSAP inside Upvera's visual editor or runtime without written consent from Webflow. Upvera is arguably a "visual animation tool" in the license's sense. Use our own easing/spring math or Apache/MIT libraries instead.
+- HyperFrames is a credible hedge or alternative render back-end for aurmotion: Apache-2.0, no per-render fee, HTML-native, and with golden-frame regression already in-repo. Its "byte-exact only on Linux" caveat confirms that the pixel-identical guarantee will require a pinned Linux render farm, regardless of framework.
+- Do not ship GSAP inside aurmotion's visual editor or runtime without written consent from Webflow. aurmotion is arguably a "visual animation tool" in the license's sense. Use our own easing/spring math or Apache/MIT libraries instead.
 - Canva+Cavalry (procedural motion) plus Canva AI suggests Canva will ship AI-assisted procedural motion to a mass audience. That squeezes the low end of "explainer" products.
 
 ### Gaps
@@ -284,7 +284,7 @@ HyperFrames, HeyGen's Apache-2.0 HTML-to-video framework, is the strongest new c
 ## 5. AI motion graphics/explainer products and competitors (2025–2026)
 
 ### Takeaway
-The most important new fact: Anthropic launched **Claude Motion** (beta, Oct 8, 2026) on Team and Enterprise plans. It is a code-based (not diffusion) animation feature that animates text, charts, shapes and images, exports MP4, and explicitly promises that changing a word, number or timing leaves the rest unchanged. This sits directly on Upvera's thesis and model provider.
+The most important new fact: Anthropic launched **Claude Motion** (beta, Oct 8, 2026) on Team and Enterprise plans. It is a code-based (not diffusion) animation feature that animates text, charts, shapes and images, exports MP4, and explicitly promises that changing a word, number or timing leaves the rest unchanged. This sits directly on aurmotion's thesis and model provider.
 
 Hera (YC S25) is the leading startup "AI motion designer" built on code-based, parameter-editable animation. Gen-video models (Veo, Sora, Kling, Runway) are seen as hard to steer and unrepeatable. Avatar tools (Synthesia, HeyGen) draw complaints about credits and robotic delivery. Fable shut down in 2024 despite a generative-AI bet.
 
@@ -362,7 +362,7 @@ Hera (YC S25) is the leading startup "AI motion designer" built on code-based, p
 ### Inferences
 - Claude Motion is the defining competitive event:
   - It uses the same model and the same "code, not diffusion" thesis, and claims surgical edits.
-  - Upvera cannot differentiate on "Claude writes animation code" or "you can edit one word".
+  - aurmotion cannot differentiate on "Claude writes animation code" or "you can edit one word".
   - It must differentiate on things Claude Motion lacks or hasn't published:
     - a craft quality ceiling (signed primitives, shader looks, motion-design rules, vision critics);
     - brand systems;
@@ -371,7 +371,7 @@ Hera (YC S25) is the leading startup "AI motion designer" built on code-based, p
     - pro export (ProRes/alpha, 4K, Lottie/web embeds, an API);
     - availability to individuals and agencies (Motion is Team/Enterprise only);
     - a verifiable pixel-identical guarantee (Anthropic says "rest stays the same" but doesn't publish a mechanism).
-- Claude Motion's "open in Adobe/Descript/HeyGen/Higgsfield/Runway" list shows Anthropic positioning Motion as a starting point that finishes elsewhere. Upvera could own the "finish" step or be the pro-grade target.
+- Claude Motion's "open in Adobe/Descript/HeyGen/Higgsfield/Runway" list shows Anthropic positioning Motion as a starting point that finishes elsewhere. aurmotion could own the "finish" step or be the pro-grade target.
 - Hera's accuracy complaints (wrong pie-chart proportions) argue for data-bound primitives, where numbers drive geometry, plus linters that assert numeric fidelity. That is a concrete, demonstrable advantage.
 - Fable shows that a motion tool with an AI add-on, without a strong distribution or quality wedge, can fail even after $15M.
 
@@ -414,7 +414,7 @@ Evidence quality is mixed: many sources are vendor blogs. Primary Reddit and G2 
 - **Taste and creativity**: one HN commenter said "Good CGI still takes care, skill and taste" — [HN](https://news.ycombinator.com/item?id=48939524). A Reddit r/motiongraphics user reportedly found Claude good for precise edits but weak at creative ideas — [eesel](https://www.eesel.ai/blog/claude-motion), secondary.
 
 ### Inferences
-- "One prompt rerenders everything" is mostly a gen-video complaint. Code tools (Claude Motion, Hera, Lottie Copilot, Jitter) already sell element-level editability. What is missing is a provable guarantee and a reviewable diff of what changed, which Upvera's frame-hash and out-of-scope pixel-identity check can provide.
+- "One prompt rerenders everything" is mostly a gen-video complaint. Code tools (Claude Motion, Hera, Lottie Copilot, Jitter) already sell element-level editability. What is missing is a provable guarantee and a reviewable diff of what changed, which aurmotion's frame-hash and out-of-scope pixel-identity check can provide.
 - "No sound design" did not appear clearly in the sources gathered. Most code-first tools treat audio as an add-on (CoAnimator's ElevenLabs plugin, Remotion's captions/audio skills). Integrated, timing-locked sound design remains an open differentiator. This is an inference with weak evidence.
 
 ### Gaps
@@ -445,7 +445,7 @@ Evidence quality is mixed: many sources are vendor blogs. Primary Reddit and G2 
   - Hera and CoAnimator export MP4/GIF only — [PH reviews](https://www.producthunt.com/products/hera-6/reviews), [DEV.to](https://dev.to/hoe_shilee_b3aa96e0da49e/remotion-vs-hyperframe-vs-coanimator-best-ai-video-editor-3n6n).
   - Lottie exports lose effects — [LottieFiles](https://docs.lottiefiles.com/en/integrations/after-effects/09_lottie-compatibility).
 - **Setup gap**: Claude Code + Remotion requires Node, terminals, AWS/IAM for Lambda, and frequent version mismatches — [Rescroll](https://www.rescroll.ai/blog/claude-code-remotion-motion-graphics-2026). Most of a 9-minute session went to setup and shell errors — [Wireflow](https://www.wireflow.ai/blog/claude-motion-graphics).
-- **Licensing gap or risk**: Remotion's AI-service clause allows Upvera's model but forbids user-uploaded code — [Remotion FAQ](https://www.remotion.dev/docs/license/faq). The GSAP license blocks visual no-code tools competing with Webflow — [GSAP license](https://gsap.com/community/standard-license/).
+- **Licensing gap or risk**: Remotion's AI-service clause allows aurmotion's model but forbids user-uploaded code — [Remotion FAQ](https://www.remotion.dev/docs/license/faq). The GSAP license blocks visual no-code tools competing with Webflow — [GSAP license](https://gsap.com/community/standard-license/).
 
 ### Inferences
 1. **Position against Claude Motion, not just Hera.** Ship what Anthropic's horizontal feature won't prioritise:
@@ -459,7 +459,7 @@ Evidence quality is mixed: many sources are vendor blogs. Primary Reddit and G2 
 2. **Make surgical editing provable.** Show a per-edit diff: changed frame ranges plus hashes proving out-of-scope frames are unchanged. Both HyperFrames and Claude Motion leave this as an unverifiable claim.
 3. **Data-bound primitives with numeric linters** (chart geometry derived from data, with assertions). This directly answers the most-cited AI motion accuracy complaint.
 4. **Render infrastructure**: a pinned Linux GPU render pool for shader scenes, separate from Lambda. Keep HyperFrames (Apache-2.0) as a fallback renderer in case Remotion license terms change at 5.0.
-5. **Vision critic plus champion/challenger** directly fixes the documented "agent never sees its render" failure. It should be marketed as the reason Upvera output doesn't look like the default Claude/Remotion look.
+5. **Vision critic plus champion/challenger** directly fixes the documented "agent never sees its render" failure. It should be marketed as the reason aurmotion output doesn't look like the default Claude/Remotion look.
 6. **Avoid GSAP in the product runtime.** Budget for Remotion Automators costs (about $0.01/render) and 5.0 telemetry obligations.
 
 ### Gaps

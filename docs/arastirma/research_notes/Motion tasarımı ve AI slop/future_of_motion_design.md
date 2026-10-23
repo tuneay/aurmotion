@@ -63,9 +63,9 @@ No current, large, motion-specific industry survey exists. School of Motion has 
 
 ### Inferences
 - The demand side is saturated rather than growing. Video use is near its ceiling (91%) and reported ROI is slipping (93%→82%), so differentiation now comes from quality and relevance, not from simply having video.
-- The production-norm gap matters for Upvera's default durations. Viewers say they prefer ≤60 s, but explainers actually ship at around 90 s (B2B ~92 s). A sensible default is 60–90 s, with a ≤30 s "commercial" cut and a ≤60 s social cut.
-- Infographic and mixed-media styles are gaining share while character animation falls. This favours code-native, data-driven motion such as typography, charts, UI and product shots, which is exactly what Upvera's primitive library and Claude Motion target.
-- Creative pros are adopting AI widely (70–86%) but mostly for editing, ideation and asset generation, not final brand motion. AI-assisted finished animation is about 4% in B2W's production data. "AI QA / creative evaluation" is emerging as a paid service (32.7% in Contra), which supports Upvera's linter and vision-critic layer as a product feature in its own right.
+- The production-norm gap matters for aurmotion's default durations. Viewers say they prefer ≤60 s, but explainers actually ship at around 90 s (B2B ~92 s). A sensible default is 60–90 s, with a ≤30 s "commercial" cut and a ≤60 s social cut.
+- Infographic and mixed-media styles are gaining share while character animation falls. This favours code-native, data-driven motion such as typography, charts, UI and product shots, which is exactly what aurmotion's primitive library and Claude Motion target.
+- Creative pros are adopting AI widely (70–86%) but mostly for editing, ideation and asset generation, not final brand motion. AI-assisted finished animation is about 4% in B2W's production data. "AI QA / creative evaluation" is emerging as a paid service (32.7% in Contra), which supports aurmotion's linter and vision-critic layer as a product feature in its own right.
 
 ### Gaps
 - There is no 2025–2026 motion-designer-specific survey with numbers (School of Motion, Motion Design School, Maxon, Autodesk). None were found. The Stash 2025 results are unpublished or unfindable.
@@ -115,7 +115,7 @@ Spotify's 2025 Wrapped is the clearest big-brand example of a deliberate "away f
 - "Correct" premium motion in 2026–27 has two layers.
   - A **system layer**: tokenized springs/easings, a consistent spatial model, platform conventions such as M3E springs and Liquid Glass materials.
   - An **expression layer**: texture, grain, imperfection, hand-made marks, editorial typography.
-- Upvera's "human-signed primitives" model fits this well. Primitives encode the system layer. A separate, curated "texture/handmade" asset tier (signed by humans: scanned grain, hand-drawn strokes, paper textures) could encode the expression layer without generative footage.
+- aurmotion's "human-signed primitives" model fits this well. Primitives encode the system layer. A separate, curated "texture/handmade" asset tier (signed by humans: scanned grain, hand-drawn strokes, paper textures) could encode the expression layer without generative footage.
 - The anti-AI aesthetic is reacting against **generic average output**, not against code. Code-rendered motion with real typographic and texture craft is not "AI slop" in viewers' eyes. Glossy diffusion artefacts are.
 
 ### Gaps
@@ -157,9 +157,9 @@ Studios use AI around the edges of production: ideation, research, style explora
 - Studios such as Obsidian use Runway on campaigns for Disney, Nike and luxury brands. — [Runway customer story (vendor)](https://runwayml.com/customers/how-obsidian-uses-runway-to-power-campaigns-for-disney-nike-and-luxury-brands)
 
 ### Inferences
-- In the industry's own workflow, AI is accepted for **exploration, versioning and QA**, and contested for **final authored output**. Upvera's architecture makes the LLM a director and editor of code, not a pixel generator. Combined with human-signed primitives, this maps onto the "acceptable" side and can be marketed as such: no generative footage, deterministic render, auditable decisions.
-- Practitioner pain points with agent-written motion (over-broad edits, pacing and music judgement) are exactly what Upvera's typed scene document, surgical edits and critics are designed to solve. That is a concrete differentiator against raw "Claude Code + Remotion".
-- Disclosure norms are spreading in animation (credits, client consent). Upvera should keep a provenance record per render (which primitives, which human signatures, whether any generative assets were used), so clients can make disclosure claims.
+- In the industry's own workflow, AI is accepted for **exploration, versioning and QA**, and contested for **final authored output**. aurmotion's architecture makes the LLM a director and editor of code, not a pixel generator. Combined with human-signed primitives, this maps onto the "acceptable" side and can be marketed as such: no generative footage, deterministic render, auditable decisions.
+- Practitioner pain points with agent-written motion (over-broad edits, pacing and music judgement) are exactly what aurmotion's typed scene document, surgical edits and critics are designed to solve. That is a concrete differentiator against raw "Claude Code + Remotion".
+- Disclosure norms are spreading in animation (credits, client consent). aurmotion should keep a provenance record per render (which primitives, which human signatures, whether any generative assets were used), so clients can make disclosure claims.
 
 ### Gaps
 - No primary 2025–2026 interviews were found with ManvsMachine, Ordinary Folk, Giant Ant or Oddfellows on AI use. Buck's detailed workflow (Design Week) was blocked with a 403.
@@ -215,17 +215,17 @@ The commodity tier, "prompt → animated chart or explainer", is now being bundl
 - Envato lists "coded motion" (procedural, generative, code-driven) as a 2026 trend. — [Envato](https://elements.envato.com/learn/motion-design-trends)
 
 ### Inferences
-- **Claude Motion is the most important strategic fact for Upvera.**
+- **Claude Motion is the most important strategic fact for aurmotion.**
   - The commodity "prompt + data → animated explainer MP4, code-based, no footage" capability now ships inside Claude's own product, priced per seat.
-  - Upvera cannot differentiate on "Claude writes motion code". It must differentiate on what Claude Motion visibly lacks:
+  - aurmotion cannot differentiate on "Claude writes motion code". It must differentiate on what Claude Motion visibly lacks:
     - brand-precise, signed primitive libraries and design-system/token fidelity
     - audio, VO and music sync
     - deterministic multi-format render (9:16, 1:1, 16:9), length and fps control
     - objective quality gates (linters + vision critics) and champion/challenger exploration
     - studio-grade craft direction
-  - Claude Motion's export targets (Adobe, Runway, Descript and others) suggest Anthropic positions it as a first-draft layer. Upvera could aim to be the "finishing/premium" layer, or build directly on the same substrate.
-- Figma Motion, with code export and motion carried in components, means brand motion will increasingly start in Figma. An importer from Figma motion/components to Upvera's typed scene document would be a strong future-proofing move.
-- Spring-physics tokens (M3E) are becoming the industry's language for "correct" motion. Upvera primitives should take spring parameters (stiffness/damping/mass) as first-class tokens, not just bezier easings.
+  - Claude Motion's export targets (Adobe, Runway, Descript and others) suggest Anthropic positions it as a first-draft layer. aurmotion could aim to be the "finishing/premium" layer, or build directly on the same substrate.
+- Figma Motion, with code export and motion carried in components, means brand motion will increasingly start in Figma. An importer from Figma motion/components to aurmotion's typed scene document would be a strong future-proofing move.
+- Spring-physics tokens (M3E) are becoming the industry's language for "correct" motion. aurmotion primitives should take spring parameters (stiffness/damping/mass) as first-class tokens, not just bezier easings.
 
 ### Gaps
 - No official Anthropic launch blog for Claude Motion was retrieved, so the launch date and pricing are secondary-sourced. Max length, resolution and fps are unpublished.
@@ -263,8 +263,8 @@ Real-time mainly changes iteration speed and data-driven personalization: templa
   - Envato notes AI reframing of one master edit to many aspect ratios. — [Envato](https://elements.envato.com/learn/motion-design-trends)
 
 ### Inferences
-- The broadcast world already runs Upvera's core idea: designer-authored templates with exposed parameters, filled by data and rendered deterministically (Unreal Motion Design + Pixotope rundowns). Upvera's typed scene document plus signed primitives is the same pattern, with an LLM as the "rundown operator". Broadcast is a useful precedent for the architecture and for sales.
-- With WebGPU everywhere, a WebGL/WebGPU preview path in-browser (for fast iteration) next to a deterministic headless render (for final output) is now realistic. Upvera should keep its primitives renderer-agnostic, so the same scene document can target Remotion/Canvas/WebGL now and WebGPU or Rive-style interactive output later.
+- The broadcast world already runs aurmotion's core idea: designer-authored templates with exposed parameters, filled by data and rendered deterministically (Unreal Motion Design + Pixotope rundowns). aurmotion's typed scene document plus signed primitives is the same pattern, with an LLM as the "rundown operator". Broadcast is a useful precedent for the architecture and for sales.
+- With WebGPU everywhere, a WebGL/WebGPU preview path in-browser (for fast iteration) next to a deterministic headless render (for final output) is now realistic. aurmotion should keep its primitives renderer-agnostic, so the same scene document can target Remotion/Canvas/WebGL now and WebGPU or Rive-style interactive output later.
 - An interactive output (Rive/Lottie state machines) from the same scene document is a plausible 2027 extension: "explainer video + embeddable interactive version".
 
 ### Gaps
@@ -304,7 +304,7 @@ The market is also volatile: OpenAI announced the shutdown of the Sora app and A
   - Buyers project 39–40% of video ads will be generative-AI-built or enhanced in 2026 (forecast). — [Marketing Dive / IAB](https://www.marketingdive.com/news/over-half-of-ad-buyers-are-using-generative-AI-for-video-creation-iab/753048/)
 
 ### Inferences
-- For brand-precise motion graphics (exact type, logos, numbers, UI), generative video is structurally wrong. It is non-deterministic, has no element-level edit, and its text is unreliable. Upvera's deterministic code render is the right core. Generative video, if used at all, should be a sandboxed **asset** inside a primitive: for example a b-roll plate or texture loop, with typography and brand marks always composited by code on top. That is the same "generate still → animate" principle practitioners recommend.
+- For brand-precise motion graphics (exact type, logos, numbers, UI), generative video is structurally wrong. It is non-deterministic, has no element-level edit, and its text is unreliable. aurmotion's deterministic code render is the right core. Generative video, if used at all, should be a sandboxed **asset** inside a primitive: for example a b-roll plate or texture loop, with typography and brand marks always composited by code on top. That is the same "generate still → animate" principle practitioners recommend.
 - Model churn (Sora's shutdown, Veo API replacement) is a strong argument for a model-agnostic asset adapter and for never making a third-party video model a hard dependency.
 - Vision critics should specifically check text legibility and brand-mark integrity on any frame that contains generated assets.
 
@@ -342,7 +342,7 @@ Hard numeric 2027–2028 forecasts are scarce and mostly unverified.
   - Forrester's 2026 outlook is sceptical: high investment, limited adoption, questionable results. — [Forrester](https://www.forrester.com/blogs/forrester-analyst-takes-for-digital-content-in-2026/)
   - School of Motion frames 2026 around taste, transferable skills and functional motion in products. It gives no numeric predictions. — [School of Motion EOY 2025](https://schoolofmotion.com/blog/eoy2025)
 
-### Inferences (forecasts for Upvera's planning, not sourced facts)
+### Inferences (forecasts for aurmotion's planning, not sourced facts)
 - **2026–2027 (high confidence):** "Prompt → code-animated explainer" becomes a bundled commodity (Claude Motion, Figma Motion + agent, Canva + Cavalry, LottieFiles prompt-to-state-machine). Price pressure lands on generic explainers. Premium shifts to:
   - (a) brand-system fidelity, meaning tokens, signed primitives and consistent spatial language
   - (b) visible craft: texture, typography, pacing, sound
@@ -352,9 +352,9 @@ Hard numeric 2027–2028 forecasts are scarce and mostly unverified.
   - Personalized and versioned video becomes standard for ads.
   - Real-time/WebGPU previews compress iteration loops.
   - Studios sell "taste + system + QA" rather than hours.
-- **Upvera positioning implied by the evidence:**
+- **aurmotion positioning implied by the evidence:**
   - Be the "judgement layer": human-signed primitives (craft), linters + vision critics + champion/challenger (taste formalised), surgical edits (editability that diffusion lacks), and deterministic, model-agnostic rendering.
-  - Treat Claude Motion as both a benchmark and a floor. Upvera's output must be visibly beyond what a Team-plan user gets by default.
+  - Treat Claude Motion as both a benchmark and a floor. aurmotion's output must be visibly beyond what a Team-plan user gets by default.
   - Make the "no generative footage / human-signed craft" provenance a selling point, since the backlash is against average.
 
 ### Gaps

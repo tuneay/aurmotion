@@ -117,8 +117,8 @@ Most of these brands make their launch and feature films **in-house**, through a
 - OpenAI has an in-house **Creative Studio** with roles such as "Creative Director, Stories". Its motion designers make assets for product launches, films and campaigns, and its editors work with agencies and creators. — [startup.jobs listing](https://startup.jobs/creative-director-stories-openai-7893106); [The Rundown job board](https://jobs.therundown.ai/jobs/195170318-motion-designer) (search summary)
 
 ### Inferences
-- The premium "UI-led" film (Linear, Raycast, Figma Motion) is mostly made **in-house by designers who own the product's design system**. Outside studios are hired for brand motifs and identity systems (FIELD.IO and ESTUDI-IMAGE for Stripe, basement for ElevenLabs, Relay for Figma) and for TV-style brand ads (Mother/Love Song for Anthropic, BUCK for Notion). For Upvera this suggests the edge comes from **owning the brand's design-system tokens**, not from cinematic tricks.
-- Brand campaigns (Notion, Anthropic) tend to **avoid literal UI**; product/feature films tend to **show only real UI**. Upvera should treat these as two separate genres with different rule sets.
+- The premium "UI-led" film (Linear, Raycast, Figma Motion) is mostly made **in-house by designers who own the product's design system**. Outside studios are hired for brand motifs and identity systems (FIELD.IO and ESTUDI-IMAGE for Stripe, basement for ElevenLabs, Relay for Figma) and for TV-style brand ads (Mother/Love Song for Anthropic, BUCK for Notion). For aurmotion this suggests the edge comes from **owning the brand's design-system tokens**, not from cinematic tricks.
+- Brand campaigns (Notion, Anthropic) tend to **avoid literal UI**; product/feature films tend to **show only real UI**. aurmotion should treat these as two separate genres with different rule sets.
 - A small set of brand motifs (Stripe wave, Figma primitives, ElevenLabs Chladni waves, Vercel liquid metal) acts as the "connective tissue" around the UI.
 
 ### Gaps
@@ -154,8 +154,8 @@ The studios that can be documented for these brands are **basement.studio, FIELD
   — [Lago](https://getlago.com/blog/we-killed-our-motion-design-job); [HyperFrames GitHub](https://github.com/heygen-com/hyperframes)
 
 ### Inferences
-- What the high-end studios say about their own process converges on: **interrogate the brand motif, then build a system/library/generator, then let in-house teams compose films from it.** Upvera's architecture (code plus tokens plus rules) matches how the top tier already works. The studio's job is to define behaviours ("lead / support / disappear"), not frames.
-- Competition is already forming in code-generated product films (Lago's skill, HyperFrames, the 1weiho skill below). Upvera's differentiation has to come from taste rules and brand-system extraction, not from "video from code" itself.
+- What the high-end studios say about their own process converges on: **interrogate the brand motif, then build a system/library/generator, then let in-house teams compose films from it.** aurmotion's architecture (code plus tokens plus rules) matches how the top tier already works. The studio's job is to define behaviours ("lead / support / disappear"), not frames.
+- Competition is already forming in code-generated product films (Lago's skill, HyperFrames, the 1weiho skill below). aurmotion's differentiation has to come from taste rules and brand-system extraction, not from "video from code" itself.
 
 ### Gaps
 - No sourced links between ManvsMachine, Giant Ant, Animade, Gunner, Hornet, Tendril, Cub Studio or Jelly and the target SaaS brands in 2022–2026. Searches for "Bridge", "Lumen" and "Chromista" as SaaS studios returned nothing. The search budget ran out before deeper studio-site checks.
@@ -248,7 +248,7 @@ The admired pattern is: **real product UI, often rebuilt from design-system sour
 - Vercel's brief to its motion designers is that motion should "clarify, not complicate". — [Built In listing](https://builtin.com/job/motion-designer-brand/7136990) (search summary)
 
 ### Inferences
-These are candidate rules for Upvera, derived from the sources above. They are not quotes.
+These are candidate rules for aurmotion, derived from the sources above. They are not quotes.
 1. **UI source of truth:** rebuild the UI from design-system tokens and real frames. Never invent screens; ask for missing ones. Ban stock footage, fake UI and generic neon or abstract 3D.
 2. **Camera grammar:**
    - The camera does every transition.
@@ -320,7 +320,7 @@ Feature and launch films cluster at **about 20–60 s** (silent UI films) and **
 - The Studio 3.0 launch piece claims 56M views in 5 months; this is self-reported. — [Contra](https://contra.com/the_bigDavid1/work)
 
 ### Inferences
-- A reasonable Upvera default for a feature film is **20–45 s, 6–10 shots, a median shot of about 4–5 s, and at most one line of copy**. For a "hero" launch or brand film: **60–90 s**. Demo walkthroughs (2–5 min) are a different product and need a presenter layer.
+- A reasonable aurmotion default for a feature film is **20–45 s, 6–10 shots, a median shot of about 4–5 s, and at most one line of copy**. For a "hero" launch or brand film: **60–90 s**. Demo walkthroughs (2–5 min) are a different product and need a presenter layer.
 - Cuts per minute: 8–10 shots in about 50 s implies roughly **10–12 cuts/min** for premium UI films. That figure is derived from the 1weiho spec, not measured from brand films.
 
 ### Gaps
@@ -365,13 +365,13 @@ Below are 28 links. **Films** are the videos themselves; **Case studies and proc
 24. [Contra, ElevenLabs Studio 3.0 launch (David Akinlosotu)](https://contra.com/the_bigDavid1/work). A freelance SaaS launch piece claiming large reach; evidence of the specialist freelance tier.
 
 **Rule sets and code pipelines**
-25. [Lago, "We killed our motion design job"](https://getlago.com/blog/we-killed-our-motion-design-job). The closest public precedent to Upvera: an agent skill with storyboard JSON, a Remotion animatic, motion tokens, camera grammar and a 92/100 scorecard.
+25. [Lago, "We killed our motion design job"](https://getlago.com/blog/we-killed-our-motion-design-job). The closest public precedent to aurmotion: an agent skill with storyboard JSON, a Remotion animatic, motion tokens, camera grammar and a 92/100 scorecard.
 26. [1weiho "cinematic-shot" skill](https://www.ui-skills.com/skills/1weiho/cinematic-shot). A numeric camera, shot-timing, text and sound spec for UI films; directly encodable.
 27. [HeyGen HyperFrames (GitHub)](https://github.com/heygen-com/hyperframes). An open-source HTML-to-MP4 renderer built for agents; competing infrastructure.
 28. [Moonb, 12 product launch videos sorted by format](https://www.moonb.io/blog/product-launch-video). A format taxonomy with dates and lengths.
 
 ### Inferences
-- Items 25 and 26 are the most directly reusable for Upvera's rule engine. Items 14, 15 and 17 are the best models of how top brands document motion principles. Items 1, 5 and 6 are the best visual benchmarks for silent UI-led films.
+- Items 25 and 26 are the most directly reusable for aurmotion's rule engine. Items 14, 15 and 17 are the best models of how top brands document motion principles. Items 1, 5 and 6 are the best visual benchmarks for silent UI-led films.
 
 ### Gaps
 - Official URLs for Stripe Sessions opening films, Vercel Ship keynote opener films, ElevenLabs Agents/v3 films, Cursor 2.0, Framer, Rive and Spline launch films were not collected because the search budget ran out. Find them manually on each brand's YouTube or X account.

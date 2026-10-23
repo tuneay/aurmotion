@@ -174,6 +174,8 @@ A1.2'den sonra A2 ile A1.3 paralel yürür. A4 başladığında A5 paralel yür�
 
 ## 5. İlk oturumun promptu (A0 · Zemin)
 
+> **Tarihî kayıt:** Bu prompt A0 oturumunda (2026-10-23) kullanıldı ve olduğu gibi korunuyor. İçindeki "Upvera Studio", ürünün o zamanki geçici adı. Ürünün adı artık **aurmotion** ([ADR 0015](adr/0015-urun-adi-aurmotion.md)).
+
 Yeni bir sohbet açıp aşağıdaki metni yapıştırın:
 
 ```
@@ -214,7 +216,8 @@ BİTTİ TANIMI: `cargo build`, `cargo test`, `cargo clippy -- -D warnings` ve Ty
 | A3 · Hareket kalitesi (M2) | ⬜ | |
 | A4 · Yapay zekâ beyni (M3) | ⬜ | |
 | A5 · Ses motoru | ⬜ | |
-| A6 · Tasarım sistemi | ⬜ | Birlikte |
+| Belgelerde ürün adı → aurmotion | ✅ tamamlandı | 2026-10-23. Uzantı `.aurmotion`, kavram "Ev slop'u" ([ADR 0015](adr/0015-urun-adi-aurmotion.md)) |
+| A6 · Tasarım sistemi | ⬜ | Birlikte. 6.1'in ad kısmı karara bağlandı: aurmotion. Logo yönü ve tipografi açık |
 | A7 · Masaüstü uygulaması (M4) | ⬜ | |
 | A8 · Bulut | ⬜ | |
 | A9 · S1 akışları | ⬜ | |

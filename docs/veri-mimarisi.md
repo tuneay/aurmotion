@@ -24,7 +24,7 @@
 ```
  MASAÜSTÜ                                   BULUT
  ┌──────────────────────────┐      ┌──────────────────────────────────────────┐
- │ Proje paketi (.upvera)   │      │ Postgres: sistem kaydı                   │
+ │ Proje paketi .aurmotion  │      │ Postgres: sistem kaydı                   │
  │  ├ project.sqlite        │◀────▶│  (organizasyon, proje, belge günlüğü,     │
  │  │  op günlüğü, anlık    │ senk │   sürümler, işler, krediler, öğrenme)     │
  │  │  görüntüler, indeks   │      │  + pgvector (benzerlik)                   │
@@ -40,7 +40,7 @@
 
 ## 2. Masaüstü: proje paketi
 
-Proje, macOS'ta tek dosya gibi görünen bir **paket klasördür**: `Lansman Filmi.upvera`
+Proje, macOS'ta tek dosya gibi görünen bir **paket klasördür**: `Lansman Filmi.aurmotion`
 
 | İçerik | Ne | Neden |
 |---|---|---|

@@ -28,3 +28,4 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0012](0012-kod-adi-ve-dil-kurallari.md) | Kod adı `atelier`; dil kuralları | Kabul edildi |
 | [0013](0013-typescript-bicimlendirme-ve-lint-biome.md) | TypeScript biçimlendirme ve lint: Biome | Kabul edildi |
 | [0014](0014-referans-videolari-depo-disinda.md) | Referans videoları depo dışında, özetleri depoda | Kabul edildi |
+| [0015](0015-urun-adi-aurmotion.md) | Ürün adı aurmotion; proje paketi uzantısı `.aurmotion` | Kabul edildi |

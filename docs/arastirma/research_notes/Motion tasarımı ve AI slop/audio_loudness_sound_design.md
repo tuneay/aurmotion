@@ -1,6 +1,6 @@
 # Audio standards and sound design for product/explainer videos (loudness, true peak, VO/music/SFX balance, ducking, sync, music, accessibility)
 
-Research date: 2026-10-23. Scope: numbers and rules an automated audio checker in Upvera Studio can enforce. Research note: the session's web-search budget ran out near the end, so a few items (ffmpeg `loudnorm` defaults, Apple Music Sound Check, AES77 status) are listed under Gaps rather than verified. No files or PDFs were downloaded. Where a PDF URL is cited, the figure came from the search-engine snippet or summary of that document, not from opening it.
+Research date: 2026-10-23. Scope: numbers and rules an automated audio checker in aurmotion can enforce. Research note: the session's web-search budget ran out near the end, so a few items (ffmpeg `loudnorm` defaults, Apple Music Sound Check, AES77 status) are listed under Gaps rather than verified. No files or PDFs were downloaded. Where a PDF URL is cited, the figure came from the search-engine snippet or summary of that document, not from opening it.
 
 ---
 
@@ -46,7 +46,7 @@ Only a few targets are officially published: Spotify (−14 LUFS, ≤ −1 dBTP)
 - Meta, TikTok, X, LinkedIn, Vimeo: searches found no platform documentation. Vendor numbers conflict (−10 to −12 vs −13 vs −14 vs −16 LUFS) — [OpusClip](https://opus.pro/blog/best-loudness-normalizers); [Cutscore](https://cutscore.io/blog/loudness-for-instagram-reels); [Critical Listening Lab](https://www.criticallisteninglab.com/en/learn/loudness)
 
 ### Inferences
-- **−14 LUFS integrated is a sound default for Upvera's "web/social" profile.** On YouTube it gets about 0 dB of attenuation, and quieter content would not be boosted, so delivering below −14 just sounds quieter than neighbouring videos. For Meta and TikTok it matches the most common unofficial number. If those platforms do not normalize at all, the outcome depends on the uploader.
+- **−14 LUFS integrated is a sound default for aurmotion's "web/social" profile.** On YouTube it gets about 0 dB of attenuation, and quieter content would not be boosted, so delivering below −14 just sounds quieter than neighbouring videos. For Meta and TikTok it matches the most common unofficial number. If those platforms do not normalize at all, the outcome depends on the uploader.
 - **True peak: use −1 dBTP as the hard ceiling, but default to −1.5 to −2 dBTP for social exports.** Every platform re-encodes to lossy AAC/Opus, and Spotify's guidance plus Netflix's −2 dBTP show the industry trend toward more headroom for lossy and loud masters. At −14 LUFS a −1.5 dBTP ceiling costs almost nothing.
 - **Offer delivery presets instead of one number:** `web_social` (−14 LUFS / −1.5 dBTP), `podcast_audio` (−16 LUFS ±1 / −1 dBTP), `eu_broadcast` (−23 LUFS ±0.5 / −1 dBTP / s1 short-term ≤ −18), `us_broadcast` (−24 LKFS dialog-anchored / −2 dBTP, to be verified), `netflix_like` (−27 dialog-gated ±2 / −2 dBTP).
 - When exporting mono VO-only assets, account for the ≈3 LU mono/stereo offset.
@@ -109,10 +109,10 @@ Two different quantities get mixed up. (a) **Separation:** while VO is speaking,
 - **Suggested checker targets when VO is present** (derived from the above):
   - VO short-term loudness (measured on the VO stem, gated to speech regions): within ±2 LU of the integrated target. At −14 LUFS that is −16 to −12 LUFS ST.
   - Music stem short-term loudness during VO regions: **≥ 15 dB below VO** (warn) and **≥ 20 dB** (pass "accessible"). Outside VO regions the music can come back up toward I − 3 to I − 6 LU. Treat these as heuristics.
-  - Ducking automation: attack 30–80 ms, starting about 50–100 ms *before* the VO word onset (Upvera has TTS word timestamps, so this can be look-ahead rather than reactive sidechain). Release 250–700 ms, plus a hold of about 150–300 ms to bridge inter-word gaps and avoid "pumping" between words. Hold values are an inference; no source gives them.
+  - Ducking automation: attack 30–80 ms, starting about 50–100 ms *before* the VO word onset (aurmotion has TTS word timestamps, so this can be look-ahead rather than reactive sidechain). Release 250–700 ms, plus a hold of about 150–300 ms to bridge inter-word gaps and avoid "pumping" between words. Hold values are an inference; no source gives them.
   - Never let the bed swell inside a sentence. Only release at phrase or sentence gaps of about 400 ms or more (inference based on release times).
 - **Breath → hit rule check:** a 10–20 dB dip in the music right before a big cut is consistent with the separation ranges above. It works as a 'make room' move like ducking. Keep the dip release (the rise on the cut) fast, ≤ 30 ms or a hard cut, so the hit lands on the frame. See section 4 for timing tolerances.
-- Since Upvera knows the word timestamps, it should compute ducking deterministically (gain envelope keyed to TTS segments) rather than with a reactive compressor. That avoids attack spill on the first syllable, which the Vindral docs note as a trade-off of longer attacks.
+- Since aurmotion knows the word timestamps, it should compute ducking deterministically (gain envelope keyed to TTS segments) rather than with a reactive compressor. That avoids attack spill on the first syllable, which the Vindral docs note as a trade-off of longer attacks.
 
 ### Gaps
 - No authoritative (standards-body) number for VO-to-music separation in video exists. WCAG 1.4.7 covers audio-only content, and the rest are practitioner guides.
@@ -146,14 +146,14 @@ Audiences tolerate sound that **lags** picture much more than sound that **leads
 - Antfood (sonic branding for Netflix, YouTube, Instacart): Labs writing argues for context first, so sound cues improve function, evoke positive emotion and avoid unnecessary friction — [Antfood Labs](https://antfood.com/labs); [sonic.antfood.com](https://sonic.antfood.com/)
 
 ### Inferences
-- **Sync rule for Upvera** (stricter than BT.1359, because UI SFX are transients and Dixon & Spitz show transients are detected sooner):
+- **Sync rule for aurmotion** (stricter than BT.1359, because UI SFX are transients and Dixon & Spitz show transients are detected sooner):
   - Hard fail: SFX onset (transient peak, not file start) earlier than visual event by **> 20 ms** or later by **> 60 ms**.
   - Target: transient within **−0 / +1 frame** of the visual event frame (audio at or just after the frame). Audio-late errors are far more forgiving than audio-early.
   - Align to the **transient peak** of the SFX file (pre-roll for whooshes/risers), not the file's first sample. Store a `sync_offset_ms` per SFX asset.
   - The ±120 ms in the current "breath → hit" rule is fine for the **dip** (pre-cut silence) but too loose for the **hit**. The hit/impact on the cut should use the transient rule above, because +120 ms audio-early exceeds even BT.1359 acceptability (+90 ms).
 - **Variation rule:** at least 3 variants per frequently used SFX class (`type_char`, `click`). No identical variant on consecutive triggers (random without immediate repeat). Pitch jitter about ±50–100 cents for clicks and ticks (more is possible for `type_char`), gain jitter about ±1–2 dB. These numeric ranges are common convention and **not** stated in the sources; tune by ear.
 - **Density and silence rules** (inference; no source gives numbers): cap foreground SFX at about 3–4 per second for `type_char` bursts (thin out further during typing), at most one "hero" SFX (reveal/morph/cut impact) per roughly 1–2 s, and no overlapping hero SFX. Suppress or attenuate minor SFX (by about 6–10 dB) while VO is speaking. This follows from the "remove rather than add" ethos and keeps VO clear.
-- **Key/texture rule:** tonal SFX (chimes, pitched pops, risers) should be pitched to the music bed's key (Upvera knows the bed's key from the stem metadata), following Sono Sanctus' "library in key" practice.
+- **Key/texture rule:** tonal SFX (chimes, pitched pops, risers) should be pitched to the music bed's key (aurmotion knows the bed's key from the stem metadata), following Sono Sanctus' "library in key" practice.
 
 ### Gaps
 - No peer-reviewed or industry study gives a numeric "maximum SFX per second" or "percentage of silence" for explainers. Density limits remain heuristics.
@@ -199,7 +199,7 @@ Practitioner consensus: cut on beats, not mid-beat. Put major visual changes on 
   - Music must end on a musical ending (stem tail or stinger), never a hard truncation mid-bar. If the length mismatches, edit internally at a 4-bar boundary.
 - **Tempo** is chosen from scene pacing. With a beat grid, average shot length should be a whole number of beats or bars (inference).
 - **Logo sting:** a short tension→release motif that is reusable across videos and kept within s1-style short-term limits (section 2), so platform limiters do not squash it.
-- **Licensing policy for Upvera:** prefer providers with explicit commercial-use terms and label licences (licensed library stems, ElevenLabs Music on a plan whose terms cover advertising/online video, or future licensed Suno and Udio models). Store per-track licence provenance (provider, plan, date, terms version) in project metadata. Because 80% of surveyed listeners want AI music labelled, consider an optional disclosure field.
+- **Licensing policy for aurmotion:** prefer providers with explicit commercial-use terms and label licences (licensed library stems, ElevenLabs Music on a plan whose terms cover advertising/online video, or future licensed Suno and Udio models). Store per-track licence provenance (provider, plan, date, terms version) in project metadata. Because 80% of surveyed listeners want AI music labelled, consider an optional disclosure field.
 
 ### Gaps
 - No quantitative study links music tempo (BPM) to explainer pacing or retention.
@@ -224,7 +224,7 @@ The few retrievable first-hand statements share these principles. Audio is not a
 - Antfood: context first, so cues improve function, evoke positive emotions and avoid friction — [Antfood Labs](https://antfood.com/labs)
 
 ### Inferences
-- Encode the "music first" principle in Upvera's pipeline: choose and analyse the bed (beat grid, sections, key) **before** the animation's timing is finalised, so scene durations can snap to bars.
+- Encode the "music first" principle in aurmotion's pipeline: choose and analyse the bed (beat grid, sections, key) **before** the animation's timing is finalised, so scene durations can snap to bars.
 - Encode "remove before add" as a post-pass that drops the lowest-priority SFX when density or masking thresholds are exceeded, instead of lowering everything.
 - A "15-second demo" maps naturally to an AI flow: generate a sound treatment for the first scene, get user approval, then propagate.
 
@@ -248,9 +248,9 @@ Feed-based social video often plays muted. The best-known numbers (85% of Facebo
 - WCAG 2.2 SC 1.4.7 (AAA): for audio-only speech content, background at least 20 dB below speech, or none, or switchable off — [W3C Understanding 1.4.7](https://www.w3.org/WAI/WCAG22/Understanding/low-or-no-background-audio.html)
 
 ### Inferences
-- **Captions are mandatory output.** Upvera already has TTS word timestamps, so it should always emit a caption track (WebVTT/SRT) and offer a burned-in caption style for feed exports. Treat "story readable on mute" as a checker item: every VO claim has a visual or caption counterpart.
+- **Captions are mandatory output.** aurmotion already has TTS word timestamps, so it should always emit a caption track (WebVTT/SRT) and offer a burned-in caption style for feed exports. Treat "story readable on mute" as a checker item: every VO claim has a visual or caption counterpart.
 - **Audio description by design:** the VO script should verbalise important on-screen text and data (numbers, product names). Then 1.2.5 is satisfied without a separate AD track. The checker can diff on-screen text tokens against VO transcript tokens and flag important on-screen text that is never spoken.
-- **Website embeds:** hero videos that autoplay must start muted or offer a visible pause/mute control within 3 s (1.4.2). Upvera's web player and embed presets should default to `muted autoplay` + captions on.
+- **Website embeds:** hero videos that autoplay must start muted or offer a visible pause/mute control within 3 s (1.4.2). aurmotion's web player and embed presets should default to `muted autoplay` + captions on.
 - **Sound-on platforms (TikTok):** use a stronger music/SFX identity and a hook in the first seconds. Sound-off platforms (Facebook/LinkedIn feeds): captions and on-screen text carry the message.
 
 ### Gaps
@@ -259,10 +259,10 @@ Feed-based social video often plays muted. The best-known numbers (85% of Facebo
 
 ---
 
-## 8. Concrete, enforceable checker rules for Upvera Studio (synthesis)
+## 8. Concrete, enforceable checker rules for aurmotion (synthesis)
 
 ### Takeaway
-The rules below turn the sourced numbers above into machine-checkable thresholds. Each rule says whether it rests on a standard (S), platform documentation (P), practitioner guidance (G) or is an Upvera design inference (I). Default delivery profile `web_social`: **−14 LUFS integrated ±1 LU, true peak ≤ −1.0 dBTP hard (−1.5 dBTP target)**.
+The rules below turn the sourced numbers above into machine-checkable thresholds. Each rule says whether it rests on a standard (S), platform documentation (P), practitioner guidance (G) or is an aurmotion design inference (I). Default delivery profile `web_social`: **−14 LUFS integrated ±1 LU, true peak ≤ −1.0 dBTP hard (−1.5 dBTP target)**.
 
 ### Cited Findings
 | # | Rule (metric → threshold) | Severity | Basis |
@@ -293,8 +293,8 @@ The rules below turn the sourced numbers above into machine-checkable thresholds
 ### Inferences
 - The current plan (−14 LUFS / −1 dBTP / breath→hit ±120 ms) is broadly correct on loudness. It should (a) tighten the true-peak *target* to about −1.5 dBTP with −1.0 as the hard ceiling, (b) add short-term and momentary caps (L4), and (c) split breath→hit timing into a loose dip window and a strict hit window (S1), because a 120 ms audio-early hit is beyond BT.1359 acceptability.
 - Measure all loudness rules on the final mixed and encoded file (after AAC encode), not only on the pre-encode mix. Lossy encoding can raise true peaks, which is the reason Spotify and Apple cite for −1/−2 dBTP headroom.
-- Per-stem measurements (VO, music, SFX) are needed for V1, S4 and M3. Upvera's stem-based engine makes this possible, unlike platforms that only see the final mix.
+- Per-stem measurements (VO, music, SFX) are needed for V1, S4 and M3. aurmotion's stem-based engine makes this possible, unlike platforms that only see the final mix.
 
 ### Gaps
 - ffmpeg `loudnorm` defaults (commonly I = −24, LRA = 7, TP = −2) and its two-pass linear mode were **not verified**, because the search budget ran out. Check https://ffmpeg.org/ffmpeg-filters.html#loudnorm before relying on defaults in code.
-- Numeric thresholds marked (I) are Upvera design choices, not sourced standards. Validate them with A/B listening tests or retention data.
+- Numeric thresholds marked (I) are aurmotion design choices, not sourced standards. Validate them with A/B listening tests or retention data.

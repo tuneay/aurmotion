@@ -1,6 +1,6 @@
 # Kusursuza Yaklaşma Felsefesi
 
-> Upvera Studio'nun anayasası. Ekip, ürün kararları ve **platformun içindeki her yapay zekâ ajanı** bu metni okur ve buna göre çalışır. Bu metin ajanların sistem talimatlarının çekirdeğidir.
+> aurmotion'ın anayasası. Ekip, ürün kararları ve **platformun içindeki her yapay zekâ ajanı** bu metni okur ve buna göre çalışır. Bu metin ajanların sistem talimatlarının çekirdeğidir.
 >
 > Sayısal eşiklerin kaynakları ve kanıt düzeyleri `docs/arastirma/01-motion-design-ve-ai-slop.md` dosyasında (§7 ve §8). Parantez içindeki kodlar (ör. `HRK-10`) oradaki kural tablosuna işaret eder.
 
@@ -55,7 +55,7 @@ En güzel animasyon bile yanlış hikâyeyi kurtaramaz. Önce vaadi, sonra yapı
 İterasyon hızı kalitenin motorudur: önizleme GPU'da anında gelmelidir. Final ise deterministik render'dan çıkar ve hiçbir kısayolu kabul etmez.
 
 ### 13. Ortak gramer, benzersiz ses
-Bütün iyi şarkılar aynı armoni kurallarına uyar, ama hiçbiri diğerine benzemez. Kalite tabanını (zamanlama, fizik, ölçüm, slop yasakları) herkes paylaşır. **Kimlik ise her markanın kendisinden doğar**: kendi logosundan, ürününden, sesinden, kişiliğinden. Ortak gramer token ve fizikte kalır; kompozisyon, palet ve imza anı markadan gelir. Her filmde markanın kendi motifinden türetilmiş en az bir imza anı bulunur. Bir Upvera filmi, logosu kapatıldığında bile hangi markaya ait olduğu anlaşılabilmelidir; **logo kapalı tanıma testi ve markalar arası benzerlik ölçümü L4 kapısıdır** (`MRK-06`, `MRK-09`). Dikkat: ortak gramerin kendisi de zamanla bir "ev stiline" dönüşebilir. İki farklı markanın filmi birbirine benziyorsa, bu bizim slop'umuzdur.
+Bütün iyi şarkılar aynı armoni kurallarına uyar, ama hiçbiri diğerine benzemez. Kalite tabanını (zamanlama, fizik, ölçüm, slop yasakları) herkes paylaşır. **Kimlik ise her markanın kendisinden doğar**: kendi logosundan, ürününden, sesinden, kişiliğinden. Ortak gramer token ve fizikte kalır; kompozisyon, palet ve imza anı markadan gelir. Her filmde markanın kendi motifinden türetilmiş en az bir imza anı bulunur. Bir aurmotion filmi, logosu kapatıldığında bile hangi markaya ait olduğu anlaşılabilmelidir; **logo kapalı tanıma testi ve markalar arası benzerlik ölçümü L4 kapısıdır** (`MRK-06`, `MRK-09`). Dikkat: ortak gramerin kendisi de zamanla bir "ev stiline" dönüşebilir. İki farklı markanın filmi birbirine benziyorsa, bu bizim slop'umuzdur.
 
 ---
 
@@ -100,7 +100,7 @@ Aşağıdakilerden herhangi biri bir çıktıda varsa, o çıktı kullanıcıya 
 - **Lisans kökeni kaydı olmayan müzik ya da SFX** (`SES-17`)
 
 **Marka**
-- **Upvera slop:** Başka bir markanın filmine benzeyen film; markanın kendi motiflerinden doğmamış, kütüphaneden olduğu gibi alınmış bir "imza anı" (`MRK-03`, `MRK-06`, `MRK-09`)
+- **Ev slop'u:** Başka bir markanın filmine benzeyen film; markanın kendi motiflerinden doğmamış, kütüphaneden olduğu gibi alınmış bir "imza anı" (`MRK-03`, `MRK-06`, `MRK-09`)
 
 **Uyarı seviyesi (sıfır tolerans değil):** Her dizide aynı ofsetle, içerikten bağımsız ritimle giren kademe (`HRK-03`, `HRK-04`).
 

@@ -1,6 +1,6 @@
 # Belgeler: okuma sırası
 
-Upvera Studio'nun kâğıt üstündeki mimarisi. Her belge tek bir konunun sahibidir; aynı bilgi iki yerde tutulmaz.
+aurmotion'ın kâğıt üstündeki mimarisi. Her belge tek bir konunun sahibidir; aynı bilgi iki yerde tutulmaz.
 
 | # | Belge | Ne anlatır |
 |---|---|---|
