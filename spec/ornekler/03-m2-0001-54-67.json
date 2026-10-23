@@ -1,0 +1,491 @@
+{
+  "schema": 1,
+  "nodes": {
+    "film": {
+      "kind": "film",
+      "genre": "feature",
+      "narrative_contract": "Kullanıcı tek bir belge yazar, aurmotion onu her biçime çıkarır ve her kareyi ölçer, dokunulmayan piksel değişmez.",
+      "canvas": { "width_px": 1920, "height_px": 1080 },
+      "fps": { "num": 60, "den": 1 },
+      "background": "color.paper",
+      "tempo": { "bpm_milli": 90000, "origin_ms": 0, "beats_per_bar": 4 },
+      "timing": { "mode": "hug" },
+      "arrange": "sequence"
+    },
+    "s17": {
+      "kind": "scene",
+      "parent": "film",
+      "order": "a",
+      "intent": "Dışa aktarım genişliğini vuruşla göster",
+      "product_truth": "aurmotion aynı belgeden ProRes, H.264, WebM, GIF ve Lottie çıktısı üretir",
+      "timing": { "mode": "hug" },
+      "arrange": "parallel"
+    },
+    "s17_bg": {
+      "kind": "layer",
+      "parent": "s17",
+      "order": "a",
+      "use": "grain_gradient@1",
+      "text_role": "none",
+      "timing": { "mode": "fill" },
+      "props": {
+        "palette": { "token": "palette.w1" },
+        "grain": { "milli": 60 },
+        "flow": { "milli": 300 }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "s17_label": {
+      "kind": "layer",
+      "parent": "s17",
+      "order": "b",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": { "mode": "fill" },
+      "props": {
+        "text": { "text": "Export to" },
+        "style": { "token": "type.display" },
+        "color": { "token": "color.ink" },
+        "align": { "enum": "end" },
+        "x": { "px": 930 },
+        "y": { "px": 540 }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "s17_words": {
+      "kind": "layer",
+      "parent": "s17",
+      "order": "c",
+      "use": "word_swap@1",
+      "text_role": "read",
+      "timing": { "mode": "fill" },
+      "props": {
+        "words": {
+          "list": [
+            { "text": "ProRes" },
+            { "text": "H.264" },
+            { "text": "WebM" },
+            { "text": "GIF" },
+            { "text": "Lottie" }
+          ]
+        },
+        "every": { "time": { "beats": 1, "div": 1 } },
+        "palettes": {
+          "list": [
+            { "token": "palette.w1" },
+            { "token": "palette.w2" },
+            { "token": "palette.w3" },
+            { "token": "palette.w4" },
+            { "token": "palette.w5" }
+          ]
+        },
+        "bg_sync": { "node": "s17_bg" },
+        "style": { "token": "type.display" },
+        "color": { "token": "color.ink" },
+        "align": { "enum": "start" },
+        "x": { "px": 990 },
+        "y": { "px": 540 }
+      },
+      "motions": {
+        "swap_out": {
+          "role": "standard",
+          "curve": "ease.exit",
+          "duration": { "ms": 270 },
+          "cause": "Eski kelime hızlanarak çıkar; takas vuruşta, en hızlı karede olur",
+          "props": {}
+        },
+        "swap_in": {
+          "role": "standard",
+          "curve": "ease.glide",
+          "duration": { "ms": 360 },
+          "cause": "Yeni kelime vuruşla aynı yönden süzülerek oturur",
+          "props": {}
+        }
+      },
+      "keyframes": {}
+    },
+    "s17_iris": {
+      "kind": "layer",
+      "parent": "s17",
+      "order": "d",
+      "use": "iris@1",
+      "text_role": "none",
+      "timing": { "mode": "fill" },
+      "props": {
+        "x": { "px": 960 },
+        "y": { "px": 540 },
+        "end_size": { "px": 48 }
+      },
+      "motions": {
+        "close": {
+          "role": "exit",
+          "curve": "ease.exit",
+          "duration": { "ms": 270 },
+          "cause": "Sahne bir noktaya kapanır; nokta bir sonraki sahnenin işaretine dönüşür",
+          "props": {}
+        }
+      },
+      "keyframes": {}
+    },
+    "s18": {
+      "kind": "scene",
+      "parent": "film",
+      "order": "b",
+      "intent": "Ölçmenin ürünün içinde olduğunu göster",
+      "product_truth": "aurmotion her render'ı linter'lar ve hareket telemetrisiyle ölçer",
+      "timing": { "mode": "hug" },
+      "arrange": "parallel",
+      "transition_in": {
+        "bond": "persistent_element",
+        "via": "s18_mark",
+        "overlap": { "ms": 0 },
+        "cause": "İrisin kapandığı nokta işarete dönüşür; göz aynı nesneyi izler"
+      }
+    },
+    "s18_mark": {
+      "kind": "layer",
+      "parent": "s18",
+      "order": "a",
+      "use": "mark@1",
+      "text_role": "none",
+      "timing": { "mode": "fill" },
+      "props": {
+        "shape": { "asset": "logo_mark" },
+        "color": { "token": "color.ink" },
+        "size": { "px": 48 },
+        "scale": { "milli": 1000 },
+        "x": { "px": 960 },
+        "y": { "px": 540 }
+      },
+      "motions": {
+        "push": {
+          "role": "standard",
+          "curve": "spring.smooth",
+          "cause": "İşaret kelimelerin arasında büyür ve onları iter; ölçümün cümlenin ortasında olduğunu gösterir",
+          "props": {
+            "target": { "node": "s18_line" },
+            "split_after_word": { "int": 1 },
+            "to_size": { "px": 220 }
+          }
+        },
+        "cover": {
+          "role": "standard",
+          "curve": "ease.exit",
+          "duration": { "ms": 300 },
+          "cause": "İşaret kadrajı örter; bir sonraki sahnenin zemini olur",
+          "props": {
+            "to_size": { "px": 2300 }
+          }
+        }
+      },
+      "keyframes": {}
+    },
+    "s18_line": {
+      "kind": "layer",
+      "parent": "s18",
+      "order": "b",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": { "mode": "fill" },
+      "props": {
+        "text": { "text": "Measure each frame" },
+        "style": { "token": "type.display" },
+        "color": { "token": "color.ink" },
+        "align": { "enum": "center" },
+        "x": { "px": 960 },
+        "y": { "px": 540 }
+      },
+      "motions": {
+        "enter": {
+          "role": "enter",
+          "curve": "ease.glide",
+          "duration": { "ms": 360 },
+          "cause": "Cümle işaretin iki yanında yerleşir",
+          "props": { "style": { "enum": "reveal" } }
+        },
+        "exit": {
+          "role": "exit",
+          "curve": "ease.exit",
+          "duration": { "ms": 300 },
+          "cause": "Büyüyen işaret cümleyi örter",
+          "props": { "style": { "enum": "accelerate_out" } }
+        }
+      },
+      "keyframes": {}
+    },
+    "s19": {
+      "kind": "scene",
+      "parent": "film",
+      "order": "c",
+      "intent": "Kanıtın ürünün vaadi olduğunu söyle",
+      "product_truth": "aurmotion cerrahi düzenlemede kapsam dışı karelerin hash eşitliğini raporlar",
+      "timing": { "mode": "fixed", "duration": { "beats": 5, "div": 1 } },
+      "arrange": "parallel",
+      "transition_in": {
+        "bond": "persistent_element",
+        "via": "s19_field",
+        "overlap": { "ms": 0 },
+        "cause": "Kadrajı örten işaret, bu sahnenin zemin alanına dönüşür"
+      }
+    },
+    "s19_field": {
+      "kind": "layer",
+      "parent": "s19",
+      "order": "a",
+      "use": "grain_gradient@1",
+      "text_role": "none",
+      "timing": { "mode": "fill" },
+      "props": {
+        "palette": { "token": "palette.field" },
+        "grain": { "milli": 60 },
+        "flow": { "milli": 200 }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "s19_line": {
+      "kind": "layer",
+      "parent": "s19",
+      "order": "b",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": { "mode": "fill" },
+      "props": {
+        "text": { "text": "Prove every untouched pixel" },
+        "style": { "token": "type.display" },
+        "color": { "token": "color.paper" },
+        "align": { "enum": "center" },
+        "x": { "px": 960 },
+        "y": { "px": 540 }
+      },
+      "motions": {
+        "enter": {
+          "role": "enter",
+          "curve": "ease.glide",
+          "duration": { "ms": 600 },
+          "cause": "Vaat cümlesi vuruşla yerleşir",
+          "props": { "style": { "enum": "reveal" } }
+        },
+        "exit": {
+          "role": "exit",
+          "curve": "ease.exit",
+          "duration": { "ms": 450 },
+          "cause": "Cümle kenarlarından içe çöker ve bir sonraki sahnenin işaretine dönüşür",
+          "props": {
+            "style": { "enum": "collapse_edges" },
+            "into": { "node": "s20_mark" }
+          }
+        }
+      },
+      "keyframes": {}
+    },
+    "s20": {
+      "kind": "scene",
+      "parent": "film",
+      "order": "d",
+      "intent": "Markayı kilitle ve filmi kapat",
+      "product_truth": "Ürünün adı aurmotion",
+      "timing": { "mode": "fixed", "duration": { "beats": 13, "div": 2 } },
+      "arrange": "parallel",
+      "transition_in": {
+        "bond": "persistent_element",
+        "via": "s20_mark",
+        "overlap": { "ms": 0 },
+        "cause": "Çöken cümle işarete dönüşür; açılıştaki iris noktasıyla kitap ayracı kurar"
+      }
+    },
+    "s20_mark": {
+      "kind": "layer",
+      "parent": "s20",
+      "order": "a",
+      "use": "mark@1",
+      "text_role": "none",
+      "timing": { "mode": "fill" },
+      "props": {
+        "shape": { "asset": "logo_mark" },
+        "color": { "token": "color.ink" },
+        "size": { "px": 48 },
+        "scale": { "milli": 1000 },
+        "x": { "px": 960 },
+        "y": { "px": 540 }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "s20_wordmark": {
+      "kind": "layer",
+      "parent": "s20",
+      "order": "b",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": { "mode": "fill" },
+      "props": {
+        "text": { "text": "aurmotion" },
+        "style": { "token": "type.display" },
+        "color": { "token": "color.ink" },
+        "align": { "enum": "center" },
+        "x": { "px": 960 },
+        "y": { "px": 640 }
+      },
+      "motions": {
+        "enter": {
+          "role": "enter",
+          "curve": "ease.glide",
+          "duration": { "ms": 600 },
+          "cause": "Ad, işaretin altından açılır; işaret ve ad tek kilit olur",
+          "props": {
+            "style": { "enum": "bridge_from" },
+            "source": { "node": "s20_mark" }
+          }
+        }
+      },
+      "keyframes": {}
+    },
+    "s20_blackout": {
+      "kind": "layer",
+      "parent": "s20",
+      "order": "c",
+      "use": "solid@1",
+      "text_role": "none",
+      "timing": { "mode": "hug" },
+      "props": {
+        "color": { "token": "color.ink" }
+      },
+      "motions": {
+        "enter": {
+          "role": "enter",
+          "curve": "ease.glide",
+          "duration": { "ms": 780 },
+          "cause": "Film mürekkep rengine kararır; kapanış nefesi",
+          "props": {}
+        }
+      },
+      "keyframes": {}
+    }
+  },
+  "constraints": {
+    "words_on_beat": {
+      "kind": "snap",
+      "anchor": "s17_words.start",
+      "grid": "beat",
+      "shift": { "ms": 0 },
+      "cause": "İlk kelime vuruşta görünür; takaslar vuruş ızgarasına oturur"
+    },
+    "iris_after_last_word": {
+      "kind": "order",
+      "from": "s17_words.start",
+      "to": "s17_iris.close.start",
+      "min_gap": { "beats": 5, "div": 1 },
+      "cause": "Beş kelimenin her biri bir vuruş ekranda kalır; iris sonuncusundan sonra kapanır"
+    },
+    "iris_on_beat": {
+      "kind": "snap",
+      "anchor": "s17_iris.close.start",
+      "grid": "beat",
+      "shift": { "ms": 0 },
+      "cause": "İris vuruşta kapanmaya başlar"
+    },
+    "push_with_text": {
+      "kind": "offset",
+      "from": "s18_line.enter.end",
+      "to": "s18_mark.push.start",
+      "delta": { "ms": 0 },
+      "cause": "İşaret, cümle oturduğu anda kelimeleri itmeye başlar"
+    },
+    "cover_with_exit": {
+      "kind": "offset",
+      "from": "s18_line.exit.start",
+      "to": "s18_mark.cover.start",
+      "delta": { "ms": 0 },
+      "cause": "Cümlenin çıkışı, işaretin kadrajı örtmesidir; ikisi aynı hareket"
+    },
+    "prove_on_downbeat": {
+      "kind": "snap",
+      "anchor": "s19.start",
+      "grid": "bar",
+      "shift": { "ms": 0 },
+      "cause": "Vaat sahnesi ölçü başında açılır (nefes → vuruş)"
+    },
+    "blackout_after_lockup": {
+      "kind": "order",
+      "from": "s20_wordmark.enter.end",
+      "to": "s20_blackout.start",
+      "min_gap": { "ms": 600 },
+      "cause": "Kilit, kararmadan önce nefes alır"
+    },
+    "blackout_on_beat": {
+      "kind": "snap",
+      "anchor": "s20_blackout.start",
+      "grid": "beat",
+      "shift": { "ms": 0 },
+      "cause": "Kararma vuruşta başlar"
+    },
+    "blackout_to_end": {
+      "kind": "offset",
+      "from": "s20_blackout.end",
+      "to": "s20.end",
+      "delta": { "ms": 0 },
+      "cause": "Kararma filmin sonuna kadar sürer"
+    }
+  },
+  "tokens": {
+    "spring.smooth": {
+      "kind": "spring",
+      "duration_ms": 500,
+      "bounce_milli": 0,
+      "source": "atelier.motion@1"
+    },
+    "ease.glide": {
+      "kind": "bezier",
+      "x1_milli": 0,
+      "y1_milli": 250,
+      "x2_milli": 0,
+      "y2_milli": 950,
+      "min_ms": 360,
+      "max_ms": 780,
+      "source": "atelier.motion@1"
+    },
+    "ease.exit": {
+      "kind": "exp_in",
+      "tau_ms": 125,
+      "min_ms": 270,
+      "max_ms": 700,
+      "source": "atelier.motion@1"
+    },
+    "type.display": {
+      "kind": "type",
+      "font": "font_display",
+      "size_px": 96,
+      "weight": 600,
+      "tracking_milli_em": -15,
+      "line_height_milli": 1050,
+      "source": "document"
+    },
+    "color.paper": { "kind": "color", "srgb": "#f2efe8", "source": "document" },
+    "color.ink": { "kind": "color", "srgb": "#141311", "source": "document" },
+    "palette.w1": { "kind": "palette", "srgb": ["#c9b8a6", "#8f6f5a"], "source": "document" },
+    "palette.w2": { "kind": "palette", "srgb": ["#9fb3a8", "#5d7a6e"], "source": "document" },
+    "palette.w3": { "kind": "palette", "srgb": ["#c7a0a0", "#8a5a5e"], "source": "document" },
+    "palette.w4": { "kind": "palette", "srgb": ["#a9b4c2", "#6a7889"], "source": "document" },
+    "palette.w5": { "kind": "palette", "srgb": ["#d4c08e", "#9a7f3f"], "source": "document" },
+    "palette.field": { "kind": "palette", "srgb": ["#2b2925", "#141311"], "source": "document" }
+  },
+  "assets": {
+    "font_display": {
+      "kind": "font",
+      "note": "Görüntü yazısı; P2'de doğrulanan çekirdek aileden atanacak"
+    },
+    "logo_mark": {
+      "kind": "vector",
+      "note": "aurmotion işareti; A6.1'de logo yönü belirlenince çizilecek, o zamana kadar boş"
+    }
+  },
+  "locks": {
+    "wordmark_text": {
+      "path": "nodes/s20_wordmark/props/text",
+      "cause": "Ürünün adı; ajanlar değiştiremez"
+    }
+  }
+}

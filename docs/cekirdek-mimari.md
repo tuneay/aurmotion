@@ -1,5 +1,9 @@
-# Çekirdek Mimari: Masaüstü Motor (v0.3)
+# Çekirdek Mimari: Masaüstü Motor (v0.4)
 
+> **v0.4:** Niyet belgesinin bağlayıcı şartnamesi yazıldı: [`spec/`](../spec/README.md) (A1.1). Bu belge ona göre güncellendi:
+> - Zaman çözücü fark kısıtlarına bağlandı ([ADR 0018](adr/0018-kisit-dili-fark-kisitlari.md)): §2, §4.
+> - Kareye niceleme anlara uygulanır ([ADR 0017](adr/0017-kanonik-kodlama-ve-zaman.md)): §8.1.
+>
 > **v0.3:** Açık kararlar kapandı (§12): Vello + soyutlama, kendi olay kaynaklı günlüğümüz, önce macOS, ara renderer yok, kredi tabanlı fiyat, MCP S3'te. Render, veri ve tipografi için ayrı belgeler: `docs/render-mimarisi.md`, `docs/veri-mimarisi.md`, `docs/tipografi-stratejisi.md`.
 > **v0.2 değişiklikleri:** Araştırma bulguları işlendi. Claude Motion bilgisi doğrulandı (§1). Motorun yerleşik Apple hizalı varsayılanları eklendi (§8.1). Remotion lisans koşulları ve GSAP/Lottie kısıtları eklendi (§4, §10, §12).
 
@@ -43,10 +47,14 @@ Bizde belge **neden**i saklar, **nasıl** çözücünün işidir:
 ```
 kart.giriş.başlangıç = başlık.oturma.bitiş − 120ms
 kart.giriş.easing    = @marka.premium
-sahne_4.kesme        = en_yakın(müzik.ölçü_başı, sahne_3.bitiş)
+sahne_4.kesme        = sonraki(müzik.ölçü_başı, sahne_3.bitiş)
 başlık.süre          ≥ okuma_süresi(başlık.metin)
 kart.konum           = ızgara.merkez + parallax(kamera, z=2)
 ```
+
+Bu satırların bağlayıcı karşılığı [`spec/03-kisit-dili.md`](../spec/03-kisit-dili.md) §9'da; çalışan hali [`spec/ornekler/02`](../spec/ornekler/README.md).
+
+**Vuruşa yapıştırma yalnızca ileri doğrudur.** Çözücüde her an alabileceği en erken değerdedir, bu yüzden geriye çekilemez. Kesme, sahnenin içeriği bitince gelen ilk ölçü başına düşer. "Daha yakın" bir vuruş istemek içeriği kısaltmak demektir; bu bir tasarım kararıdır.
 
 Çözücü bu ilişkilerden anahtar kareleri hesaplar. Herhangi bir şey değiştiğinde (metin uzunluğu, dil, müzik, süre, en-boy oranı) **film kendini yeniden çözer**. Her şey tutarlı kalır.
 
@@ -73,7 +81,7 @@ kart.konum           = ızgara.merkez + parallax(kamera, z=2)
 | Modül | Sorumluluk | Teknoloji önerisi |
 |---|---|---|
 | **Belge** | Sahne grafiği, zaman çizelgesi, niyet/kısıt/anahtar kare, stabil kimlikler, sürüm geçmişi | Rust; kendi tipli, olay kaynaklı operasyon günlüğümüz (§12) |
-| **Zaman çözücü** | Kısıtlardan anahtar kare üretimi, artımlı yeniden çözüm | Rust; sürekli kısıtlar için Cassowary sınıfı çözücü + ayrık vuruş yapıştırma geçişi |
+| **Zaman çözücü** | Kısıtlardan anahtar kare üretimi, artımlı yeniden çözüm | Rust; fark kısıtları, tam sayı aritmetiği ve en erken çözüm, ardından yalnızca ileri vuruş yapıştırma. Çelişki, en küçük döngüsüyle raporlanır ([ADR 0018](adr/0018-kisit-dili-fark-kisitlari.md)) |
 | **Değerlendirici** | Belge ve t zamanı → çözülmüş sahne; bağımlılık grafiğiyle yalnızca değişeni yeniden hesaplar | Rust |
 | **Renderer** | Render grafiği: vektör, metin, görüntü/video, shader, kompozit, renk yönetimi, gerçek hareket bulanıklığı (ayrıntı: `docs/render-mimarisi.md`) | Rust + wgpu (Metal/Vulkan/DX12/WebGPU); 2D vektör için Vello, soyutlama arkasında Skia yedeği (§12) |
 | **Metin motoru** | Şekillendirme, değişken fontlar, glif bazlı animasyon, satır kırma, çift yönlü metin | HarfBuzz ailesi (rustybuzz) + parley / cosmic-text sınıfı yerleşim |
@@ -143,7 +151,10 @@ Araştırmanın en önemli bulgusu: **slop, sayısal varsayılanların boş bır
 
 - **Hareket modeli:** Yaylar Apple'ın algısal modeliyle tanımlanır: süre T ve zıplama b. Fizik `k = (2π/T)²`, `c = (1 − b)·4π/T`, `m = 1`. Motorun varsayılan yayı `T = 0,5 sn, b = 0` (taşma yok). "Config verilmemiş yay" diye bir şey yoktur; her hareket bir token'a bağlanır (`docs/mimari.md` §3.2'deki set).
 - **Zıplama sınırı genliğe duyarlı:** Linter yalnızca b değerine değil, **taşmanın mutlak genliğine** bakar. Apple'ın WWDC24 metin tarifi yüksek zıplamalı bir yay kullanıyor, ama genlik birkaç piksel olduğu için kabul edilebilir.
-- **Zaman kareye oturur:** Çözücü süreleri hedef kare hızının katlarına yuvarlar (30 fps'te 300 ms = 9 kare).
+- **Zaman kareye oturur:** Çözücü anları hedef kare hızının karelerine yuvarlar. Süreleri ayrı ayrı yuvarlamaz; aksi halde eşitlik zincirleri (`çıkış.bitiş = düğüm.bitiş`) karede bozulurdu.
+  - Kare süresinin tam katı olan süreler aynı kalır: 30 fps'te 300 ms = 9 kare.
+  - Diğerleri başlangıca göre bir kare oynayabilir: 24 fps'te 300 ms, 7 ya da 8 kare.
+  - Ayrıntı: `spec/01-kanonik-kodlama.md` §6.4.
 - **Metin hareketi: ölçülmüş iki aile.** Tek bir varsayılan yok. Markanın hareket kişiliği hangisini (ya da hangi karışımı) kullanacağını seçer.
   1. **"Belirme" ailesi** (Apple, WWDC24 tarifi; resmi):
      - Toplam 0,9 sn, eleman başına 0,4 sn
@@ -185,7 +196,7 @@ Araştırmanın en önemli bulgusu: **slop, sayısal varsayılanların boş bır
 
 ## 10. Aşamalama: motor önce, başsız başla
 
-1. **Önce niyet belgesi şartnamesi:** şema, kısıt dili ve çözücünün anlamsal kuralları. Ürünün kalbi bu belge; motor onun yorumlayıcısı.
+1. **Önce niyet belgesi şartnamesi:** şema, kısıt dili ve çözücünün anlamsal kuralları. Ürünün kalbi bu belge; motor onun yorumlayıcısı. Yazıldı: [`spec/`](../spec/README.md).
 2. **Ara renderer yok; gerçek motor başsız başlar.** İlk kilometre taşı arayüzsüz bir çıktı: belge → çözücü → render grafiği → 4K ProRes/MP4 ve hash raporu. Kalite kapıları `docs/render-mimarisi.md` §12'de.
 3. **Kuzey yıldızı testleri** (`docs/mimari.md` §6) bu başsız motorla yapılır. Kanıtladığımız şey ürünün kendisi olur.
 4. Ardından Tauri içinde gerçek zamanlı **görüntüleyici**, ardından **düzenleyici**, ardından **yapay zekâ ortak çalışma** (öneri dalları).

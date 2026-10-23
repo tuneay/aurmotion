@@ -29,3 +29,6 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0013](0013-typescript-bicimlendirme-ve-lint-biome.md) | TypeScript biçimlendirme ve lint: Biome | Kabul edildi |
 | [0014](0014-referans-videolari-depo-disinda.md) | Referans videoları depo dışında, özetleri depoda | Kabul edildi |
 | [0015](0015-urun-adi-aurmotion.md) | Ürün adı aurmotion; proje paketi uzantısı `.aurmotion` | Kabul edildi |
+| [0016](0016-rust-tiplerinden-typescript-ve-json-schema.md) | Rust tiplerinden JSON Schema ve TypeScript: schemars + json-schema-to-typescript | Kabul edildi |
+| [0017](0017-kanonik-kodlama-ve-zaman.md) | Kanonik kodlama: tam sayılı kanonik JSON; zaman milisaniye ve vuruş | Kabul edildi |
+| [0018](0018-kisit-dili-fark-kisitlari.md) | Kısıt dili: fark kısıtları ve en erken çözüm | Kabul edildi |

@@ -68,12 +68,12 @@ services/api-brain       TypeScript yapay zekâ beyni
 packages/types           Rust'tan üretilen TypeScript tipleri
 docs/  docs/adr/         Türkçe belgeler ve karar kayıtları
 docs/oturumlar/          Oturum promptları (yol haritası §5)
+spec/                    Niyet belgesi şartnamesi ve örnek belgeler (A1.1)
 references/              Referans kütüphanesi (videolar depo dışında, ADR 0014)
 scripts/check.sh         CI'ın çalıştırdığı kontrollerin aynısı
 ```
 
 Kod klasörlerinin hepsi şu an derlenen iskeletlerdir. Henüz olmayan klasörler, adımları gelince açılır:
-- `spec/`: A1.1
 - `directives/`: A4.1
 - `evals/`: A4.3
 - `packages/ui`: A6
@@ -160,6 +160,12 @@ Ayrıntı: [`docs/yol-haritasi.md`](docs/yol-haritasi.md) §4–§5.
 | yönetmen / eleştirmen | director / critic |
 | şampiyon / rakip | champion / challenger |
 | kredi defteri / kullanım olayı | credit ledger / usage event |
+| çapa / okuma penceresi | anchor / reading window |
+| zaman boyutu: sar / doldur / sabit | timing: hug / fill / fixed |
+| düzen: sıralı / paralel; geçiş bağı | arrange: sequence / parallel; bond |
+| vuruş ızgarası / vuruşa yapıştırma / elle sabitleme | tempo / snap / pin |
+| en erken çözüm / çelişki döngüsü | least solution / conflict cycle |
+| toplu operasyon / yol / kilit | batch / path / lock |
 
 ## 9. Yapma
 
