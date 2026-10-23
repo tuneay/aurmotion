@@ -11,11 +11,11 @@ Günlüğün bir satırı bir **kayıttır**. Zarf, `veri-mimarisi.md` §3.1 ve 
 
 | Alan | Tür | Anlamı |
 |---|---|---|
-| `op_id` | UUID | İstemci üretir. Aynı kaydın iki kez uygulanmasını engeller. Zaman sıralı olduğu için UUID v7 önerilir |
+| `op_id` | UUID | İstemci üretir. Aynı kaydın iki kez uygulanmasını engeller. Zaman sıralı olduğu için UUID v7 önerilir. Bütün UUID'ler küçük harfli 8-4-4-4-12 yazımındadır (`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`); sürüm denetlenmez |
 | `document_id`, `branch_id` | UUID | Hangi belge, hangi dal |
 | `seq` | tam sayı ≥ 1 | Sunucu verir. Dal içinde 1'den başlar, boşluksuz artar. Sıranın tek otoritesi |
 | `parent_seq` | tam sayı ≥ 0 | İstemcinin kaydı üretirken gördüğü son `seq` |
-| `actor` | `{kind, id}` | `kind`: `user`, `agent` ya da `system`. Ajanın `id`'si `rol@direktif_sürümü` biçimindedir |
+| `actor` | `{kind, id}` | `kind`: `user`, `agent` ya da `system`. Ajanın `id`'si `rol@direktif_sürümü` biçimindedir. `id`, `Source` dilbilgisindedir ([01](01-kanonik-kodlama.md) §3.2) |
 | `hlc` | `{ms, counter}` | Hibrit mantıksal saat: `ms` Unix milisaniyesi (0 ≤ ms < 2⁴⁸), `counter` sayaç (0–65 535). Yalnızca çevrimdışı kayıtları sıralamak içindir. JSON'da iki ayrı alandır, çünkü paketli 64 bitlik değer TypeScript'in güvenli tam sayı aralığını ([01](01-kanonik-kodlama.md) §2) aşar. Veritabanı `ms · 2¹⁶ + counter` biçiminde tek bir `bigint` saklayabilir (`veri-mimarisi.md` §8) |
 | `schema_ver` | tam sayı | Kaydın yazıldığı şema sürümü |
 | `type`, `payload` | | Operasyon (§2) |
@@ -34,7 +34,7 @@ Yedi tür vardır. Her biri tek bir yapısal değişikliktir. Bütünlük deneti
 | `remove_node` | `{id}` | Yalnızca o düğümü siler. **Zincirleme değildir:** çocukları ve torunları aynı `batch`'te ayrıca silinir. Silinmezse ebeveynsiz kalırlar ve doğrulama kaydı reddeder | Yok (düğüm zaten yoksa etkisizdir) |
 | `move_node` | `{id, parent, order}` | Düğümü yeni ebeveyne ve sıraya taşır | `id` yok (`not_found`) ya da kök (`root_immutable`) |
 | `set` | `{path, value}` | Yazılabilir bir yola (§3) değer yazar. Harita girdisi yoksa ekler | Yol yazılabilir değil ya da yolun ebeveyni yok (`unwritable_path`) |
-| `unset` | `{path}` | İsteğe bağlı bir alanı ya da bir harita girdisini kaldırır | Yol zorunlu bir alan (`required_field`). Girdi zaten yoksa etkisizdir |
+| `unset` | `{path}` | İsteğe bağlı bir alanı ya da bir harita girdisini kaldırır | Yol zorunlu bir alan (`required_field`) ya da yazılabilir değil (`unwritable_path`). Girdi ya da yolun ebeveyni zaten yoksa etkisizdir |
 | `batch` | `{ops: [operasyon, …]}` | En az iki operasyonu sırayla uygular; hepsi ya da hiçbiri | Tek operasyonlu, iç içe ya da `migrate_schema` içeren `batch` (`batch_shape`) |
 | `migrate_schema` | `{from, to}` | Belgeyi bir sonraki şema sürümüne çevirir ([05](05-hash-ve-surumleme.md) §3.4) | Aktör `system` değil (`actor_not_allowed`) ya da `to ≠ from + 1` (`schema_version`) |
 
@@ -60,6 +60,8 @@ Son örnek neden `batch`: Kartı silmek, ona başvuran kısıtı da silmeyi gere
 
 Yol, durumun içindeki bir yeri gösterir. Parçalar `/` ile ayrılır: `nodes/card/props/text`. Parçalar kimliktir ve `/` içermez, bu yüzden yazım tektir. Token kimliğindeki nokta parçanın içindedir: `tokens/spring.smooth`.
 
+**Dilbilgisi:** 1–6 parça; her parça `TokenId` dilbilgisinde ([01](01-kanonik-kodlama.md) §3.2). Uymayan yol `syntax_id` ile reddedilir. Kilit yolu da bu dilbilgisine uyar.
+
 **Yazılabilir yol:** Kökten başlayıp kayıt alanları ve harita anahtarları boyunca inen her yol yazılabilir. Örnekler:
 
 | Yol | Değer |
@@ -79,6 +81,7 @@ Yol, durumun içindeki bir yeri gösterir. Parçalar `/` ile ayrılır: `nodes/c
   - Her yerdeki `kind`: türü değiştirmek, girdinin tamamını yazmaktır (ör. `constraints/<Id>`).
   - `nodes/<Id>/parent` ve `nodes/<Id>/order`: yalnızca `move_node` değiştirir.
 - **Ebeveyn şartı:** `set`, var olmayan bir girdinin içine yazamaz. Önce girdinin tamamı yazılır.
+- **Şemada olmayan alan:** Kaydın türünde bulunmayan bir alana giden yol yazılabilir değildir (`unwritable_path`). Tür, girdinin güncel `kind`'ına göredir: `constraints/c/delta` yalnızca `c` bir `offset` ise yazılabilir.
 
 **Tanecik:** Son yazan kazanır kuralının tanecikliği yoldur (§6). İstemci, değiştirdiği **en derin** yolu yazar, yani en küçük yamayı. Böylece aynı hareketin eğrisini değiştiren kullanıcı ile gerekçesini değiştiren ajan birbirinin yazısını ezmez. Bir yazı geçici olarak geçersiz bir ara durum üretiyorsa (ör. yayı bezier'e çevirirken `duration` eklemek), değişiklikler tek bir `batch`'te gider.
 
@@ -94,6 +97,8 @@ Her kayıt için sırasıyla:
 6. **Kabul:** Sunucu `seq` verir, kaydı günlüğe yazar.
 
 Herhangi bir adım başarısız olursa kayıt **bütünüyle reddedilir**; durum değişmez. Ret, gönderene şunu döner: `op_id`, hata kodu ve ayrıntı. Ayrıntı, doğrulama hatalarının listesi ya da bir çelişki raporudur ([03](03-kisit-dili.md) §7.4).
+- **Ayrıştırma** ilk hatada durur; ayrıntıda tek hata vardır.
+- **Yapısal doğrulama** bütün hataları toplar. Liste, hatanın yoluna, sonra koduna göre bayt sırasıyla sıralanır. Ret kodu, listenin ilk hatasının kodudur. Böylece aynı kayıt her ev sahibinde aynı reddi alır.
 
 **Ret kodları:**
 
