@@ -6,6 +6,7 @@
 
 use std::collections::BTreeMap;
 
+use crate::conflict::Conflict;
 use crate::de::from_value;
 use crate::error::{Code, Issue, Issues, Rejection};
 use crate::hash::StateHash;
@@ -25,16 +26,25 @@ pub trait PrimitiveContracts {
     fn check(&self, doc: &Document) -> Vec<Issue>;
 }
 
-/// Step 5 of the pipeline: the state must be solvable (`spec/03` §6–§7). A1.3 supplies the
-/// implementation; its report becomes the rejection's issues.
+/// Step 5 of the pipeline: the state must be solvable (`spec/03` §6–§7). `atelier-solver`
+/// supplies the implementation; its findings become the rejection's issues and conflict.
 pub trait Solvability {
     /// `Ok` if `doc` solves.
     ///
     /// # Errors
     ///
-    /// The conflict report as issues (`infeasible`, `snap_blocked`, `keyframe_*`,
-    /// `time_range`).
-    fn check(&self, doc: &Document) -> Result<(), Vec<Issue>>;
+    /// The findings (`infeasible`, `snap_blocked`, `keyframe_*`, `time_range`) and, for a
+    /// cycle, the conflict report.
+    fn check(&self, doc: &Document) -> Result<(), Unsolvable>;
+}
+
+/// Why a document does not solve.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Unsolvable {
+    /// The findings; never empty.
+    pub issues: Vec<Issue>,
+    /// The cycle report for `infeasible` and `snap_blocked` (`spec/03` §7.4).
+    pub conflict: Option<Box<Conflict>>,
 }
 
 /// The checks this crate does not own, wired in by the engine.
@@ -210,7 +220,10 @@ pub fn accept(
     }
 
     // 5. Solve.
-    hooks.solver.check(&doc).map_err(reject)?;
+    hooks.solver.check(&doc).map_err(|unsolvable| Rejection {
+        conflict: unsolvable.conflict,
+        ..reject(unsolvable.issues)
+    })?;
 
     // 6. Accept.
     Ok(State::new(value))

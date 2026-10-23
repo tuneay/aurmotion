@@ -202,6 +202,130 @@
       "required": ["width_px", "height_px"],
       "type": "object"
     },
+    "Change": {
+      "description": "The kinds of change a remedy proposes.",
+      "oneOf": [
+        {
+          "const": "remove",
+          "description": "Remove the constraint at `path`.",
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Write this value at `path`.",
+          "properties": {
+            "set": {
+              "$ref": "#/$defs/JsonValue"
+            }
+          },
+          "required": ["set"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Make the time at `path` this or less.",
+          "properties": {
+            "at_most": {
+              "$ref": "#/$defs/Time"
+            }
+          },
+          "required": ["at_most"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Make the time at `path` this or more.",
+          "properties": {
+            "at_least": {
+              "$ref": "#/$defs/Time"
+            }
+          },
+          "required": ["at_least"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Keep the `fixed` timing at `path`; make its duration this or less.",
+          "properties": {
+            "fixed_at_most": {
+              "$ref": "#/$defs/Time"
+            }
+          },
+          "required": ["fixed_at_most"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Keep the `fixed` timing at `path`; make its duration this or more.",
+          "properties": {
+            "fixed_at_least": {
+              "$ref": "#/$defs/Time"
+            }
+          },
+          "required": ["fixed_at_least"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Make the millisecond count at `path` (`at_ms`) this or less.",
+          "properties": {
+            "at_most_ms": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["at_most_ms"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Make the millisecond count at `path` (`at_ms`) this or more.",
+          "properties": {
+            "at_least_ms": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["at_least_ms"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Choose a spring token for the curve at `path` whose T is this many ms or less.",
+          "properties": {
+            "spring_at_most": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["spring_at_most"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Choose a spring token for the curve at `path` whose T is this many ms or more.",
+          "properties": {
+            "spring_at_least": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["spring_at_least"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Shorten the text at `path`.",
+          "properties": {
+            "shorten_text": {
+              "$ref": "#/$defs/Shorten"
+            }
+          },
+          "required": ["shorten_text"],
+          "type": "object"
+        }
+      ]
+    },
     "Code": {
       "description": "Every rejection code of the specification. The serialized name is the spec's name.",
       "oneOf": [
@@ -432,6 +556,67 @@
         }
       ]
     },
+    "Conflict": {
+      "additionalProperties": false,
+      "description": "The smallest positive cycle and what would break it (`spec/03` §7.4).",
+      "properties": {
+        "code": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ConflictCode"
+            }
+          ],
+          "description": "`infeasible` or `snap_blocked`."
+        },
+        "cycle": {
+          "description": "The cycle, from its byte-order smallest anchor, in edge direction.",
+          "items": {
+            "$ref": "#/$defs/CycleEdge"
+          },
+          "type": "array"
+        },
+        "excess_ms": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            }
+          ],
+          "description": "The missing time: the cycle's total weight, > 0."
+        },
+        "remedies": {
+          "description": "Single changes that break this cycle, by edge (`spec/03` §7.5).",
+          "items": {
+            "$ref": "#/$defs/Remedy"
+          },
+          "type": "array"
+        },
+        "snap": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/SnapAttempt"
+            }
+          ],
+          "description": "The snap that could not be placed; only for `snap_blocked`."
+        }
+      },
+      "required": ["code", "excess_ms", "cycle", "remedies"],
+      "type": "object"
+    },
+    "ConflictCode": {
+      "description": "Why the constraints cannot all hold.",
+      "oneOf": [
+        {
+          "const": "infeasible",
+          "description": "A positive cycle among the constraints themselves (`spec/03` §6).",
+          "type": "string"
+        },
+        {
+          "const": "snap_blocked",
+          "description": "A snap's grid point cannot be reached (`spec/03` §5).",
+          "type": "string"
+        }
+      ]
+    },
     "Constraint": {
       "description": "An explicit constraint (`spec/03` §3).",
       "oneOf": [
@@ -607,12 +792,63 @@
       "pattern": "^[0-9a-f]{64}$",
       "type": "string"
     },
+    "CycleEdge": {
+      "additionalProperties": false,
+      "description": "One edge of the cycle: `to ≥ from + bound_ms`.",
+      "properties": {
+        "bound_ms": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            }
+          ],
+          "description": "The bound."
+        },
+        "from": {
+          "description": "The anchor the bound starts from.",
+          "type": "string"
+        },
+        "sources": {
+          "description": "Every rule or constraint that gives this bound, by priority, then label bytes\n(`spec/03` §7.2): `constraint:<id>`, `timing:<node>`, `reading:<node>`…",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "to": {
+          "description": "The bounded anchor.",
+          "type": "string"
+        }
+      },
+      "required": ["from", "to", "bound_ms", "sources"],
+      "type": "object"
+    },
     "Description": {
       "description": "A reason or description (`cause`, `intent`, `note`…): 1–500 scalar values, one line.",
       "maxLength": 500,
       "minLength": 1,
       "pattern": "^[^\\u0000-\\u001f]*$",
       "type": "string"
+    },
+    "Fix": {
+      "additionalProperties": false,
+      "description": "One change to the document.",
+      "properties": {
+        "change": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Change"
+            }
+          ],
+          "description": "The change."
+        },
+        "path": {
+          "description": "The place it changes (`spec/04` §3).",
+          "type": "string"
+        }
+      },
+      "required": ["path", "change"],
+      "type": "object"
     },
     "Fps": {
       "additionalProperties": false,
@@ -2123,6 +2359,24 @@
       ],
       "type": "object"
     },
+    "Rational": {
+      "additionalProperties": false,
+      "description": "An exact time in milliseconds, in lowest terms; `den ≥ 1` (`spec/01` §6.3).",
+      "properties": {
+        "den": {
+          "description": "Denominator.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "num": {
+          "description": "Numerator.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["num", "den"],
+      "type": "object"
+    },
     "Record": {
       "description": "A row of the log: a proposal the server accepted, with its `seq`.",
       "oneOf": [
@@ -2708,6 +2962,14 @@
           ],
           "description": "The rejection code: the first issue's code."
         },
+        "conflict": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Conflict"
+            }
+          ],
+          "description": "The conflict report, for `infeasible` and `snap_blocked` (`spec/03` §7.4)."
+        },
         "issues": {
           "description": "Every issue found, ordered by path, then code.",
           "items": {
@@ -2725,6 +2987,30 @@
         }
       },
       "required": ["op_id", "code", "issues"],
+      "type": "object"
+    },
+    "Remedy": {
+      "additionalProperties": false,
+      "description": "What would break the cycle at one edge. Any one option is enough for this cycle; solving\nagain may show another.",
+      "properties": {
+        "edge": {
+          "description": "The edge, an index into `cycle`.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "options": {
+          "description": "Alternatives, each a single change.",
+          "items": {
+            "$ref": "#/$defs/Fix"
+          },
+          "type": "array"
+        },
+        "source": {
+          "description": "The edge's only source.",
+          "type": "string"
+        }
+      },
+      "required": ["edge", "source", "options"],
       "type": "object"
     },
     "RemoveNode": {
@@ -2785,6 +3071,56 @@
         }
       },
       "required": ["path", "value"],
+      "type": "object"
+    },
+    "Shorten": {
+      "additionalProperties": false,
+      "description": "How much shorter a text must be.",
+      "properties": {
+        "by": {
+          "description": "At least this many Unicode scalar values fewer.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "to_at_most": {
+          "description": "So at most this many.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["by", "to_at_most"],
+      "type": "object"
+    },
+    "SnapAttempt": {
+      "additionalProperties": false,
+      "description": "The snap a `snap_blocked` report is about.",
+      "properties": {
+        "candidate_ms": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            }
+          ],
+          "description": "The grid point it was tried at."
+        },
+        "constraint": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The `snap` constraint."
+        },
+        "natural_ms": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            }
+          ],
+          "description": "The anchor's value before snapping."
+        }
+      },
+      "required": ["constraint", "natural_ms", "candidate_ms"],
       "type": "object"
     },
     "Source": {

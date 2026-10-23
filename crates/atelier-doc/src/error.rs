@@ -5,6 +5,7 @@ use std::fmt;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::conflict::Conflict;
 use crate::scalar::Uuid;
 
 macro_rules! codes {
@@ -249,6 +250,9 @@ pub struct Rejection {
     pub code: Code,
     /// Every issue found, ordered by path, then code.
     pub issues: Vec<Issue>,
+    /// The conflict report, for `infeasible` and `snap_blocked` (`spec/03` §7.4).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub conflict: Option<Box<Conflict>>,
 }
 
 impl Rejection {
@@ -259,6 +263,7 @@ impl Rejection {
             op_id,
             code: issues.code(),
             issues: issues.into_vec(),
+            conflict: None,
         }
     }
 }

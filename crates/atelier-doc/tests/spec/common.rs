@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use atelier_doc::{
     Actor, ActorKind, Batch, Document, Hlc, Hooks, InsertNode, Issue, Op, Path, PrimitiveContracts,
-    Proposal, Set, Solvability, Source, Uuid, Value, to_value,
+    Proposal, Set, Solvability, Source, Unsolvable, Uuid, Value, to_value,
 };
 
 /// The five example documents of `spec/ornekler/`, by file stem.
@@ -41,7 +41,7 @@ impl PrimitiveContracts for NoContracts {
 pub(crate) struct Unsolved;
 
 impl Solvability for Unsolved {
-    fn check(&self, _doc: &Document) -> Result<(), Vec<Issue>> {
+    fn check(&self, _doc: &Document) -> Result<(), Unsolvable> {
         Ok(())
     }
 }
