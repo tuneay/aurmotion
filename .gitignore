@@ -1,0 +1,22 @@
+# Build outputs
+/target/
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Reference videos stay outside the repository (docs/adr/0014-referans-videolari-depo-disinda.md).
+# Their SHA-256 checksums are tracked in references/sources.sha256.
+/references/*/*/source.*
+/references/_inbox/*
+!/references/_inbox/.gitkeep
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+  - packages/*
+  - services/*
+
+catalog:
+  typescript: 7.0.2
+
+engineStrict: true
+saveExact: true

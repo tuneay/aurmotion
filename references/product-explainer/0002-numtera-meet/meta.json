@@ -1,0 +1,101 @@
+{
+  "id": "0002",
+  "slug": "numtera-meet",
+  "title": "Numtera — Meet Numtera product explainer",
+  "brand": "Numtera",
+  "maker": "bilinmiyor",
+  "source_file": "meet.mp4",
+  "added": "2026-10-23",
+  "format": "product-explainer",
+  "quality_tier": "B",
+  "tech": {
+    "duration_s": 95.3,
+    "resolution": "1920x1080",
+    "fps": 30,
+    "aspect": "16:9"
+  },
+  "style": {
+    "theme": "mixed",
+    "palette": [
+      "#FFFFFF",
+      "#000000",
+      "#00111F",
+      "#7ACFFF",
+      "#157DFF",
+      "#0023FE",
+      "#008BFF",
+      "#003766"
+    ],
+    "typography": [
+      "neo-grotesk sans (UI ile aynı aile, çıkarım)",
+      "monospace ajan logu",
+      "gradyan dolgulu başlık metni"
+    ],
+    "texture": [
+      "dokusuz yumuşak mavi gradyan (gren ölçülmedi)",
+      "çapraz gobo ışık bantları",
+      "yarı saydam kartlar"
+    ],
+    "imagery": [
+      "yeniden inşa edilmiş / canlı render UI (çıkarım)",
+      "eğik perspektif UI düzlemleri",
+      "insan fotoğrafı yok, yalnız isimli imleçler"
+    ],
+    "mood": [
+      "enerjik",
+      "parlak",
+      "SaaS-iyimser",
+      "teknik"
+    ],
+    "theme_note": "açık ağırlıklı, açık/koyu kutup değişimli (beyaz, mavi gradyan, lacivert, siyah)"
+  },
+  "structure": {
+    "arc": "ağrı → emir → kimlik → ürün çalışıyor → öğrenme → yeniden kullanılabilir bilgi → otomatik çözüm → kontrol (workflow) → vaat → rakip karşıtlığı → logo → CTA",
+    "copy_density": "orta-yüksek (~16 satır / 95 sn)",
+    "pacing": "hızlı kinetik tipografi blokları ile uzun UI demo blokları dönüşümlü; metin kartları ~9 kez aynı giriş kalıbını tekrarlıyor"
+  },
+  "audio": {
+    "music": "0–9 sn seyrek giriş, 9,0 sn'de drop, ardından sıkıştırılmış düz yatak (ölçüldü: −9,9 LUFS, LRA 2,3 LU; 10–93 sn 1 sn ortalamaları −13,2…−10,7 dB)",
+    "voiceover": "belirlenemedi (çıkarım)",
+    "sfx": "doğrulanmadı",
+    "cut_sync": "ölçüldü: girişte var (3,65 sn ~25 dB çukur → +23,8 dB / +50 ms; 9,00 sn drop 0 ms); 10–93 sn arası geçişlerde ses yükselişi rastgele zamanlardan farksız (≥4 dB: %30'a karşı %36), nefes çukuru medyanı −1,9 dB"
+  },
+  "techniques": [
+    "T02",
+    "T05",
+    "T06",
+    "T07",
+    "T09",
+    "T12",
+    "T15",
+    "T17",
+    "T19",
+    "T21",
+    "T22",
+    "T23",
+    "T24",
+    "T25",
+    "T26",
+    "T27",
+    "T28",
+    "T29",
+    "T31",
+    "T32",
+    "T33"
+  ],
+  "tags": [
+    "saas",
+    "ai-support",
+    "problem-first",
+    "kinetic-type",
+    "typing",
+    "perspective-ui",
+    "glyph-dive",
+    "light-dark-poles",
+    "no-grain",
+    "loud-master",
+    "bookend"
+  ],
+  "use_when": "Bir problem → çözüm akışını (ağrı noktası, ürün tanıtımı, tek vakanın uçtan uca demosu) hızlı kinetik tipografi ve eğik UI düzlemleriyle anlatmak gerektiğinde; özellikle yaz-sil-yeniden yaz açılışı, harf içinden dalış ve makro odak planı için.",
+  "avoid": "Ses-kesme senkronu, gradyan dokusu, tek vurgu disiplini ve metin hiyerarşisi bu referanstan öğrenilmez (0001'e bakılır). Aynı odak-ölçek girişi her metin kartında tekrarlanmaz, buzlu cam kart ve 3:1 altı kontrast kullanılmaz. Marka kimliği (N logosu, mavi palet) kopyalanmaz; yalnızca teknikler alınır. Mavi gradyan alanı grensiz olduğu için T04 (grenli gradyan) sayılmaz; olduğu gibi alınmaz."
+}

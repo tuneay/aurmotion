@@ -1,0 +1,16 @@
+{
+  "name": "@atelier/api-brain",
+  "version": "0.0.0",
+  "private": true,
+  "description": "API and AI brain service: agents, directives, critics and Temporal workflows.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

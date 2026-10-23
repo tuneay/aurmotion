@@ -1,0 +1,13 @@
+[package]
+name = "atelier-render-worker"
+description = "Headless render worker for the cloud render farm, built on atelier-engine."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+atelier-engine.workspace = true
+
+[lints]
+workspace = true

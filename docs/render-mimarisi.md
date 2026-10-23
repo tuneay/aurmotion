@@ -1,0 +1,218 @@
+# Render Mimarisi (v0.1)
+
+> Hedef: **çevrimdışı (offline) render kalitesi** ve **gerçek zamanlı önizleme**, tek motorda. Kalite çıtası UI kütüphanelerinin değil, kompozit yazılımlarının çıtası: doğrusal ışık, float hassasiyet, gerçek hareket bulanıklığı, renk yönetimi, bantlaşmasız çıktı.
+> İlgili: `docs/cekirdek-mimari.md` (motor, §8.1 yerleşik varsayılanlar, §12 kararlar), `docs/veri-mimarisi.md` (önbellek, provenance), `FELSEFE.md` (ilke 7: dokunulmayan piksel değişmez).
+> Eşik değerlerinin bir kısmı **öneri** niteliğindedir; insan paneli ve altın kare setiyle kalibre edilecek. Öneri olanlar `(öneri)` olarak işaretli.
+
+---
+
+## 0. Kalitenin yedi kuralı
+
+1. **Doğrusal ışıkta hesapla.** Karıştırma, bulanıklaştırma, ölçekleme ve kompozit doğrusal ışıkta yapılır. sRGB uzayında yapılan karıştırma kenarlarda kararma ve çamurlu gradyanlar üretir.
+2. **Float tut, en sonda nicele.** Ara tamponlar f16/f32'dir. 8 ya da 10 bite yalnızca kodlamadan hemen önce, dither ile inilir.
+3. **Geometriyi analitik yumuşat, gerektiğinde süper örnekle.** İnce çizgiler (serif kılcalları), shader'lar ve hareket halindeki metin için final kalitede uzamsal süper örnekleme yapılır.
+4. **Hareket bulanıklığı gerçektir.** Zamansal alt örnekleme ile hesaplanır, sahte yönlü bulanıklık filtresiyle değil.
+5. **Renk sözleşmesi bozulmaz.** Marka renkleri SDR çıktıda kod değeri düzeyinde korunur; her dosya doğru renk etiketini taşır.
+6. **Bantlaşma yasaktır.** Gradyanlar dither, gren ve gerektiğinde 10-bit çıktıyla korunur. Bu kontrol kodlamadan sonra da ölçülür.
+7. **Aynı girdi, aynı bit.** Aynı belge, aynı render arka ucunda her zaman aynı kareleri üretir. Bu, hash raporunun ve cerrahi düzenleme sözünün temelidir.
+
+---
+
+## 1. Render boru hattı
+
+```
+Niyet belgesi ──▶ Zaman çözücü ──▶ Çözülmüş sahne (t)
+                                        │
+                                        ▼
+                              Render grafiği derleyicisi
+                                        │  (düğümler, bağımlılıklar, önbellek anahtarları)
+                                        ▼
+   ┌──────────── Render grafiği (her kare / her alt kare) ─────────────┐
+   │ Vektör  Metin  Görüntü/Video  Shader  Efekt  Maske  3D düzlem       │
+   │        ╲      │        │        │       │      ╱                    │
+   │                 Doğrusal float kompozitör (wgpu)                     │
+   └──────────────────────────────────┬──────────────────────────────────┘
+                                      ▼
+            Alt kare birikimi (hareket bulanıklığı) + süper örnek indirgeme
+                                      ▼
+                   Gren / renk derecelendirme / çıktı dönüşümü
+                                      ▼
+                     Dither + niceleme ──▶ Kodlayıcı ──▶ Dosya
+                                      ▼
+                         Kodlama sonrası kalite kontrolü
+```
+
+---
+
+## 2. Render grafiği
+
+Her kare, düğümlerden oluşan bir grafik olarak render edilir. Grafik niyet belgesinden derlenir; elle yazılmaz.
+
+| Düğüm | Ne yapar | Kalite notları |
+|---|---|---|
+| **Vektör** | Şekiller, yollar, gradyanlar, kırpmalar (Vello) | Analitik alan kapsaması; f32; gradyanlar doğrusal ışıkta interpolasyon seçeneğiyle |
+| **Metin** | Glif konturları, değişken font eksenleri, glif bazlı dönüşümler | Hinting yok, alt piksel konumlama, gama-doğru kapsama (§5) |
+| **Görüntü / video** | Fotoğraf, ekran görüntüsü, video klip örnekleme | Mipmap + anizotropik örnekleme; yüksek kaliteli yeniden örnekleme (Lanczos/EWA); kare doğru arama (§6) |
+| **Shader** | WGSL ile prosedürel içerik: grenli gradyan alanı, akış, gürültü, ışık sızıntısı | Tohumlu ve kare-saf; zaman parametresi açıkça verilir |
+| **Efekt** | Gauss bulanıklığı, bokeh alan derinliği, parlama (kısıtlı), renk düzeltme, LUT | Hepsi doğrusal ışıkta; parlama slop listesine tabi |
+| **Maske / matte** | Alfa, luma, şekil maskeleri, yumuşak kenarlar | Kenar yumuşaklığı fiziksel birimde (px) tanımlı, çözünürlükten bağımsız |
+| **3D düzlem** | Eğik arayüz düzlemleri, kamera perspektifi, derinlik sıralama | Perspektif-doğru doku örnekleme; alan derinliği desteği |
+| **Kompozit** | Porter-Duff işlemleri ve karışım modları | Doğrusal ışıkta; premultiplied alfa |
+
+**Artımlılık:** Her düğümün bir **önbellek anahtarı** vardır: düğüm parametrelerinin t anındaki çözülmüş değerleri, girdi düğümlerinin anahtarları, varlık hash'leri, motor sürümü ve render arka ucu. Anahtar değişmediyse düğüm yeniden hesaplanmaz. Statik arka planlar karelerce yeniden kullanılır; cerrahi bir düzenleme yalnızca anahtarı değişen düğümleri ve kareleri yeniden render eder.
+
+---
+
+## 3. Renk yönetimi
+
+| Konu | Karar |
+|---|---|
+| **Çalışma uzayı** | Sahne-doğrusal, geniş gamlı (ACEScg ya da doğrusal Rec.2020); f16/f32. Son karar renk testlerinden sonra verilecek |
+| **Girdiler** | Her varlık bir renk etiketi taşır (sRGB, Display P3, Rec.709, HDR PQ/HLG). Etiketsiz görsel sRGB kabul edilir ve kullanıcı uyarılır |
+| **Marka rengi sadakati** | `#RRGGBB` olarak verilen marka rengi, SDR çıktıda aynı kod değerine geri döner. Çalışma uzayı dönüşümleri bu yüzden tam tersinir tutulur. Test: marka renk kartı her sürümde render edilir, ΔE2000 < 0,5 (öneri) |
+| **Çıktı dönüşümleri** | Rec.709 / BT.1886 (web ve sosyal medya varsayılanı), sRGB, Display P3, Rec.2020 PQ ve HLG (HDR, S2) |
+| **Dosya etiketleri** | Her çıktı birincil renkleri, aktarım fonksiyonunu, matrisi ve aralığı (full/limited) **açıkça** yazar. Etiket eksikliği, oynatıcılarda soluk ya da kaymış renklerin en yaygın nedeni; kodlama sonrası kontrolde doğrulanır |
+| **HDR** (S2) | Grafik beyazı için referans parlaklık (ör. 203 nit, öneri), SDR'a ton eşleme, HDR ve SDR versiyonlarının aynı belgeden üretilmesi |
+
+---
+
+## 4. Kenar yumuşatma ve süper örnekleme
+
+- **Geometri:** Vello'nun analitik alan kapsaması, keskin ve doğru kenarlar verir.
+- **Süper örnekleme gereken yerler:** İnce kılcal çizgiler (yüksek kontrastlı serifler), alt piksel hızlarda hareket eden metin, shader'lardaki yüksek frekanslı desenler, perspektif düzlemlerdeki ince ayrıntı.
+- **Yöntem:** Final kalitede uzamsal N× süper örnekleme (§9'daki profillere göre). İndirgeme doğrusal ışıkta, kaliteli bir filtreyle (Lanczos-3 ya da Mitchell-Netravali) yapılır. Kutu filtresi kullanılmaz.
+- **Uyarlamalı süper örnekleme:** Motor, hangi katmanların ince ayrıntı ya da hızlı hareket taşıdığını bilir. Süper örnekleme yalnızca onlara uygulanır, statik düz alanlara uygulanmaz.
+
+---
+
+## 5. Metin render'ı
+
+Metin, motion design'ın en görünür kalite işareti. Ayrıntılı tipografi kuralları: `docs/tipografi-stratejisi.md`.
+
+- **Glif konturları:** Hinting yok; hareket halindeki metinde hinting titreme yaratır. Konumlar alt piksel hassasiyetindedir.
+- **Kılcal çizgi koruması:** Yüksek kontrastlı serif fontlarda en ince çizginin çıktı çözünürlüğündeki kalınlığı hesaplanır. Belirli bir eşiğin altına düşerse (ör. 1,2 px, öneri) linter uyarır. Çözüm önerileri: optik boyut eksenini büyütmek, ağırlığı artırmak, puntoyu büyütmek ya da o katmanda süper örneklemeyi artırmak.
+- **Değişken fontlar:** Eksenler (ağırlık, optik boyut, eğim, fonta özel eksenler) canlandırılabilir. Optik boyut ekseni, ekrandaki gerçek boyuta otomatik bağlanır; ölçek animasyonu sırasında da sürekli güncellenir.
+- **Bulanıklıkla giriş:** Glif bazlı bulanıklık, glif yüksekliğine oranlı tanımlanır (WWDC24: yükseklik ÷ 16). Böylece farklı çözünürlüklerde aynı his elde edilir.
+- **Yerel kurallar:** Büyük/küçük harf dönüşümleri dile göre yapılır (Türkçe: i → İ, ı → I). Satır kırma ve tireleme dile göredir.
+
+---
+
+## 6. Görüntü ve video kaynakları
+
+- **Çözme:** FFmpeg ve sistem çözücüleri (macOS'ta VideoToolbox). Arama kare-doğrudur; çözme deterministiktir.
+- **Yeniden örnekleme:** Mipmap, anizotropik filtreleme, yüksek kaliteli ölçekleme. Ekran görüntüsü ve arayüz varlıkları mümkünse yeniden inşa edilir; inşa edilemeyen görseller 3× kaynaktan örneklenir.
+- **Kare hızı uyumu:** Zaman çizelgesi kare hızından farklı kare hızındaki klipler, sessizce kare tekrarlanarak oynatılmaz. Kütüphanedeki 0006'da ve 0007'de 24 fps klipler 30 fps zaman çizelgesinde kare tekrarıyla oynatılıyordu (0006'da her 5. kare); iki emsalde de görünür bir takılma kaynağı. Politika: klip, kendi kare hızında ya da bilinçli bir dönüşümle (kare harmanlama, optik akış) yerleştirilir. Linter tempo uyumsuzluğunu yakalar.
+- **Proxy'ler:** Ağır kaynaklar için otomatik düşük çözünürlüklü proxy. Önizleme proxy ile, final orijinal kaynakla yapılır.
+
+---
+
+## 7. Hareket bulanıklığı
+
+- **Gerçek zamansal örnekleme:** Her kare, bir obtüratör açısı (varsayılan 180°, öneri) boyunca N alt karede render edilip biriktirilir.
+- **Uyarlamalı örnek sayısı:** Motor her katmanın ekran hızını **analitik olarak** bilir (telemetri, `docs/cozumler.md` Y1). Bu yüzden durağan katman 1 örnek, yavaş katman 4, hızlı katman 16–32 örnek alır. Kalite yükselir, maliyet düşer.
+- **Önizlemede:** Hız vektörlerinden hesaplanan hızlı bir yaklaşım kullanılır; final ile görsel olarak tutarlıdır.
+- **Kural:** Hareket bulanıklığı açık bir karardır. Arayüz filmlerinde çoğu zaman düşük ya da kapalı, savurma geçişlerinde (T41) belirgindir.
+
+---
+
+## 8. Doku, ışık ve son işlem
+
+| Efekt | Yöntem |
+|---|---|
+| **Film greni** | Doğrusal ışıkta, parlaklığa bağlı yoğunlukla, kareden kareye değişen ama tohumlu (deterministik) gren. Hem estetik bir katmandır (referanslarda premium görünümün imzası) hem de bantlaşmaya karşı korumadır |
+| **Dither** | Niceleme anında mavi gürültü ya da üçgen dağılımlı dither. Gren kapalı olsa bile dither her zaman açıktır |
+| **Bulanıklık** | Ayrılabilir Gauss (final), Kawase türevi (önizleme). Hepsi doğrusal ışıkta |
+| **Alan derinliği** | Derinlik bilgisiyle bokeh; odak devirleri (T07 varyantı, T31) |
+| **Renk derecelendirme** | Proje LUT'u (fotoğraf ve videolar arasında renk birliği için), kontrast ve doygunluk ayarları |
+| **Vinyet, ışık sızıntısı** | Kısıtlı ve gerekçeli kullanım |
+
+---
+
+## 9. Kalite profilleri
+
+| Profil | Ne için | Çözünürlük | Süper örnekleme | Hareket bulanıklığı | Tampon |
+|---|---|---|---|---|---|
+| `draft` | Canlı önizleme, ileri-geri sarma | Ekran / 0,5× | Yok | Hız vektörü yaklaşımı | f16 |
+| `review` | İnceleme, yorum, paylaşım bağlantısı | Hedef | Seçici 2× | Uyarlamalı, ≤8 örnek | f16 |
+| `final` | Teslim | Hedef (≤4K) | Seçici 4× | Uyarlamalı, ≤32 örnek | f32 |
+| `master` | Arşiv, broadcast, sonradan işleme | 4K–8K, HDR (S2) | Seçici 4–8× | Uyarlamalı, ≤64 örnek | f32 |
+
+Profiller aynı belgeden aynı görüntüyü üretir; aralarındaki fark yalnızca kalite ve maliyettir. `review` ile `final` arasında kompozisyon ya da zamanlama farkı olmaz.
+
+---
+
+## 10. Çıktılar ve çoklu teslimat
+
+### 10.1 Formatlar
+
+| Tür | Formatlar | Not |
+|---|---|---|
+| **Web / sosyal** | H.264 High (8-bit), HEVC Main10, AV1 | Platform ön ayarları: bit hızı, ses, kapak karesi |
+| **Profesyonel** | ProRes 422 HQ, ProRes 4444 (alfa), ProRes 4444 XQ | macOS'ta sistem kodlayıcısı |
+| **Alfa kanallı** | ProRes 4444, WebM (VP9 alfa), PNG dizisi | Başka bir kurgu yazılımında üstüne bindirmek için |
+| **Görüntü dizisi** | PNG 16-bit, OpenEXR (half/float) | Kompozit ve renk düzeltme için |
+| **Hareketli görsel** | GIF, APNG, animasyonlu WebP | Palet ve dither optimizasyonu |
+| **Durağan** | Poster karesi, küçük resim, kontak föyü, PNG/JPEG | Otomatik önerilen poster karesi |
+| **Ses** | Miks (WAV 48 kHz / 24-bit), **stem'ler** (müzik, SFX, seslendirme ayrı) | Loudness profiline göre |
+| **Altyazı** | SRT, WebVTT | Zorunlu çıktı |
+| **Katmanlı teslimat** (S2) | Katman/pass dışa aktarımı (ör. yalnız metin, yalnız arka plan, alfa matte) | Sonradan işleme için |
+| **Kurgu yazılımına devir** (S2) | OpenTimelineIO / FCPXML: çekim klipleri + zaman çizelgesi | Premiere, Resolve, Final Cut |
+| **Canlı** (S2) | Web bileşeni; Lottie (yalnız Lottie-güvenli primitifler) | |
+
+> ⚠️ **Lisans notu:** ProRes, H.264 ve HEVC kodlamasının ticari bir serviste (özellikle bulut çiftliğinde, yazılım kodlayıcılarla) lisans ve patent yükümlülükleri olabilir. macOS'ta sistem kodlayıcılarını kullanmak ve bulutta AV1'i tercih etmek bu riski azaltır. Ürün yayımlanmadan önce hukuki olarak doğrulanmalı.
+
+### 10.2 Çoklu teslimat işleri
+Tek bir dışa aktarım işi birçok çıktı üretebilir. Örnek "sosyal paket": 16:9 + 9:16 + 1:1, her biri H.264 + altyazı + kapak.
+- Aynı en-boy oranındaki çıktılar **aynı kareleri** paylaşır, yalnızca kodlama farklıdır.
+- Farklı en-boy oranları ayrı bir **yeniden çözümdür** (varyasyon motoru). Değişmeyen düğümler önbellekten gelir.
+
+---
+
+## 11. Dağıtık render ve yerel render
+
+- **Yerel render:** Kullanıcının Mac'inde Metal ile. Öneri: yerel render kredi harcamasın, çünkü maliyeti kullanıcının donanımı karşılıyor; yapay zekâ adımları her zaman kredili kalır.
+- **Bulut çiftliği:** Linux + GPU (Vulkan), sürücü ve motor sürümü sabitlenmiş. Hızlı teslim, yüksek çözünürlük, `master` profili ve paralel türevler için.
+- **Bölme:** İş önce **çekimlere** bölünür (çekim sözleşmeleri sayesinde bağımsızdır), sonra kare aralıklarına. Her parça kapalı GOP'lu segmentler olarak kodlanır ve dikişsiz birleştirilir. Ses ayrı render edilip en sonda multiplekslenir.
+- **Deterministik tohumlar:** Gren ve prosedürel içerik kare numarasıyla tohumlanır. Hangi makinede render edilirse edilsin aynı kare aynı sonucu verir (aynı arka uç içinde).
+- **Doğrulama:** Birleştirmeden sonra kare hash'leri, kare sayısı ve kodlama sonrası kalite kontrolü (§12) çalışır.
+
+---
+
+## 12. Kalite kapıları
+
+Her final render bu kapılardan geçer. Geçemeyen çıktı teslim edilmez; sistem nedenini ve çözüm önerisini raporlar.
+
+| Kapı | Ölçüm | Eşik |
+|---|---|---|
+| **Kenar doğruluğu** | Altın karelerde, yüksek örneklemli CPU referans render'ına karşı ortalama ve en büyük hata | Kalibre edilecek (öneri) |
+| **Kılcal titreme** | Hareket halindeki metinde kareler arası parlaklık varyansı | Kalibre edilecek (öneri) |
+| **Bantlaşma** | Kodlama **sonrası** gradyan bölgelerinde basamak tespiti | Sıfır görünür bant |
+| **Marka rengi** | Marka renk kartı, SDR çıktıda | ΔE2000 < 0,5 (öneri) |
+| **Renk etiketleri** | Çıktı dosyasında birincil renkler, aktarım, matris, aralık | Eksiksiz ve doğru |
+| **Flaş** | Herhangi bir saniyedeki flaş sayısı | ≤ 3 (WCAG 2.3.1) |
+| **Kare temposu** | Tekrarlanan ya da atlanan kare | Sıfır (bilinçli tasarım hariç) |
+| **Siyah / boş kare** | Beklenmeyen boş kare | Sıfır |
+| **Ses-görüntü** | Multipleks sonrası senkron | Ses en fazla 20 ms önde, 60 ms geride |
+| **Loudness** | AAC kodlamasından sonra | Seçilen profil ±1 LU; true peak ≤ −1,0 dBTP |
+| **Determinizm** | Aynı arka uçta üç bağımsız render'ın kare hash'leri | Bit-bit aynı |
+| **Çözülebilirlik** | Çıktının bağımsız bir çözücüyle baştan sona çözülmesi | Hatasız |
+
+---
+
+## 13. Performans hedefleri (taslak)
+
+- `draft` profilinde tipik bir ürün sahnesi (yüzlerce katman, gren, bulanıklık) için **4K'da 60 fps** ileri-geri sarma
+- Bir düzenlemeden sonra değişen karelerin `review` kalitesinde yeniden render'ı: saniyeler
+- `final` profilinde 60 saniyelik bir 4K film: bulut çiftliğinde dakikalar mertebesi (paralel çekimler)
+- GPU bellek yönetimi: büyük varlıklar için akışlı yükleme, düğüm önbelleği için en uzun süre kullanılmayanı atma
+
+---
+
+## 14. Aşamalama
+
+| Aşama | İçerik |
+|---|---|
+| **R0** | Başsız render: vektör, metin, görüntü, kompozit, doğrusal float, `final` profili, H.264/ProRes çıktı, hash raporu, kalite kapılarının ilk seti |
+| **R1** | Hareket bulanıklığı, uyarlamalı süper örnekleme, gren ve dither, shader düğümü, renk yönetimi ve etiketler, çoklu teslimat |
+| **R2** | Gerçek zamanlı önizleme (`draft`), proxy'ler, bulut çiftliği ve bölme |
+| **R3** | HDR, `master` profili, katmanlı teslimat, OpenTimelineIO devri, web bileşeni, Lottie |

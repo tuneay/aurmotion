@@ -1,0 +1,129 @@
+# Direktif Mimarisi: Programı "Eğitmek"
+
+> Bizim için "eğitmek", Claude'un ağırlıklarını değiştirmek değil, **programın bilgisini temiz, katmanlı, sürümlü ve ölçülen bir yapıda kurmak** demek. Bilgi şu dört yerde yaşar:
+> 1. **Direktifler:** Ajanların ne olduğu, ne yaptığı ve nasıl yaptığı.
+> 2. **Kütüphaneler:** Primitifler, teknik kartları, referanslar.
+> 3. **Şemalar:** IR, yama ve eleştiri formatları.
+> 4. **Değerlendirme setleri:** Doğruyu yanlıştan ayırmanın ölçüsü.
+>
+> Bu dördünü iyileştirdiğimizde ve her iyileştirmeyi ölçtüğümüzde, sistem "öğrenmiş" olur.
+
+---
+
+## 1. Yedi katman
+
+Her ajan çağrısı aşağıdaki katmanlardan **bu sırayla** kurulur. Sıra rastgele değil: en kalıcı katman en başta. Bu hem anlamsal bir hiyerarşi (üstteki katman alttakini bağlar) hem de prompt önbelleklemesi için en verimli dizilim.
+
+| # | Katman | İçerik | Değişme sıklığı | Kaynak |
+|---|---|---|---|---|
+| 1 | **Anayasa** | Felsefe, 12 ilke, slop tanımı | Çok nadir | `FELSEFE.md` |
+| 2 | **Zanaat el kitabı** | Hareket ilkeleri, tipografi, ses, anti-slop kuralları, sayısal varsayılanlar | Ayda bir | `directives/craft/` |
+| 3 | **Rol direktifi** | Ajanın görevi, girdileri, çıktı şeması, kalite çıtası, yasakları, örnekleri | Haftada bir | `directives/roles/` |
+| 4 | **Kütüphane kartları** | İlgili primitive ve teknik kartları | Kütüphane büyüdükçe | `references/techniques.md`, primitive kayıtları |
+| 5 | **Proje kilidi** | Marka token'ları, stil kilidi, proje kuralları (düzenleme hafızasından) | Proje boyunca sabit | Proje verisi |
+| 6 | **Emsaller** | Seçilen 2–3 referansın kırılımı ve kontak föyü | Proje boyunca sabit | `references/` |
+| 7 | **Görev** | Bu çekim veya bu düzenleme; telemetri ve eleştiri özetleri | Her çağrıda | Çalışma anı |
+
+**Önbellek stratejisi:** 1–3 tüm projelerde ortak olduğu için uzun ömürlü önbellek alır. 4–6 bir proje boyunca sabittir ve o proje içinde önbellekten okunur. Yalnızca 7 her çağrıda yeniden işlenir. Maliyet ve gecikmedeki asıl kazanç buradan gelir.
+
+**Çatışma kuralı:** Üst katman alttakini bağlar. Proje kilidi (5) zanaat el kitabının (2) bir varsayılanını değiştirebilir; örneğin bir marka gerçekten zıplayan yaylar istiyor olabilir. Ama hiçbir katman anayasayı (1) delemez. Örneğin "dokunulmayan piksel değişmez" kuralı hiçbir projede gevşemez.
+
+---
+
+## 2. Klasör yapısı
+
+```
+FELSEFE.md                        ← katman 1, tek kaynak
+directives/
+  craft/                          ← katman 2
+    motion.md                     hareket ilkeleri, süre/easing/yay varsayılanları
+    typography.md                 hiyerarşi, okuma süresi, kinetik tipografi kuralları
+    sound.md                      nefes→vuruş, SFX ve miks kuralları
+    composition.md                tek odak, boşluk, kadraj
+    anti-slop.md                  ölçülebilir yasaklar (linter'ın kaynağı; kural kodları ve kanıt düzeyleri docs/arastirma/01-… §8'den)
+  roles/                          ← katman 3
+    director.md
+    art-director.md
+    motion-designer.md
+    sound-designer.md
+    critic-motion.md / critic-typography.md / critic-composition.md / critic-brand.md / critic-story.md / critic-slop.md
+    editor.md
+  lexicon/
+    feel.json                     his sözlüğü: "premium" → parametre vektörü
+  schemas/
+    scene-ir.schema.json
+    patch.schema.json
+    critique.schema.json
+references/                       ← katman 4 ve 6 (bkz. references/README.md)
+evals/
+  golden/                         emsaller, en iyi çıktılarımız, slop örnekleri
+  suites/                         rol başına test senaryoları ve beklenen davranış
+```
+
+---
+
+## 3. Bir rol direktifinin anatomisi
+
+Her rol direktifi aynı iskeletle yazılır:
+
+1. **Kimlik ve amaç:** Bu ajan kim, hangi sonuçtan sorumlu?
+2. **Girdiler:** Neyi alır, hangi formatta?
+3. **Çıktı:** Şema bağlantısı. Serbest metin değil, yapılandırılmış çıktı.
+4. **Kalite çıtası:** Hangi L seviyesini garanti eder? Hangi linter ve eleştirmenlerden geçecek?
+5. **İlkeler:** Ne yapar, ne yapmaz. **Her kural gerekçesiyle yazılır.** Model, gerekçesini bildiği kuralı yeni durumlara doğru genelleyebilir; çıplak bir yasağı ise yalnızca harfiyen uygular.
+6. **Örnekler:** En az bir iyi ve bir kötü çıktı, nedenleriyle.
+7. **Öz kontrol:** Teslimden önce kendine soracağı kısa liste.
+
+**Yazım üslubu:** Büyük harfle bağırmak ("ASLA!!!") ve aşırı talimat yığmak yeni modellerde kaliteyi düşürür; model katılaşır. Direktifler sakin, net ve gerekçeli yazılır. Kesin sınırlar (anayasa, şema) zaten kod tarafında zorlanıyor. Direktif, bunun yerine **muhakemeyi** şekillendirir.
+
+---
+
+## 4. Bir direktifin yaşam döngüsü (direktif CI)
+
+```
+öneri → eval setinde koş → mevcut sürümle kör karşılaştır → (yendiyse) yayın + sürüm etiketi
+```
+
+- Direktifler kod gibi sürümlenir. Her üretim, hangi direktif sürümleriyle yapıldığını kaydeder. Kötü bir sonucun hangi direktif değişikliğinden çıktığını geriye doğru izleyebiliriz.
+- **Cırcır kuralı direktiflere de uygulanır:** Yeni sürüm, eval setinde eskisini yenemezse yayına girmez.
+- **Kural budaması:** Her kuralın, onu gerekli kılan bir eval vakası olmalıdır. Vakası olmayan kural silinir. Direktifler zamanla şişmez, keskinleşir.
+
+---
+
+## 5. Öğrenme döngüsü: deneyim direktife nasıl dönüşür?
+
+```
+Kullanıcı seçimleri / retler / düzeltmeler / tasarımcı yorumları
+            │
+            ▼
+   Tercih kaydı (yapılandırılmış)
+            │
+            ▼
+   Periyodik "direktif retrosu": tekrarlayan desenler bulunur
+            │
+   ┌────────┼────────────┬───────────────┬──────────────┐
+   ▼        ▼            ▼               ▼              ▼
+ yeni kural yeni örnek  yeni/iyileşmiş  his sözlüğü    yeni eval
+ (craft/)   (roles/)    primitive       güncellemesi   vakası
+            │
+            ▼
+   Direktif CI → yalnızca ölçülen iyileşmeler yayına girer
+```
+
+**Referanstan direktife akış:**
+
+```
+yeni video → references/_inbox/ → kırılım → teknik kartı
+   → çıta A/B ise: primitive adayı + zanaat el kitabına desen
+   → çıta C ise: anti-slop kuralı + slop müzesi (eleştirmen kalibrasyonu)
+```
+
+---
+
+## 6. Neden bu yapı "çok temiz"?
+
+- **Tek kaynak:** Her bilgi tek bir yerde yaşar. Felsefe `FELSEFE.md`'de, teknikler `references/techniques.md`'de, kurallar `directives/craft/`'ta. Kopya bilgi yoktur, dolayısıyla çelişki de yoktur.
+- **Ayrık sorumluluk:** Kesin sınırlar kodda (şema, linter, regresyon koruması), muhakeme direktifte, zevk eval setinde.
+- **Ölçülebilirlik:** Ölçülmeyen değişiklik yayına girmez.
+- **İzlenebilirlik:** Her çıktının hangi direktif, primitive ve emsal sürümleriyle üretildiği bilinir.
+- **Büyüme:** Yeni bir referans, yeni bir rol ya da yeni bir kural eklemek yapıyı bozmaz; yalnızca ilgili klasöre bir dosya eklenir.

@@ -1,0 +1,705 @@
+{
+  "count": 7,
+  "references": [
+    {
+      "id": "0001",
+      "slug": "elevenlabs-agents-architect",
+      "title": "ElevenLabs Agents — Architect explainer",
+      "brand": "ElevenLabs",
+      "maker": "bilinmiyor (muhtemelen şirket içi)",
+      "source_file": "elevenlabsagents-explainer.mp4",
+      "added": "2026-10-23",
+      "format": "product-explainer",
+      "quality_tier": "A",
+      "tech": {
+        "duration_s": 67.2,
+        "resolution": "1920x1080",
+        "fps": 60,
+        "aspect": "16:9"
+      },
+      "style": {
+        "theme": "light",
+        "palette": [
+          "#F5F3F1",
+          "#0E0E0E",
+          "#B67E94",
+          "#C7BEAF"
+        ],
+        "typography": [
+          "neo-grotesk sans (marka)",
+          "monospace mikro etiketler"
+        ],
+        "texture": [
+          "grenli fotoğrafik gradyan"
+        ],
+        "imagery": [
+          "yeniden inşa edilmiş vektör UI",
+          "gerçek insan fotoğrafı"
+        ],
+        "mood": [
+          "sakin",
+          "premium",
+          "teknik ama sıcak"
+        ]
+      },
+      "structure": {
+        "arc": "kimlik → ajan çalışıyor → soru → içgörü → onay → ölçek → kanıt → sıfırdan yaratım → değer önermeleri → logo",
+        "copy_density": "düşük (~6 slogan / 67 sn)",
+        "pacing": "uzun inşa bölümleri ile kısa sert montajlar dönüşümlü"
+      },
+      "audio": {
+        "music": "kesintisiz yatak",
+        "voiceover": "yok (çıkarım)",
+        "sfx": "doğrulanmadı",
+        "cut_sync": "ölçüldü: büyük kesmeler ±120 ms içinde ses yükselişiyle çakışıyor, öncesinde 10–20 dB nefes çukuru"
+      },
+      "techniques": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14",
+        "T15",
+        "T16",
+        "T17",
+        "T18",
+        "T19",
+        "T20"
+      ],
+      "tags": [
+        "saas",
+        "ai-agent",
+        "ui-rebuild",
+        "object-continuity",
+        "single-camera",
+        "bookend",
+        "grain"
+      ],
+      "use_when": "Karmaşık bir yapay zekâ/SaaS ürününü sakin, premium ve sürekli bir kamera diliyle anlatmak gerektiğinde.",
+      "avoid": "Marka kimliği (II logosu, squircle motifi, lavanta vurgu) kopyalanmaz; yalnızca teknikler alınır.",
+      "path": "product-explainer/0001-elevenlabs-agents-architect"
+    },
+    {
+      "id": "0002",
+      "slug": "numtera-meet",
+      "title": "Numtera — Meet Numtera product explainer",
+      "brand": "Numtera",
+      "maker": "bilinmiyor",
+      "source_file": "meet.mp4",
+      "added": "2026-10-23",
+      "format": "product-explainer",
+      "quality_tier": "B",
+      "tech": {
+        "duration_s": 95.3,
+        "resolution": "1920x1080",
+        "fps": 30,
+        "aspect": "16:9"
+      },
+      "style": {
+        "theme": "mixed",
+        "palette": [
+          "#FFFFFF",
+          "#000000",
+          "#00111F",
+          "#7ACFFF",
+          "#157DFF",
+          "#0023FE",
+          "#008BFF",
+          "#003766"
+        ],
+        "typography": [
+          "neo-grotesk sans (UI ile aynı aile, çıkarım)",
+          "monospace ajan logu",
+          "gradyan dolgulu başlık metni"
+        ],
+        "texture": [
+          "dokusuz yumuşak mavi gradyan (gren ölçülmedi)",
+          "çapraz gobo ışık bantları",
+          "yarı saydam kartlar"
+        ],
+        "imagery": [
+          "yeniden inşa edilmiş / canlı render UI (çıkarım)",
+          "eğik perspektif UI düzlemleri",
+          "insan fotoğrafı yok, yalnız isimli imleçler"
+        ],
+        "mood": [
+          "enerjik",
+          "parlak",
+          "SaaS-iyimser",
+          "teknik"
+        ],
+        "theme_note": "açık ağırlıklı, açık/koyu kutup değişimli (beyaz, mavi gradyan, lacivert, siyah)"
+      },
+      "structure": {
+        "arc": "ağrı → emir → kimlik → ürün çalışıyor → öğrenme → yeniden kullanılabilir bilgi → otomatik çözüm → kontrol (workflow) → vaat → rakip karşıtlığı → logo → CTA",
+        "copy_density": "orta-yüksek (~16 satır / 95 sn)",
+        "pacing": "hızlı kinetik tipografi blokları ile uzun UI demo blokları dönüşümlü; metin kartları ~9 kez aynı giriş kalıbını tekrarlıyor"
+      },
+      "audio": {
+        "music": "0–9 sn seyrek giriş, 9,0 sn'de drop, ardından sıkıştırılmış düz yatak (ölçüldü: −9,9 LUFS, LRA 2,3 LU; 10–93 sn 1 sn ortalamaları −13,2…−10,7 dB)",
+        "voiceover": "belirlenemedi (çıkarım)",
+        "sfx": "doğrulanmadı",
+        "cut_sync": "ölçüldü: girişte var (3,65 sn ~25 dB çukur → +23,8 dB / +50 ms; 9,00 sn drop 0 ms); 10–93 sn arası geçişlerde ses yükselişi rastgele zamanlardan farksız (≥4 dB: %30'a karşı %36), nefes çukuru medyanı −1,9 dB"
+      },
+      "techniques": [
+        "T02",
+        "T05",
+        "T06",
+        "T07",
+        "T09",
+        "T12",
+        "T15",
+        "T17",
+        "T19",
+        "T21",
+        "T22",
+        "T23",
+        "T24",
+        "T25",
+        "T26",
+        "T27",
+        "T28",
+        "T29",
+        "T31",
+        "T32",
+        "T33"
+      ],
+      "tags": [
+        "saas",
+        "ai-support",
+        "problem-first",
+        "kinetic-type",
+        "typing",
+        "perspective-ui",
+        "glyph-dive",
+        "light-dark-poles",
+        "no-grain",
+        "loud-master",
+        "bookend"
+      ],
+      "use_when": "Bir problem → çözüm akışını (ağrı noktası, ürün tanıtımı, tek vakanın uçtan uca demosu) hızlı kinetik tipografi ve eğik UI düzlemleriyle anlatmak gerektiğinde; özellikle yaz-sil-yeniden yaz açılışı, harf içinden dalış ve makro odak planı için.",
+      "avoid": "Ses-kesme senkronu, gradyan dokusu, tek vurgu disiplini ve metin hiyerarşisi bu referanstan öğrenilmez (0001'e bakılır). Aynı odak-ölçek girişi her metin kartında tekrarlanmaz, buzlu cam kart ve 3:1 altı kontrast kullanılmaz. Marka kimliği (N logosu, mavi palet) kopyalanmaz; yalnızca teknikler alınır. Mavi gradyan alanı grensiz olduğu için T04 (grenli gradyan) sayılmaz; olduğu gibi alınmaz.",
+      "path": "product-explainer/0002-numtera-meet"
+    },
+    {
+      "id": "0003",
+      "slug": "claude-duet",
+      "title": "Anthropic — Claude Duet lansman filmi",
+      "brand": "Anthropic (Claude)",
+      "maker": "bilinmiyor (muhtemelen şirket içi)",
+      "source_file": "claude-duet.mp4",
+      "added": "2026-10-23",
+      "format": "launch-film",
+      "quality_tier": "B",
+      "tech": {
+        "duration_s": 98.96,
+        "resolution": "3840x2160",
+        "fps": 24,
+        "aspect": "16:9"
+      },
+      "style": {
+        "theme": "light",
+        "palette": [
+          "#CCCADB",
+          "#000000",
+          "#FBF9F5",
+          "#ECEDEA",
+          "#ECC9B8",
+          "#D87757",
+          "#ADADC4",
+          "#131313"
+        ],
+        "typography": [
+          "editoryal yüksek kontrastlı serif (sloganlar, logo adı; ad doğrulanmadı)",
+          "ürün arayüzü sans"
+        ],
+        "texture": [
+          "düz renk, gren yok (ölçüldü: zemin piksel std 0)",
+          "cihaz geçişlerinde yönlü hareket bulanıklığı"
+        ],
+        "imagery": [
+          "yeniden inşa edilmiş mobil sohbet UI",
+          "iOS tarzı bildirim",
+          "el çizimi gezgin çizgi (logo kıvrımı)",
+          "dikey selfie canlı çekim tanıklık"
+        ],
+        "mood": [
+          "sıcak",
+          "sakin",
+          "samimi",
+          "insani"
+        ]
+      },
+      "structure": {
+        "arc": "bildirim (müziksiz) → sabah özeti → kimlik → 'attention' vaadi → dashboard kanıtı → proaktiflik → önceliklendirme → 'step away' → işe alım akışı → 'final say' → e-posta düzeltme → 'Jenn signed' kutlama → ekip tanıklıkları → bekleme listesi daveti → logo + URL",
+        "copy_density": "orta (7 slogan satırı + başlık + davet + URL / 99 sn); arayüz sohbet metni yoğun (ölçüldü: ~52 kelimelik liste ~3 sn ekranda)",
+        "pacing": "0–61,6 sn slogan ↔ telefon dönüşümlü (A-B, ~6 döngü); 61,6–90,4 kesintisiz canlı çekim karuseli; 90,4–99 kapanış ve 3,1 sn sessiz son kart"
+      },
+      "audio": {
+        "music": "ölçüldü: ~117 BPM, sekizlik dokulu, düz seviyeli yatak (medyan −23,8 dB, 1 sn std 3,0 dB); 3,90–61,55 ve 90,6–95,8; açılış 0–3,7 müziksiz; 95,85–98,96 dijital sessizlik",
+        "voiceover": "yok (çıkarım); 61,7–90,6 canlı çekim konuşmalar (ölçüldü: 1 sn std 6–9 dB, Mike bölümünde L/R korelasyonu 0,99); içerik yazıya dökülmedi",
+        "sfx": "ölçüldü: açılışta UI benzeri tepeler 0,29 · 1,21 · 2,33 · 3,50 sn; müzik bölümünde ürün anlarına denk gelen tepeler 35,21 · 46,62 · 56,90 sn; tür kulakla doğrulanmadı",
+        "cut_sync": "ölçüldü: 3,72–3,89 sn 170 ms sessizlik → müzik; başlık (8,04) öncesi −23 dB çukur; müzik bölümündeki geçişlerin çoğunda yalnızca 2–9 dB çukur; 24 görsel olaydan 7'si vuruş ızgarasına ±50 ms içinde (rastgele ~%20); punch-in 56,75 vuruşa +10 ms, sert kesme 45,08 vuruştan +135 ms kayık; konuşmacı karosu değişimi ses başlangıcıyla ±50 ms (2/3), bir kez 0,2–0,45 sn önden; müzik konuşmadan ~100–150 ms önce ~17 dB duck"
+      },
+      "techniques": [
+        "T05",
+        "T06",
+        "T09",
+        "T12",
+        "T15",
+        "T22",
+        "T34",
+        "T35",
+        "T36",
+        "T37",
+        "T38",
+        "T39",
+        "T40",
+        "T41",
+        "T42",
+        "T43",
+        "T44"
+      ],
+      "tags": [
+        "launch-film",
+        "ai-assistant",
+        "mobile-ui-rebuild",
+        "persona-story",
+        "live-action-testimonial",
+        "serif-headline",
+        "flat-pastel",
+        "diegetic-sfx",
+        "word-reveal",
+        "bookend"
+      ],
+      "use_when": "Bir yapay zekâ asistanını ya da ürününü özellik turu yerine somut bir persona ve bir günlük senaryo üzerinden, slogan ile arayüz aynı karede konuşarak ve gerçek insan yüzleriyle sıcak bir lansman/davet filmi olarak duyurmak gerektiğinde.",
+      "avoid": "Marka kimliği (lavanta zemin, 'ee' kıvrımlı turuncu işaret, serif başlık, Claude adı) kopyalanmaz; yalnızca teknikler alınır. Konfetinin süresi ve palet dışı renkleri, emoji yoğunluğu, eşit aralıklı kelime kademesi, okunamayan kayan liste ve renk düzeltmesiz canlı çekim örnek alınmaz.",
+      "path": "launch-film/0003-claude-duet"
+    },
+    {
+      "id": "0004",
+      "slug": "langease-zelios",
+      "title": "LangEase — \"Translate. Dub. Distribute\" promo",
+      "brand": "LangEase",
+      "maker": "Zelios (filigranda okunan; yapımcı olduğu çıkarım, doğrulanmadı)",
+      "source_file": "saasproduction-explainer.mp4",
+      "added": "2026-10-23",
+      "format": "promo-short",
+      "quality_tier": "B",
+      "tech": {
+        "duration_s": 33.0,
+        "resolution": "1920x1080",
+        "fps": 30,
+        "aspect": "16:9"
+      },
+      "style": {
+        "theme": "light",
+        "palette": [
+          "#F8F7FE",
+          "#FFFFFF",
+          "#0156FF",
+          "#3A48F8",
+          "#4A63F8",
+          "#98D9FF",
+          "#0D0C11"
+        ],
+        "typography": [
+          "neo-grotesk sans, Inter benzeri (çıkarım), yatay gradyan dolgulu başlıklar",
+          "geometrik sans kelime markası (çıkarım)"
+        ],
+        "texture": [
+          "dokusuz düz gradyan (ölçüldü: gren yok)",
+          "cam efekti (klasör, onay dairesi)",
+          "yumuşak mavi alt parıltı"
+        ],
+        "imagery": [
+          "yeniden çizilmiş perspektifli SaaS panosu",
+          "iPhone ekran mockup'ları",
+          "stok video küçük resimleri",
+          "4 köşeli parıltı yıldızı"
+        ],
+        "mood": [
+          "hızlı",
+          "parlak",
+          "iyimser",
+          "şablon SaaS"
+        ]
+      },
+      "structure": {
+        "arc": "vaat (any language, instantly) → bırak ve git → tek platform → işleme (huni, 63→100) → tamamlandı → kütüphane → tek video çok dil → YouTube'a dağıt → Translate. Dub. Distribute → logo + URL",
+        "copy_density": "düşük (~24 kelime / 33 sn, 1–4 kelimelik kartlar)",
+        "pacing": "yüksek ve düz: ~11 bölüm / 33 sn, sert kesme yok (ölçüldü), morf ve kırbaç geçişleri; 4 sn sabit logo kapanışı"
+      },
+      "audio": {
+        "music": "kesintisiz yatak, ≈118 BPM (ölçüldü), vuruşlar arasında düzenli 5–10 dB çukurlar; ~31,9 sn'de biter, ~1,1 sn sessiz kuyruk",
+        "voiceover": "yok (çıkarım)",
+        "sfx": "doğrulanmadı (tıklama ve konfeti anlarındaki onsetler müzik vuruşlarından ayırt edilemiyor)",
+        "cut_sync": "ölçüldü: bütün olarak vuruş ızgarasına kilitli değil (24 olay, ort. |fark| 121 ms, rastgele beklenti 127 ms, p≈0,33). Seçili anlarda nefes→vuruş var: 3,20 sn (19,5 dB çukur, 0 ms), 17,00 sn (0,45 sn çukur, +50 ms), 24,60 sn (+50 ms). En derin nefes (27,15–27,85 sn) görsel olaysız geçiyor, logo 570 ms geç"
+      },
+      "techniques": [
+        "T01",
+        "T05",
+        "T06",
+        "T07",
+        "T11",
+        "T12",
+        "T15",
+        "T18",
+        "T22",
+        "T26",
+        "T29",
+        "T30",
+        "T41",
+        "T43",
+        "T45",
+        "T46",
+        "T47",
+        "T48",
+        "T49",
+        "T50"
+      ],
+      "tags": [
+        "saas",
+        "localization",
+        "dubbing",
+        "promo",
+        "object-continuity",
+        "no-hard-cuts",
+        "morph-chain",
+        "ui-rebuild",
+        "glassmorphism",
+        "confetti",
+        "flat-gradient",
+        "data-error"
+      ],
+      "use_when": "Kısa bir SaaS tanıtımında, kesmesiz nesne zinciri ve hızlı ama okunur bir tempo gerektiğinde. Hareket iskeleti alınır: morf zinciri, çevir-çoğalt, eşleşme kesmesi, sayaç easing'i, obje → logo.",
+      "avoid": "Yüzey dili kopyalanmaz: konfeti, cam efekti, mavi alt parıltı, dokusuz mor-mavi gradyan, cihaz tüneli, jenerik parıltı yıldızı. UI verisi doğrulanmadan kullanılmaz (bu videoda '23:10 AM' hatası var). LangEase kimliği (J+yıldız logosu, mavi palet) kopyalanmaz.",
+      "path": "promo-short/0004-langease-zelios"
+    },
+    {
+      "id": "0005",
+      "slug": "langease-live-action",
+      "title": "LangEase — Under 30 Seconds (canlı çekim + UI)",
+      "brand": "LangEase",
+      "maker": "bilinmiyor (çıkarım: 0004 ile aynı UI kiti ve kapanış animasyonu; 0004'te 'zelios' filigranı ölçüldü, 0005'te filigran yok)",
+      "source_file": "langEase.mp4",
+      "added": "2026-10-23",
+      "format": "promo-short",
+      "quality_tier": "B",
+      "tech": {
+        "duration_s": 31.73,
+        "resolution": "1920x1080",
+        "fps": 30,
+        "aspect": "16:9"
+      },
+      "style": {
+        "theme": "light",
+        "palette": [
+          "#E7EDF9",
+          "#87AFFB",
+          "#021D4A",
+          "#003CB9",
+          "#358AFE",
+          "#0055FF",
+          "#00040C",
+          "#FFFFFF"
+        ],
+        "typography": [
+          "neo-grotesk sans (Inter benzeri, çıkarım)",
+          "lacivert/mavi iki tonlu başlık",
+          "genişlik/aralık oturması"
+        ],
+        "texture": [
+          "grensiz pürüzsüz gradyan (ölçüldü)",
+          "buzlu cam",
+          "mavi dış ışıma",
+          "nokta ızgarası (yalnızca mavi VO sahnesi)"
+        ],
+        "imagery": [
+          "stok benzeri canlı çekim plakaları",
+          "yeniden inşa edilmiş vektör UI (HUD üst katmanı)",
+          "4 köşeli parıltı yıldızı",
+          "bayraklar"
+        ],
+        "mood": [
+          "parlak",
+          "temiz",
+          "SaaS-promo",
+          "şablona yakın"
+        ]
+      },
+      "structure": {
+        "arc": "kanca (karakter + logo) → plan ürünün videosu olur, 4 dile çoğalır → vaat (30 saniyede) → gösterim 1: çeviri → soru (altyazı/seslendirme?) → gösterim 2: özellik ikonları → dil carousel'i → yıldız → logo → Try free",
+        "copy_density": "düşük ekran metni (~4 başlık + 5 selam + CTA / 31,7 sn); anlatıyı VO taşıyor (çıkarım)",
+        "pacing": "hızlı; 3 sert kesme, gerisi nesne sürekliliğiyle bağlanan yumuşak geçişler; iki benzer gösterim bloğu"
+      },
+      "audio": {
+        "music": "düşük seviyeli geniş stereo yatak (yan kanal ~−35…−45 dB, VO'nun ~20 dB altında); 1,05–2,00 arası çekiliyor, 29,0–30,0 arası sönüyor; kesmelerde vurgu yok",
+        "voiceover": "var (çıkarım, güçlü ölçüm desteği: merkez-panlı orta bant kaynak, yan/orta −24,9 dB, hece hızında açılıp kapanıyor; 9 bölüm, 0,35–30,25 sn)",
+        "sfx": "doğrulanmadı (geçişlerde stereo-geniş transient ölçülmedi)",
+        "cut_sync": "ölçüldü: sert kesmeler 7,70 ve 23,93 VO duraklamalarının içinde (−13,7 / −22,0 dB çukur), VO +100…+267 ms sonra giriyor; 15,87 kesmesi hece başlangıcına 0 ms (±50); carousel değişimleri (~0,76 sn) VO çukurlarına −70…+20 ms; kesmelerde müzik vuruşu yok"
+      },
+      "techniques": [
+        "T01",
+        "T05",
+        "T06",
+        "T07",
+        "T09",
+        "T13",
+        "T17",
+        "T19",
+        "T27",
+        "T41",
+        "T48",
+        "T51",
+        "T52",
+        "T53",
+        "T54",
+        "T55",
+        "T56",
+        "T57",
+        "T58",
+        "T59",
+        "T60",
+        "T61",
+        "T62"
+      ],
+      "tags": [
+        "saas",
+        "translation",
+        "dubbing",
+        "live-action-plate",
+        "hud-overlay",
+        "object-continuity",
+        "vo-driven-edit",
+        "glass",
+        "glow",
+        "sparkle",
+        "no-grain",
+        "copy-errors"
+      ],
+      "use_when": "Canlı çekimi takip/kompozit maliyeti olmadan bir SaaS demosuna bağlamak ve sahneleri nesne sürekliliği ile VO nefeslerine göre kurgulamak gerektiğinde; özellikle geçiş fikirleri (plan → küçük resim, panel → imleç, kart taşıyıcı, ikon-imleç) için.",
+      "avoid": "Yüzey estetiği kalibrasyon için anti-örnek: neon ışıma, dekoratif parıltı, grensiz düz mavi gradyan, buzlu cam CTA, yer tutucu UI verisi ve metin hataları (Abondened, Ireland/Korea/Turkey) alınmaz. LangEase marka kimliği (J + yıldız logosu, mavi aile) kopyalanmaz; yalnızca teknikler alınır.",
+      "path": "promo-short/0005-langease-live-action"
+    },
+    {
+      "id": "0006",
+      "slug": "elevenlabs-image-video",
+      "title": "ElevenLabs — Image & Video özellik lansmanı",
+      "brand": "ElevenLabs",
+      "maker": "bilinmiyor (çıkarım: 0001 ile aynı marka hareket dili; aynı ekip olup olmadığı doğrulanmadı)",
+      "source_file": "ElevenLabs-Image-Video.mp4",
+      "added": "2026-10-23",
+      "format": "feature-launch",
+      "quality_tier": "B",
+      "tech": {
+        "duration_s": 48.1,
+        "resolution": "3840x2160",
+        "fps": 30,
+        "aspect": "16:9"
+      },
+      "style": {
+        "theme": "light",
+        "palette": [
+          "#E7E7E7",
+          "#000000",
+          "#FEFEFE",
+          "#BA80BB",
+          "#D187B3",
+          "#6BB1D1",
+          "#D19056",
+          "#E29AC1",
+          "#AE4C47",
+          "#851C17"
+        ],
+        "typography": [
+          "neo-grotesk sans (marka, logoyla aynı aile)",
+          "siyah tek satır ortalı başlık, logo genişliğine kilitli",
+          "gri liste ve küçük gri ölçü etiketleri (monospace yok)"
+        ],
+        "texture": [
+          "grenli gradyan küre ve Venn (ölçüldü: 0,71–1,68)",
+          "grensiz tam ekran pastel ve kırmızı ışık zeminleri (ölçüldü: 0,00–0,49)",
+          "düz nötr gri zemin"
+        ],
+        "imagery": [
+          "yeniden inşa edilmiş ya da yüksek çözünürlüklü ürün UI (Image Generator, Studio 3.0)",
+          "yapay zekâ ile üretilmiş görsel ve video çıktıları",
+          "soyut toplamsal Venn daireleri",
+          "tasarım aracı dili (kılavuz çizgisi, ölçü etiketi, tuval kutusu)"
+        ],
+        "mood": [
+          "sakin",
+          "premium",
+          "teknik",
+          "kesintisiz"
+        ]
+      },
+      "structure": {
+        "arc": "logo-karet → özellik adı → model seçici (slot) → küre/Venn → Image Generator + canlı galeri → görsel/video düğmesi → istem → [tek sert kesme] kahraman video → ilk/son kare → upscale → detay penceresi (Create Video) → varyantlar → Studio zaman çizelgesi + ses izleri → format montajı + özellik adı → ters logo-karet → logo + URL",
+        "copy_density": "çok düşük (0 slogan; özellik adı ×2, istem 'Describe your video...', URL; model adları ve UI mikro metni doku olarak) / 48 sn",
+        "pacing": "tek sert kesme (20,27), geri kalanı morf ve köprü eleman zinciri; 33–37 sn arası neredeyse durgun inşa; 38,67–41,67 arası 10 karelik (0,333 sn) hızlı montaj"
+      },
+      "audio": {
+        "music": "kesintisiz, bas ağırlıklı (enerjinin %69'u 120 Hz altında), neredeyse mono (L/R kor. 0,94–0,97), ~123,7 BPM net nabız; 12,35'te ~4 dB kat atlıyor; −15,2 LUFS, LRA 3,7 LU, true peak 0,0 dBFS; 42,5'ten itibaren söner, 47,95'te dijital sessizlik",
+        "voiceover": "yok (çıkarım: 1 sn içi dalgalanma 1,5–3,7 dB, konuşma imzası yok)",
+        "sfx": "doğrulanmadı (düğme değişiminde 50 ms'de belirgin tepe yok)",
+        "cut_sync": "ölçüldü: 21 görsel olayın 3–4'ünde ≥10 dB nefes (3,10 · 12,3 · 42,0; orta: 18,87), yükseliş 0…+80 ms; vuruş ızgarasına ±50 ms isabet 7/21 (%33, rastgele %21, p≈0,11, anlamlı değil); tek sert kesme (20,27) aksansız ve vuruştan +141 ms; galeri takasları yarım vuruşa zayıf faz kilidi (Rayleigh p≈0,04); ızgara takasları kare sayılı, müzikten ±200 ms kayıyor"
+      },
+      "techniques": [
+        "T01",
+        "T04",
+        "T05",
+        "T07",
+        "T09",
+        "T10",
+        "T12",
+        "T18",
+        "T19",
+        "T22",
+        "T26",
+        "T38",
+        "T39",
+        "T41",
+        "T46",
+        "T48",
+        "T50",
+        "T52",
+        "T63",
+        "T64",
+        "T65",
+        "T66",
+        "T67",
+        "T68"
+      ],
+      "tags": [
+        "saas",
+        "ai-video",
+        "image-generation",
+        "object-continuity",
+        "single-cut",
+        "bookend",
+        "logo-caret",
+        "design-tool-language",
+        "no-slogan",
+        "grain-orb",
+        "copy-errors",
+        "24-in-30-judder",
+        "4k"
+      ],
+      "use_when": "Bir yapay zekâ ürününün tek bir özelliğini (özellikle görsel/video üretimini) slogan kullanmadan, tek bir nesnenin morf zinciriyle 'seçim → istem → sonuç → düzenleme' akışı olarak 45–50 saniyede göstermek gerektiğinde. Logo-karet açılış ve kapanışı, başlığın logo genişliğine kilitlenmesi, ara kare tüpü, canlı ölçü etiketi ve varyant → zaman çizelgesi klibi geçişi için.",
+      "avoid": "Metin ve etiket hataları (Sora Pro 2 / Sora 2 Pro, Veo 3 / Veo 3.1, 16:9 görsele '360x360px', Image Generator sayfasında 'Music' seçili, Studio editöründe ilgisiz Studio 3.0 metni), 24 fps klipleri tekrar kareyle 30 fps'e koymak, yarım kalan piksel→net upscale, etiketsiz soyut Venn, yapay zekâ demo konu klişeleri (kaplan, samuray, vitray), müziğe kilitlenmemiş kare sayılı takaslar ve aksansız sert kesme alınmaz. ElevenLabs kimliği (II logosu ve karet davranışı, gradyan küre, squircle, gri zemin) kopyalanmaz; yalnızca teknikler alınır.",
+      "path": "feature-launch/0006-elevenlabs-image-video"
+    },
+    {
+      "id": "0007",
+      "slug": "openai-introducing-gpt5",
+      "title": "OpenAI — Introducing GPT-5 lansman filmi",
+      "brand": "OpenAI",
+      "maker": "bilinmiyor (muhtemelen şirket içi)",
+      "source_file": "Introducing-Gpt-5.mp4",
+      "added": "2026-10-23",
+      "format": "launch-film",
+      "quality_tier": "A",
+      "tech": {
+        "duration_s": 89.4,
+        "resolution": "3840x2160",
+        "fps": 30,
+        "aspect": "16:9"
+      },
+      "style": {
+        "theme": "light",
+        "palette": [
+          "#FFFFFF",
+          "#000000",
+          "#717171",
+          "#CFCFCF",
+          "#080C14",
+          "#B4D0E8",
+          "#FC5484",
+          "#ECE4FC",
+          "#D8F4E4",
+          "#FCAC00",
+          "#F43070",
+          "#18C0E4"
+        ],
+        "typography": [
+          "neo-grotesk sans (OpenAI marka fontu; ad doğrulanmadı), tek ağırlık başlık, büyük harf yüksekliği 158 px @4K",
+          "aynı aile gri durum metni (Thinking / Modeling…) shimmer ile",
+          "ürün arayüzü sans ve monospace kod"
+        ],
+        "texture": [
+          "düz beyaz, gren yok (ölçüldü: yüksek geçirgen sapması 0,00)",
+          "demo bölümünde grensiz bulanık mavi-mor-turuncu gradyan zemin (ölçüldü: 0,05–0,23)",
+          "hareket bulanıklığı yok"
+        ],
+        "imagery": [
+          "ChatGPT arayüzü (model seçici, giriş kutusu, yanıt akışı, grafik, tablo, belge)",
+          "kod editörleri (açık ve koyu)",
+          "kullanıcı yapımı demo uygulamaları (canvas, dithering, oyun, 3D)",
+          "canlı çekim demo (24p kaynak)"
+        ],
+        "mood": [
+          "sakin",
+          "kendinden emin",
+          "minimal",
+          "ritmik"
+        ]
+      },
+      "structure": {
+        "arc": "çok model → tek model (GPT-5) → başlık → derin düşünme (MRR modeli) → hızlı yanıt (sağlık raporu) → kodlama (canvas, demo montajı, Rust) → yazım ortağı (hikâye) → kişiselleştirme (balon rengi) → 'Expert intelligence for everyone' → 'Try it in ChatGPT for free' → OpenAI wordmark → logo",
+        "copy_density": "orta-yüksek: 9 başlık (toplam 45 kelime) + 4 yazılan istem + akan yanıt metinleri (~150 karakter/sn, okunmak için değil)",
+        "pacing": "başlık (1,8–4,5 sn) ↔ ürün demosu dönüşümlü; 50,4–60,0 arası hızlı demo montajı (10 kesme / 9,6 sn); her takas ritim ızgarasına kilitli"
+      },
+      "audio": {
+        "music": "ölçüldü: ~94 BPM (vuruş 0,638 sn, üçleme alt bölümü 0,213 sn); bas ağırlıklı (yüksek bölümlerde enerjinin %70–90'ı <150 Hz); 0–4,5 ambiyans, bas 4,55'te girer; 32,45–39,0 ve 59,85–65,6 bas'sız kırılmalar; 85,2–86,0 söner; 88,05–89,47 dijital sessizlik. -17,6 LUFS, LRA 8,5 LU, gerçek tepe -2,3 dBTP",
+        "voiceover": "yok (çıkarım: konuşma formant/hece imzası bulunmadı)",
+        "sfx": "çıkarım: yazım/silme tıkları (87,30 ve 87,40'ta silmelerle ±33 ms içinde ölçülen iki tık; başlık yazımlarında istatistik zayıf, %61'e karşı rastgele %51)",
+        "cut_sync": "ölçüldü: 34 görsel olay vuruş ızgarasına faz kilitli (Rayleigh p=4e-10), ortalama -87 ms önde (kesmeler vuruştan 2–3 kare önce); iki büyük nefes→vuruş: 32,45–39,0 kırılma → 38,9 başlık + 39,0 bas (+51 dB), 59,85–65,6 kırılma → 65,733 koyu→beyaz kesme (+18,7 dB/10 ms, -33 ms)"
+      },
+      "techniques": [
+        "T01",
+        "T02",
+        "T05",
+        "T06",
+        "T09",
+        "T13",
+        "T17",
+        "T19",
+        "T44",
+        "T45",
+        "T46",
+        "T48",
+        "T69",
+        "T70",
+        "T71",
+        "T72"
+      ],
+      "tags": [
+        "ai",
+        "chatgpt",
+        "kinetic-type",
+        "type-on",
+        "ui-capture",
+        "momentum-cut",
+        "beat-locked",
+        "minimal-white",
+        "no-grain",
+        "motion-measured"
+      ],
+      "use_when": "Tipografi ağırlıklı, minimal ve ritmik bir lansman filmi; başlıkların yazılarak geldiği, sahnelerin kesmeyle ama 'akıcı' hissettirerek bağlandığı işler. Hareket motorunun varsayılan metin hareketi ve takas grameri için ölçüm çapası (bkz. motion-measurements.json).",
+      "avoid": "OpenAI'ın kendi kimliği (wordmark, çiçek logo, 'O'dan logoya morf, ChatGPT arayüzü, Thinking shimmer) kopyalanmaz. Grensiz mavi-mor-turuncu gradyan zemin, 24p→30p kare tekrarlı canlı çekim ve 0,6 sn/plan demo montajı alınmaz.",
+      "tier_scope": "A çıtası dar kapsamlı: tipografi hareketi, takas grameri ve ses-kesme kilidi için çapa. Kamera, doku ve montajda B seviyesinde; bu alanlarda çapa 0001.",
+      "path": "launch-film/0007-openai-introducing-gpt5"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "id": "0004",
+  "slug": "langease-zelios",
+  "title": "LangEase — \"Translate. Dub. Distribute\" promo",
+  "brand": "LangEase",
+  "maker": "Zelios (filigranda okunan; yapımcı olduğu çıkarım, doğrulanmadı)",
+  "source_file": "saasproduction-explainer.mp4",
+  "added": "2026-10-23",
+  "format": "promo-short",
+  "quality_tier": "B",
+  "tech": {
+    "duration_s": 33.0,
+    "resolution": "1920x1080",
+    "fps": 30,
+    "aspect": "16:9"
+  },
+  "style": {
+    "theme": "light",
+    "palette": [
+      "#F8F7FE",
+      "#FFFFFF",
+      "#0156FF",
+      "#3A48F8",
+      "#4A63F8",
+      "#98D9FF",
+      "#0D0C11"
+    ],
+    "typography": [
+      "neo-grotesk sans, Inter benzeri (çıkarım), yatay gradyan dolgulu başlıklar",
+      "geometrik sans kelime markası (çıkarım)"
+    ],
+    "texture": [
+      "dokusuz düz gradyan (ölçüldü: gren yok)",
+      "cam efekti (klasör, onay dairesi)",
+      "yumuşak mavi alt parıltı"
+    ],
+    "imagery": [
+      "yeniden çizilmiş perspektifli SaaS panosu",
+      "iPhone ekran mockup'ları",
+      "stok video küçük resimleri",
+      "4 köşeli parıltı yıldızı"
+    ],
+    "mood": [
+      "hızlı",
+      "parlak",
+      "iyimser",
+      "şablon SaaS"
+    ]
+  },
+  "structure": {
+    "arc": "vaat (any language, instantly) → bırak ve git → tek platform → işleme (huni, 63→100) → tamamlandı → kütüphane → tek video çok dil → YouTube'a dağıt → Translate. Dub. Distribute → logo + URL",
+    "copy_density": "düşük (~24 kelime / 33 sn, 1–4 kelimelik kartlar)",
+    "pacing": "yüksek ve düz: ~11 bölüm / 33 sn, sert kesme yok (ölçüldü), morf ve kırbaç geçişleri; 4 sn sabit logo kapanışı"
+  },
+  "audio": {
+    "music": "kesintisiz yatak, ≈118 BPM (ölçüldü), vuruşlar arasında düzenli 5–10 dB çukurlar; ~31,9 sn'de biter, ~1,1 sn sessiz kuyruk",
+    "voiceover": "yok (çıkarım)",
+    "sfx": "doğrulanmadı (tıklama ve konfeti anlarındaki onsetler müzik vuruşlarından ayırt edilemiyor)",
+    "cut_sync": "ölçüldü: bütün olarak vuruş ızgarasına kilitli değil (24 olay, ort. |fark| 121 ms, rastgele beklenti 127 ms, p≈0,33). Seçili anlarda nefes→vuruş var: 3,20 sn (19,5 dB çukur, 0 ms), 17,00 sn (0,45 sn çukur, +50 ms), 24,60 sn (+50 ms). En derin nefes (27,15–27,85 sn) görsel olaysız geçiyor, logo 570 ms geç"
+  },
+  "techniques": [
+    "T01",
+    "T05",
+    "T06",
+    "T07",
+    "T11",
+    "T12",
+    "T15",
+    "T18",
+    "T22",
+    "T26",
+    "T29",
+    "T30",
+    "T41",
+    "T43",
+    "T45",
+    "T46",
+    "T47",
+    "T48",
+    "T49",
+    "T50"
+  ],
+  "tags": [
+    "saas",
+    "localization",
+    "dubbing",
+    "promo",
+    "object-continuity",
+    "no-hard-cuts",
+    "morph-chain",
+    "ui-rebuild",
+    "glassmorphism",
+    "confetti",
+    "flat-gradient",
+    "data-error"
+  ],
+  "use_when": "Kısa bir SaaS tanıtımında, kesmesiz nesne zinciri ve hızlı ama okunur bir tempo gerektiğinde. Hareket iskeleti alınır: morf zinciri, çevir-çoğalt, eşleşme kesmesi, sayaç easing'i, obje → logo.",
+  "avoid": "Yüzey dili kopyalanmaz: konfeti, cam efekti, mavi alt parıltı, dokusuz mor-mavi gradyan, cihaz tüneli, jenerik parıltı yıldızı. UI verisi doğrulanmadan kullanılmaz (bu videoda '23:10 AM' hatası var). LangEase kimliği (J+yıldız logosu, mavi palet) kopyalanmaz."
+}

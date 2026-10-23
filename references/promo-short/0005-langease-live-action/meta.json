@@ -1,0 +1,105 @@
+{
+  "id": "0005",
+  "slug": "langease-live-action",
+  "title": "LangEase — Under 30 Seconds (canlı çekim + UI)",
+  "brand": "LangEase",
+  "maker": "bilinmiyor (çıkarım: 0004 ile aynı UI kiti ve kapanış animasyonu; 0004'te 'zelios' filigranı ölçüldü, 0005'te filigran yok)",
+  "source_file": "langEase.mp4",
+  "added": "2026-10-23",
+  "format": "promo-short",
+  "quality_tier": "B",
+  "tech": {
+    "duration_s": 31.73,
+    "resolution": "1920x1080",
+    "fps": 30,
+    "aspect": "16:9"
+  },
+  "style": {
+    "theme": "light",
+    "palette": [
+      "#E7EDF9",
+      "#87AFFB",
+      "#021D4A",
+      "#003CB9",
+      "#358AFE",
+      "#0055FF",
+      "#00040C",
+      "#FFFFFF"
+    ],
+    "typography": [
+      "neo-grotesk sans (Inter benzeri, çıkarım)",
+      "lacivert/mavi iki tonlu başlık",
+      "genişlik/aralık oturması"
+    ],
+    "texture": [
+      "grensiz pürüzsüz gradyan (ölçüldü)",
+      "buzlu cam",
+      "mavi dış ışıma",
+      "nokta ızgarası (yalnızca mavi VO sahnesi)"
+    ],
+    "imagery": [
+      "stok benzeri canlı çekim plakaları",
+      "yeniden inşa edilmiş vektör UI (HUD üst katmanı)",
+      "4 köşeli parıltı yıldızı",
+      "bayraklar"
+    ],
+    "mood": [
+      "parlak",
+      "temiz",
+      "SaaS-promo",
+      "şablona yakın"
+    ]
+  },
+  "structure": {
+    "arc": "kanca (karakter + logo) → plan ürünün videosu olur, 4 dile çoğalır → vaat (30 saniyede) → gösterim 1: çeviri → soru (altyazı/seslendirme?) → gösterim 2: özellik ikonları → dil carousel'i → yıldız → logo → Try free",
+    "copy_density": "düşük ekran metni (~4 başlık + 5 selam + CTA / 31,7 sn); anlatıyı VO taşıyor (çıkarım)",
+    "pacing": "hızlı; 3 sert kesme, gerisi nesne sürekliliğiyle bağlanan yumuşak geçişler; iki benzer gösterim bloğu"
+  },
+  "audio": {
+    "music": "düşük seviyeli geniş stereo yatak (yan kanal ~−35…−45 dB, VO'nun ~20 dB altında); 1,05–2,00 arası çekiliyor, 29,0–30,0 arası sönüyor; kesmelerde vurgu yok",
+    "voiceover": "var (çıkarım, güçlü ölçüm desteği: merkez-panlı orta bant kaynak, yan/orta −24,9 dB, hece hızında açılıp kapanıyor; 9 bölüm, 0,35–30,25 sn)",
+    "sfx": "doğrulanmadı (geçişlerde stereo-geniş transient ölçülmedi)",
+    "cut_sync": "ölçüldü: sert kesmeler 7,70 ve 23,93 VO duraklamalarının içinde (−13,7 / −22,0 dB çukur), VO +100…+267 ms sonra giriyor; 15,87 kesmesi hece başlangıcına 0 ms (±50); carousel değişimleri (~0,76 sn) VO çukurlarına −70…+20 ms; kesmelerde müzik vuruşu yok"
+  },
+  "techniques": [
+    "T01",
+    "T05",
+    "T06",
+    "T07",
+    "T09",
+    "T13",
+    "T17",
+    "T19",
+    "T27",
+    "T41",
+    "T48",
+    "T51",
+    "T52",
+    "T53",
+    "T54",
+    "T55",
+    "T56",
+    "T57",
+    "T58",
+    "T59",
+    "T60",
+    "T61",
+    "T62"
+  ],
+  "tags": [
+    "saas",
+    "translation",
+    "dubbing",
+    "live-action-plate",
+    "hud-overlay",
+    "object-continuity",
+    "vo-driven-edit",
+    "glass",
+    "glow",
+    "sparkle",
+    "no-grain",
+    "copy-errors"
+  ],
+  "use_when": "Canlı çekimi takip/kompozit maliyeti olmadan bir SaaS demosuna bağlamak ve sahneleri nesne sürekliliği ile VO nefeslerine göre kurgulamak gerektiğinde; özellikle geçiş fikirleri (plan → küçük resim, panel → imleç, kart taşıyıcı, ikon-imleç) için.",
+  "avoid": "Yüzey estetiği kalibrasyon için anti-örnek: neon ışıma, dekoratif parıltı, grensiz düz mavi gradyan, buzlu cam CTA, yer tutucu UI verisi ve metin hataları (Abondened, Ireland/Korea/Turkey) alınmaz. LangEase marka kimliği (J + yıldız logosu, mavi aile) kopyalanmaz; yalnızca teknikler alınır."
+}

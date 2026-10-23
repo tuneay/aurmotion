@@ -1,0 +1,108 @@
+{
+  "id": "0006",
+  "slug": "elevenlabs-image-video",
+  "title": "ElevenLabs — Image & Video özellik lansmanı",
+  "brand": "ElevenLabs",
+  "maker": "bilinmiyor (çıkarım: 0001 ile aynı marka hareket dili; aynı ekip olup olmadığı doğrulanmadı)",
+  "source_file": "ElevenLabs-Image-Video.mp4",
+  "added": "2026-10-23",
+  "format": "feature-launch",
+  "quality_tier": "B",
+  "tech": {
+    "duration_s": 48.1,
+    "resolution": "3840x2160",
+    "fps": 30,
+    "aspect": "16:9"
+  },
+  "style": {
+    "theme": "light",
+    "palette": [
+      "#E7E7E7",
+      "#000000",
+      "#FEFEFE",
+      "#BA80BB",
+      "#D187B3",
+      "#6BB1D1",
+      "#D19056",
+      "#E29AC1",
+      "#AE4C47",
+      "#851C17"
+    ],
+    "typography": [
+      "neo-grotesk sans (marka, logoyla aynı aile)",
+      "siyah tek satır ortalı başlık, logo genişliğine kilitli",
+      "gri liste ve küçük gri ölçü etiketleri (monospace yok)"
+    ],
+    "texture": [
+      "grenli gradyan küre ve Venn (ölçüldü: 0,71–1,68)",
+      "grensiz tam ekran pastel ve kırmızı ışık zeminleri (ölçüldü: 0,00–0,49)",
+      "düz nötr gri zemin"
+    ],
+    "imagery": [
+      "yeniden inşa edilmiş ya da yüksek çözünürlüklü ürün UI (Image Generator, Studio 3.0)",
+      "yapay zekâ ile üretilmiş görsel ve video çıktıları",
+      "soyut toplamsal Venn daireleri",
+      "tasarım aracı dili (kılavuz çizgisi, ölçü etiketi, tuval kutusu)"
+    ],
+    "mood": [
+      "sakin",
+      "premium",
+      "teknik",
+      "kesintisiz"
+    ]
+  },
+  "structure": {
+    "arc": "logo-karet → özellik adı → model seçici (slot) → küre/Venn → Image Generator + canlı galeri → görsel/video düğmesi → istem → [tek sert kesme] kahraman video → ilk/son kare → upscale → detay penceresi (Create Video) → varyantlar → Studio zaman çizelgesi + ses izleri → format montajı + özellik adı → ters logo-karet → logo + URL",
+    "copy_density": "çok düşük (0 slogan; özellik adı ×2, istem 'Describe your video...', URL; model adları ve UI mikro metni doku olarak) / 48 sn",
+    "pacing": "tek sert kesme (20,27), geri kalanı morf ve köprü eleman zinciri; 33–37 sn arası neredeyse durgun inşa; 38,67–41,67 arası 10 karelik (0,333 sn) hızlı montaj"
+  },
+  "audio": {
+    "music": "kesintisiz, bas ağırlıklı (enerjinin %69'u 120 Hz altında), neredeyse mono (L/R kor. 0,94–0,97), ~123,7 BPM net nabız; 12,35'te ~4 dB kat atlıyor; −15,2 LUFS, LRA 3,7 LU, true peak 0,0 dBFS; 42,5'ten itibaren söner, 47,95'te dijital sessizlik",
+    "voiceover": "yok (çıkarım: 1 sn içi dalgalanma 1,5–3,7 dB, konuşma imzası yok)",
+    "sfx": "doğrulanmadı (düğme değişiminde 50 ms'de belirgin tepe yok)",
+    "cut_sync": "ölçüldü: 21 görsel olayın 3–4'ünde ≥10 dB nefes (3,10 · 12,3 · 42,0; orta: 18,87), yükseliş 0…+80 ms; vuruş ızgarasına ±50 ms isabet 7/21 (%33, rastgele %21, p≈0,11, anlamlı değil); tek sert kesme (20,27) aksansız ve vuruştan +141 ms; galeri takasları yarım vuruşa zayıf faz kilidi (Rayleigh p≈0,04); ızgara takasları kare sayılı, müzikten ±200 ms kayıyor"
+  },
+  "techniques": [
+    "T01",
+    "T04",
+    "T05",
+    "T07",
+    "T09",
+    "T10",
+    "T12",
+    "T18",
+    "T19",
+    "T22",
+    "T26",
+    "T38",
+    "T39",
+    "T41",
+    "T46",
+    "T48",
+    "T50",
+    "T52",
+    "T63",
+    "T64",
+    "T65",
+    "T66",
+    "T67",
+    "T68"
+  ],
+  "tags": [
+    "saas",
+    "ai-video",
+    "image-generation",
+    "object-continuity",
+    "single-cut",
+    "bookend",
+    "logo-caret",
+    "design-tool-language",
+    "no-slogan",
+    "grain-orb",
+    "copy-errors",
+    "24-in-30-judder",
+    "4k"
+  ],
+  "use_when": "Bir yapay zekâ ürününün tek bir özelliğini (özellikle görsel/video üretimini) slogan kullanmadan, tek bir nesnenin morf zinciriyle 'seçim → istem → sonuç → düzenleme' akışı olarak 45–50 saniyede göstermek gerektiğinde. Logo-karet açılış ve kapanışı, başlığın logo genişliğine kilitlenmesi, ara kare tüpü, canlı ölçü etiketi ve varyant → zaman çizelgesi klibi geçişi için.",
+  "avoid": "Metin ve etiket hataları (Sora Pro 2 / Sora 2 Pro, Veo 3 / Veo 3.1, 16:9 görsele '360x360px', Image Generator sayfasında 'Music' seçili, Studio editöründe ilgisiz Studio 3.0 metni), 24 fps klipleri tekrar kareyle 30 fps'e koymak, yarım kalan piksel→net upscale, etiketsiz soyut Venn, yapay zekâ demo konu klişeleri (kaplan, samuray, vitray), müziğe kilitlenmemiş kare sayılı takaslar ve aksansız sert kesme alınmaz. ElevenLabs kimliği (II logosu ve karet davranışı, gradyan küre, squircle, gri zemin) kopyalanmaz; yalnızca teknikler alınır."
+}

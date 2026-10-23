@@ -1,0 +1,19 @@
+# Belgeler: okuma sırası
+
+Upvera Studio'nun kâğıt üstündeki mimarisi. Her belge tek bir konunun sahibidir; aynı bilgi iki yerde tutulmaz.
+
+| # | Belge | Ne anlatır |
+|---|---|---|
+| 0 | [`../FELSEFE.md`](../FELSEFE.md) | Anayasa: 13 ilke, slop tanımı, kalite merdiveni. Ajanların sistem talimatının çekirdeği |
+| ★ | [`yol-haritasi.md`](yol-haritasi.md) | **Nereden başlıyoruz:** aşamalar, kilometre taşları, paralel kollar, oturum düzeni, ilerleme tablosu, ilk oturumun promptu |
+| 1 | [`urun-akisi.md`](urun-akisi.md) | Kullanıcının girişinden yapabileceği her şeye: akışlar, modlar, kredi, sürüm planı (S1/S2/S3) |
+| 2 | [`mimari.md`](mimari.md) | Sistemin katmanları: yönetmen, sanat yönetmeni, hareket ve ses motoru, gözler ve kulaklar, iterasyon, cerrahi düzenleme, bilgi ve zevk |
+| 3 | [`cekirdek-mimari.md`](cekirdek-mimari.md) | Masaüstü motor: niyet belgesi ("zaman için Auto Layout"), modüller, diller, yerleşik varsayılanlar, kararlar |
+| 4 | [`render-mimarisi.md`](render-mimarisi.md) | Render boru hattı, renk yönetimi, hareket bulanıklığı, kalite profilleri, çıktılar, kalite kapıları |
+| 5 | [`veri-mimarisi.md`](veri-mimarisi.md) | Proje paketi, belge günlüğü, bulut veritabanı, kredi defteri, provenance, gizlilik |
+| 6 | [`teknoloji-yigini.md`](teknoloji-yigini.md) | Teknoloji ve platform kararları: Tauri + React arayüz, yerli GPU yüzeyleri, AWS bulutu, kimlik, ödeme, kod tabanı yapısı |
+| 7 | [`tipografi-stratejisi.md`](tipografi-stratejisi.md) | Serif odaklı yazı kütüphanesi, lisans katmanları, hareket tipografisi kuralları |
+| 8 | [`cozumler.md`](cozumler.md) | Claude'un motion design'daki 13 yetersizliği ve her biri için programın çözümü |
+| 9 | [`direktif-mimarisi.md`](direktif-mimarisi.md) | Programı "eğitmek": 7 katmanlı direktif yapısı, direktif CI, öğrenme döngüsü |
+| 10 | [`arastirma/01-motion-design-ve-ai-slop.md`](arastirma/01-motion-design-ve-ai-slop.md) | Kanıt tabanı: Apple'ın sayıları, slop araştırması, rakipler, standartlar, kural kodları (HRK, TYP, GRS, SES, MRK, SRK) |
+| — | [`../references/README.md`](../references/README.md) | Referans kütüphanesi: sınıflandırma, kırılım formatı, teknik kataloğu |

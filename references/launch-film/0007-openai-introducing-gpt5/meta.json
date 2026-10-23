@@ -1,0 +1,100 @@
+{
+  "id": "0007",
+  "slug": "openai-introducing-gpt5",
+  "title": "OpenAI — Introducing GPT-5 lansman filmi",
+  "brand": "OpenAI",
+  "maker": "bilinmiyor (muhtemelen şirket içi)",
+  "source_file": "Introducing-Gpt-5.mp4",
+  "added": "2026-10-23",
+  "format": "launch-film",
+  "quality_tier": "A",
+  "tech": {
+    "duration_s": 89.4,
+    "resolution": "3840x2160",
+    "fps": 30,
+    "aspect": "16:9"
+  },
+  "style": {
+    "theme": "light",
+    "palette": [
+      "#FFFFFF",
+      "#000000",
+      "#717171",
+      "#CFCFCF",
+      "#080C14",
+      "#B4D0E8",
+      "#FC5484",
+      "#ECE4FC",
+      "#D8F4E4",
+      "#FCAC00",
+      "#F43070",
+      "#18C0E4"
+    ],
+    "typography": [
+      "neo-grotesk sans (OpenAI marka fontu; ad doğrulanmadı), tek ağırlık başlık, büyük harf yüksekliği 158 px @4K",
+      "aynı aile gri durum metni (Thinking / Modeling…) shimmer ile",
+      "ürün arayüzü sans ve monospace kod"
+    ],
+    "texture": [
+      "düz beyaz, gren yok (ölçüldü: yüksek geçirgen sapması 0,00)",
+      "demo bölümünde grensiz bulanık mavi-mor-turuncu gradyan zemin (ölçüldü: 0,05–0,23)",
+      "hareket bulanıklığı yok"
+    ],
+    "imagery": [
+      "ChatGPT arayüzü (model seçici, giriş kutusu, yanıt akışı, grafik, tablo, belge)",
+      "kod editörleri (açık ve koyu)",
+      "kullanıcı yapımı demo uygulamaları (canvas, dithering, oyun, 3D)",
+      "canlı çekim demo (24p kaynak)"
+    ],
+    "mood": [
+      "sakin",
+      "kendinden emin",
+      "minimal",
+      "ritmik"
+    ]
+  },
+  "structure": {
+    "arc": "çok model → tek model (GPT-5) → başlık → derin düşünme (MRR modeli) → hızlı yanıt (sağlık raporu) → kodlama (canvas, demo montajı, Rust) → yazım ortağı (hikâye) → kişiselleştirme (balon rengi) → 'Expert intelligence for everyone' → 'Try it in ChatGPT for free' → OpenAI wordmark → logo",
+    "copy_density": "orta-yüksek: 9 başlık (toplam 45 kelime) + 4 yazılan istem + akan yanıt metinleri (~150 karakter/sn, okunmak için değil)",
+    "pacing": "başlık (1,8–4,5 sn) ↔ ürün demosu dönüşümlü; 50,4–60,0 arası hızlı demo montajı (10 kesme / 9,6 sn); her takas ritim ızgarasına kilitli"
+  },
+  "audio": {
+    "music": "ölçüldü: ~94 BPM (vuruş 0,638 sn, üçleme alt bölümü 0,213 sn); bas ağırlıklı (yüksek bölümlerde enerjinin %70–90'ı <150 Hz); 0–4,5 ambiyans, bas 4,55'te girer; 32,45–39,0 ve 59,85–65,6 bas'sız kırılmalar; 85,2–86,0 söner; 88,05–89,47 dijital sessizlik. -17,6 LUFS, LRA 8,5 LU, gerçek tepe -2,3 dBTP",
+    "voiceover": "yok (çıkarım: konuşma formant/hece imzası bulunmadı)",
+    "sfx": "çıkarım: yazım/silme tıkları (87,30 ve 87,40'ta silmelerle ±33 ms içinde ölçülen iki tık; başlık yazımlarında istatistik zayıf, %61'e karşı rastgele %51)",
+    "cut_sync": "ölçüldü: 34 görsel olay vuruş ızgarasına faz kilitli (Rayleigh p=4e-10), ortalama -87 ms önde (kesmeler vuruştan 2–3 kare önce); iki büyük nefes→vuruş: 32,45–39,0 kırılma → 38,9 başlık + 39,0 bas (+51 dB), 59,85–65,6 kırılma → 65,733 koyu→beyaz kesme (+18,7 dB/10 ms, -33 ms)"
+  },
+  "techniques": [
+    "T01",
+    "T02",
+    "T05",
+    "T06",
+    "T09",
+    "T13",
+    "T17",
+    "T19",
+    "T44",
+    "T45",
+    "T46",
+    "T48",
+    "T69",
+    "T70",
+    "T71",
+    "T72"
+  ],
+  "tags": [
+    "ai",
+    "chatgpt",
+    "kinetic-type",
+    "type-on",
+    "ui-capture",
+    "momentum-cut",
+    "beat-locked",
+    "minimal-white",
+    "no-grain",
+    "motion-measured"
+  ],
+  "use_when": "Tipografi ağırlıklı, minimal ve ritmik bir lansman filmi; başlıkların yazılarak geldiği, sahnelerin kesmeyle ama 'akıcı' hissettirerek bağlandığı işler. Hareket motorunun varsayılan metin hareketi ve takas grameri için ölçüm çapası (bkz. motion-measurements.json).",
+  "avoid": "OpenAI'ın kendi kimliği (wordmark, çiçek logo, 'O'dan logoya morf, ChatGPT arayüzü, Thinking shimmer) kopyalanmaz. Grensiz mavi-mor-turuncu gradyan zemin, 24p→30p kare tekrarlı canlı çekim ve 0,6 sn/plan demo montajı alınmaz.",
+  "tier_scope": "A çıtası dar kapsamlı: tipografi hareketi, takas grameri ve ses-kesme kilidi için çapa. Kamera, doku ve montajda B seviyesinde; bu alanlarda çapa 0001."
+}

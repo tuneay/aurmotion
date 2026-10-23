@@ -1,0 +1,37 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "services/sync", "services/render-worker"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+[workspace.dependencies]
+atelier-audio = { path = "crates/atelier-audio" }
+atelier-doc = { path = "crates/atelier-doc" }
+atelier-engine = { path = "crates/atelier-engine" }
+atelier-media = { path = "crates/atelier-media" }
+atelier-perception = { path = "crates/atelier-perception" }
+atelier-render = { path = "crates/atelier-render" }
+atelier-solver = { path = "crates/atelier-solver" }
+atelier-text = { path = "crates/atelier-text" }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+unreachable_pub = "warn"
+unused_qualifications = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+allow_attributes_without_reason = "warn"
+dbg_macro = "warn"
+print_stderr = "warn"
+print_stdout = "warn"
+todo = "warn"
+undocumented_unsafe_blocks = "warn"
+unimplemented = "warn"
+unwrap_used = "warn"

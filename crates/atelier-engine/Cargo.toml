@@ -1,0 +1,19 @@
+[package]
+name = "atelier-engine"
+description = "Engine API that composes the document, solver, renderer, text, audio, media and perception crates."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+atelier-audio.workspace = true
+atelier-doc.workspace = true
+atelier-media.workspace = true
+atelier-perception.workspace = true
+atelier-render.workspace = true
+atelier-solver.workspace = true
+atelier-text.workspace = true
+
+[lints]
+workspace = true

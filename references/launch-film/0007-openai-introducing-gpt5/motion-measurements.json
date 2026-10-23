@@ -1,0 +1,3203 @@
+{
+  "id": "0007",
+  "schema_version": "1.0",
+  "summary": {
+    "source": "0007 OpenAI Introducing GPT-5 (3840x2160, 30 fps). Konumlar 4K piksel; ölçümler 1920 genişlikte kırpılmış karelerden alt-piksel korelasyonla.",
+    "measurement_limit": "30 fps: 33 ms altı ayrıntı çıkarımdır. Glif belirme süresi <=33 ms olarak ölçüldü; daha kısa bir fade varsa görünmez.",
+    "defaults": {
+      "glyph_reveal": {
+        "type": "step",
+        "duration_ms": 0,
+        "blur_px": 0,
+        "offset_px": 0,
+        "note": "Glifler tek karede tam opak. Fade, blur, y-ofseti yok."
+      },
+      "chunk_then_type": {
+        "first_chunk": "ilk 1–3 kelime tek karede blok olarak",
+        "gap_chunk_to_typing_ms": {
+          "median": 333,
+          "range": [
+            267,
+            567
+          ]
+        },
+        "intra_word_interval_ms": {
+          "median": 67,
+          "range": [
+            33,
+            133
+          ]
+        },
+        "after_space_interval_ms": {
+          "median": 133,
+          "range": [
+            100,
+            200
+          ]
+        },
+        "emphasis_word_interval_ms": [
+          133,
+          200
+        ],
+        "pre_emphasis_pause_ms": 600,
+        "cps_normal": 16
+      },
+      "house_curves": {
+        "ease_out": {
+          "bezier": [
+            0.0,
+            0.25,
+            0.0,
+            0.95
+          ],
+          "note": "Tüm girişlerin ve süzülmelerin ortak eğrisi: başlangıçta dikey teğet (ilk karede yolun %10–35'i), uzun yumuşak kuyruk.",
+          "validation": {
+            "settles_n": 11,
+            "median_rmse_px_4k": 0.06,
+            "max_rmse_px_4k": 0.46,
+            "glides_n": 8,
+            "median_rmse_px_4k_glide": 1.55,
+            "max_rmse_norm_glide": 0.044
+          }
+        },
+        "ease_in": {
+          "type": "exponential",
+          "tau_ms": 125,
+          "range_ms": [
+            86,
+            149
+          ],
+          "note": "Çıkışlar; kesme en hızlı karede, eğri hiç yavaşlamaz."
+        },
+        "in_out": {
+          "bezier": [
+            0.92,
+            0.03,
+            0.06,
+            0.98
+          ],
+          "note": "Yerleşim değişimi (satır eklenmesi, kutu büyümesi). Orta karede yolun %41'i; kutu büyümesinde (1,0,0,1) sınırı."
+        }
+      },
+      "line_recenter_glide": {
+        "trigger": "ilk yazılan glifle (±1 kare)",
+        "target": "tam cümlenin son ortalanmış konumu (tek tween; harf başına güncelleme yok)",
+        "curve": "cubic-bezier(0, 0.25, 0, 0.95)",
+        "duration_ms": {
+          "median": 600,
+          "range": [
+            360,
+            780
+          ]
+        },
+        "t50_ms": {
+          "median": 53,
+          "range": [
+            25,
+            75
+          ]
+        },
+        "t90_ms": {
+          "median": 300,
+          "range": [
+            196,
+            385
+          ]
+        },
+        "settle_lt1px_ms": {
+          "median": 630,
+          "range": [
+            370,
+            800
+          ]
+        },
+        "distance_px_4k": {
+          "range": [
+            327,
+            647
+          ],
+          "rule": "(tam satır genişliği − blok genişliği)/2"
+        },
+        "alt_spring": {
+          "zeta": 2.2,
+          "omega_rad_s": 24,
+          "v0_norm_per_s": -36
+        }
+      },
+      "momentum_swap": {
+        "exit": {
+          "curve": "exponential ease-in",
+          "tau_ms": {
+            "median": 125,
+            "range": [
+              86,
+              149
+            ]
+          },
+          "visible_ms": {
+            "range": [
+              270,
+              700
+            ]
+          },
+          "distance_px_4k": {
+            "range": [
+              14,
+              46
+            ]
+          },
+          "direction": "sahneye göre sol/sağ/yukarı"
+        },
+        "cut": "tek kare, çıkışın en hızlı karesinde",
+        "enter": {
+          "curve": "cubic-bezier(0, 0.25, 0, 0.95)",
+          "duration_ms": {
+            "median": 300,
+            "range": [
+              217,
+              632
+            ]
+          },
+          "t90_ms": {
+            "median": 170,
+            "range": [
+              115,
+              336
+            ]
+          },
+          "start_offset_px_4k": {
+            "median": 46,
+            "range": [
+              22,
+              64
+            ]
+          },
+          "direction": "çıkışla aynı yön"
+        },
+        "velocity_ratio_in_over_out": {
+          "median": 1.65,
+          "range": [
+            0.49,
+            3.96
+          ]
+        }
+      },
+      "scale_swap": {
+        "exit_scale": [
+          1.0,
+          0.99
+        ],
+        "exit_tau_ms": [
+          111,
+          121
+        ],
+        "enter_scale": [
+          0.963,
+          1.0
+        ],
+        "enter_curve": "cubic-bezier(0, 0.5, 0.29, 0.98)",
+        "enter_duration_ms": 680
+      },
+      "multiline_vertical_recenter": {
+        "curve": "cubic-bezier(0.92, 0.03, 0.06, 0.98)",
+        "duration_ms": 630,
+        "distance": "satır aralığının yarısı (108 px @4K)",
+        "content_change_at": "eğri ortası (+50 ms)"
+      },
+      "mask_swap": {
+        "front": "doğrusal, ~1900 px/sn @4K (kare genişliği/2 sn)",
+        "reveal_feather_px_4k": 127,
+        "erase_feather_px_4k": 403,
+        "erase_leads_reveal_px_4k": 940,
+        "direction": "okuma yönü (soldan sağa)"
+      },
+      "logo_lockup": {
+        "delete_interval_ms": 67,
+        "hold_last_glyph_ms": 67,
+        "bloom_scale": [
+          0.6,
+          1.0
+        ],
+        "bloom_rotation_deg": 76,
+        "curve": "cubic-bezier(0.13, 0.73, 0.42, 0.98)",
+        "duration_ms": 980
+      },
+      "motion_blur": false,
+      "overshoot": false,
+      "hold_after_typing_s_per_word": {
+        "slope": 0.329,
+        "intercept": -0.029,
+        "r": 0.85
+      },
+      "audio_sync": {
+        "beat_bpm": 94.04,
+        "visual_lead_ms": -87,
+        "circular_std_ms": 66,
+        "rayleigh_p": 4e-10
+      }
+    }
+  },
+  "animations": [
+    {
+      "id": "M01",
+      "time_range_s": [
+        2.45,
+        4.4
+      ],
+      "element": "Model seçici listesi (8 model) → tek \"GPT-5 · Flagship model\" kartı",
+      "kind": "swap",
+      "channels": {
+        "height": {
+          "start": 1648,
+          "end": 1426,
+          "unit": "px_4k (liste yüksekliği, kesmeye kadar)",
+          "duration_ms_visible": 1190,
+          "best_fit": {
+            "type": "exponential-ease-in",
+            "params": {
+              "tau_ms": 313,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 2.98
+            }
+          },
+          "alternatives": [
+            {
+              "type": "power-ease-in",
+              "params": {
+                "n": 6.89
+              },
+              "rmse": {
+                "px_4k": 3.8
+              }
+            }
+          ]
+        },
+        "height_after_swap": {
+          "start": 316,
+          "end": 248,
+          "unit": "px_4k (tek kart yüksekliği)",
+          "duration_ms_0_100": 1070,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.004,
+              "y1": 0.106,
+              "x2": 0.152,
+              "y2": 1.0,
+              "duration_ms": 1072,
+              "distance": 68,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.96
+            }
+          },
+          "alternatives": [
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 4.0,
+                "omega_rad_s": 28.7
+              },
+              "rmse": {
+                "px_4k": 1.22
+              }
+            },
+            {
+              "type": "exponential-ease-out",
+              "params": {
+                "tau_ms": 269
+              },
+              "rmse": {
+                "px_4k": 1.3
+              }
+            }
+          ]
+        },
+        "opacity": {
+          "note": "Liste → kart değişimi 3,667 sn'de tek karede (sert takas). Onay işareti 4,300–4,367 arasında 2 karede belirir."
+        }
+      },
+      "stagger": {
+        "unit": "row-group",
+        "delays_ms": [
+          0,
+          100,
+          200,
+          233,
+          267
+        ],
+        "pattern": "Açılışta (1,10–1,67) satırlar gruplar halinde eklenir: 1,167 · 1,267 · 1,367 · 1,400 · 1,433 sn (10 fps'den değil 30 fps kütle adımlarından)."
+      },
+      "channel_offsets_ms": {
+        "swap_vs_peak_compression_velocity": 0
+      },
+      "overshoot": false,
+      "notes": "Anlam: \"çok model → tek model\". Sıkışma ease-in ile hızlanır, takas en hızlı anda olur, yeni kart aynı yönde (küçülerek) oturur: momentum takası UI'da da kullanılıyor. Müzikte bas girişi ~4,2–4,5 sn (onay işareti 4,30)."
+    },
+    {
+      "id": "M02",
+      "time_range_s": [
+        5.53,
+        6.33
+      ],
+      "element": "\"GPT-5\" kartı → \"Introducing\" kelime bloğu",
+      "kind": "swap",
+      "channels": {
+        "position_x_out": {
+          "start": 0,
+          "end": -34.77,
+          "unit": "px_4k (kesme anına kadar görünen yol)",
+          "duration_ms_visible": 233.0,
+          "v_at_cut_px_per_s_4k": 396.0,
+          "best_fit": {
+            "type": "exponential-ease-in",
+            "params": {
+              "tau_ms": 86.0,
+              "t_start_s": 5.501,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.59
+            }
+          },
+          "alternatives": [
+            {
+              "type": "power-ease-in",
+              "params": {
+                "n": 8.55,
+                "A": 300.8128,
+                "t_start_s": 5.051,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.7331
+              }
+            }
+          ]
+        },
+        "position_x_in": {
+          "start": 38.1,
+          "end": 0,
+          "unit": "px_4k (son konuma göre ofset)",
+          "duration_ms_10_90": 275.0,
+          "duration_ms_0_100": 448.0,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.0,
+              "y1": 0.341,
+              "x2": 0.179,
+              "y2": 0.982,
+              "duration_ms": 543.0,
+              "distance": 50.14,
+              "t_start_s": 5.785,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.0464,
+              "normalized": 0.0009
+            }
+          },
+          "alternatives": [
+            {
+              "type": "expo-ease-out(k)",
+              "params": {
+                "k": 6.59,
+                "duration_ms": 652.0,
+                "distance": 84.2,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.4199,
+                "normalized": 0.005
+              }
+            },
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 3.567,
+                "omega_rad_s": 1.0,
+                "v0_norm_per_s": -7.16,
+                "distance": 37.52,
+                "t_start_s": 5.799,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.4214,
+                "normalized": 0.0112
+              }
+            },
+            {
+              "type": "power-ease-out",
+              "params": {
+                "n": 15.84,
+                "duration_ms": 2338.0,
+                "distance": 80.42,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.5131,
+                "normalized": 0.0064
+              }
+            }
+          ]
+        },
+        "opacity": {
+          "note": "Kart ve kelime arasında 5,800 sn'de tek karelik sert takas; çapraz geçiş yok."
+        },
+        "sharpness": {
+          "start": "sabit",
+          "end": "sabit",
+          "unit": "kenar gradyanı p95 (gri seviye/px)",
+          "note": "Hareketin en hızlı karelerinde (yarım çözünürlükte 64 px/kare = 4K'da 128 px/kare) bile kenar keskinliği değişmiyor: 156,0–158,2 (oturmuş 157,2). Hareket bulanıklığı yok, giriş bulanıklığı yok.",
+          "best_fit": {
+            "type": "constant",
+            "params": {},
+            "rmse": null
+          }
+        }
+      },
+      "stagger": null,
+      "channel_offsets_ms": {
+        "cut_vs_out_peak_velocity": 0
+      },
+      "overshoot": false,
+      "notes": "Çıkan kart sola ivmelenir (yol 34,8 px@4K), giren kelime +38 px sağdan aynı yönde yavaşlayarak oturur."
+    },
+    {
+      "id": "M03",
+      "time_range_s": [
+        6.33,
+        7.1
+      ],
+      "element": "Başlık \"Introducing GPT-5\": \"GPT-5\" yazımı + satır süzülmesi",
+      "kind": "type",
+      "channels": {
+        "opacity_per_glyph": {
+          "start": 0,
+          "end": 1,
+          "unit": "glif mürekkep yoğunluğu (oturmuş kareye oran)",
+          "duration_ms_10_90": 0,
+          "duration_ms_0_100": "<=33 (tek kare)",
+          "best_fit": {
+            "type": "step",
+            "params": {
+              "frames": 1
+            },
+            "rmse": {
+              "normalized": 0.0
+            }
+          },
+          "alternatives": [],
+          "note": "Her glif ilk göründüğü karede oturmuş yoğunluğunun %100'ü (ölçülen oran 1.00, bir önceki karede 0.00). Fade/blur/kayma yok. 33 ms altındaki olası mikro-fade ölçülemez (çıkarım: yok)."
+        },
+        "position_x": {
+          "start": 327.2,
+          "end": 0,
+          "unit": "px_4k (satırın son konumuna göre yatay ofset)",
+          "duration_ms_10_90": 354.0,
+          "duration_ms_0_100": 676.0,
+          "t50_ms": 53.0,
+          "first_frame_fraction": 0.27,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.0,
+              "y1": 0.305,
+              "x2": 0.0,
+              "y2": 0.933,
+              "duration_ms": 671.0,
+              "distance": 327.16,
+              "t_start_s": 6.357,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.364,
+              "normalized": 0.0011
+            }
+          },
+          "alternatives": [
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 2.226,
+                "omega_rad_s": 24.18,
+                "v0_norm_per_s": -36.06,
+                "distance": 327.21,
+                "t_start_s": 6.355,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 2.3321,
+                "normalized": 0.0071
+              }
+            },
+            {
+              "type": "easeOutCirc (sabit standart eğri)",
+              "params": {
+                "duration_ms": 611.0,
+                "distance": 322.31,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 5.43,
+                "normalized": 0.0168
+              }
+            },
+            {
+              "type": "easeOutExpo (sabit standart eğri)",
+              "params": {
+                "duration_ms": 1042.0,
+                "distance": 522.34,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 7.2343,
+                "normalized": 0.0138
+              }
+            }
+          ]
+        },
+        "width": {
+          "start": 1090,
+          "end": 1748,
+          "unit": "px_4k (mürekkep sınır kutusu)",
+          "note": "Genişlik yalnızca glif eklendikçe basamaklı artar; harf aralığı/ölçek değişmez (sabit glif konumları, korelasyon 0,99+)."
+        },
+        "sharpness": {
+          "start": "sabit",
+          "end": "sabit",
+          "unit": "kenar gradyanı p95 (gri seviye/px)",
+          "note": "Hareketin en hızlı karelerinde (yarım çözünürlükte 64 px/kare = 4K'da 128 px/kare) bile kenar keskinliği değişmiyor: 156,0–158,2 (oturmuş 157,2). Hareket bulanıklığı yok, giriş bulanıklığı yok.",
+          "best_fit": {
+            "type": "constant",
+            "params": {},
+            "rmse": null
+          }
+        }
+      },
+      "stagger": {
+        "unit": "letter",
+        "delays_ms": [
+          0,
+          133,
+          267,
+          400,
+          533
+        ],
+        "pattern": "eşit 133 ms (4 kare) — ürün adı, bilinçli yavaş ve düzenli"
+      },
+      "channel_offsets_ms": {
+        "glide_start_vs_first_glyph": 0,
+        "glide_t90_vs_last_glyph": -190
+      },
+      "overshoot": false,
+      "notes": "Satır, ilk yeni glifle birlikte son (tam cümle) ortalanmış konumuna tek bir tween ile gider; hedef her harfte güncellenmez. Glide son harf gelmeden %90'ına ulaşır."
+    },
+    {
+      "id": "M04",
+      "time_range_s": [
+        7.27,
+        8.1
+      ],
+      "element": "\"Introducing GPT-5\" → \"Our smartest, fastest,\"",
+      "kind": "swap",
+      "channels": {
+        "position_x_out": {
+          "start": 0,
+          "end": -17.67,
+          "unit": "px_4k (kesme anına kadar görünen yol)",
+          "duration_ms_visible": 333.0,
+          "v_at_cut_px_per_s_4k": 172.0,
+          "best_fit": {
+            "type": "exponential-ease-in",
+            "params": {
+              "tau_ms": 98.0,
+              "t_start_s": 7.249,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.1394
+            }
+          },
+          "alternatives": [
+            {
+              "type": "power-ease-in",
+              "params": {
+                "n": 11.11,
+                "A": 3.7624,
+                "t_start_s": 6.521,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.1921
+              }
+            }
+          ]
+        },
+        "position_x_in": {
+          "start": 47.1,
+          "end": 0,
+          "unit": "px_4k (son konuma göre ofset)",
+          "duration_ms_10_90": 304.0,
+          "duration_ms_0_100": 499.0,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.004,
+              "y1": 0.667,
+              "x2": 0.593,
+              "y2": 0.911,
+              "duration_ms": 499.0,
+              "distance": 72.09,
+              "t_start_s": 7.601,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.0356,
+              "normalized": 0.0005
+            }
+          },
+          "alternatives": [
+            {
+              "type": "expo-ease-out(k)",
+              "params": {
+                "k": 3.73,
+                "duration_ms": 518.0,
+                "distance": 52.65,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.5322,
+                "normalized": 0.0101
+              }
+            },
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 2.572,
+                "omega_rad_s": 1.0,
+                "v0_norm_per_s": -5.23,
+                "distance": 83.14,
+                "t_start_s": 7.522,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.5388,
+                "normalized": 0.0065
+              }
+            },
+            {
+              "type": "power-ease-out",
+              "params": {
+                "n": 4.56,
+                "duration_ms": 1011.0,
+                "distance": 87.92,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.771,
+                "normalized": 0.0088
+              }
+            }
+          ]
+        },
+        "opacity": {
+          "note": "7,633 sn tek kare takas."
+        },
+        "sharpness": {
+          "start": "sabit",
+          "end": "sabit",
+          "unit": "kenar gradyanı p95 (gri seviye/px)",
+          "note": "Hareketin en hızlı karelerinde (yarım çözünürlükte 64 px/kare = 4K'da 128 px/kare) bile kenar keskinliği değişmiyor: 156,0–158,2 (oturmuş 157,2). Hareket bulanıklığı yok, giriş bulanıklığı yok.",
+          "best_fit": {
+            "type": "constant",
+            "params": {},
+            "rmse": null
+          }
+        }
+      },
+      "stagger": null,
+      "channel_offsets_ms": {
+        "cut_vs_out_peak_velocity": 0
+      },
+      "overshoot": false,
+      "notes": "Çıkış ~0,37 sn önce başlayan üstel ease-in; giriş aynı yönde (sola) ~0,5 sn ease-out."
+    },
+    {
+      "id": "M05",
+      "time_range_s": [
+        8.1,
+        10.34
+      ],
+      "element": "İki satırlı başlık: blok dikey ortalaması + 2. satır yazımı \"most useful model\"",
+      "kind": "type",
+      "channels": {
+        "position_y": {
+          "start": 108,
+          "end": 0,
+          "unit": "px_4k (blok dikey ofseti; = satır aralığının yarısı)",
+          "duration_ms_10_90": 180,
+          "duration_ms_0_100": 633,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.918,
+              "y1": 0.026,
+              "x2": 0.064,
+              "y2": 0.984,
+              "duration_ms": 629,
+              "distance": 108,
+              "t_start_s": 8.106,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.026,
+              "normalized": 0.0002
+            }
+          },
+          "alternatives": [
+            {
+              "type": "cubic-bezier (sabit 0.9,0,0.1,1)",
+              "params": {
+                "duration_ms": 608
+              },
+              "rmse": {
+                "px_4k": 0.48
+              }
+            },
+            {
+              "type": "cubic-bezier (easeInOutExpo 0.87,0,0.13,1)",
+              "params": {
+                "duration_ms": 555
+              },
+              "rmse": {
+                "px_4k": 0.91
+              }
+            },
+            {
+              "type": "cubic-bezier (easeInOutQuint 0.83,0,0.17,1)",
+              "params": {
+                "duration_ms": 497
+              },
+              "rmse": {
+                "px_4k": 1.4
+              }
+            },
+            {
+              "type": "spring (dinlenmeden)",
+              "params": {
+                "zeta": 0.96,
+                "omega_rad_s": 23.9
+              },
+              "rmse": {
+                "px_4k": 3.47
+              }
+            }
+          ],
+          "note": "Eğri orta noktaya göre noktasal simetrik: orta karede yolun %41'i (22 px yarım çöz.) tek karede alınır. 2. satırın ilk glifi (8,467) orta noktadan (8,417) 50 ms sonra, u=0,57'de görünür."
+        },
+        "opacity_per_glyph": {
+          "start": 0,
+          "end": 1,
+          "unit": "glif mürekkep yoğunluğu (oturmuş kareye oran)",
+          "duration_ms_10_90": 0,
+          "duration_ms_0_100": "<=33 (tek kare)",
+          "best_fit": {
+            "type": "step",
+            "params": {
+              "frames": 1
+            },
+            "rmse": {
+              "normalized": 0.0
+            }
+          },
+          "alternatives": [],
+          "note": "Her glif ilk göründüğü karede oturmuş yoğunluğunun %100'ü (ölçülen oran 1.00, bir önceki karede 0.00). Fade/blur/kayma yok. 33 ms altındaki olası mikro-fade ölçülemez (çıkarım: yok)."
+        },
+        "sharpness": {
+          "start": "sabit",
+          "end": "sabit",
+          "unit": "kenar gradyanı p95 (gri seviye/px)",
+          "note": "Hareketin en hızlı karelerinde (yarım çözünürlükte 64 px/kare = 4K'da 128 px/kare) bile kenar keskinliği değişmiyor: 156,0–158,2 (oturmuş 157,2). Hareket bulanıklığı yok, giriş bulanıklığı yok.",
+          "best_fit": {
+            "type": "constant",
+            "params": {},
+            "rmse": null
+          }
+        }
+      },
+      "stagger": {
+        "unit": "letter",
+        "delays_ms": [
+          0,
+          67,
+          100,
+          133,
+          233,
+          267,
+          333,
+          367,
+          467,
+          600,
+          1200,
+          1367,
+          1500,
+          1667,
+          1867
+        ],
+        "pattern": "\"most useful\" 33–133 ms/harf (ort. ~67), \"model\" öncesi 600 ms duraklama, \"model\" 133–200 ms/harf: anahtar kelimede yavaşlama"
+      },
+      "channel_offsets_ms": {
+        "newline_content_vs_curve_midpoint": 50
+      },
+      "overshoot": false,
+      "notes": "Satır kırılması (yeni satır) içeriği, dikey hareketin en hızlı anına yerleştirilmiş. 1. satırdaki yatay konum değişmez (görünür sınır kutusu 1. satırca belirlenir)."
+    },
+    {
+      "id": "M06",
+      "time_range_s": [
+        11.44,
+        12.37
+      ],
+      "element": "\"…most useful model\" → \"Thinks deeply when you\"",
+      "kind": "swap",
+      "channels": {
+        "position_x_out": {
+          "start": 0,
+          "end": -20.0,
+          "unit": "px_4k (kesme anına kadar görünen yol)",
+          "duration_ms_visible": 600.0,
+          "v_at_cut_px_per_s_4k": 176.0,
+          "best_fit": {
+            "type": "exponential-ease-in",
+            "params": {
+              "tau_ms": 149.0,
+              "t_start_s": 11.339,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.3627
+            }
+          },
+          "alternatives": [
+            {
+              "type": "power-ease-in",
+              "params": {
+                "n": 12.0,
+                "A": 0.0043,
+                "t_start_s": 10.203,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.4084
+              }
+            }
+          ]
+        },
+        "position_x_in": {
+          "start": 24.0,
+          "end": 0,
+          "unit": "px_4k (son konuma göre ofset)",
+          "duration_ms_10_90": 130.0,
+          "duration_ms_0_100": 211.0,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.138,
+              "y1": 0.954,
+              "x2": 0.766,
+              "y2": 1.012,
+              "duration_ms": 268.0,
+              "distance": 30.29,
+              "t_start_s": 12.122,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.0516,
+              "normalized": 0.0017
+            }
+          },
+          "alternatives": [
+            {
+              "type": "expo-ease-out(k)",
+              "params": {
+                "k": 4.98,
+                "duration_ms": 243.0,
+                "distance": 29.42,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.158,
+                "normalized": 0.0054
+              }
+            },
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 4.0,
+                "omega_rad_s": 1.8,
+                "v0_norm_per_s": -14.71,
+                "distance": 26.86,
+                "t_start_s": 12.125,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.1596,
+                "normalized": 0.0059
+              }
+            },
+            {
+              "type": "power-ease-out",
+              "params": {
+                "n": 7.63,
+                "duration_ms": 540.0,
+                "distance": 24.87,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.2611,
+                "normalized": 0.0105
+              }
+            }
+          ]
+        },
+        "opacity": {
+          "note": "12,133 sn tek kare takas."
+        },
+        "sharpness": {
+          "start": "sabit",
+          "end": "sabit",
+          "unit": "kenar gradyanı p95 (gri seviye/px)",
+          "note": "Hareketin en hızlı karelerinde (yarım çözünürlükte 64 px/kare = 4K'da 128 px/kare) bile kenar keskinliği değişmiyor: 156,0–158,2 (oturmuş 157,2). Hareket bulanıklığı yok, giriş bulanıklığı yok.",
+          "best_fit": {
+            "type": "constant",
+            "params": {},
+            "rmse": null
+          }
+        }
+      },
+      "stagger": null,
+      "channel_offsets_ms": {
+        "cut_vs_out_peak_velocity": 0
+      },
+      "overshoot": false,
+      "notes": "Tek eğri hipotezi (aynı in-out eğrisi kesmenin iki yanında) sabit eğrilerle 1,5 px RMSE veriyor (serbest bezier 0,2 px): asimetrik — uzun ease-in (~0,65 sn) + kısa ease-out (~0,27 sn)."
+    },
+    {
+      "id": "M07",
+      "time_range_s": [
+        12.37,
+        13.2
+      ],
+      "element": "\"need it to\" yazımı + satır süzülmesi",
+      "kind": "type",
+      "channels": {
+        "opacity_per_glyph": {
+          "start": 0,
+          "end": 1,
+          "unit": "glif mürekkep yoğunluğu (oturmuş kareye oran)",
+          "duration_ms_10_90": 0,
+          "duration_ms_0_100": "<=33 (tek kare)",
+          "best_fit": {
+            "type": "step",
+            "params": {
+              "frames": 1
+            },
+            "rmse": {
+              "normalized": 0.0
+            }
+          },
+          "alternatives": [],
+          "note": "Her glif ilk göründüğü karede oturmuş yoğunluğunun %100'ü (ölçülen oran 1.00, bir önceki karede 0.00). Fade/blur/kayma yok. 33 ms altındaki olası mikro-fade ölçülemez (çıkarım: yok)."
+        },
+        "position_x": {
+          "start": 475.5,
+          "end": 0,
+          "unit": "px_4k (satırın son konumuna göre yatay ofset)",
+          "duration_ms_10_90": 325.0,
+          "duration_ms_0_100": 603.0,
+          "t50_ms": 72.0,
+          "first_frame_fraction": 0.09,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.011,
+              "y1": 0.475,
+              "x2": 0.249,
+              "y2": 0.993,
+              "duration_ms": 643.0,
+              "distance": 475.45,
+              "t_start_s": 12.397,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.0507,
+              "normalized": 0.0001
+            }
+          },
+          "alternatives": [
+            {
+              "type": "easeOutCirc (sabit standart eğri)",
+              "params": {
+                "duration_ms": 568.0,
+                "distance": 468.25,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 3.6292,
+                "normalized": 0.0078
+              }
+            },
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 3.467,
+                "omega_rad_s": 44.0,
+                "v0_norm_per_s": -64.01,
+                "distance": 475.45,
+                "t_start_s": 12.398,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 3.9554,
+                "normalized": 0.0083
+              }
+            },
+            {
+              "type": "expo-ease-out(k)",
+              "params": {
+                "k": 8.24,
+                "duration_ms": 824.0,
+                "distance": 475.45,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 7.5837,
+                "normalized": 0.016
+              }
+            }
+          ]
+        },
+        "sharpness": {
+          "start": "sabit",
+          "end": "sabit",
+          "unit": "kenar gradyanı p95 (gri seviye/px)",
+          "note": "Hareketin en hızlı karelerinde (yarım çözünürlükte 64 px/kare = 4K'da 128 px/kare) bile kenar keskinliği değişmiyor: 156,0–158,2 (oturmuş 157,2). Hareket bulanıklığı yok, giriş bulanıklığı yok.",
+          "best_fit": {
+            "type": "constant",
+            "params": {},
+            "rmse": null
+          }
+        }
+      },
+      "stagger": {
+        "unit": "letter",
+        "delays_ms": [
+          0,
+          67,
+          133,
+          200,
+          367,
+          467,
+          667,
+          767
+        ],
+        "pattern": "kelime içi 67 ms, boşluk sonrası 167–200 ms"
+      },
+      "channel_offsets_ms": {
+        "glide_start_vs_first_glyph": -33,
+        "glide_settle_vs_last_glyph": -167
+      },
+      "overshoot": false,
+      "notes": "Hareket ilk glifin 1 kare öncesinde başlar; satır son iki glif (\"t\",\"o\") gelmeden oturur."
+    },
+    {
+      "id": "M08",
+      "time_range_s": [
+        15.5,
+        16.5
+      ],
+      "element": "Başlık çıkışı (ölçek) → \"Ask anything\" giriş kutusu girişi (aynı kalıp 31,0–31,9)",
+      "kind": "swap",
+      "channels": {
+        "scale_out": {
+          "start": 1.0,
+          "end": 0.9891,
+          "unit": "ölçek",
+          "duration_ms_visible": 400,
+          "best_fit": {
+            "type": "exponential-ease-in",
+            "params": {
+              "tau_ms": 111
+            },
+            "rmse": {
+              "scale": 9e-05
+            }
+          },
+          "alternatives": [
+            {
+              "type": "power-ease-in",
+              "params": {
+                "n": 9.99
+              },
+              "rmse": {
+                "scale": 0.00012
+              }
+            }
+          ],
+          "note": "31,0–31,2 eşi: 1 → 0,9908, τ=121 ms."
+        },
+        "scale_in": {
+          "start": 0.9624,
+          "end": 1.0,
+          "unit": "ölçek (kutu genişliği)",
+          "duration_ms_0_100": 700,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.004,
+              "y1": 0.496,
+              "x2": 0.288,
+              "y2": 0.977,
+              "duration_ms": 681
+            },
+            "rmse": {
+              "scale": 3e-05
+            }
+          },
+          "alternatives": [
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 2.38,
+                "omega_rad_s": 26.3
+              },
+              "rmse": {
+                "scale": 0.00039
+              }
+            },
+            {
+              "type": "exponential-ease-out",
+              "params": {
+                "tau_ms": 157
+              },
+              "rmse": {
+                "scale": 0.00085
+              }
+            }
+          ],
+          "note": "Ölçüm 31,233–31,967 kopyasından; 15,933 kopyası 0,9624→1,0000 aynı (16,50'de oturur)."
+        },
+        "opacity": {
+          "note": "Tek kare kesme; çapraz geçiş yok."
+        }
+      },
+      "stagger": null,
+      "channel_offsets_ms": {
+        "cut_vs_out_peak_velocity": 0
+      },
+      "overshoot": false,
+      "notes": "Konum takaslarından farklı olarak ölçek yönü kesmede tersine döner: çıkan küçülür (geri çekilir), giren %96'dan büyür (öne gelir)."
+    },
+    {
+      "id": "M09",
+      "time_range_s": [
+        16.57,
+        18.7
+      ],
+      "element": "Giriş kutusuna istem yazımı (190 karakter) + kutunun tek satırdan 3 satıra büyümesi",
+      "kind": "type",
+      "channels": {
+        "typing_rate": {
+          "unit": "karakter/sn",
+          "segments": [
+            {
+              "t": "16,57–17,03",
+              "chars": 10,
+              "cps": 22
+            },
+            {
+              "t": "17,03–17,87",
+              "chars": 57,
+              "cps": 69
+            },
+            {
+              "t": "17,900 (tek kare)",
+              "chars": 105,
+              "note": "Kutu büyümesinin en hızlı karesinde ~105 karakter birden eklenir"
+            },
+            {
+              "t": "17,93–18,70",
+              "chars": 18,
+              "cps": 24
+            }
+          ],
+          "note": "Karakter sayıları imleç konumundan tahmini (±3 karakter)."
+        },
+        "box_height": {
+          "start": 240,
+          "end": 642,
+          "unit": "px_4k",
+          "duration_ms_10_90": null,
+          "duration_ms_0_100": 700,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 1.0,
+              "y1": 0.011,
+              "x2": 0.0,
+              "y2": 1.007,
+              "duration_ms": 586,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 7.06
+            }
+          },
+          "alternatives": [
+            {
+              "type": "expo-inout",
+              "params": {
+                "k": 29.7
+              },
+              "rmse": {
+                "px_4k": 13.0
+              }
+            }
+          ],
+          "note": "Uç değer (1,0,0,1) sınırında: 17,867→17,900 arasında yolun %66'sı tek karede. Ölçülebilir en sert in-out."
+        },
+        "opacity_per_glyph": {
+          "start": 0,
+          "end": 1,
+          "unit": "glif mürekkep yoğunluğu (oturmuş kareye oran)",
+          "duration_ms_10_90": 0,
+          "duration_ms_0_100": "<=33 (tek kare)",
+          "best_fit": {
+            "type": "step",
+            "params": {
+              "frames": 1
+            },
+            "rmse": {
+              "normalized": 0.0
+            }
+          },
+          "alternatives": [],
+          "note": "Her glif ilk göründüğü karede oturmuş yoğunluğunun %100'ü (ölçülen oran 1.00, bir önceki karede 0.00). Fade/blur/kayma yok. 33 ms altındaki olası mikro-fade ölçülemez (çıkarım: yok)."
+        }
+      },
+      "stagger": {
+        "unit": "letter",
+        "delays_ms": null,
+        "pattern": "yavaş başla → hızlan → gizli sıçrama → yavaş bitir"
+      },
+      "channel_offsets_ms": {
+        "text_jump_vs_box_peak_velocity": 0
+      },
+      "overshoot": false,
+      "notes": "İçerik süreksizliği (100+ karakter) en hızlı hareket karesinde saklanıyor. 18,77–19,10 kutu yukarı ivmelenir (ease-in) → 19,133 kesme."
+    },
+    {
+      "id": "M10",
+      "time_range_s": [
+        19.13,
+        23.8
+      ],
+      "element": "Durum şeridi: \"Thinking\" → \"Modeling MRR impact\" → \"Planning the model\" (kelime maskeleme takası)",
+      "kind": "swap",
+      "channels": {
+        "reveal_front": {
+          "unit": "px/sn @4K",
+          "speed_px_s_4k": [
+            1901.0,
+            1905.0
+          ],
+          "linearity_resid_px_4k": [
+            5.1,
+            5.2
+          ],
+          "best_fit": {
+            "type": "linear",
+            "params": {
+              "speed_px_s_4k": 1902,
+              "frac_of_width_per_s": 0.495
+            }
+          },
+          "feather_px_4k": 127.0,
+          "note": "Maske önü sabit hızla soldan sağa; kenar 10→90 geçişi kolon başına 2 kare (~127 px @4K yumuşak kenar)."
+        },
+        "erase_front": {
+          "unit": "px/sn @4K",
+          "speed_px_s_4k": [
+            1916.0,
+            2116.0
+          ],
+          "best_fit": {
+            "type": "linear",
+            "params": {
+              "speed_px_s_4k": 2016
+            }
+          },
+          "feather_px_4k": 403.0,
+          "note": "Silme önü de soldan sağa ve aynı hızda; silme kenarı açılma kenarından ~3 kat daha yumuşak (6 kare, ~400 px @4K)."
+        },
+        "gap": {
+          "unit": "px_4k",
+          "values_B_to_C": [
+            948.0,
+            936.0,
+            938.0,
+            942.0,
+            933.0
+          ],
+          "values_A_to_B": [
+            736.0,
+            673.0,
+            620.0,
+            563.0,
+            522.0,
+            454.0
+          ],
+          "note": "Eski metnin silme önü, yeni metnin açılma önünün ~940 px (kare genişliğinin %24'ü) önünde gider; iki ön paralel (eşit hız) olduğu için boşluk sabit. \"Thinking\"→\"Modeling\" geçişinde boşluk 736→454 px'e daralıyor (kısa kelime, düşük güven)."
+        },
+        "shimmer": {
+          "unit": "gri seviye",
+          "range": [
+            113,
+            207
+          ],
+          "hex": [
+            "#717171",
+            "#CFCFCF"
+          ],
+          "note": "Gri metin üzerinde soldan sağa kayan koyulaşma bandı. Bant hızı kaba ölçüm: ~1200–1400 px/sn @4K (korelasyon ölçümü belirsiz, çıkarım)."
+        },
+        "position": {
+          "note": "Metinler maskeleme sırasında yatayda sabit (kolonlar dikey, kayma yok)."
+        }
+      },
+      "stagger": {
+        "unit": "mask (sürekli)",
+        "delays_ms": null,
+        "pattern": "Harf kademesi yok; tek doğrusal maske önü. Ön ~0,5 sn'de bir kare genişliğinin yarısını geçer."
+      },
+      "channel_offsets_ms": {
+        "erase_leads_reveal": 490
+      },
+      "overshoot": false,
+      "notes": "\"Modeli… king\" görüntüsü buradan: yeni kelimenin açılan başı ile eski kelimenin silinmemiş sonu aynı anda ekranda, arada ~940 px boşluk. 3 ifade ~1,5 sn aralıklarla (19,78 · 21,63 açılma başlangıçları)."
+    },
+    {
+      "id": "M11",
+      "time_range_s": [
+        27.5,
+        28.9
+      ],
+      "element": "Grafik → \"Answers quickly when you\" → \"want it to\"",
+      "kind": "swap",
+      "channels": {
+        "position_x_in": {
+          "start": 54.0,
+          "end": 0,
+          "unit": "px_4k (son konuma göre ofset)",
+          "duration_ms_10_90": 112.0,
+          "duration_ms_0_100": 203.0,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.0,
+              "y1": 0.832,
+              "x2": 0.528,
+              "y2": 1.009,
+              "duration_ms": 245.0,
+              "distance": 67.22,
+              "t_start_s": 28.031,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.0288,
+              "normalized": 0.0004
+            }
+          },
+          "alternatives": [
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 2.317,
+                "omega_rad_s": 80.0,
+                "v0_norm_per_s": -66.35,
+                "distance": 56.03,
+                "t_start_s": 28.033,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.5225,
+                "normalized": 0.0093
+              }
+            },
+            {
+              "type": "exponential-ease-out",
+              "params": {
+                "tau_ms": 49.0,
+                "distance": 130.85,
+                "t_start_s": 27.989,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.8431,
+                "normalized": 0.0064
+              }
+            },
+            {
+              "type": "expo-ease-out(k)",
+              "params": {
+                "k": 25.55,
+                "duration_ms": 876.0,
+                "distance": 139.1,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.8431,
+                "normalized": 0.0061
+              }
+            }
+          ]
+        },
+        "position_x_glide": {
+          "start": 474.6,
+          "end": 0,
+          "unit": "px_4k (satırın son konumuna göre yatay ofset)",
+          "duration_ms_10_90": 279.0,
+          "duration_ms_0_100": 556.0,
+          "t50_ms": 53.0,
+          "first_frame_fraction": 0.35,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.0,
+              "y1": 0.186,
+              "x2": 0.0,
+              "y2": 0.97,
+              "duration_ms": 547.0,
+              "distance": 474.57,
+              "t_start_s": 28.277,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.1184,
+              "normalized": 0.0002
+            }
+          },
+          "alternatives": [
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 1.551,
+                "omega_rad_s": 20.94,
+                "v0_norm_per_s": -16.04,
+                "distance": 468.99,
+                "t_start_s": 28.267,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 4.1505,
+                "normalized": 0.0088
+              }
+            },
+            {
+              "type": "easeOutCirc (sabit standart eğri)",
+              "params": {
+                "duration_ms": 495.0,
+                "distance": 470.96,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 4.2405,
+                "normalized": 0.009
+              }
+            },
+            {
+              "type": "easeOutExpo (sabit standart eğri)",
+              "params": {
+                "duration_ms": 829.0,
+                "distance": 806.45,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 10.0751,
+                "normalized": 0.0125
+              }
+            }
+          ]
+        },
+        "opacity_per_glyph": {
+          "start": 0,
+          "end": 1,
+          "unit": "glif mürekkep yoğunluğu (oturmuş kareye oran)",
+          "duration_ms_10_90": 0,
+          "duration_ms_0_100": "<=33 (tek kare)",
+          "best_fit": {
+            "type": "step",
+            "params": {
+              "frames": 1
+            },
+            "rmse": {
+              "normalized": 0.0
+            }
+          },
+          "alternatives": [],
+          "note": "Her glif ilk göründüğü karede oturmuş yoğunluğunun %100'ü (ölçülen oran 1.00, bir önceki karede 0.00). Fade/blur/kayma yok. 33 ms altındaki olası mikro-fade ölçülemez (çıkarım: yok)."
+        },
+        "sharpness": {
+          "start": "sabit",
+          "end": "sabit",
+          "unit": "kenar gradyanı p95 (gri seviye/px)",
+          "note": "Hareketin en hızlı karelerinde (yarım çözünürlükte 64 px/kare = 4K'da 128 px/kare) bile kenar keskinliği değişmiyor: 156,0–158,2 (oturmuş 157,2). Hareket bulanıklığı yok, giriş bulanıklığı yok.",
+          "best_fit": {
+            "type": "constant",
+            "params": {},
+            "rmse": null
+          }
+        }
+      },
+      "stagger": {
+        "unit": "letter",
+        "delays_ms": [
+          0,
+          0,
+          67,
+          133,
+          267,
+          333,
+          433,
+          500
+        ],
+        "pattern": "\"wa\" aynı karede, kelime içi 67 ms, boşluk sonrası 100–133 ms"
+      },
+      "channel_offsets_ms": {
+        "first_glyph_vs_chunk": 267
+      },
+      "overshoot": false,
+      "notes": "Grafik 27,5–28,0 sola ivmelenir (ease-in), 28,033 takas."
+    },
+    {
+      "id": "M12",
+      "time_range_s": [
+        38.45,
+        39.9
+      ],
+      "element": "Tablo → \"GPT-5 is great\" → \"at coding\"",
+      "kind": "swap",
+      "channels": {
+        "position_x_in": {
+          "start": 30.0,
+          "end": 0,
+          "unit": "px_4k (son konuma göre ofset)",
+          "duration_ms_10_90": 163.0,
+          "duration_ms_0_100": 229.0,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.156,
+              "y1": 0.89,
+              "x2": 0.783,
+              "y2": 1.0,
+              "duration_ms": 284.0,
+              "distance": 30.05,
+              "t_start_s": 38.904,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.0254,
+              "normalized": 0.0008
+            }
+          },
+          "alternatives": [
+            {
+              "type": "expo-ease-out(k)",
+              "params": {
+                "k": 6.46,
+                "duration_ms": 372.0,
+                "distance": 89.77,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.2028,
+                "normalized": 0.0023
+              }
+            },
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 4.0,
+                "omega_rad_s": 1.54,
+                "v0_norm_per_s": -12.47,
+                "distance": 31.87,
+                "t_start_s": 38.895,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.2096,
+                "normalized": 0.0066
+              }
+            },
+            {
+              "type": "power-ease-out",
+              "params": {
+                "n": 8.92,
+                "duration_ms": 739.0,
+                "distance": 29.94,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.3215,
+                "normalized": 0.0107
+              }
+            }
+          ]
+        },
+        "position_x_glide": {
+          "start": 474.4,
+          "end": 0,
+          "unit": "px_4k (satırın son konumuna göre yatay ofset)",
+          "duration_ms_10_90": 353.0,
+          "duration_ms_0_100": 653.0,
+          "t50_ms": 75.0,
+          "first_frame_fraction": 0.27,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.0,
+              "y1": 0.109,
+              "x2": 0.0,
+              "y2": 0.976,
+              "duration_ms": 678.0,
+              "distance": 474.35,
+              "t_start_s": 39.214,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.0755,
+              "normalized": 0.0002
+            }
+          },
+          "alternatives": [
+            {
+              "type": "easeOutCirc (sabit standart eğri)",
+              "params": {
+                "duration_ms": 618.0,
+                "distance": 470.76,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 4.0222,
+                "normalized": 0.0085
+              }
+            },
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 4.0,
+                "omega_rad_s": 47.13,
+                "v0_norm_per_s": -105.5,
+                "distance": 474.36,
+                "t_start_s": 39.228,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 4.2389,
+                "normalized": 0.0089
+              }
+            },
+            {
+              "type": "easeOutExpo (sabit standart eğri)",
+              "params": {
+                "duration_ms": 1083.0,
+                "distance": 857.32,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 8.2161,
+                "normalized": 0.0096
+              }
+            }
+          ]
+        },
+        "opacity_per_glyph": {
+          "start": 0,
+          "end": 1,
+          "unit": "glif mürekkep yoğunluğu (oturmuş kareye oran)",
+          "duration_ms_10_90": 0,
+          "duration_ms_0_100": "<=33 (tek kare)",
+          "best_fit": {
+            "type": "step",
+            "params": {
+              "frames": 1
+            },
+            "rmse": {
+              "normalized": 0.0
+            }
+          },
+          "alternatives": [],
+          "note": "Her glif ilk göründüğü karede oturmuş yoğunluğunun %100'ü (ölçülen oran 1.00, bir önceki karede 0.00). Fade/blur/kayma yok. 33 ms altındaki olası mikro-fade ölçülemez (çıkarım: yok)."
+        },
+        "sharpness": {
+          "start": "sabit",
+          "end": "sabit",
+          "unit": "kenar gradyanı p95 (gri seviye/px)",
+          "note": "Hareketin en hızlı karelerinde (yarım çözünürlükte 64 px/kare = 4K'da 128 px/kare) bile kenar keskinliği değişmiyor: 156,0–158,2 (oturmuş 157,2). Hareket bulanıklığı yok, giriş bulanıklığı yok.",
+          "best_fit": {
+            "type": "constant",
+            "params": {},
+            "rmse": null
+          }
+        }
+      },
+      "stagger": {
+        "unit": "letter",
+        "delays_ms": [
+          0,
+          33,
+          167,
+          200,
+          267,
+          333,
+          400,
+          467
+        ],
+        "pattern": "kelime içi 33–67 ms, boşluk 133 ms"
+      },
+      "channel_offsets_ms": {
+        "first_glyph_vs_chunk": 333
+      },
+      "overshoot": false,
+      "notes": "Müzik kırılmasından (32–39 sn, bas yok) sonra bas bu başlıkla döner (+110 ms)."
+    },
+    {
+      "id": "M13",
+      "time_range_s": [
+        65.73,
+        67.63
+      ],
+      "element": "Koyu kod editöründen sert kesme → \"An expressive writing\" → \"partner\" → yukarı çıkış",
+      "kind": "enter",
+      "channels": {
+        "position_x_in": {
+          "start": 44.7,
+          "end": 0,
+          "unit": "px_4k (son konuma göre ofset)",
+          "duration_ms_10_90": 157.0,
+          "duration_ms_0_100": 280.0,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.169,
+              "y1": 1.047,
+              "x2": 1.0,
+              "y2": 0.974,
+              "duration_ms": 282.0,
+              "distance": 56.42,
+              "t_start_s": 65.72,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.0344,
+              "normalized": 0.0006
+            }
+          },
+          "alternatives": [
+            {
+              "type": "expo-ease-out(k)",
+              "params": {
+                "k": 6.34,
+                "duration_ms": 363.0,
+                "distance": 120.28,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.2957,
+                "normalized": 0.0025
+              }
+            },
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 4.0,
+                "omega_rad_s": 1.54,
+                "v0_norm_per_s": -12.53,
+                "distance": 46.51,
+                "t_start_s": 65.73,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.3054,
+                "normalized": 0.0066
+              }
+            },
+            {
+              "type": "power-ease-out",
+              "params": {
+                "n": 8.77,
+                "duration_ms": 725.0,
+                "distance": 44.61,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.46,
+                "normalized": 0.0103
+              }
+            }
+          ]
+        },
+        "position_x_glide": {
+          "start": 380.1,
+          "end": 0,
+          "unit": "px_4k (satırın son konumuna göre yatay ofset)",
+          "duration_ms_10_90": 230.0,
+          "duration_ms_0_100": 533.0,
+          "t50_ms": 29.0,
+          "first_frame_fraction": 0.58,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.0,
+              "y1": 0.573,
+              "x2": 0.0,
+              "y2": 0.895,
+              "duration_ms": 497.0,
+              "distance": 378.84,
+              "t_start_s": 66.033,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.9032,
+              "normalized": 0.0024
+            }
+          },
+          "alternatives": [
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 2.067,
+                "omega_rad_s": 27.9,
+                "v0_norm_per_s": -57.08,
+                "distance": 386.64,
+                "t_start_s": 66.033,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 1.8815,
+                "normalized": 0.0049
+              }
+            },
+            {
+              "type": "easeOutCirc (sabit standart eğri)",
+              "params": {
+                "duration_ms": 329.0,
+                "distance": 354.47,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 15.4333,
+                "normalized": 0.0435
+              }
+            },
+            {
+              "type": "exponential-ease-out",
+              "params": {
+                "tau_ms": 75.0,
+                "distance": 787.47,
+                "t_start_s": 65.971,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 19.0767,
+                "normalized": 0.0242
+              }
+            }
+          ]
+        },
+        "position_y_out": {
+          "start": 0,
+          "end": -17.98,
+          "unit": "px_4k (kesme anına kadar görünen yol)",
+          "duration_ms_visible": 433.0,
+          "v_at_cut_px_per_s_4k": 180.0,
+          "best_fit": {
+            "type": "exponential-ease-in",
+            "params": {
+              "tau_ms": 110.0,
+              "t_start_s": 66.261,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.3748
+            }
+          },
+          "alternatives": [
+            {
+              "type": "power-ease-in",
+              "params": {
+                "n": 11.89,
+                "A": 0.1567,
+                "t_start_s": 66.2,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.4489
+              }
+            }
+          ]
+        },
+        "opacity_per_glyph": {
+          "start": 0,
+          "end": 1,
+          "unit": "glif mürekkep yoğunluğu (oturmuş kareye oran)",
+          "duration_ms_10_90": 0,
+          "duration_ms_0_100": "<=33 (tek kare)",
+          "best_fit": {
+            "type": "step",
+            "params": {
+              "frames": 1
+            },
+            "rmse": {
+              "normalized": 0.0
+            }
+          },
+          "alternatives": [],
+          "note": "Her glif ilk göründüğü karede oturmuş yoğunluğunun %100'ü (ölçülen oran 1.00, bir önceki karede 0.00). Fade/blur/kayma yok. 33 ms altındaki olası mikro-fade ölçülemez (çıkarım: yok)."
+        },
+        "sharpness": {
+          "start": "sabit",
+          "end": "sabit",
+          "unit": "kenar gradyanı p95 (gri seviye/px)",
+          "note": "Hareketin en hızlı karelerinde (yarım çözünürlükte 64 px/kare = 4K'da 128 px/kare) bile kenar keskinliği değişmiyor: 156,0–158,2 (oturmuş 157,2). Hareket bulanıklığı yok, giriş bulanıklığı yok.",
+          "best_fit": {
+            "type": "constant",
+            "params": {},
+            "rmse": null
+          }
+        }
+      },
+      "stagger": {
+        "unit": "letter",
+        "delays_ms": [
+          0,
+          33,
+          67,
+          133,
+          167,
+          233,
+          267
+        ],
+        "pattern": "33–67 ms, tek kelime"
+      },
+      "channel_offsets_ms": {
+        "first_glyph_vs_chunk": 333
+      },
+      "overshoot": false,
+      "notes": "Koyu→beyaz sert kesmeden sonra bile başlık +56 px sağdan kayarak gelir: giriş hareketi kesme türünden bağımsız varsayılan."
+    },
+    {
+      "id": "M14",
+      "time_range_s": [
+        74.8,
+        77.6
+      ],
+      "element": "\"Make it\" → \"your own\" → yukarı çıkış → balon alttan giriş",
+      "kind": "swap",
+      "channels": {
+        "position_x_in": {
+          "start": 63.9,
+          "end": 0,
+          "unit": "px_4k (son konuma göre ofset)",
+          "duration_ms_10_90": 155.0,
+          "duration_ms_0_100": 269.0,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.0,
+              "y1": 0.157,
+              "x2": 0.0,
+              "y2": 0.945,
+              "duration_ms": 292.0,
+              "distance": 75.21,
+              "t_start_s": 75.265,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.0575,
+              "normalized": 0.0008
+            }
+          },
+          "alternatives": [
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 2.213,
+                "omega_rad_s": 55.28,
+                "v0_norm_per_s": -42.31,
+                "distance": 63.94,
+                "t_start_s": 75.267,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.6748,
+                "normalized": 0.0106
+              }
+            },
+            {
+              "type": "exponential-ease-out",
+              "params": {
+                "tau_ms": 67.0,
+                "distance": 140.38,
+                "t_start_s": 75.212,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 1.2712,
+                "normalized": 0.0091
+              }
+            },
+            {
+              "type": "expo-ease-out(k)",
+              "params": {
+                "k": 28.44,
+                "duration_ms": 1330.0,
+                "distance": 127.67,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 1.2712,
+                "normalized": 0.01
+              }
+            }
+          ]
+        },
+        "position_x_glide": {
+          "start": 460.0,
+          "end": 0,
+          "unit": "px_4k (satırın son konumuna göre yatay ofset)",
+          "duration_ms_10_90": 207.0,
+          "duration_ms_0_100": 370.0,
+          "t50_ms": 36.0,
+          "first_frame_fraction": 0.18,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.0,
+              "y1": 0.197,
+              "x2": 0.0,
+              "y2": 0.959,
+              "duration_ms": 380.0,
+              "distance": 459.95,
+              "t_start_s": 75.597,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.1805,
+              "normalized": 0.0004
+            }
+          },
+          "alternatives": [
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 3.366,
+                "omega_rad_s": 68.98,
+                "v0_norm_per_s": -132.35,
+                "distance": 459.97,
+                "t_start_s": 75.598,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 3.051,
+                "normalized": 0.0066
+              }
+            },
+            {
+              "type": "easeOutCirc (sabit standart eğri)",
+              "params": {
+                "duration_ms": 333.0,
+                "distance": 454.2,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 5.4255,
+                "normalized": 0.0119
+              }
+            },
+            {
+              "type": "expo-ease-out(k)",
+              "params": {
+                "k": 9.64,
+                "duration_ms": 577.0,
+                "distance": 459.97,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 5.8821,
+                "normalized": 0.0128
+              }
+            }
+          ]
+        },
+        "position_y_out": {
+          "start": 0,
+          "end": -14.28,
+          "unit": "px_4k (kesme anına kadar görünen yol)",
+          "duration_ms_visible": 400.0,
+          "v_at_cut_px_per_s_4k": 120.0,
+          "best_fit": {
+            "type": "exponential-ease-in",
+            "params": {
+              "tau_ms": 123.0,
+              "t_start_s": 76.66,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.1712
+            }
+          },
+          "alternatives": [
+            {
+              "type": "power-ease-in",
+              "params": {
+                "n": 10.79,
+                "A": 0.2392,
+                "t_start_s": 75.8,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.2045
+              }
+            }
+          ]
+        },
+        "position_y_in_bubble": {
+          "start": 59.6,
+          "end": 0,
+          "unit": "px_4k",
+          "duration_ms_0_100": 400,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.0,
+              "y1": 0.158,
+              "x2": 0.0,
+              "y2": 0.915,
+              "duration_ms": 419.0,
+              "distance": 94.08,
+              "t_start_s": 77.177,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.0413,
+              "normalized": 0.0004
+            }
+          },
+          "alternatives": [
+            {
+              "type": "expo-ease-out(k)",
+              "params": {
+                "k": 5.13,
+                "duration_ms": 442.0,
+                "distance": 72.05,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.5784,
+                "normalized": 0.008
+              }
+            },
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 4.0,
+                "omega_rad_s": 1.02,
+                "v0_norm_per_s": -8.13,
+                "distance": 175.75,
+                "t_start_s": 77.066,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.5811,
+                "normalized": 0.0033
+              }
+            },
+            {
+              "type": "power-ease-out",
+              "params": {
+                "n": 10.06,
+                "duration_ms": 1340.0,
+                "distance": 137.78,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.7851,
+                "normalized": 0.0057
+              }
+            }
+          ]
+        },
+        "opacity_per_glyph": {
+          "start": 0,
+          "end": 1,
+          "unit": "glif mürekkep yoğunluğu (oturmuş kareye oran)",
+          "duration_ms_10_90": 0,
+          "duration_ms_0_100": "<=33 (tek kare)",
+          "best_fit": {
+            "type": "step",
+            "params": {
+              "frames": 1
+            },
+            "rmse": {
+              "normalized": 0.0
+            }
+          },
+          "alternatives": [],
+          "note": "Her glif ilk göründüğü karede oturmuş yoğunluğunun %100'ü (ölçülen oran 1.00, bir önceki karede 0.00). Fade/blur/kayma yok. 33 ms altındaki olası mikro-fade ölçülemez (çıkarım: yok)."
+        },
+        "sharpness": {
+          "start": "sabit",
+          "end": "sabit",
+          "unit": "kenar gradyanı p95 (gri seviye/px)",
+          "note": "Hareketin en hızlı karelerinde (yarım çözünürlükte 64 px/kare = 4K'da 128 px/kare) bile kenar keskinliği değişmiyor: 156,0–158,2 (oturmuş 157,2). Hareket bulanıklığı yok, giriş bulanıklığı yok.",
+          "best_fit": {
+            "type": "constant",
+            "params": {},
+            "rmse": null
+          }
+        }
+      },
+      "stagger": {
+        "unit": "letter",
+        "delays_ms": [
+          0,
+          33,
+          100,
+          200,
+          367,
+          467,
+          533
+        ],
+        "pattern": "33–100 ms, boşluk 167 ms"
+      },
+      "channel_offsets_ms": {
+        "first_glyph_vs_chunk": 333,
+        "cut_vs_out_peak_velocity": 0
+      },
+      "overshoot": false,
+      "notes": "Dikey momentum takası: başlık yukarı ivmelenir, balon alttan yukarı doğru yavaşlayarak gelir."
+    },
+    {
+      "id": "M15",
+      "time_range_s": [
+        77.93,
+        79.13
+      ],
+      "element": "Sohbet balonu rengi döngüsü",
+      "kind": "swap",
+      "channels": {
+        "fill_color": {
+          "unit": "hex (±2)",
+          "sequence": [
+            {
+              "t": 77.2,
+              "hex": "#F2F2F2"
+            },
+            {
+              "t": 77.933,
+              "hex": "#ECE4FC"
+            },
+            {
+              "t": 78.133,
+              "hex": "#E2F2FC"
+            },
+            {
+              "t": 78.333,
+              "hex": "#FCE6D6"
+            },
+            {
+              "t": 78.533,
+              "hex": "#FCE6F2"
+            },
+            {
+              "t": 78.733,
+              "hex": "#FCF4D6"
+            },
+            {
+              "t": 79.133,
+              "hex": "#D8F2E2"
+            }
+          ],
+          "best_fit": {
+            "type": "step",
+            "params": {
+              "interval_ms": 200,
+              "last_interval_ms": 400
+            }
+          },
+          "note": "Renk tek karede değişir (geçiş yok). 5 eşit 200 ms adım + son renkte 400 ms."
+        },
+        "scale": {
+          "note": "Balon döngü boyunca hafifçe büyür (genişlik 437–656 → 401–694 px @960; ~%34); 79,133'te son renkle birlikte büyür ve yanıt akmaya başlar."
+        }
+      },
+      "stagger": {
+        "unit": "color",
+        "delays_ms": [
+          0,
+          200,
+          400,
+          600,
+          800,
+          1200
+        ],
+        "pattern": "eşit 200 ms (müzik üçleme ızgarasına ±33 ms içinde: +18, +5, −7, −20, −33 ms)"
+      },
+      "channel_offsets_ms": {},
+      "overshoot": false,
+      "notes": "Filmdeki tek eşit aralıklı dizi; üçlemeli ritim ızgarasına oturuyor (ölçüldü)."
+    },
+    {
+      "id": "M16",
+      "time_range_s": [
+        81.03,
+        83.57
+      ],
+      "element": "\"Expert intelligence\" → \"for everyone\" → sola çıkış",
+      "kind": "type",
+      "channels": {
+        "position_x_in": {
+          "start": 44.7,
+          "end": 0,
+          "unit": "px_4k (son konuma göre ofset)",
+          "duration_ms_10_90": 164.0,
+          "duration_ms_0_100": 273.0,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.214,
+              "y1": 1.044,
+              "x2": 1.0,
+              "y2": 0.973,
+              "duration_ms": 275.0,
+              "distance": 49.68,
+              "t_start_s": 81.027,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.0411,
+              "normalized": 0.0008
+            }
+          },
+          "alternatives": [
+            {
+              "type": "expo-ease-out(k)",
+              "params": {
+                "k": 6.23,
+                "duration_ms": 358.0,
+                "distance": 113.44,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.3043,
+                "normalized": 0.0027
+              }
+            },
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 4.0,
+                "omega_rad_s": 1.54,
+                "v0_norm_per_s": -12.52,
+                "distance": 46.09,
+                "t_start_s": 81.03,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.3147,
+                "normalized": 0.0068
+              }
+            },
+            {
+              "type": "power-ease-out",
+              "params": {
+                "n": 8.65,
+                "duration_ms": 780.0,
+                "distance": 92.45,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.4679,
+                "normalized": 0.0051
+              }
+            }
+          ]
+        },
+        "position_x_glide": {
+          "start": 626.1,
+          "end": 0,
+          "unit": "px_4k (satırın son konumuna göre yatay ofset)",
+          "duration_ms_10_90": 378.0,
+          "duration_ms_0_100": 800.0,
+          "t50_ms": 62.0,
+          "first_frame_fraction": 0.03,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.003,
+              "y1": 0.295,
+              "x2": 0.0,
+              "y2": 0.957,
+              "duration_ms": 779.0,
+              "distance": 647.21,
+              "t_start_s": 81.333,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.3818,
+              "normalized": 0.0006
+            }
+          },
+          "alternatives": [
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 1.721,
+                "omega_rad_s": 15.93,
+                "v0_norm_per_s": -18.33,
+                "distance": 613.03,
+                "t_start_s": 81.333,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 5.3789,
+                "normalized": 0.0088
+              }
+            },
+            {
+              "type": "easeOutCirc (sabit standart eğri)",
+              "params": {
+                "duration_ms": 655.0,
+                "distance": 579.91,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 11.9203,
+                "normalized": 0.0206
+              }
+            },
+            {
+              "type": "easeOutExpo (sabit standart eğri)",
+              "params": {
+                "duration_ms": 1114.0,
+                "distance": 977.73,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 20.9926,
+                "normalized": 0.0215
+              }
+            }
+          ]
+        },
+        "position_x_out": {
+          "start": 0,
+          "end": -24.15,
+          "unit": "px_4k (kesme anına kadar görünen yol)",
+          "duration_ms_visible": 433.0,
+          "v_at_cut_px_per_s_4k": 192.0,
+          "best_fit": {
+            "type": "exponential-ease-in",
+            "params": {
+              "tau_ms": 129.0,
+              "t_start_s": 83.074,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.1956
+            }
+          },
+          "alternatives": [
+            {
+              "type": "power-ease-in",
+              "params": {
+                "n": 10.28,
+                "A": 0.6661,
+                "t_start_s": 82.21,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.2745
+              }
+            }
+          ]
+        },
+        "opacity_per_glyph": {
+          "start": 0,
+          "end": 1,
+          "unit": "glif mürekkep yoğunluğu (oturmuş kareye oran)",
+          "duration_ms_10_90": 0,
+          "duration_ms_0_100": "<=33 (tek kare)",
+          "best_fit": {
+            "type": "step",
+            "params": {
+              "frames": 1
+            },
+            "rmse": {
+              "normalized": 0.0
+            }
+          },
+          "alternatives": [],
+          "note": "Her glif ilk göründüğü karede oturmuş yoğunluğunun %100'ü (ölçülen oran 1.00, bir önceki karede 0.00). Fade/blur/kayma yok. 33 ms altındaki olası mikro-fade ölçülemez (çıkarım: yok)."
+        },
+        "sharpness": {
+          "start": "sabit",
+          "end": "sabit",
+          "unit": "kenar gradyanı p95 (gri seviye/px)",
+          "note": "Hareketin en hızlı karelerinde (yarım çözünürlükte 64 px/kare = 4K'da 128 px/kare) bile kenar keskinliği değişmiyor: 156,0–158,2 (oturmuş 157,2). Hareket bulanıklığı yok, giriş bulanıklığı yok.",
+          "best_fit": {
+            "type": "constant",
+            "params": {},
+            "rmse": null
+          }
+        }
+      },
+      "stagger": {
+        "unit": "letter",
+        "delays_ms": [
+          0,
+          0,
+          67,
+          200,
+          267,
+          333,
+          400,
+          467,
+          533,
+          600,
+          667
+        ],
+        "pattern": "\"fo\" aynı karede, sonra her 67 ms (2 kare) — en düzenli yazım; boşluk 133 ms"
+      },
+      "channel_offsets_ms": {
+        "first_glyph_vs_chunk": 333
+      },
+      "overshoot": false,
+      "notes": "Filmin en uzun süzülmesi (647 px, 0,8 sn)."
+    },
+    {
+      "id": "M17",
+      "time_range_s": [
+        83.57,
+        86.13
+      ],
+      "element": "\"Try it in\" → \"ChatGPT\" (kelime bloğu) → \"for free\" → sağa çıkış → \"OpenAI\"",
+      "kind": "type",
+      "channels": {
+        "position_x_in": {
+          "start": 64.0,
+          "end": 0,
+          "unit": "px_4k (son konuma göre ofset)",
+          "duration_ms_10_90": 201.0,
+          "duration_ms_0_100": 334.0,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.0,
+              "y1": 0.07,
+              "x2": 0.013,
+              "y2": 1.0,
+              "duration_ms": 399.0,
+              "distance": 67.89,
+              "t_start_s": 83.566,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.0536,
+              "normalized": 0.0008
+            }
+          },
+          "alternatives": [
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 1.04,
+                "omega_rad_s": 10.06,
+                "v0_norm_per_s": -12.07,
+                "distance": 62.26,
+                "t_start_s": 83.567,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 1.2629,
+                "normalized": 0.0203
+              }
+            },
+            {
+              "type": "exponential-ease-out",
+              "params": {
+                "tau_ms": 86.0,
+                "distance": 98.82,
+                "t_start_s": 83.527,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 1.3288,
+                "normalized": 0.0134
+              }
+            },
+            {
+              "type": "expo-ease-out(k)",
+              "params": {
+                "k": 26.48,
+                "duration_ms": 1575.0,
+                "distance": 141.05,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 1.3288,
+                "normalized": 0.0094
+              }
+            }
+          ]
+        },
+        "position_x_chunk2": {
+          "start": 47.4,
+          "end": 0,
+          "unit": "px_4k (son konuma göre ofset)",
+          "duration_ms_10_90": 207.0,
+          "duration_ms_0_100": 336.0,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.061,
+              "y1": 0.364,
+              "x2": 0.272,
+              "y2": 1.028,
+              "duration_ms": 403.0,
+              "distance": 49.04,
+              "t_start_s": 83.998,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.0597,
+              "normalized": 0.0012
+            }
+          },
+          "alternatives": [
+            {
+              "type": "expo-ease-out(k)",
+              "params": {
+                "k": 5.29,
+                "duration_ms": 376.0,
+                "distance": 51.17,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.4221,
+                "normalized": 0.0082
+              }
+            },
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 4.0,
+                "omega_rad_s": 1.24,
+                "v0_norm_per_s": -10.02,
+                "distance": 48.19,
+                "t_start_s": 83.997,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.4238,
+                "normalized": 0.0088
+              }
+            },
+            {
+              "type": "power-ease-out",
+              "params": {
+                "n": 11.35,
+                "duration_ms": 1249.0,
+                "distance": 114.26,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.5722,
+                "normalized": 0.005
+              }
+            }
+          ]
+        },
+        "position_x_glide": {
+          "start": 371.6,
+          "end": 0,
+          "unit": "px_4k (satırın son konumuna göre yatay ofset)",
+          "duration_ms_10_90": 210.0,
+          "duration_ms_0_100": 667.0,
+          "t50_ms": 25.0,
+          "first_frame_fraction": 0.68,
+          "best_fit": {
+            "type": "spring",
+            "params": {
+              "zeta": 2.01,
+              "omega_rad_s": 21.92,
+              "v0_norm_per_s": -57.65,
+              "distance": 395.36,
+              "t_start_s": 84.366,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 1.2044,
+              "normalized": 0.003
+            }
+          },
+          "alternatives": [
+            {
+              "type": "cubic-bezier",
+              "params": {
+                "x1": 0.001,
+                "y1": 0.847,
+                "x2": 0.0,
+                "y2": 0.878,
+                "duration_ms": 561.0,
+                "distance": 370.67,
+                "t_start_s": 84.367,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 1.2272,
+                "normalized": 0.0033
+              }
+            },
+            {
+              "type": "easeOutCirc (sabit standart eğri)",
+              "params": {
+                "duration_ms": 244.0,
+                "distance": 350.61,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 19.4352,
+                "normalized": 0.0554
+              }
+            },
+            {
+              "type": "exponential-ease-out",
+              "params": {
+                "tau_ms": 50.0,
+                "distance": 370.08,
+                "t_start_s": 84.364,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 20.6874,
+                "normalized": 0.0559
+              }
+            }
+          ]
+        },
+        "position_x_out": {
+          "start": 0,
+          "end": 46.0,
+          "unit": "px_4k (kesme anına kadar görünen yol)",
+          "duration_ms_visible": 533.0,
+          "v_at_cut_px_per_s_4k": 293.0,
+          "best_fit": {
+            "type": "exponential-ease-in",
+            "params": {
+              "tau_ms": 137.0,
+              "t_start_s": 85.537,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.3534
+            }
+          },
+          "alternatives": [
+            {
+              "type": "power-ease-in",
+              "params": {
+                "n": 11.43,
+                "A": 0.1058,
+                "t_start_s": 84.5,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.471
+              }
+            }
+          ]
+        },
+        "position_x_in_openai": {
+          "start": -22.4,
+          "end": 0,
+          "unit": "px_4k (son konuma göre ofset)",
+          "duration_ms_10_90": 345.0,
+          "duration_ms_0_100": 477.0,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.118,
+              "y1": 0.726,
+              "x2": 0.502,
+              "y2": 1.0,
+              "duration_ms": 667.0,
+              "distance": 24.56,
+              "t_start_s": 86.123,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.0694,
+              "normalized": 0.0028
+            }
+          },
+          "alternatives": [
+            {
+              "type": "expo-ease-out(k)",
+              "params": {
+                "k": 6.37,
+                "duration_ms": 758.0,
+                "distance": 44.95,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.1909,
+                "normalized": 0.0042
+              }
+            },
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 2.725,
+                "omega_rad_s": 1.12,
+                "v0_norm_per_s": -6.03,
+                "distance": 22.63,
+                "t_start_s": 86.128,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.2037,
+                "normalized": 0.009
+              }
+            },
+            {
+              "type": "power-ease-out",
+              "params": {
+                "n": 11.95,
+                "duration_ms": 2177.0,
+                "distance": 46.25,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.2466,
+                "normalized": 0.0053
+              }
+            }
+          ]
+        },
+        "opacity_per_glyph": {
+          "start": 0,
+          "end": 1,
+          "unit": "glif mürekkep yoğunluğu (oturmuş kareye oran)",
+          "duration_ms_10_90": 0,
+          "duration_ms_0_100": "<=33 (tek kare)",
+          "best_fit": {
+            "type": "step",
+            "params": {
+              "frames": 1
+            },
+            "rmse": {
+              "normalized": 0.0
+            }
+          },
+          "alternatives": [],
+          "note": "Her glif ilk göründüğü karede oturmuş yoğunluğunun %100'ü (ölçülen oran 1.00, bir önceki karede 0.00). Fade/blur/kayma yok. 33 ms altındaki olası mikro-fade ölçülemez (çıkarım: yok)."
+        },
+        "sharpness": {
+          "start": "sabit",
+          "end": "sabit",
+          "unit": "kenar gradyanı p95 (gri seviye/px)",
+          "note": "Hareketin en hızlı karelerinde (yarım çözünürlükte 64 px/kare = 4K'da 128 px/kare) bile kenar keskinliği değişmiyor: 156,0–158,2 (oturmuş 157,2). Hareket bulanıklığı yok, giriş bulanıklığı yok.",
+          "best_fit": {
+            "type": "constant",
+            "params": {},
+            "rmse": null
+          }
+        }
+      },
+      "stagger": {
+        "unit": "word+letter",
+        "delays_ms": [
+          0,
+          433,
+          833,
+          867,
+          967,
+          1100,
+          1200,
+          1267,
+          1367
+        ],
+        "pattern": "\"ChatGPT\" marka adı tek karede blok olarak; \"for free\" harf harf 33–133 ms"
+      },
+      "channel_offsets_ms": {
+        "chunk2_vs_chunk1": 433
+      },
+      "overshoot": false,
+      "notes": "Çıkış yönü bu kez sağa; OpenAI wordmark da sağa doğru oturur (yön sürekliliği)."
+    },
+    {
+      "id": "M18",
+      "time_range_s": [
+        86.13,
+        89.37
+      ],
+      "element": "OpenAI wordmark → harf harf silme → \"O\" → çiçek logo açılışı (kilit)",
+      "kind": "lockup",
+      "channels": {
+        "position_x_drift": {
+          "start": 0,
+          "end": 61.03,
+          "unit": "px_4k (kesme anına kadar görünen yol)",
+          "duration_ms_visible": 600.0,
+          "v_at_cut_px_per_s_4k": 361.0,
+          "best_fit": {
+            "type": "power-ease-in",
+            "params": {
+              "n": 2.54,
+              "A": 288.8061,
+              "t_start_s": 86.855,
+              "unit": "px_4k"
+            },
+            "rmse": {
+              "px_4k": 0.1666
+            }
+          },
+          "alternatives": [
+            {
+              "type": "exponential-ease-in",
+              "params": {
+                "tau_ms": 177.0,
+                "t_start_s": 86.944,
+                "unit": "px_4k"
+              },
+              "rmse": {
+                "px_4k": 0.254
+              }
+            }
+          ],
+          "note": "86,86'dan itibaren sağa ivmelenir; silmeler sırasında kalan harfler merkeze doğru kayar."
+        },
+        "deletion": {
+          "unit": "glyph",
+          "delays_ms": [
+            0,
+            67,
+            133,
+            200,
+            267
+          ],
+          "best_fit": {
+            "type": "step",
+            "params": {
+              "interval_ms": 67
+            }
+          },
+          "note": "I, A, n, e, p sağdan 67 ms aralıkla silinir; \"O\" 2 kare (67 ms) tek başına kalır."
+        },
+        "scale_logo": {
+          "start": 0.6,
+          "end": 1.0,
+          "unit": "ölçek (logo yarıçapı / son)",
+          "duration_ms_0_100": 978,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.128,
+              "y1": 0.729,
+              "x2": 0.417,
+              "y2": 0.978,
+              "duration_ms": 978.0,
+              "distance": 0.4,
+              "t_start_s": 87.626,
+              "unit": "scale"
+            },
+            "rmse": {
+              "scale": 0.0001,
+              "normalized": 0.0003
+            }
+          },
+          "alternatives": [
+            {
+              "type": "expo-ease-out(k)",
+              "params": {
+                "k": 7.44,
+                "duration_ms": 1179.0,
+                "distance": 0.68,
+                "unit": "scale"
+              },
+              "rmse": {
+                "scale": 0.0024,
+                "normalized": 0.0034
+              }
+            },
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 1.346,
+                "omega_rad_s": 1.95,
+                "v0_norm_per_s": -4.44,
+                "distance": 0.42,
+                "t_start_s": 87.604,
+                "unit": "scale"
+              },
+              "rmse": {
+                "scale": 0.0025,
+                "normalized": 0.006
+              }
+            },
+            {
+              "type": "exponential-ease-out",
+              "params": {
+                "tau_ms": 220.0,
+                "distance": 0.38,
+                "t_start_s": 87.63,
+                "unit": "scale"
+              },
+              "rmse": {
+                "scale": 0.0029,
+                "normalized": 0.0077
+              }
+            }
+          ]
+        },
+        "rotation_logo": {
+          "start": -75.0,
+          "end": 0,
+          "unit": "derece (ekranda saat yönünün tersine, polar korelasyon)",
+          "duration_ms_0_100": 944,
+          "best_fit": {
+            "type": "cubic-bezier",
+            "params": {
+              "x1": 0.079,
+              "y1": 0.342,
+              "x2": 0.247,
+              "y2": 0.912,
+              "duration_ms": 944.0,
+              "distance": 76.55,
+              "t_start_s": 87.63,
+              "unit": "deg"
+            },
+            "rmse": {
+              "deg": 0.1067,
+              "normalized": 0.0014
+            }
+          },
+          "alternatives": [
+            {
+              "type": "expo-ease-out(k)",
+              "params": {
+                "k": 5.14,
+                "duration_ms": 1006.0,
+                "distance": 74.95,
+                "unit": "deg"
+              },
+              "rmse": {
+                "deg": 0.5224,
+                "normalized": 0.007
+              }
+            },
+            {
+              "type": "power-ease-out",
+              "params": {
+                "n": 9.78,
+                "duration_ms": 2912.0,
+                "distance": 120.55,
+                "unit": "deg"
+              },
+              "rmse": {
+                "deg": 0.7283,
+                "normalized": 0.006
+              }
+            },
+            {
+              "type": "spring",
+              "params": {
+                "zeta": 3.924,
+                "omega_rad_s": 29.88,
+                "v0_norm_per_s": -7.96,
+                "distance": 75.5,
+                "t_start_s": 87.633,
+                "unit": "deg"
+              },
+              "rmse": {
+                "deg": 0.8873,
+                "normalized": 0.0118
+              }
+            }
+          ]
+        },
+        "morph": {
+          "note": "\"O\" halkası, aynı çizgi kalınlığıyla çiçek logonun yapraklarına açılır (logo-köprü morfu); yapraklar dönerek ve büyüyerek örülür."
+        }
+      },
+      "stagger": null,
+      "channel_offsets_ms": {
+        "logo_start_vs_last_delete": 67,
+        "scale_vs_rotation_end": -34
+      },
+      "overshoot": false,
+      "notes": "Logo 88,6'dan 89,37'ye (dosya sonu) sabit; ses 88,05'ten itibaren dijital sessizlik. Siyaha geçiş yok, film logo karesinde biter."
+    },
+    {
+      "id": "M19",
+      "time_range_s": [
+        36.43,
+        37.0
+      ],
+      "element": "Yanıt metni akışı (\"I've reviewed your annual physical…\")",
+      "kind": "type",
+      "channels": {
+        "opacity_per_glyph": {
+          "start": 0,
+          "end": 1,
+          "unit": "glif mürekkep yoğunluğu (oturmuş kareye oran)",
+          "duration_ms_10_90": 0,
+          "duration_ms_0_100": "<=33 (tek kare)",
+          "best_fit": {
+            "type": "step",
+            "params": {
+              "frames": 1
+            },
+            "rmse": {
+              "normalized": 0.0
+            }
+          },
+          "alternatives": [],
+          "note": "Yeni kolonlarda o karedeki yoğunluk / 3 kare sonraki = 1,00 (13 ölçüm). Akan metinde de fade yok."
+        },
+        "typing_rate": {
+          "unit": "px/kare @4K",
+          "value": [
+            108,
+            160
+          ],
+          "note": "~110–160 px/kare (≈5 karakter/kare ≈150 kr/sn); 36,900'de satırın kalanı + 2. satır tek karede gelir ve metin yukarı kaymaya başlar."
+        }
+      },
+      "stagger": null,
+      "channel_offsets_ms": {
+        "chunk_jump_vs_scroll_start": 0
+      },
+      "overshoot": false,
+      "notes": "Arayüz yanıtları başlıklardan ~10 kat hızlı akar; büyük parça yine kayma başlangıcında saklanır."
+    }
+  ]
+}

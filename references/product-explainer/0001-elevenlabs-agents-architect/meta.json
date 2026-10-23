@@ -1,0 +1,86 @@
+{
+  "id": "0001",
+  "slug": "elevenlabs-agents-architect",
+  "title": "ElevenLabs Agents — Architect explainer",
+  "brand": "ElevenLabs",
+  "maker": "bilinmiyor (muhtemelen şirket içi)",
+  "source_file": "elevenlabsagents-explainer.mp4",
+  "added": "2026-10-23",
+  "format": "product-explainer",
+  "quality_tier": "A",
+  "tech": {
+    "duration_s": 67.2,
+    "resolution": "1920x1080",
+    "fps": 60,
+    "aspect": "16:9"
+  },
+  "style": {
+    "theme": "light",
+    "palette": [
+      "#F5F3F1",
+      "#0E0E0E",
+      "#B67E94",
+      "#C7BEAF"
+    ],
+    "typography": [
+      "neo-grotesk sans (marka)",
+      "monospace mikro etiketler"
+    ],
+    "texture": [
+      "grenli fotoğrafik gradyan"
+    ],
+    "imagery": [
+      "yeniden inşa edilmiş vektör UI",
+      "gerçek insan fotoğrafı"
+    ],
+    "mood": [
+      "sakin",
+      "premium",
+      "teknik ama sıcak"
+    ]
+  },
+  "structure": {
+    "arc": "kimlik → ajan çalışıyor → soru → içgörü → onay → ölçek → kanıt → sıfırdan yaratım → değer önermeleri → logo",
+    "copy_density": "düşük (~6 slogan / 67 sn)",
+    "pacing": "uzun inşa bölümleri ile kısa sert montajlar dönüşümlü"
+  },
+  "audio": {
+    "music": "kesintisiz yatak",
+    "voiceover": "yok (çıkarım)",
+    "sfx": "doğrulanmadı",
+    "cut_sync": "ölçüldü: büyük kesmeler ±120 ms içinde ses yükselişiyle çakışıyor, öncesinde 10–20 dB nefes çukuru"
+  },
+  "techniques": [
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "T05",
+    "T06",
+    "T07",
+    "T08",
+    "T09",
+    "T10",
+    "T11",
+    "T12",
+    "T13",
+    "T14",
+    "T15",
+    "T16",
+    "T17",
+    "T18",
+    "T19",
+    "T20"
+  ],
+  "tags": [
+    "saas",
+    "ai-agent",
+    "ui-rebuild",
+    "object-continuity",
+    "single-camera",
+    "bookend",
+    "grain"
+  ],
+  "use_when": "Karmaşık bir yapay zekâ/SaaS ürününü sakin, premium ve sürekli bir kamera diliyle anlatmak gerektiğinde.",
+  "avoid": "Marka kimliği (II logosu, squircle motifi, lavanta vurgu) kopyalanmaz; yalnızca teknikler alınır."
+}

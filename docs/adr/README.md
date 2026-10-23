@@ -1,0 +1,30 @@
+# Mimari Karar Kayıtları (ADR)
+
+Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bir kayıt olarak tutulur (`docs/yol-haritasi.md` §0.5). Kayıt kararı ve gerekçesini sabitler; ayrıntı ilgili belgede kalır, kayıt ona bağlantı verir.
+
+## Kurallar
+
+- **Ne zaman:** Geri dönmesi pahalı olan her seçim bir ADR'dir: dil, çatı, veri formatı, protokol, üçüncü taraf hizmet, lint ve araç zinciri, lisans politikası. Bir adımın "bitti" tanımı bir karar içeriyorsa (ör. A2.5, P1), adım ADR'siyle kapanır.
+- **Biçim:** [`sablon.md`](sablon.md). Bir sayfayı geçmez. Belgeler Türkçe, kod adları İngilizce.
+- **Numara:** Dört haneli, sırayla, asla yeniden kullanılmaz. Dosya adı `NNNN-kisa-baslik.md` (ASCII).
+- **Değişiklik:** Kabul edilmiş bir kararın özü değişmez; yeni bir ADR yazılır, eskisinin durumu "Yerini aldı: NNNN" olur. Yazım düzeltmesi ve bağlantı güncellemesi serbesttir.
+- **Sıra:** Bir karar değişirse önce ilgili belge, sonra ADR, en son `docs/yol-haritasi.md` güncellenir.
+
+## Dizin
+
+| # | Karar | Durum |
+|---|---|---|
+| [0001](0001-motor-cekirdegi-rust.md) | Motor çekirdeği Rust; tipler Rust'ta tek kaynak | Kabul edildi |
+| [0002](0002-niyet-belgesi.md) | Niyet belgesi: belge niyet ve kısıt saklar, anahtar kare çözücünün çıktısıdır | Kabul edildi |
+| [0003](0003-semaya-bagli-operasyon-gunlugu.md) | Şemaya bağlı, olay kaynaklı operasyon günlüğü (CRDT değil) | Kabul edildi |
+| [0004](0004-vello-ve-renderer-soyutlamasi.md) | 2D vektör: Vello, renderer soyutlamasının arkasında; Skia yedeği | Kabul edildi · kapı A2.5'te |
+| [0005](0005-ara-renderer-yok.md) | Ara renderer yok; gerçek motor başsız başlar | Kabul edildi |
+| [0006](0006-masaustu-tauri-react-yerli-yuzeyler.md) | Masaüstü: Tauri 2 + React paneller + yerli GPU yüzeyleri; karar kapısı | Kabul edildi · kapı P1'de |
+| [0007](0007-once-macos.md) | Önce macOS | Kabul edildi |
+| [0008](0008-beyin-bulutta-eller-masaustunde.md) | Yapay zekâ beyni bulutta, motor masaüstünde; çevrimdışı YZ yok | Kabul edildi |
+| [0009](0009-aws-bulut-yigini.md) | Bulut: AWS (`eu-central-1`) yığını | Kabul edildi |
+| [0010](0010-kredi-tabanli-fiyat.md) | Kredi tabanlı fiyat; kredi defteri bizde | Kabul edildi |
+| [0011](0011-serif-odakli-ofl-font-stratejisi.md) | Serif odaklı OFL font kütüphanesi; SF Pro yok | Kabul edildi |
+| [0012](0012-kod-adi-ve-dil-kurallari.md) | Kod adı `atelier`; dil kuralları | Kabul edildi |
+| [0013](0013-typescript-bicimlendirme-ve-lint-biome.md) | TypeScript biçimlendirme ve lint: Biome | Kabul edildi |
+| [0014](0014-referans-videolari-depo-disinda.md) | Referans videoları depo dışında, özetleri depoda | Kabul edildi |
