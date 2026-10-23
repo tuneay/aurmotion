@@ -2,10 +2,12 @@
 
 aurmotion'ın kâğıt üstündeki mimarisi. Her belge tek bir konunun sahibidir; aynı bilgi iki yerde tutulmaz.
 
+Ajan oturumları belgeleri baştan sona okumaz; hangi işte neyin okunacağı [`../CLAUDE.md`](../CLAUDE.md) §1'deki okuma haritasındadır.
+
 | # | Belge | Ne anlatır |
 |---|---|---|
 | 0 | [`../FELSEFE.md`](../FELSEFE.md) | Anayasa: 13 ilke, slop tanımı, kalite merdiveni. Ajanların sistem talimatının çekirdeği |
-| ★ | [`yol-haritasi.md`](yol-haritasi.md) | **Nereden başlıyoruz:** aşamalar, kilometre taşları, paralel kollar, oturum düzeni, ilerleme tablosu, ilk oturumun promptu |
+| ★ | [`yol-haritasi.md`](yol-haritasi.md) | **Nereden başlıyoruz:** aşamalar, kilometre taşları, paralel kollar, oturum düzeni, ilerleme tablosu; oturum promptları [`oturumlar/`](oturumlar/) altında |
 | 1 | [`urun-akisi.md`](urun-akisi.md) | Kullanıcının girişinden yapabileceği her şeye: akışlar, modlar, kredi, sürüm planı (S1/S2/S3) |
 | 2 | [`mimari.md`](mimari.md) | Sistemin katmanları: yönetmen, sanat yönetmeni, hareket ve ses motoru, gözler ve kulaklar, iterasyon, cerrahi düzenleme, bilgi ve zevk |
 | 3 | [`cekirdek-mimari.md`](cekirdek-mimari.md) | Masaüstü motor: niyet belgesi ("zaman için Auto Layout"), modüller, diller, yerleşik varsayılanlar, kararlar |

@@ -34,7 +34,8 @@ Kod bu karardan etkilenmez; kod adı `atelier` ([0012](0012-kod-adi-ve-dil-kural
 - **Ekler:** Türkçe ekler kesme işaretiyle gelir: aurmotion'ın, aurmotion'a, aurmotion'da. İngilizce metinde: aurmotion's.
 - **Proje paketi uzantısı:** `.aurmotion`.
 - **Kavram:** Kendi slop'umuz **"Ev slop'u"** diye anılır. Ad bir daha değişse de terim değişmez.
-- **Belgeler:** Aynı gün yeni ada geçirildi. Eski adı yalnızca `docs/yol-haritasi.md` §5'teki tarihî prompt korur.
+- **Belgeler:** Aynı gün yeni ada geçirildi. Eski adı yalnızca tarihî A0 promptu ([`docs/oturumlar/a0-zemin.md`](../oturumlar/a0-zemin.md)) korur.
+- **Alan adı:** `aurmotion.com` kurucu tarafından alındı (2026-10-23).
 
 ## Sonuçlar
 

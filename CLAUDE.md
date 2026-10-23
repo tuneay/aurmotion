@@ -2,20 +2,50 @@
 
 **aurmotion:** yapay zekâ yerli bir motion design stüdyosu, "After Effects'in yapay zekâ yerli halefi". Kodda ürün adı geçmez; nötr kod adı **`atelier`**'dir ([ADR 0012](docs/adr/0012-kod-adi-ve-dil-kurallari.md)). Ad her yerde küçük harfle yazılır ([ADR 0015](docs/adr/0015-urun-adi-aurmotion.md)).
 
-Bu dosya her ajan oturumunun giriş kapısıdır. Kısa tutulur; ayrıntı bağlantılı belgelerdedir.
+Bu dosya her oturumda otomatik yüklenir; bu yüzden kısa tutulur. Ayrıntı bağlantılı belgelerdedir.
 
-## 1. Önce oku
+## 1. Okuma haritası
 
-1. [`FELSEFE.md`](FELSEFE.md): anayasa. Her karar ve her satır buna göre.
-2. [`docs/README.md`](docs/README.md): belge haritası. Her belge tek bir konunun sahibidir.
-3. [`docs/yol-haritasi.md`](docs/yol-haritasi.md):
-   - §0: çalışma ilkeleri
-   - §2: adımının bitti tanımı
-   - §4: oturum düzeni
-   - §6: ilerleme
-4. Adımının belgeleri ve [`docs/adr/`](docs/adr/README.md).
+Ne okuyacağını görev belirler. Her şeyi okumak zaman ve token yakar: bölüm numarasıyla oku, gerisini açma.
 
-Kararları yeniden tartışma; uygula. Bir karar yanlış görünüyorsa ya da iki belge çelişiyorsa kendin çözme, kullanıcıya sor.
+**Her oturumda:**
+1. Bu dosya. Zaten yüklü.
+2. [`docs/yol-haritasi.md`](docs/yol-haritasi.md)'nde yalnızca kendi adımın: bitti tanımı (§2) ve ilerleme satırı (§6). Dosyanın tamamını okuma; `grep -n "1.1" docs/yol-haritasi.md` yeter.
+3. Oturum promptundaki okuma listesi ([`docs/oturumlar/`](docs/oturumlar/)).
+
+**Göreve göre** (yollar `docs/` altında):
+
+| Görev | Oku |
+|---|---|
+| Niyet belgesi, çözücü, operasyon günlüğü (A1) | `cekirdek-mimari.md` §2–§4, §8.1 · `veri-mimarisi.md` §3 · ADR 0002, 0003 |
+| Hareket token'ları ve primitifler (A1.4, A3.3) | `mimari.md` §3.2–§3.3 · `cekirdek-mimari.md` §8.1 · FELSEFE |
+| Render, renk, kalite kapıları (A2, A3.1) | `render-mimarisi.md`, ilgili bölüm · ADR 0004, 0005 |
+| Metin ve font (A2.2, P2) | `tipografi-stratejisi.md` · `render-mimarisi.md` §5 · ADR 0011 |
+| Algı ve linter'lar (A3.2) | `mimari.md` §3.5 · `cozumler.md` Y1 · araştırma raporu §8 |
+| Ses (P3, A5) | `mimari.md` §3.4 · `cozumler.md` Y2 · FELSEFE ilke 6 |
+| Yapay zekâ beyni ve direktifler (A4) | `mimari.md` §3–§4 · `direktif-mimarisi.md` · `cozumler.md` · FELSEFE |
+| Masaüstü ve arayüz (P1, A6, A7) | `teknoloji-yigini.md` §3–§4 · `urun-akisi.md` §2 · ADR 0006 |
+| Bulut, veri, kredi (A8) | `teknoloji-yigini.md` §1–§2 · `veri-mimarisi.md` · ADR 0009, 0010 |
+| Ürün akışları (A9) | `urun-akisi.md` |
+| Referans işleme ("inbox'ı işle") | `../references/README.md` · `../references/techniques.md` (grep) |
+| Altyapı, CI, araç zinciri | Bu dosya yeter |
+
+- **[`FELSEFE.md`](FELSEFE.md)** (11 KB): Kaliteye, harekete, tipografiye, sese, markaya ya da yapay zekâ ajanlarına dokunan işte tamamını oku. Saf altyapı işinde §2'deki özet yeter.
+- **Kararlar:** [ADR dizini](docs/adr/README.md) her kararı tek satırda özetler. Yalnızca işine dokunan ADR'yi aç.
+- **Belge haritası:** [`docs/README.md`](docs/README.md) hangi belgenin hangi konunun sahibi olduğunu söyler.
+
+**Bütünüyle okunmayanlar:**
+
+| Dosya | Boyut | Nasıl okunur |
+|---|---|---|
+| `docs/arastirma/01-motion-design-ve-ai-slop.md` | 212 KB | Yalnızca gereken bölüm ya da kural kodu: `grep -n "HRK-10" …` |
+| `docs/arastirma/research_notes/` | 404 KB | Ham kanıt arşivi. Bir iddianın kaynağı sorulmadıkça açılmaz |
+| `references/*/*/breakdown.md` | 12–45 KB | Yalnızca görevin ilgilendiği referans, ilgili bölüm |
+| `references/*/*/motion-measurements.json` | 93 KB | `jq` ile sorgula |
+| `references/catalog.json` | 29 KB | `jq` ile sorgula; özet tablo `references/INDEX.md` |
+| `docs/mimari.md` | 39 KB | Bölüm bölüm |
+
+Uzun komut çıktısını `tail` ya da `grep` ile kısalt.
 
 ## 2. Kalite çıtası
 
@@ -26,6 +56,8 @@ Kararları yeniden tartışma; uygula. Bir karar yanlış görünüyorsa ya da i
 - **Varsayılana güvenme:** Çerçeve ve model varsayılanları slop'un kaynağıdır. Her sayı bir token'a ya da ölçülmüş bir kaynağa bağlanır.
 - **Kullanıcı L3'ün altını hiç görmez.** Hedef her işte L5'tir (FELSEFE, kalite merdiveni).
 
+Kararları yeniden tartışma; uygula. Bir karar yanlış görünüyorsa ya da iki belge çelişiyorsa kendin çözme, kullanıcıya sor.
+
 ## 3. Depo haritası
 
 ```
@@ -35,21 +67,19 @@ services/render-worker   Rust başsız render işçisi (atelier-engine)
 services/api-brain       TypeScript yapay zekâ beyni
 packages/types           Rust'tan üretilen TypeScript tipleri
 docs/  docs/adr/         Türkçe belgeler ve karar kayıtları
+docs/oturumlar/          Oturum promptları (yol haritası §5)
 references/              Referans kütüphanesi (videolar depo dışında, ADR 0014)
 scripts/check.sh         CI'ın çalıştırdığı kontrollerin aynısı
 ```
 
-Şu an hepsi derlenen iskeletlerdir. Henüz olmayan klasörler, adımları gelince açılır:
-
-| Klasör | Açıldığı adım |
-|---|---|
-| `spec/` | A1.1 |
-| `directives/` | A4.1 |
-| `evals/` | A4.3 |
-| `packages/ui` | A6 |
-| `apps/desktop` | P1 kararı + A7 |
-| `apps/web` | A9 |
-| `infra/` | A8.1 |
+Kod klasörlerinin hepsi şu an derlenen iskeletlerdir. Henüz olmayan klasörler, adımları gelince açılır:
+- `spec/`: A1.1
+- `directives/`: A4.1
+- `evals/`: A4.3
+- `packages/ui`: A6
+- `apps/desktop`: P1 kararı + A7
+- `apps/web`: A9
+- `infra/`: A8.1
 
 ## 4. Komutlar
 
@@ -98,16 +128,19 @@ pnpm fix                # Biome ile biçimle ve otomatik düzelt
 
 ## 7. Oturum düzeni
 
-Ayrıntı: [`docs/yol-haritasi.md`](docs/yol-haritasi.md) §4.
+Ayrıntı: [`docs/yol-haritasi.md`](docs/yol-haritasi.md) §4–§5.
 
-- **Bir oturum, bir adım.** Oturumun promptu şunları verir: adım numarası, bitti tanımı, okunacak belgeler, dokunulmayacak alanlar.
+- **Bir oturum, bir adım.** Prompt `docs/oturumlar/` altına yazılır ve şunları verir:
+  - adım numarası ve bitti tanımı
+  - okuma listesi, §1'deki haritadan bölüm numarasıyla
+  - dokunulmayacak alanlar
 - **Kendi dalında çalış** (ör. `a1.1-intent-spec`); `main`'e doğrudan commit yok.
 - **Kapsamın dışına çıkma.** Paralel oturumlar aynı dosyalara dokunmaz.
 - **⏸ duraklarında dur.** Kullanıcı onayı olmadan sonraki aşamaya geçme.
 - **Bitirince:**
   - Yaptıklarını ve bilinçli olarak yapmadıklarını özetle.
-  - `docs/yol-haritasi.md` §6'yı güncelle.
-  - Sıradaki adımın promptunu hazırla.
+  - `docs/yol-haritasi.md` §6'daki kendi satırını güncelle.
+  - Sıradaki adımın promptunu `docs/oturumlar/` altına yaz.
 
 ## 8. Sözlük: belge → kod
 
@@ -142,3 +175,4 @@ Ayrıntı: [`docs/yol-haritasi.md`](docs/yol-haritasi.md) §4.
 - **Sessiz karar değişikliği yok:** Bir kararı ADR ve kullanıcı onayı olmadan değiştirme.
 - **Onaysız dış işlem yok:** Kullanıcı onayı olmadan araç kurma, indirme yapma, `main`'e push etme ya da dış bir hizmete veri gönderme.
 - **Ertelenmiş kusur yok:** "Sonra düzeltiriz" diye TODO bırakma. Ya şimdi doğru yap ya da yol haritasına bir adım olarak yaz.
+- **Toptan okuma yok:** Büyük belgeleri bütünüyle okuma (§1).

@@ -6,12 +6,12 @@ cd "$(dirname "$0")/.."
 
 rust() {
   cargo fmt --all --check
-  cargo clippy --workspace --all-targets --locked -- -D warnings
-  cargo test --workspace --locked
+  cargo clippy --workspace --all-targets --locked --quiet -- -D warnings
+  cargo test --workspace --locked --quiet
 }
 
 ts() {
-  pnpm install --frozen-lockfile
+  pnpm install --frozen-lockfile --reporter=silent
   pnpm exec biome ci .
   pnpm -r typecheck
 }
