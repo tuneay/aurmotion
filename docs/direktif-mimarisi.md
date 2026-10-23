@@ -16,7 +16,7 @@ Her ajan çağrısı aşağıdaki katmanlardan **bu sırayla** kurulur. Sıra ra
 
 | # | Katman | İçerik | Değişme sıklığı | Kaynak |
 |---|---|---|---|---|
-| 1 | **Anayasa** | Felsefe, 12 ilke, slop tanımı | Çok nadir | `FELSEFE.md` |
+| 1 | **Anayasa** | Felsefe, 13 ilke, slop tanımı | Çok nadir | `FELSEFE.md` |
 | 2 | **Zanaat el kitabı** | Hareket ilkeleri, tipografi, ses, anti-slop kuralları, sayısal varsayılanlar | Ayda bir | `directives/craft/` |
 | 3 | **Rol direktifi** | Ajanın görevi, girdileri, çıktı şeması, kalite çıtası, yasakları, örnekleri | Haftada bir | `directives/roles/` |
 | 4 | **Kütüphane kartları** | İlgili primitive ve teknik kartları | Kütüphane büyüdükçe | `references/techniques.md`, primitive kayıtları |

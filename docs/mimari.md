@@ -359,7 +359,7 @@ Ayrıntı ve gerekçeler `docs/cekirdek-mimari.md` §4–§5'te. Özet:
 |---|---|---|
 | Motor | Rust + wgpu | Masaüstü, web (WASM) ve bulut (başsız) için tek motor |
 | Kalite kanıtı | Aynı motor, başsız | Ara renderer yok; Remotion ve HyperFrames yalnızca kıyas referansı |
-| Sahne belgesi | TypeScript tipleri ve JSON Schema | Tek kaynak; ajanlar şemaya yazar |
+| Sahne belgesi | Rust tipleri; TypeScript tipleri ve JSON Schema bunlardan üretilir | Tek kaynak Rust'ta ([ADR 0001](adr/0001-motor-cekirdegi-rust.md)); ajanlar üretilen şemaya yazar |
 | Ses analizi | ffmpeg ve Rust/Python DSP | Vuruş, bölüm, onset, loudness. ffmpeg `loudnorm` varsayılanları kullanılmadan önce dokümantasyondan doğrulanmalı |
 | Ses üretimi (opsiyonel) | TTS (zaman damgalı), SFX ve müzik üretim API'leri | Lisanslı kütüphane birincil; her dosyanın lisans kökeni kayıtlı |
 | Yasaklı | GSAP (editör ve çalışma zamanı), SF Pro | Lisans |
