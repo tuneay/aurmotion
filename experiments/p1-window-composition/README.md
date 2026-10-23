@@ -24,6 +24,9 @@ cd .. && cargo build --release
 | Değişken | Etki |
 |---|---|
 | `P1_AUTORUN=1` | Sentetik gecikme (4 sn), sync açık boyutlandırma (8 sn), sync kapalı boyutlandırma (8 sn), çıkış |
+| `P1_SYNC=0` | Boyutlandırmada eşzamanlı çizim kapalı başlar (`s` ile aynı) |
+| `P1_TALL_WEBVIEW=1` | Önlem: web görünümü ekran yüksekliğinde, üste sabit; pencere onu kırpar |
+| `P1_OPEN_POPOVER=1` | 2 sn sonra HTML popover'ı JavaScript ile açar (katman sırası görüntüsü için) |
 | `P1_NO_WEBVIEW=1` | Kontrol koşulu: web görünümü gizli, tuval tüm pencerede |
 | `P1_NO_VSYNC=1` | `CAMetalLayer.displaySyncEnabled = NO` |
 | `P1_DRAWABLES=2` | `maximumDrawableCount` |
