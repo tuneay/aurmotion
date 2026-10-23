@@ -3,7 +3,7 @@
 > Karar: **Serif odaklı, son derece estetik ve lisansı platform kullanımına uygun bir yazı kütüphanesi.** SF Pro kullanılmaz: Apple'ın lisansı fontu yalnızca Apple platformları için arayüz maketlerinde kullanmaya izin veriyor (`docs/arastirma/01-…` §7.8).
 > İlgili: `docs/render-mimarisi.md` §5 (metin render'ı), `FELSEFE.md` (TYP kuralları), `docs/cozumler.md` Y13 (marka hareket kimliği).
 >
-> ⚠️ Aşağıdaki lisans ve eksen bilgileri **doğrulanmadan kütüphaneye girmez**. §7'deki doğrulama süreci her aile için uygulanacak.
+> ⚠️ Hiçbir aile **doğrulanmadan kütüphaneye girmez** (§7). 1–4. adımlar (kaynak, lisans, glif kapsamı, eksenler) 16 aile için P2'de yapıldı: [`fonts/INDEX.md`](../fonts/INDEX.md). 5–7. adımlar A2.2'yi bekliyor; o zamana kadar aileler kütüphaneye girmiş sayılmaz.
 
 ---
 
@@ -26,11 +26,11 @@
 
 ---
 
-## 3. Çekirdek kütüphane: serif kısa listesi (doğrulanacak)
+## 3. Çekirdek kütüphane: serif kısa listesi
 
 Her aile bir **kişiliğe** hizmet eder. Hiçbiri tek başına "varsayılan" değildir (§6).
 
-| Aile | Karakter | Değişken eksenler (doğrulanacak) | En iyi kullanım | Hareket notu |
+| Aile | Karakter | Değişken eksenler (P2'de doğrulandı) | En iyi kullanım | Hareket notu |
 |---|---|---|---|---|
 | **Fraunces** | Yumuşak, ifadeli "eski stil" display; sıcak ve kişilikli | opsz, wght, SOFT, WONK | Cesur editoryal, sıcak ve oyuncu markalar | SOFT ekseni (sert → yumuşak) canlandırılabilir: bir imza anı adayı |
 | **Newsreader** | Rafine editoryal, gazete zarafeti | opsz, wght; ayrı italik | Premium, güvenilir, "ciddi" markalar | Optik boyut başlıkta ve metinde farklı kesim verir; ölçek animasyonunda sürekli |
@@ -39,7 +39,7 @@ Her aile bir **kişiliğe** hizmet eder. Hiçbiri tek başına "varsayılan" de�
 | **Bodoni Moda** | Yüksek kontrastlı Didone, lüks | opsz, wght | Moda, lüks, dramatik lansman | ⚠ Kılcal çizgiler: büyük puntoda ve optik boyutla kullanılmalı; hareket halinde süper örnekleme şart |
 | **Cormorant** | Zarif, çok yüksek kontrastlı Garamond türevi display | wght | Zarif, sakin, rafine | ⚠ Kılcal riski yüksek; yalnızca büyük başlıkta |
 | **EB Garamond** | Klasik kitap seslisi | wght | Edebi, kültürel, eğitim | Uzun metin kartlarında güçlü |
-| **Young Serif** | Kalın, dost canlısı display | statik | Tüketici ürünleri, sıcak markalar | Tek ağırlık: hareket konumla ve ölçekle yapılır |
+| **Young Serif** | Kalın, dost canlısı display | wght; ayrı italik (6.002 sürümüyle geldi) | Tüketici ürünleri, sıcak markalar | Hareket konumla ve ölçekle yapılır; ağırlık hareketi A2.2'de test edilecek |
 
 **Dikkat edilecek iki popüler aile:** Instrument Serif ve Playfair Display (ikisi de OFL) son yıllarda girişim sitelerinde çok yaygınlaştı. Bu yüzden "ikinci derece varsayılan" riski taşıyorlar (`TYP-09`). Yalnızca marka kitinden geliyorsa ya da bilinçli olarak seçilirse kullanılırlar; sistem bunları hiçbir zaman kendiliğinden önermez.
 
@@ -48,7 +48,7 @@ GT Super (Grilli Type), Tiempos ve Signifier (Klim), Canela (Commercial Type), R
 
 ---
 
-## 4. Eşlik eden sans ve mono (OFL, doğrulanacak)
+## 4. Eşlik eden sans ve mono (OFL)
 
 Serif başlıkların yanında arayüz metni, etiketler ve teknik doku için.
 
@@ -118,6 +118,8 @@ Render tarafı `docs/render-mimarisi.md` §5'te. Tasarım kuralları:
 5. **Statik test föyü:** Kendi motorumuzda video boyutlarında render: başlık, metin, rakamlar, Türkçe pangram, sıkı satır aralığı.
 6. **Hareket testi:** Ölçek animasyonu, optik boyut taraması, alt piksel kaydırma ve italik geçişi. Kılcal titreme ölçülür.
 7. **Tasarımcı onayı:** Kıdemli bir tasarımcı imzalar. Aile bir **yazı ailesi kartı** ile kütüphaneye girer.
+
+**Kayıt yeri:** Manifest, lisans dosyaları, doğrulama kayıtları ve kartlar [`fonts/`](../fonts/README.md) altındadır. Font dosyaları git'e girmez; manifestteki SHA-256 ile indirilir ([ADR 0020](adr/0020-font-dosyalari-depo-disinda.md)).
 
 ### Yazı ailesi kartı
 Primitive kartlarının tipografideki karşılığı:

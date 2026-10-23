@@ -1,0 +1,300 @@
+{
+  "id": "ibm-plex-mono",
+  "name": "IBM Plex Mono",
+  "role": "mono",
+  "source": {
+    "repo": "https://github.com/IBM/plex",
+    "commit": "71f558992315a12ca1f06a2215d57962a1992162"
+  },
+  "licenses": [
+    {
+      "file": "LICENSE.txt",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "ofl_1_1_body": true,
+      "copyright": [
+        "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\""
+      ],
+      "reserved_font_names": [
+        "Plex"
+      ]
+    }
+  ],
+  "fonts": [
+    {
+      "file": "IBM Plex Mono Var-Roman.ttf",
+      "sha256": "7e514ee3a359d82b2f572751dc2184f380a72160299c040b4c978a7093013743",
+      "size": 204988,
+      "family": "IBM Plex Mono Var",
+      "style": "Regular",
+      "version": "Version 1.000",
+      "vendor": "IBM",
+      "license_name_id_13": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL",
+      "glyphs": 1207,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascender": 1025,
+        "hhea_descender": -275,
+        "hhea_line_gap": 0,
+        "typo_ascender": 780,
+        "typo_descender": -220,
+        "typo_line_gap": 300,
+        "win_ascent": 1025,
+        "win_descent": 275,
+        "use_typo_metrics": false,
+        "x_height": 516,
+        "cap_height": 698
+      },
+      "axes": [
+        {
+          "tag": "wght",
+          "name": "Weight",
+          "min": 100.0,
+          "default": 400.0,
+          "max": 700.0
+        }
+      ],
+      "named_instances": [
+        "Thin",
+        "ExtraLight",
+        "Light",
+        "Regular",
+        "Text",
+        "Medium",
+        "SemiBold",
+        "Bold"
+      ],
+      "coverage": {
+        "turkish": {
+          "covered": 18,
+          "total": 18,
+          "missing": []
+        },
+        "turkish_lira": true,
+        "turkish_locl": false,
+        "fi_ligature": false,
+        "basic_latin": {
+          "covered": 95,
+          "total": 95,
+          "missing": []
+        },
+        "latin_1_letters": {
+          "covered": 62,
+          "total": 62,
+          "missing": []
+        },
+        "latin_extended_a": {
+          "covered": 128,
+          "total": 128,
+          "missing": []
+        },
+        "greek_basic": {
+          "covered": 1,
+          "total": 56,
+          "missing": [
+            "U+0391",
+            "U+0392",
+            "U+0393",
+            "U+0394",
+            "U+0395",
+            "U+0396",
+            "U+0397",
+            "U+0398",
+            "U+0399",
+            "U+039A",
+            "U+039B",
+            "U+039C",
+            "U+039D",
+            "U+039E",
+            "U+039F",
+            "U+03A0",
+            "U+03A1",
+            "U+03A3",
+            "U+03A4",
+            "U+03A5",
+            "U+03A6",
+            "U+03A7",
+            "U+03A8",
+            "U+03A9",
+            "U+03AA",
+            "U+03AB",
+            "U+03AC",
+            "U+03AD",
+            "U+03AE",
+            "U+03AF",
+            "U+03B0",
+            "U+03B1",
+            "U+03B2",
+            "U+03B3",
+            "U+03B4",
+            "U+03B5",
+            "U+03B6",
+            "U+03B7",
+            "U+03B8",
+            "U+03B9",
+            "U+03BA",
+            "U+03BB",
+            "U+03BC",
+            "U+03BD",
+            "U+03BE",
+            "U+03BF",
+            "U+03C1",
+            "U+03C2",
+            "U+03C3",
+            "U+03C4",
+            "U+03C5",
+            "U+03C6",
+            "U+03C7",
+            "U+03C8",
+            "U+03C9"
+          ]
+        },
+        "cyrillic_basic": {
+          "covered": 66,
+          "total": 66,
+          "missing": []
+        }
+      }
+    },
+    {
+      "file": "IBM Plex Mono Var-Italic.ttf",
+      "sha256": "6242bbf32814be87c33a7f2eeaed2bdc90ea0088dac25be712ba7fe8981bd6d4",
+      "size": 228104,
+      "family": "IBM Plex Mono Var",
+      "style": "Italic",
+      "version": "Version 1.000",
+      "vendor": "IBM",
+      "license_name_id_13": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL",
+      "glyphs": 1187,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascender": 1025,
+        "hhea_descender": -275,
+        "hhea_line_gap": 0,
+        "typo_ascender": 780,
+        "typo_descender": -220,
+        "typo_line_gap": 300,
+        "win_ascent": 1025,
+        "win_descent": 275,
+        "use_typo_metrics": false,
+        "x_height": 516,
+        "cap_height": 698
+      },
+      "axes": [
+        {
+          "tag": "wght",
+          "name": "Weight",
+          "min": 100.0,
+          "default": 400.0,
+          "max": 700.0
+        }
+      ],
+      "named_instances": [
+        "Thin Italic",
+        "ExtraLight Italic",
+        "Light Italic",
+        "Italic",
+        "Text Italic",
+        "Medium Italic",
+        "SemiBold Italic",
+        "Bold Italic"
+      ],
+      "coverage": {
+        "turkish": {
+          "covered": 18,
+          "total": 18,
+          "missing": []
+        },
+        "turkish_lira": true,
+        "turkish_locl": false,
+        "fi_ligature": false,
+        "basic_latin": {
+          "covered": 95,
+          "total": 95,
+          "missing": []
+        },
+        "latin_1_letters": {
+          "covered": 62,
+          "total": 62,
+          "missing": []
+        },
+        "latin_extended_a": {
+          "covered": 128,
+          "total": 128,
+          "missing": []
+        },
+        "greek_basic": {
+          "covered": 1,
+          "total": 56,
+          "missing": [
+            "U+0391",
+            "U+0392",
+            "U+0393",
+            "U+0394",
+            "U+0395",
+            "U+0396",
+            "U+0397",
+            "U+0398",
+            "U+0399",
+            "U+039A",
+            "U+039B",
+            "U+039C",
+            "U+039D",
+            "U+039E",
+            "U+039F",
+            "U+03A0",
+            "U+03A1",
+            "U+03A3",
+            "U+03A4",
+            "U+03A5",
+            "U+03A6",
+            "U+03A7",
+            "U+03A8",
+            "U+03A9",
+            "U+03AA",
+            "U+03AB",
+            "U+03AC",
+            "U+03AD",
+            "U+03AE",
+            "U+03AF",
+            "U+03B0",
+            "U+03B1",
+            "U+03B2",
+            "U+03B3",
+            "U+03B4",
+            "U+03B5",
+            "U+03B6",
+            "U+03B7",
+            "U+03B8",
+            "U+03B9",
+            "U+03BA",
+            "U+03BB",
+            "U+03BC",
+            "U+03BD",
+            "U+03BE",
+            "U+03BF",
+            "U+03C1",
+            "U+03C2",
+            "U+03C3",
+            "U+03C4",
+            "U+03C5",
+            "U+03C6",
+            "U+03C7",
+            "U+03C8",
+            "U+03C9"
+          ]
+        },
+        "cyrillic_basic": {
+          "covered": 66,
+          "total": 66,
+          "missing": []
+        }
+      }
+    }
+  ],
+  "checks": {
+    "license_ofl_1_1": true,
+    "license_in_font_names_ofl": true,
+    "turkish_complete": true,
+    "latin_extended_a_complete": true
+  }
+}

@@ -10,6 +10,11 @@ dist/
 /references/_inbox/*
 !/references/_inbox/.gitkeep
 
+# Font binaries stay outside the repository (docs/adr/0020-font-dosyalari-depo-disinda.md).
+# fonts/manifest.json pins each one by upstream commit and SHA-256; fonts/_tools/fetch.py restores them.
+/fonts/*/*.ttf
+/fonts/*/*.part
+
 # Local environment
 .env
 .env.*

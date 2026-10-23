@@ -34,7 +34,13 @@ case "${1:-all}" in
   rust) rust ;;
   ts) ts ;;
   refs) refs ;;
-  all) rust && ts && refs ;;
+  # Separate statements, not `rust && ts && refs`: bash ignores `set -e` inside a function
+  # that runs as part of an `&&` list, which let a failing check inside `ts` pass silently.
+  all)
+    rust
+    ts
+    refs
+    ;;
   *)
     echo "usage: $0 [rust|ts|refs|all]" >&2
     exit 2

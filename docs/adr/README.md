@@ -32,4 +32,5 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0016](0016-rust-tiplerinden-typescript-ve-json-schema.md) | Rust tiplerinden JSON Schema ve TypeScript: schemars + json-schema-to-typescript | Kabul edildi |
 | [0017](0017-kanonik-kodlama-ve-zaman.md) | Kanonik kodlama: tam sayılı kanonik JSON; zaman milisaniye ve vuruş | Kabul edildi |
 | [0018](0018-kisit-dili-fark-kisitlari.md) | Kısıt dili: fark kısıtları ve en erken çözüm | Kabul edildi |
+| [0020](0020-font-dosyalari-depo-disinda.md) | Font dosyaları depo dışında; manifest, lisans ve kartlar depoda | Kabul edildi |
 | [0021](0021-ses-cozme-ve-kendi-dsp.md) | Ses çözme symphonia ile; loudness, gerçek tepe ve tempo kendi DSP'mizle | Kabul edildi |

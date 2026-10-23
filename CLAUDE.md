@@ -70,6 +70,7 @@ docs/  docs/adr/         Türkçe belgeler ve karar kayıtları
 docs/oturumlar/          Oturum promptları (yol haritası §5)
 spec/                    Niyet belgesi şartnamesi ve örnek belgeler (A1.1)
 references/              Referans kütüphanesi (videolar depo dışında, ADR 0014)
+fonts/                   Font manifesti, doğrulama kayıtları, kartlar (dosyalar depo dışında, ADR 0020)
 scripts/check.sh         CI'ın çalıştırdığı kontrollerin aynısı
 ```
 
