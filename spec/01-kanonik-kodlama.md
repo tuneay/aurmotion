@@ -234,7 +234,8 @@ Bunun dışında ayrıştırıcı katıdır ve şunları **reddeder**:
 
 | Kod | Ne |
 |---|---|
-| `syntax` | Geçersiz JSON, geçersiz UTF-8 ya da eşi olmayan vekil kaçışı (`\ud800`) |
+| `syntax` | Geçersiz JSON, geçersiz UTF-8, eşi olmayan vekil kaçışı (`\ud800`) ya da 64 düzeyden derin iç içe nesne ve dizi |
+| `wrong_type` | Değer alanın beklediği türde değil: yanlış JSON türü (ör. `"schema": "1"`), tanımsız bir `kind`, `mode` ya da enum değeri, tam bir anahtarı olmayan ya da tanımsız anahtarlı tek anahtarlı birlik (`PropValue`), alanın izin vermediği bir `PropValue` türü (ör. anahtar karede `text`) |
 | `duplicate_key` | Aynı nesnede aynı anahtar iki kez |
 | `unknown_field` | Kayıtta şemada olmayan alan |
 | `missing_field` | Zorunlu alan yok |
@@ -245,5 +246,9 @@ Bunun dışında ayrıştırıcı katıdır ve şunları **reddeder**:
 | `forbidden_char` | §3.1'deki yasak karakterler ya da Unicode 16.0.0'da atanmamış kod noktası |
 | `syntax_id` | Kimlik ya da biçimli dizge dilbilgisine uymuyor (§3.2) |
 | `not_reduced` | Rasyonel en sade biçimde değil |
+| `schema_version` | `schema` değeri motorun bildiği bir sürüm değil; şema 1'de yalnızca `1` ([05](05-hash-ve-surumleme.md) §3.3) |
+
+- **Derinlik:** Kök nesne 1. düzeydir; her iç içe nesne ya da dizi bir düzey ekler. Sınır, ayrıştırıcının hiçbir girdide çökmemesi içindir; şema 1'in bir belgesi ya da kaydı bu sınıra ancak 25'ten fazla düzey iç içe `list` ile varır. Sınır kayıtlara da (günlük zarfı dahil) aynen uygulanır.
+- **Uzunluk:** Metin uzunluğu (§3.1) bir alan aralığıdır; ihlali `range` ile reddedilir ([02](02-belge-modeli.md) §11).
 
 **Gidiş-dönüş özelliği:** Her geçerli belge için `kodla(ayrıştır(b))`, b'nin üye sırası ve boşluğu ne olursa olsun aynı bayt dizisini verir. `ayrıştır(kodla(x)) = x` olur. A1.2 bunu özellik tabanlı testle ve bulanık girdiyle (fuzzing) doğrular. Bulanık girdi ayrıştırıcıyı çökertemez; sonuç ya kabul ya da kodlu bir rettir.
