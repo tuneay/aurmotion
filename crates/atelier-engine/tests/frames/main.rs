@@ -21,6 +21,7 @@ mod golden;
 mod graph;
 mod render;
 mod report;
+mod shader;
 mod text;
 mod video;
 

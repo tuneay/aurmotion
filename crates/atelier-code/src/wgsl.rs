@@ -1,5 +1,5 @@
 //! WGSL modules: validated with naga, the shader front end wgpu already runs (ADR 0047).
-//! Running a shader is the render graph's shader node (A3.1); validation is the contract's.
+//! Running a shader is the render graph's shader node (ADR 0071); validation is the contract's.
 
 use naga::valid::{Capabilities, ValidationFlags, Validator};
 

@@ -167,7 +167,7 @@ fn drawn(scene: &Scene, i: usize, assets: &Assets) -> Result<Option<Geometry>, E
     let graph = compile(&alone, assets).map_err(EngineError::Render)?;
     Ok(graph.nodes.into_iter().find_map(|node| match node.op {
         Op::Vector { fills, drawn, .. } => Some((fills, drawn)),
-        Op::Composite { .. } => None,
+        Op::Composite { .. } | Op::Shader { .. } => None,
     }))
 }
 

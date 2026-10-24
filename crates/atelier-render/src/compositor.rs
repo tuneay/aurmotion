@@ -4,6 +4,7 @@
 //! resolved to one f32 coverage per pixel first (ADR 0069). Every pixel is computed
 //! independently, without atomics, so the result depends only on the inputs and the backend.
 
+use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::sync::mpsc;
 
@@ -23,6 +24,8 @@ pub(crate) struct Compositor {
     over: wgpu::ComputePipeline,
     encode: wgpu::ComputePipeline,
     resolver: Resolver,
+    /// Shader nodes' pipelines by their program's BLAKE3 (ADR 0071): compiled once a renderer.
+    shaders: RefCell<BTreeMap<[u8; 32], wgpu::ComputePipeline>>,
     /// Bound where a composite has no coverage; never read.
     empty: wgpu::TextureView,
 }
@@ -79,6 +82,7 @@ impl Compositor {
             over: pipeline(include_str!("composite.wgsl"), "over"),
             encode: pipeline(include_str!("encode.wgsl"), "encode"),
             resolver: Resolver::new(gpu),
+            shaders: RefCell::new(BTreeMap::new()),
             empty,
         }
     }
@@ -259,6 +263,78 @@ impl Compositor {
         Ok(resolved)
     }
 
+    /// A shader node (ADR 0071): its program, compiled once, run over the frame with the ABI's
+    /// inputs; it composites what it returns itself.
+    fn shade(
+        &self,
+        gpu: &Gpu,
+        op: &Op,
+        frame: &wgpu::Buffer,
+        commands: &mut wgpu::CommandEncoder,
+        (w, h): (u32, u32),
+        groups: (u32, u32),
+    ) {
+        let Op::Shader {
+            program,
+            values,
+            seed,
+            seconds,
+            opacity,
+        } = op
+        else {
+            return;
+        };
+        let id = *blake3::hash(program.as_bytes()).as_bytes();
+        let mut shaders = self.shaders.borrow_mut();
+        let pipeline = shaders.entry(id).or_insert_with(|| {
+            let module = gpu
+                .device
+                .create_shader_module(wgpu::ShaderModuleDescriptor {
+                    label: Some("shader node"),
+                    source: wgpu::ShaderSource::Wgsl(program.as_str().into()),
+                });
+            gpu.device
+                .create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+                    label: Some("shader node"),
+                    layout: None,
+                    module: &module,
+                    entry_point: Some("atelier_main"),
+                    compilation_options: wgpu::PipelineCompilationOptions::default(),
+                    cache: None,
+                })
+        });
+        #[expect(clippy::cast_precision_loss, reason = "canvas sides far below 2^24")]
+        let size = [w as f32, h as f32];
+        let mut input = Vec::with_capacity(32 + 16 * values.len());
+        for v in [size[0], size[1], *seconds] {
+            input.extend_from_slice(&v.to_le_bytes());
+        }
+        input.extend_from_slice(&seed.to_le_bytes());
+        input.extend_from_slice(&opacity.to_le_bytes());
+        for v in [w, h, 0] {
+            input.extend_from_slice(&v.to_le_bytes());
+        }
+        for v in values.iter().flatten() {
+            input.extend_from_slice(&v.to_le_bytes());
+        }
+        let uniform = gpu
+            .device
+            .create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("shader input"),
+                contents: &input,
+                usage: wgpu::BufferUsages::UNIFORM,
+            });
+        let bind = gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("shader node"),
+            layout: &pipeline.get_bind_group_layout(0),
+            entries: &[
+                entry(0, uniform.as_entire_binding()),
+                entry(1, frame.as_entire_binding()),
+            ],
+        });
+        dispatch(commands, pipeline, &bind, groups);
+    }
+
     /// One source-over dispatch per composite node, in order.
     fn composites(
         &self,
@@ -271,6 +347,10 @@ impl Compositor {
     ) -> Result<(), RenderError> {
         let (w, h) = (graph.width, graph.height);
         for node in &graph.nodes {
+            if let Op::Shader { .. } = &node.op {
+                self.shade(gpu, &node.op, frame, commands, (w, h), groups);
+                continue;
+            }
             let Op::Composite {
                 color,
                 coverage: id,

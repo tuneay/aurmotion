@@ -16,13 +16,16 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use atelier_doc::ContentHash;
-use atelier_eval::{Align, Content, Scene, Transform, TypeSpec};
+use atelier_eval::{Align, Content, Scene, ShaderValue, Transform, TypeSpec};
 use atelier_text::{Seg, Setting};
 
 use crate::color::linear;
 use crate::resolve::{self, Supersample};
 use crate::vector::{Fill, FillRule, PathEl, Shape};
 use crate::{ENGINE, RenderCode, RenderError, flatten, overlap};
+
+/// Value slots a shader takes (ADR 0071): `atelier_code::shader::SLOTS`.
+pub const SHADER_SLOTS: usize = 32;
 
 /// The cache key domain (`spec/05` §2: every hash kind has its own context string).
 pub const NODE_KEY_CONTEXT: &str = "atelier 2026-10-24 render node key v1";
@@ -66,6 +69,20 @@ pub enum Op {
         /// Under an open shutter, the instants whose weighted coverage is the node's (ADR 0070);
         /// empty, the frame's own instant (`fills`, `drawn`) alone.
         moments: Vec<Moment>,
+    },
+    /// A code-backed layer's shader run over the frame, its light times `opacity` composited
+    /// source-over (ADR 0071).
+    Shader {
+        /// The module with the engine's entry.
+        program: String,
+        /// The ABI's values: the layer's parameters packed, colors linear.
+        values: Box<[[f32; 4]; SHADER_SLOTS]>,
+        /// The frame's randomness.
+        seed: u32,
+        /// Seconds since the layer's start.
+        seconds: f32,
+        /// The layer's opacity.
+        opacity: f32,
     },
     /// Source-over onto the frame: `color` (linear, premultiplied) times the coverage of
     /// `coverage`, or of the whole frame without one.
@@ -210,6 +227,28 @@ pub fn compile_exposed(
         let sampled = |fine: bool| (fine || moves).then_some(resolve::FINAL);
         let (color, coverage) = match &layer.content {
             Content::Nothing => continue,
+            Content::Shader {
+                program,
+                values,
+                seed,
+                seconds,
+            } => {
+                below = shader(
+                    &mut nodes,
+                    id,
+                    Op::Shader {
+                        program: program.clone(),
+                        values: Box::new(pack(id, values)?),
+                        seed: *seed,
+                        #[expect(clippy::cast_possible_truncation, reason = "the shader's f32")]
+                        seconds: *seconds as f32,
+                        opacity: alpha,
+                    },
+                    below,
+                    (width, height),
+                );
+                continue;
+            }
             Content::Fill { color } => (color, None),
             Content::Vector { paths, color } => {
                 let fills = vector_fills(paths, layer.transform);
@@ -527,6 +566,79 @@ fn element(seg: Seg) -> PathEl {
         Seg::Cubic(c1, c2, p) => PathEl::CubicTo(c1, c2, p),
         Seg::Close => PathEl::Close,
     }
+}
+
+/// A shader node: its key reads its program, its values and the composite below.
+fn shader(
+    nodes: &mut Vec<Node>,
+    layer: &str,
+    op: Op,
+    below: CacheKey,
+    size: (u32, u32),
+) -> CacheKey {
+    let mut h = Key::new("shader", size);
+    if let Op::Shader {
+        program,
+        values,
+        seed,
+        seconds,
+        opacity,
+    } = &op
+    {
+        h.text(program);
+        for v in values.iter().flatten() {
+            h.bytes(&v.to_bits().to_le_bytes());
+        }
+        h.bytes(&seed.to_le_bytes());
+        h.bytes(&seconds.to_bits().to_le_bytes());
+        h.bytes(&opacity.to_bits().to_le_bytes());
+    }
+    h.input(Some(&below));
+    let key = h.finish();
+    nodes.push(Node {
+        id: NodeId(format!("{layer}/shader")),
+        key,
+        op,
+    });
+    key
+}
+
+/// A shader layer's parameters in the ABI's slots (ADR 0071): a number in one, a color in one
+/// (linear, alpha 1), a palette in seventeen (its count, then sixteen colors, the last
+/// repeated).
+fn pack(layer: &str, values: &[ShaderValue]) -> Result<[[f32; 4]; SHADER_SLOTS], RenderError> {
+    let mut slots: Vec<[f32; 4]> = Vec::new();
+    let rgb = |c: &atelier_doc::Srgb| {
+        let [r, g, b] = linear(c);
+        [r, g, b, 1.0]
+    };
+    for v in values {
+        match v {
+            #[expect(clippy::cast_possible_truncation, reason = "the shader's f32")]
+            ShaderValue::Number(n) => slots.push([*n as f32, 0.0, 0.0, 0.0]),
+            ShaderValue::Color(c) => slots.push(rgb(c)),
+            ShaderValue::Palette(colors) => {
+                #[expect(clippy::cast_precision_loss, reason = "at most 16 colors")]
+                slots.push([colors.len() as f32, 0.0, 0.0, 0.0]);
+                let last = colors.last().map_or([0.0, 0.0, 0.0, 1.0], rgb);
+                for k in 0..16 {
+                    slots.push(colors.get(k).map_or(last, rgb));
+                }
+            }
+        }
+    }
+    if slots.len() > SHADER_SLOTS {
+        return Err(RenderError::new(
+            RenderCode::Graph,
+            format!(
+                "layer {layer}: its parameters take {} shader slots, the ABI has {SHADER_SLOTS}",
+                slots.len()
+            ),
+        ));
+    }
+    let mut out = [[0.0; 4]; SHADER_SLOTS];
+    out[..slots.len()].copy_from_slice(&slots);
+    Ok(out)
 }
 
 fn composite(

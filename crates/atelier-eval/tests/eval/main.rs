@@ -12,3 +12,4 @@ mod instants;
 mod keyframes;
 mod motions;
 mod scene;
+mod shader;

@@ -172,6 +172,9 @@ pub fn reference_at(graph: &RenderGraph, subrows: u32, levels: Option<u32>) -> R
                 };
                 coverage.insert(&node.id, c);
             }
+            // WGSL has no CPU twin: a shader node is left out, and frames with one are not
+            // measured against the reference (ADR 0071).
+            Op::Shader { .. } => {}
             Op::Composite {
                 color,
                 coverage: mask,

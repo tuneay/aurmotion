@@ -10,7 +10,8 @@
 //!   no module loader; `Math.random` only from the contract's seed; deterministic fuel, memory
 //!   and stack limits. Every violation is a coded rejection ([`CodeCode`]); the engine never
 //!   crashes on a module.
-//! - **WGSL** (ADR 0047): validated here; run by the render graph's shader node (A3.1).
+//! - **WGSL** (ADR 0047): validated here, against the shader node's ABI too ([`shader`],
+//!   ADR 0071); the render graph's shader node runs it.
 //!
 //! Architecture: `docs/cekirdek-mimari.md` §4 ("Primitive çalışma zamanı").
 
@@ -18,6 +19,7 @@ mod api;
 mod error;
 mod sandbox;
 mod schema;
+pub mod shader;
 mod wgsl;
 
 use std::collections::BTreeMap;
@@ -75,6 +77,29 @@ pub fn evaluate(contract: &Contract, input: &LogicInput) -> Result<Resolved, Cod
     let (module, js) = logic(contract)?;
     let output = run(js, module.entry.as_str(), input, LIMITS)?;
     resolve(contract, &output)
+}
+
+/// A shader-only primitive's module (ADR 0071): its pinned WGSL, checked against the shader
+/// node's ABI, and its entry; `None` when the primitive has a logic module.
+///
+/// # Errors
+///
+/// A data primitive, a module whose bytes are missing or changed, or a module the ABI refuses.
+pub fn shader_module(contract: &Contract) -> Result<Option<(&'static str, &str)>, CodeError> {
+    let code = code(contract)?;
+    if code.modules.iter().any(|m| m.kind == ModuleKind::Logic) {
+        return Ok(None);
+    }
+    let module = code
+        .modules
+        .iter()
+        .find(|m| m.kind == ModuleKind::Shader)
+        .ok_or_else(|| CodeError::new(CodeCode::Entry, "no module"))?;
+    let bytes = pinned(contract, &module.path, module.hash.as_str())?;
+    shader::check_shader(bytes, module.entry.as_str())?;
+    let source = std::str::from_utf8(bytes)
+        .map_err(|e| CodeError::new(CodeCode::Shader, format!("not UTF-8: {e}")))?;
+    Ok(Some((source, module.entry.as_str())))
 }
 
 /// Runs a logic module's JavaScript on `input`, without pinning: for code that is not yet a
@@ -241,7 +266,7 @@ fn logic(contract: &Contract) -> Result<(&Module, &'static [u8]), CodeError> {
             CodeError::new(
                 CodeCode::Entry,
                 format!(
-                    "{} has no logic module; a shader-only primitive draws in the shader node (A3.1)",
+                    "{} has no logic module; a shader-only primitive draws in the shader node (ADR 0071)",
                     contract.id.as_str()
                 ),
             )
@@ -284,7 +309,7 @@ pub fn verify(contract: &Contract) -> Result<(), CodeError> {
     for module in &code(contract)?.modules {
         let source = pinned(contract, &module.path, module.hash.as_str())?;
         match module.language {
-            Language::Wgsl => validate_wgsl(source, module.entry.as_str())?,
+            Language::Wgsl => shader::check_shader(source, module.entry.as_str())?,
             Language::Typescript => {
                 let (_, js) = logic(contract)?;
                 sandbox::declares(js, module.entry.as_str(), LIMITS)?;

@@ -77,7 +77,7 @@ fn instants(graph: &RenderGraph) -> usize {
         .iter()
         .find_map(|n| match &n.op {
             Op::Vector { moments, .. } => Some(moments.len()),
-            Op::Composite { .. } => None,
+            Op::Composite { .. } | Op::Shader { .. } => None,
         })
         .unwrap()
 }

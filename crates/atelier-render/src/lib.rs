@@ -29,7 +29,7 @@ pub use frame_hash::{FRAME_HASH_CONTEXT, FrameHash, os_build};
 pub use gpu::Gpu;
 pub use graph::{
     Assets, CacheKey, Exposure, FontUse, Moment, NODE_KEY_CONTEXT, Node, NodeId, Op, RenderGraph,
-    compile, compile_exposed,
+    SHADER_SLOTS, compile, compile_exposed,
 };
 pub use overlap::{GRID_BITS, I_OVERLAY_VERSION, UNION, united};
 pub use resolve::{FINAL as FINAL_SUPERSAMPLE, Filter, Supersample, Taps, resolution};
@@ -111,6 +111,8 @@ pub struct RenderRecord {
     pub overlaps: String,
     /// How coverage is sampled and resolved (ADR 0069).
     pub antialiasing: String,
+    /// What a shader node gives a code-backed primitive's WGSL and takes back (ADR 0071).
+    pub shaders: String,
     /// The shaper and glyph outline reader.
     pub text: String,
     /// The JavaScript engine code-backed primitives run in: it decides their layers' values
@@ -283,6 +285,7 @@ impl Renderer {
             vector: self.vector.name(),
             overlaps: UNION.into(),
             antialiasing: ANTIALIASING.into(),
+            shaders: atelier_eval::SHADER_ABI.into(),
             text: atelier_text::SHAPER.into(),
             code: atelier_eval::CODE_ENGINE.into(),
             fonts: graph.fonts.clone(),
@@ -313,6 +316,12 @@ mod tests {
         assert_eq!(quantize(1.5), 65535);
         assert_eq!(quantize(0.5 / 65535.0), 1);
         assert_eq!(quantize(0.49 / 65535.0), 0);
+    }
+
+    #[test]
+    fn the_graph_packs_as_many_slots_as_the_abi_takes() {
+        assert_eq!(SHADER_SLOTS, 32);
+        assert!(atelier_eval::SHADER_ABI.contains("array<vec4<f32>, 32>"));
     }
 
     #[test]
