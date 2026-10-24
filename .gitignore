@@ -9,6 +9,9 @@ dist/
 /references/*/*/source.*
 /references/_inbox/*
 !/references/_inbox/.gitkeep
+# Safety net: no video anywhere under references/ is ever tracked.
+/references/**/*.mp4
+/references/**/*.mov
 
 # Font binaries stay outside the repository (docs/adr/0020-font-dosyalari-depo-disinda.md).
 # fonts/manifest.json pins each one by upstream commit and SHA-256; fonts/_tools/fetch.py restores them.
