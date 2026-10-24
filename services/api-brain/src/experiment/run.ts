@@ -127,7 +127,7 @@ export async function sdkArm(input: ArmInput): Promise<Step[]> {
     `Write this film as one script with its claims. Copy the director's words verbatim. Give each shot the director's id and each layer the id the plans name. ${ENGINE_FACTS}\nSubmit with \`compile\`, then call \`apply\`, \`lint\` and \`telemetry\`; you may call all four in one turn, they run in that order. The film is done when \`apply\` accepts it and \`lint\` has no error; then stop calling tools.`,
   ].join("\n\n");
   steps.push(
-    await measure(model, core, "birth", async () => {
+    await measure(model, core, dir, "birth", async () => {
       const end = await toolLoop({
         model,
         role: "motion-designer",
@@ -190,7 +190,7 @@ export async function sdkArm(input: ArmInput): Promise<Step[]> {
     ].join("\n\n");
     const tools = [revise, ...filmTools(session).filter((t) => t.name !== "compile")];
     steps.push(
-      await measure(model, core, edit.id, async () => {
+      await measure(model, core, dir, edit.id, async () => {
         const startHash = session.baseline?.hash;
         const end = await toolLoop({
           model,
@@ -281,7 +281,7 @@ export async function rawArm(input: ArmInput): Promise<Step[]> {
     `Write this film as one \`batch\` operation that builds the document from nothing, with its claims. Copy the director's words verbatim. Give each shot the director's id and each layer the id the plans name. The document carries the values of the library tokens it uses. ${ENGINE_FACTS.replace("Do not call `f.lock`", "Do not write a lock")}\nSubmit with \`apply_ops\`, then call \`lint\` and \`telemetry\`; you may call all three in one turn, they run in that order. The film is done when \`apply_ops\` is accepted and \`lint\` has no error; then stop calling tools.`,
   ].join("\n\n");
   steps.push(
-    await measure(model, core, "birth", async () => {
+    await measure(model, core, dir, "birth", async () => {
       const end = await toolLoop({
         model,
         role: "motion-designer",
@@ -322,7 +322,7 @@ export async function rawArm(input: ArmInput): Promise<Step[]> {
       `The user asks: «${edit.request}»\nYou see the operations written so far, not the document. Make the smallest change that does what was asked, as operations applied after them, with \`apply_ops\`, and the claim it establishes with the user's reason; then call \`lint\` and \`telemetry\` (all in one turn if you like). ${ENGINE_FACTS.replace("Do not call `f.lock`", "Do not write a lock")} The edit is done when \`apply_ops\` is accepted and \`lint\` has no error; then stop calling tools.`,
     ].join("\n\n");
     steps.push(
-      await measure(model, core, edit.id, async () => {
+      await measure(model, core, dir, edit.id, async () => {
         const startHash = current.hash;
         const end = await toolLoop({
           model,
@@ -381,10 +381,11 @@ function save(dir: string, name: string, text: string): void {
   writeFileSync(join(dir, name), text);
 }
 
-/** Runs one step and measures it. */
+/** Runs one step and measures it; the step's tool calls and their returns are kept beside it. */
 async function measure(
   model: Model,
   core: Core,
+  dir: string,
   step: string,
   run: () => Promise<{
     end: LoopEnd;
@@ -401,6 +402,7 @@ async function measure(
   const started = performance.now();
   const r = await run();
   const wallMs = performance.now() - started;
+  save(dir, `${step}.tools.json`, `${JSON.stringify(r.end.calls, null, 2)}\n`);
   const calls = model.ledger.calls.slice(callsBefore);
   const { done, canonical } = r.state();
   const attempts = r.attempts();
