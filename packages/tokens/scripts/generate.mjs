@@ -1,7 +1,9 @@
 // Generates src/index.ts, tokens.css and crates/atelier-tokens/src/lib.rs from tokens.json (ADR 0026).
 // Run through `scripts/check.sh tokens`, which also formats the outputs and checks they are fresh.
-// No dependencies: the single source is plain JSON and every output is written as text.
+// No dependencies: the single source is plain JSON and every output is written as text. Spring
+// tokens become CSS `linear()` easings through src/spring.ts, the panels' own spring.
 import { readFile, writeFile } from "node:fs/promises";
+import { springLinear, springSettleMs } from "../src/spring.ts";
 
 const root = new URL("../", import.meta.url);
 const repo = new URL("../../", root);
@@ -25,6 +27,10 @@ for (const [name, s] of Object.entries(t.typography)) {
 const KINDS = new Set(["instant", "spring", "bezier", "hold"]);
 for (const [name, m] of Object.entries(t.motion)) {
   if (!m.doc || !KINDS.has(m.kind)) fail(`motion ${name} needs doc and a known kind`);
+}
+for (const [name, o] of Object.entries(t.opacity)) {
+  if (!o.doc || !(o.value > 0 && o.value <= 1))
+    fail(`opacity ${name} needs doc and a value in (0, 1]`);
 }
 
 /* ---------- naming ---------- */
@@ -91,7 +97,11 @@ for (const [name, m] of Object.entries(t.motion)) {
   ts += `${doc(d, "  ")}  ${tsKey(name)}: { ${body} },\n`;
 }
 ts += "} as const;\n\n";
-ts += `${doc(t["scale-from"].doc)}export const scaleFrom = ${t["scale-from"].value};\n`;
+ts += `${doc(t["scale-from"].doc)}export const scaleFrom = ${t["scale-from"].value};\n\n`;
+ts += "/** Opacities, 0–1. */\nexport const opacity = {\n";
+for (const [name, o] of Object.entries(t.opacity))
+  ts += `${doc(o.doc, "  ")}  ${tsKey(name)}: ${o.value},\n`;
+ts += "} as const;\n";
 
 /* ---------- CSS ---------- */
 const colorVars = (theme, indent) =>
@@ -115,7 +125,22 @@ for (const [name, s] of Object.entries(t.typography)) {
 for (const group of ["space", "radius", "size"]) {
   for (const [name, v] of Object.entries(t[group])) css += `  --${group}-${name}: ${v.px}px;\n`;
 }
-css += `  --scale-from: ${t["scale-from"].value};\n}\n\n`;
+// Motion: a spring runs for its settle time along its own curve; Béziers keep theirs; holds are
+// durations. Instant has no animation and no variable.
+for (const [name, m] of Object.entries(t.motion)) {
+  if (m.kind === "spring") {
+    css += `  --motion-${name}-duration: ${springSettleMs(m)}ms;\n`;
+    css += `  --motion-${name}-easing: ${springLinear(m)};\n`;
+  }
+  if (m.kind === "bezier") {
+    css += `  --motion-${name}-duration: ${m.ms}ms;\n`;
+    css += `  --motion-${name}-easing: cubic-bezier(${m.curve.join(", ")});\n`;
+  }
+  if (m.kind === "hold") css += `  --motion-${name}-duration: ${m.ms}ms;\n`;
+}
+css += `  --scale-from: ${t["scale-from"].value};\n`;
+for (const [name, o] of Object.entries(t.opacity)) css += `  --opacity-${name}: ${o.value};\n`;
+css += "}\n\n";
 css += `@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]) {\n    color-scheme: dark;\n${colorVars("dark", "    ")}\n${shadowVars("dark", "    ")}\n  }\n}\n\n`;
 css += `:root[data-theme="dark"] {\n  color-scheme: dark;\n${colorVars("dark", "  ")}\n${shadowVars("dark", "  ")}\n}\n`;
 
@@ -196,7 +221,11 @@ for (const [name, m] of Object.entries(t.motion)) {
   rs += `${rdoc(m.doc, "    ")}    pub const ${upper(name)}: Motion = ${v};\n`;
 }
 rs += "}\n\n";
-rs += `${rdoc(t["scale-from"].doc)}pub const SCALE_FROM: f32 = ${rf(t["scale-from"].value)};\n`;
+rs += `${rdoc(t["scale-from"].doc)}pub const SCALE_FROM: f32 = ${rf(t["scale-from"].value)};\n\n`;
+rs += "/// Opacities, 0–1.\npub mod opacity {\n";
+for (const [name, o] of Object.entries(t.opacity))
+  rs += `${rdoc(o.doc, "    ")}    pub const ${upper(name)}: f32 = ${rf(o.value)};\n`;
+rs += "}\n";
 
 await writeFile(new URL("src/index.ts", root), ts);
 await writeFile(new URL("tokens.css", root), css);
