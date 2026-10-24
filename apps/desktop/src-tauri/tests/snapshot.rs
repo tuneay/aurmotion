@@ -27,7 +27,7 @@ mod macos {
     use atelier_desktop::bridge::DocumentView;
     use atelier_desktop::draw::{CanvasView, Film, Ground, TimelineView, Tool, View, What};
     use atelier_desktop::engine::{Opened, layer_bounds};
-    use atelier_desktop::layout::Size;
+    use atelier_desktop::layout::{Scale, Size};
     use atelier_desktop::present::to_8bit;
     use atelier_desktop::session::{Phase, Session};
     use atelier_desktop::snapshot::{self, Image, Window};
@@ -114,7 +114,8 @@ mod macos {
             canvas: CanvasView {
                 ground: Ground::Black,
                 tool: Tool::Select,
-                zoom: None,
+                // Pixel for pixel: the film's codes are checked where nothing covers them.
+                zoom: Some(Scale::Up(1)),
                 pan: [0, 0],
                 selection: ink,
             },

@@ -647,10 +647,7 @@ fn draw_canvas<'a>(
 
 /// Film pixels to device pixels on the sheet.
 fn on_sheet(s: &Sheet, x: f64, y: f64) -> [f64; 2] {
-    let k = match s.scale {
-        Scale::Up(n) => f64::from(n),
-        Scale::Down(n) => 1.0 / f64::from(n.max(1)),
-    };
+    let k = s.scale.pixels();
     [float(s.film.x) + x * k, float(s.film.y) + y * k]
 }
 
@@ -753,9 +750,9 @@ fn draw_pill(view: &View<'_>, regions: &Regions, list: &mut List<'_>, targets: &
                 .and_then(|f| {
                     crate::layout::sheet(device(regions.canvas, scale), scale, f.width, f.height)
                 })
-                .map_or(100.0, |s| s.scale.percent())
+                .map_or(100.0, |s| s.scale.percent(scale))
         },
-        Scale::percent,
+        |z| z.percent(scale),
     );
     let zoom_text = format!("%{}", px(zoom));
     let label = typography::LABEL;
@@ -1424,6 +1421,7 @@ pub fn scale_name(scale: Scale) -> String {
         Scale::Up(1) => "1:1".into(),
         Scale::Up(n) => format!("{n}:1"),
         Scale::Down(n) => format!("1:{n}"),
+        Scale::Ratio(k) => format!("{k:.3}:1"),
     }
 }
 
@@ -1625,7 +1623,19 @@ mod tests {
     #[test]
     fn the_sheet_the_selection_and_the_pill_are_drawn_with_their_tokens() {
         let fx = fixture();
-        let d = draw(&view(Some(FILM), &fx, &[]));
+        // The scale that fits is continuous: 1300 px of room for 1280, about 51 %.
+        let fitted = draw(&view(Some(FILM), &fx, &[]));
+        assert_eq!(fitted.sheet.unwrap().scale, Scale::Ratio(1300.0 / 1280.0));
+        let zoom = fitted
+            .targets
+            .iter()
+            .find(|t| t.what == What::Zoom)
+            .unwrap();
+        assert_eq!(zoom.label, "Yakınlaştırma %51");
+        // Pixel for pixel on a Retina display is 50 %: a film pixel is a device pixel.
+        let mut v = view(Some(FILM), &fx, &[]);
+        v.canvas.zoom = Some(Scale::Up(1));
+        let d = draw(&v);
         let s = d.sheet.unwrap();
         assert_eq!(s.scale, Scale::Up(1));
         assert_eq!((s.film.x, s.film.y), (524, 190));
@@ -1675,7 +1685,7 @@ mod tests {
             assert!(whats.contains(&w), "{w:?}");
         }
         let zoom = d.targets.iter().find(|t| t.what == What::Zoom).unwrap();
-        assert_eq!(zoom.label, "Yakınlaştırma %100");
+        assert_eq!(zoom.label, "Yakınlaştırma %50");
         let pill_bottom = zoom.rect.bottom() + pt(space::XS);
         assert_eq!(
             pill_bottom,
@@ -1868,7 +1878,8 @@ mod tests {
         assert_eq!(f64::from(q[0].uv[0]), pt(space::S) * 2.0);
         let s = d.sheet.unwrap();
         assert_eq!((s.film.w, s.film.h), (2560, 1440));
+        // 2:1 on a Retina display is the user's 100 %: a film pixel a point.
         let zoom = d.targets.iter().find(|t| t.what == What::Zoom).unwrap();
-        assert_eq!(zoom.label, "Yakınlaştırma %200");
+        assert_eq!(zoom.label, "Yakınlaştırma %100");
     }
 }

@@ -1,6 +1,7 @@
 // The presenter's one pipeline (ADR 0068, ADR 0072): rounded quads in sRGB-encoded premultiplied
-// color; the film's frame loaded texel for texel from its Rgba16Uint texture at a whole-number
-// scale; text and icons as premultiplied overlays; and the timeline's and the canvas's own
+// color; the film's frame from its Rgba16Uint texture, texel for texel at a whole-number scale
+// up and averaged by area in linear light at any other; text and icons as premultiplied
+// overlays; and the timeline's and the canvas's own
 // marks: the Kutup gradient interpolated in Oklab as the panels' CSS interpolates it, the
 // popover shadow, the entry curve's segments, keyframe diamonds, the checker ground and an icon
 // filled with the gradient. Nothing here changes a frame's codes: at one to one each pixel is
@@ -28,8 +29,9 @@ struct Quad {
     // 0 solid, 1 frame, 2 overlay, 3 gradient, 4 shadow, 5 segment, 6 diamond, 7 checker,
     // 8 gradient icon.
     kind: u32,
-    // Pixels a texel (frame, down <= 1) or texels a pixel (frame, down > 1).
+    // Frame: pixels a texel at a whole-number scale up; 0 averages, texels a pixel in extra.xy.
     up: u32,
+    // Frame: texels a pixel at a whole-number scale down (for the record; extra.xy says it too).
     down: u32,
 }
 
@@ -52,6 +54,15 @@ fn vs(@builtin(vertex_index) v: u32, @builtin(instance_index) i: u32) -> Varying
     let px = q.rect.xy + local;
     let ndc = vec2f(px.x / globals.size.x * 2.0 - 1.0, 1.0 - px.y / globals.size.y * 2.0);
     return Varying(vec4f(ndc, 0.0, 1.0), local, i);
+}
+
+// The sRGB transfer function, both ways (the frame's codes are sRGB, `RenderRecord::output`).
+fn to_linear(c: vec3f) -> vec3f {
+    return select(pow((c + vec3f(0.055)) / 1.055, vec3f(2.4)), c / 12.92, c <= vec3f(0.04045));
+}
+
+fn to_srgb(l: vec3f) -> vec3f {
+    return select(1.055 * pow(l, vec3f(1.0 / 2.4)) - vec3f(0.055), l * 12.92, l <= vec3f(0.0031308));
 }
 
 // Coverage of a rounded rectangle at a fragment: 1 inside, a one-pixel ramp at the edge. A
@@ -144,25 +155,30 @@ fn fs(in: Varying) -> @location(0) vec4f {
     if q.kind == 1u {
         let origin = vec2i(q.uv.xy);
         let extent = vec2i(q.uv.zw);
-        if q.down <= 1u {
+        if q.up >= 1u {
             let texel = origin + pixel / vec2i(i32(q.up));
             let c = textureLoad(frame, texel, 0);
             color = vec4f(vec3f(c.rgb) / 65535.0, 1.0);
         } else {
-            let n = i32(q.down);
-            let base = origin + pixel * n;
+            // The pixel's footprint in texels, [lo, hi); each texel weighs the area it covers.
+            // At a whole number down the footprint is whole texels, each of weight one.
+            let t = q.extra.xy;
+            let lo = vec2f(pixel) * t;
+            let hi = lo + t;
+            let first = vec2i(floor(lo));
+            let last = min(vec2i(ceil(hi)) - vec2i(1), extent - vec2i(1));
             var sum = vec3f(0.0);
-            var count = 0.0;
-            for (var y = 0; y < n; y++) {
-                for (var x = 0; x < n; x++) {
-                    let t = base + vec2i(x, y);
-                    if t.x < origin.x + extent.x && t.y < origin.y + extent.y {
-                        sum += vec3f(textureLoad(frame, t, 0).rgb);
-                        count += 1.0;
-                    }
+            var weight = 0.0;
+            for (var y = first.y; y <= last.y; y++) {
+                let wy = min(hi.y, f32(y + 1)) - max(lo.y, f32(y));
+                for (var x = first.x; x <= last.x; x++) {
+                    let wx = min(hi.x, f32(x + 1)) - max(lo.x, f32(x));
+                    let c = vec3f(textureLoad(frame, origin + vec2i(x, y), 0).rgb) / 65535.0;
+                    sum += to_linear(c) * (wx * wy);
+                    weight += wx * wy;
                 }
             }
-            color = vec4f(sum / (65535.0 * max(count, 1.0)), 1.0);
+            color = vec4f(to_srgb(sum / max(weight, 1e-6)), 1.0);
         }
     } else if q.kind == 2u {
         color = textureLoad(overlay, vec2i(q.uv.xy) + pixel, 0);

@@ -1020,8 +1020,9 @@ impl Shell {
         self.dirty = true;
     }
 
-    /// Zooms the sheet by whole-number steps, or fits it.
+    /// Zooms the sheet `by` steps (positive larger), or fits it (0).
     fn zoom(&mut self, by: i64) {
+        let backing = self.view.scale();
         if by == 0 {
             self.canvas.zoom = None;
             self.canvas.pan = [0, 0];
@@ -1030,9 +1031,16 @@ impl Shell {
                 .canvas
                 .zoom
                 .or_else(|| self.sheet.map(|s| s.scale))
-                .unwrap_or(Scale::Up(1));
-            self.canvas.zoom = Some(current.step(by));
+                .unwrap_or_else(|| Scale::hundred(backing));
+            self.canvas.zoom = Some(current.step(by, backing));
         }
+        self.dirty = true;
+    }
+
+    /// Shows the sheet at `scale`, centered: 100 % (a film pixel a point) or pixel for pixel.
+    fn zoom_to(&mut self, scale: Scale) {
+        self.canvas.zoom = Some(scale);
+        self.canvas.pan = [0, 0];
         self.dirty = true;
     }
 
@@ -1428,7 +1436,9 @@ impl Shell {
             self.projection.edit = EditView::default();
             self.projection.findings = Vec::new();
         }
-        let zoom = self.sheet.map_or(100.0, |s| s.scale.percent());
+        let zoom = self
+            .sheet
+            .map_or(100.0, |s| s.scale.percent(self.view.scale()));
         self.projection.canvas = CanvasState {
             ground: self.canvas.ground.name().into(),
             tool: self.canvas.tool.name().into(),

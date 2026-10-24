@@ -243,18 +243,32 @@ impl Quad {
         }
     }
 
-    /// The film's `frame_w × frame_h` frame over `rect` at `scale`, corners `radius` pixels.
+    /// The film's `frame_w × frame_h` frame over `rect` at `scale`, corners `radius` pixels: at
+    /// a whole number up each texel's codes over `n × n` pixels; otherwise each pixel averages
+    /// its footprint of `frame_w / rect.w × frame_h / rect.h` texels (`n × n` at a whole number
+    /// down) by area, in linear light.
     #[must_use]
     pub fn frame(rect: PxRect, scale: Scale, frame_w: u32, frame_h: u32, radius: f32) -> Quad {
-        let (up, down) = match scale {
-            Scale::Up(n) => (n.max(1), 1),
-            Scale::Down(n) => (1, n.max(2)),
+        let (up, down, texels) = match scale {
+            Scale::Up(n) => (n.max(1), 1, [0.0, 0.0]),
+            Scale::Down(n) => {
+                let n = n.max(1);
+                (0, n, [px(i64::from(n)), px(i64::from(n))])
+            }
+            Scale::Ratio(_) => (
+                0,
+                0,
+                [
+                    px(i64::from(frame_w)) / px(rect.w.max(1)),
+                    px(i64::from(frame_h)) / px(rect.h.max(1)),
+                ],
+            ),
         };
         Quad {
             rect: [px(rect.x), px(rect.y), px(rect.w), px(rect.h)],
             uv: [0.0, 0.0, px(i64::from(frame_w)), px(i64::from(frame_h))],
             color: [1.0; 4],
-            extra: [0.0; 4],
+            extra: [texels[0], texels[1], 0.0, 0.0],
             radius,
             kind: Kind::Frame as u32,
             up,
@@ -772,8 +786,9 @@ mod tests {
         assert_eq!(f32::from_le_bytes([b[0], b[1], b[2], b[3]]), 3.0);
         assert_eq!(f32::from_le_bytes([b[24], b[25], b[26], b[27]]), 15.0);
         assert_eq!(f32::from_le_bytes([b[64], b[65], b[66], b[67]]), 2.5);
+        assert_eq!(f32::from_le_bytes([b[48], b[49], b[50], b[51]]), 3.0);
         assert_eq!(u32::from_le_bytes([b[68], b[69], b[70], b[71]]), 1);
-        assert_eq!(u32::from_le_bytes([b[72], b[73], b[74], b[75]]), 1);
+        assert_eq!(u32::from_le_bytes([b[72], b[73], b[74], b[75]]), 0);
         assert_eq!(u32::from_le_bytes([b[76], b[77], b[78], b[79]]), 3);
         let s = Quad::segment([1.0, 2.0], [5.0, 2.0], 3.0, [1.0; 4]).bytes();
         assert_eq!(f32::from_le_bytes([s[48], s[49], s[50], s[51]]), 1.0);
@@ -965,9 +980,10 @@ mod tests {
 
     /// A solid quad covers exactly its pixels; a frame quad at one to one shows each texel's
     /// nearest 8-bit code; at 2× every texel is a 2 × 2 block; at a third every pixel is the
-    /// mean of the texels under it, the edge's partial block included.
+    /// linear-light mean of the texels under it, the edge's partial block included; at a ratio
+    /// a pixel inside one texel is that texel, one across two weighs each by its area.
     #[test]
-    #[expect(clippy::too_many_lines, reason = "one scene, four checks")]
+    #[expect(clippy::too_many_lines, reason = "one scene, five checks")]
     fn the_presenter_draws_solids_and_frames_pixel_for_pixel() {
         let gpu = Gpu::new().unwrap();
         let presenter = Presenter::new(&gpu.device, wgpu::TextureFormat::Rgba8Unorm);
@@ -1043,6 +1059,19 @@ mod tests {
                         2,
                         0.0,
                     ),
+                    // 5 × 2 pixels for 3 × 2 texels: 0.6 texels a pixel across, one down.
+                    Quad::frame(
+                        PxRect {
+                            x: 6,
+                            y: 4,
+                            w: 5,
+                            h: 2,
+                        },
+                        Scale::Ratio(5.0 / 3.0),
+                        3,
+                        2,
+                        0.0,
+                    ),
                 ],
             },
         ];
@@ -1064,25 +1093,53 @@ mod tests {
                 assert_eq!(at(4 + 2 * x + dx, 2 * y + dy), want, "texel {x},{y} at 2×");
             }
         }
-        // A third: the one pixel averages all six texels (two rows, three columns).
-        let mean = |c: usize| {
-            let sum: u32 = texels.chunks(4).map(|t| u32::from(t[c])).sum();
+        // Texels weighed in linear light, the mean encoded again, as an 8-bit code.
+        let linear = |code: u16| {
+            let c = f64::from(code) / 65_535.0;
+            if c <= 0.04045 {
+                c / 12.92
+            } else {
+                ((c + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        let encoded = |l: f64| {
+            let c = if l <= 0.003_130_8 {
+                l * 12.92
+            } else {
+                1.055 * l.powf(1.0 / 2.4) - 0.055
+            };
             #[expect(
                 clippy::cast_possible_truncation,
                 clippy::cast_sign_loss,
-                reason = "a mean of 8-bit codes"
+                reason = "a code in 0..=255"
             )]
-            let m = (f64::from(sum) / 6.0 / 65_535.0 * 255.0).round() as u8;
+            let m = (c * 255.0).round() as u8;
             m
         };
-        let down = at(0, 3);
-        for (c, &got) in down.iter().take(3).enumerate() {
-            assert!(
-                got.abs_diff(mean(c)) <= 1,
-                "channel {c}: {got} vs {}",
-                mean(c)
-            );
-        }
+        let weighed = |weights: &[(usize, f64)], c: usize| {
+            let total: f64 = weights.iter().map(|w| w.1).sum();
+            encoded(
+                weights
+                    .iter()
+                    .map(|&(i, w)| linear(texels[i * 4 + c]) * w)
+                    .sum::<f64>()
+                    / total,
+            )
+        };
+        let near = |got: &[u8], weights: &[(usize, f64)], what: &str| {
+            for (c, &g) in got.iter().take(3).enumerate() {
+                let want = weighed(weights, c);
+                assert!(g.abs_diff(want) <= 1, "{what}, channel {c}: {g} vs {want}");
+            }
+        };
+        // A third: the one pixel averages all six texels (two rows, three columns).
+        let all: Vec<(usize, f64)> = (0..6).map(|i| (i, 1.0)).collect();
+        near(at(0, 3), &all, "a third");
+        // The ratio: the first pixel is inside texel 0; the second covers 0.4 of it and 0.2 of
+        // texel 1; the second row is texels 3 and 4.
+        near(at(6, 4), &[(0, 1.0)], "inside one texel");
+        near(at(7, 4), &[(0, 0.4), (1, 0.2)], "across two texels");
+        near(at(7, 5), &[(3, 0.4), (4, 0.2)], "the second row");
         assert_eq!(at(0, 6), [0, 255, 0, 255]);
         assert_eq!(at(11, 7), [0, 255, 0, 255]);
         assert_eq!(at(3, 0), [0, 0, 0, 0]);

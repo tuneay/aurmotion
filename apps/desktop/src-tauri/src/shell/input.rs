@@ -18,6 +18,8 @@ const RIGHT: char = '\u{f703}';
 const HOME: char = '\u{f729}';
 const END: char = '\u{f72b}';
 const ESCAPE: char = '\u{1b}';
+/// The 1 key's code (`kVK_ANSI_1`).
+const KEY_1: u16 = 18;
 
 /// How long after an input the drawables keep skipping the display's refresh: a key repeat or
 /// a click's answer (an engine frame, the layer bounds) lands in it; playback starts after it.
@@ -117,9 +119,9 @@ impl Shell {
                 self.canvas.tool = t;
             }
             What::Zoom => {
-                // The zoom toggles the scale that fits and one to one.
+                // The zoom toggles the scale that fits and 100 %.
                 self.canvas.zoom = match self.canvas.zoom {
-                    None => Some(Scale::Up(1)),
+                    None => Some(Scale::hundred(self.view.scale())),
                     Some(_) => None,
                 };
                 self.canvas.pan = [0, 0];
@@ -178,10 +180,7 @@ impl Shell {
         let Some(film) = &mut self.film else {
             return;
         };
-        let k = match sheet.scale {
-            Scale::Up(n) => f64::from(n),
-            Scale::Down(n) => 1.0 / f64::from(n.max(1)),
-        };
+        let k = sheet.scale.pixels();
         let fx = (p.x * scale - float(sheet.film.x)) / k;
         let fy = (p.y * scale - float(sheet.film.y)) / k;
         if fx < 0.0 || fy < 0.0 || fx >= f64::from(film.width) || fy >= f64::from(film.height) {
@@ -335,7 +334,9 @@ impl Shell {
             Some('z' | 'Z') if key.command => self.handle(crate::bridge::Command::Undo),
             Some('=' | '+') if key.command => self.zoom(1),
             Some('-') if key.command => self.zoom(-1),
-            Some('0') if key.command => self.zoom(0),
+            Some('0') if key.command => self.zoom_to(Scale::hundred(self.view.scale())),
+            // ⇧1 fits, by the key's place: the character under ⇧ differs between layouts.
+            _ if key.code == KEY_1 && key.shift && !key.command => self.zoom(0),
             _ => return false,
         }
         self.note_input("key", key.timestamp);
@@ -517,7 +518,21 @@ impl Shell {
                 "Sığdır".into(),
                 "Görünüm",
                 "search",
+                &["⇧", "1"],
+            ));
+            out.push(c(
+                "hundred".into(),
+                "%100".into(),
+                "Görünüm",
+                "search",
                 &["⌘", "0"],
+            ));
+            out.push(c(
+                "pixels".into(),
+                "Piksel piksel".into(),
+                "Görünüm",
+                "search",
+                &[],
             ));
             out.push(c(
                 "assets".into(),
@@ -563,6 +578,8 @@ impl Shell {
             "zoom-in" => self.zoom(1),
             "zoom-out" => self.zoom(-1),
             "fit" => self.zoom(0),
+            "hundred" => self.zoom_to(Scale::hundred(self.view.scale())),
+            "pixels" => self.zoom_to(Scale::Up(1)),
             "assets" => self.handle(C::AddAssetsDialog),
             "open" => self.handle(C::OpenDialog),
             _ => {}
