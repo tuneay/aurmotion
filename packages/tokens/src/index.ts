@@ -29,6 +29,8 @@ export const dark = {
   onPrimary: "oklch(0.16 0 0)",
   /** Focus ring and the selected clip outline. */
   ring: "oklch(1 0 0 / 0.55)",
+  /** Behind the command palette and other modal surfaces. */
+  scrim: "oklch(0 0 0 / 0.18)",
   /** Slider and toggle knobs. */
   knob: "oklch(0.98 0 0)",
   /** Toggle track when off. */
@@ -65,6 +67,8 @@ export const dark = {
   person5: "oklch(0.82 0.12 110)",
   /** Collaborator color 6. */
   person6: "oklch(0.8 0.1 210)",
+  /** Initials on an avatar or comment marker in any collaborator color. */
+  onPerson: "oklch(0.14 0 0)",
   /** Role tint for text clips: almost gray, enough to scan. */
   roleText: "oklch(0.34 0.035 250)",
   /** Role tint for shape clips. */
@@ -73,6 +77,12 @@ export const dark = {
   roleMedia: "oklch(0.34 0.035 300)",
   /** Role tint for audio clips and their waveform. */
   roleAudio: "oklch(0.34 0.035 160)",
+  /** Canvas selection inner line and handle fill; the same in both themes, over any film color. */
+  selectionLine: "oklch(1 0 0)",
+  /** Canvas selection outer line and handle edge, so the selection shows on white film too. */
+  selectionHalo: "oklch(0 0 0 / 0.55)",
+  /** Text on the canvas size tag, which sits on selection-line. */
+  selectionText: "oklch(0.14 0 0)",
 } as const;
 
 /** Light theme colors as CSS strings. */
@@ -103,6 +113,8 @@ export const light = {
   onPrimary: "oklch(0.98 0 0)",
   /** Focus ring and the selected clip outline. */
   ring: "oklch(0 0 0 / 0.6)",
+  /** Behind the command palette and other modal surfaces. */
+  scrim: "oklch(0 0 0 / 0.18)",
   /** Slider and toggle knobs. */
   knob: "oklch(1 0 0)",
   /** Toggle track when off. */
@@ -139,6 +151,8 @@ export const light = {
   person5: "oklch(0.6 0.13 115)",
   /** Collaborator color 6. */
   person6: "oklch(0.6 0.11 215)",
+  /** Initials on an avatar or comment marker in any collaborator color. */
+  onPerson: "oklch(0.14 0 0)",
   /** Role tint for text clips: almost gray, enough to scan. */
   roleText: "oklch(0.9 0.03 250)",
   /** Role tint for shape clips. */
@@ -147,6 +161,12 @@ export const light = {
   roleMedia: "oklch(0.9 0.03 300)",
   /** Role tint for audio clips and their waveform. */
   roleAudio: "oklch(0.9 0.03 160)",
+  /** Canvas selection inner line and handle fill; the same in both themes, over any film color. */
+  selectionLine: "oklch(1 0 0)",
+  /** Canvas selection outer line and handle edge, so the selection shows on white film too. */
+  selectionHalo: "oklch(0 0 0 / 0.55)",
+  /** Text on the canvas size tag, which sits on selection-line. */
+  selectionText: "oklch(0.14 0 0)",
 } as const;
 
 /** A color token name. */
@@ -184,14 +204,22 @@ export const typography = {
   body: { font: "ui", size: 13, line: 16, weight: 400, tracking: -0.08 },
   /** Section titles and emphasis. */
   bodyStrong: { font: "ui", size: 13, line: 16, weight: 600, tracking: -0.08 },
+  /** Button, segment and scene names: between body and body-strong. */
+  label: { font: "ui", size: 13, line: 16, weight: 500, tracking: -0.08 },
   /** Panel and dialog titles. */
   title: { font: "ui", size: 15, line: 20, weight: 600, tracking: -0.23 },
+  /** The command palette query. */
+  query: { font: "ui", size: 15, line: 20, weight: 400, tracking: -0.23 },
   /** Home and empty-state headlines. */
   display: { font: "ui", size: 22, line: 28, weight: 600, tracking: 0.35 },
   /** Numeric values in the inspector. */
   value: { font: "mono", size: 12, line: 16, weight: 400, tracking: 0 },
   /** The timecode and the playhead label. */
   timecode: { font: "mono", size: 13, line: 16, weight: 500, tracking: 0 },
+  /** The playhead time label and the canvas size tag. */
+  playhead: { font: "mono", size: 11, line: 14, weight: 500, tracking: 0 },
+  /** Initials in avatars and comment markers. */
+  initials: { font: "ui", size: 11, line: 14, weight: 600, tracking: 0.06 },
 } as const;
 
 /** Spacing in pixels. */
@@ -252,6 +280,58 @@ export const size = {
   iconStroke: 1.5,
   /** Separator width. */
   hairline: 1,
+  /** Tool pill button. */
+  tool: 32,
+  /** Slider and toggle knob. */
+  knob: 14,
+  /** Toggle track width. */
+  toggleWidth: 30,
+  /** Toggle track height. */
+  toggleHeight: 18,
+  /** Avatar diameter. */
+  avatar: 22,
+  /** Scene thumbnail width (16:9). */
+  thumb: 64,
+  /** Timeline transport bar height. */
+  timelineBar: 36,
+  /** Timeline ruler height; markers sit on it. */
+  ruler: 24,
+  /** Ruler marker: director, warning, comment. */
+  marker: 16,
+  /** Keyframe diamond before its 45° turn. */
+  keyframe: 8,
+  /** Canvas selection handle. */
+  handle: 8,
+  /** Command palette width. */
+  palette: 560,
+  /** Command palette query row height. */
+  paletteQuery: 52,
+  /** Command palette item height. */
+  paletteItem: 36,
+  /** Focus ring width (WCAG 2.4.13: at least 2 px). */
+  ring: 2,
+  /** Gap between a control and its focus ring. */
+  ringOffset: 2,
+  /** Tooltip maximum width. */
+  tooltip: 240,
+  /** Popover and menu minimum width. */
+  popover: 180,
+  /** Slider track width. */
+  slider: 120,
+  /** Value well minimum width. */
+  value: 88,
+  /** Width of each value in a pair such as x and y. */
+  valuePair: 76,
+  /** Command palette list maximum height. */
+  paletteList: 360,
+  /** Command palette distance from the window's top edge. */
+  paletteTop: 110,
+  /** Suggestion card width. */
+  card: 300,
+  /** The director's thinking line thickness. */
+  thinkLine: 1.5,
+  /** Waveform bar width; bars stand space.2xs apart. */
+  waveBar: 1.5,
 } as const;
 
 /** Box shadows per theme, as CSS values. */
@@ -265,6 +345,11 @@ export const shadow = {
   control: {
     dark: "0px 1px 2px 0px oklch(0 0 0 / 0.18), 0px 0px 0px 0.5px oklch(1 0 0 / 0.1)",
     light: "0px 1px 2px 0px oklch(0 0 0 / 0.18), 0px 0px 0px 0.5px oklch(0 0 0 / 0.1)",
+  },
+  /** Slider and toggle knobs: a hairline and a short drop. */
+  knob: {
+    dark: "0px 0px 0px 0.5px oklch(0 0 0 / 0.3), 0px 1px 3px 0px oklch(0 0 0 / 0.3)",
+    light: "0px 0px 0px 0.5px oklch(0 0 0 / 0.3), 0px 1px 3px 0px oklch(0 0 0 / 0.3)",
   },
 } as const;
 
@@ -284,9 +369,25 @@ export const motion = {
   think: { kind: "bezier", curve: [0, 0.25, 0, 0.95], ms: 700 },
   /** How long the changed frames glow before turning into the proof. */
   glow: { kind: "hold", ms: 1200 },
+  /** Wait before a tooltip opens; once one is open, the next opens at once. */
+  hint: { kind: "hold", ms: 500 },
   /** Reduced motion: opacity only (Apple in-place curve). */
   fade: { kind: "bezier", curve: [0.42, 0, 0.58, 1], ms: 150 },
 } as const;
 
 /** Entry scale of popovers and the palette; 1 under reduced motion. */
 export const scaleFrom = 0.98;
+
+/** Opacities, 0–1. */
+export const opacity = {
+  /** A disabled control. */
+  disabled: 0.4,
+  /** The primary button under the pointer. */
+  primaryHover: 0.9,
+  /** The Kutup gradient of the change band while it glows. */
+  bandGlow: 0.38,
+  /** The suggestion card's corner light at the corner (ai-start). */
+  cardLightNear: 0.2,
+  /** The corner light where it fades out (ai-end). */
+  cardLightFar: 0.08,
+} as const;

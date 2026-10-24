@@ -27,7 +27,7 @@ Ne okuyacağını görev belirler. Her şeyi okumak zaman ve token yakar: bölü
 | Algı ve linter'lar (A3.2) | `mimari.md` §3.5 · `cozumler.md` Y1 · araştırma raporu §8 |
 | Ses (P3, A5) | `mimari.md` §3.4 · `cozumler.md` Y2 · FELSEFE ilke 6 |
 | Yapay zekâ beyni ve direktifler (A4) | `mimari.md` §3–§4 · `direktif-mimarisi.md` · `cozumler.md` · FELSEFE |
-| Masaüstü ve arayüz (P1, A2.6, A6, A7) | `tasarim-sistemi.md` · `teknoloji-yigini.md` §3–§4 · `urun-akisi.md` §2 · ADR 0006, 0019, 0025 |
+| Masaüstü ve arayüz (P1, A2.6, A6, A7) | `tasarim-sistemi.md` · `teknoloji-yigini.md` §3–§4 · `urun-akisi.md` §2 · ADR 0006, 0019, 0025, 0042, 0043 |
 | Bulut, veri, kredi (A8) | `teknoloji-yigini.md` §1–§2 · `veri-mimarisi.md` · ADR 0009, 0010 |
 | Ürün akışları (A9) | `urun-akisi.md` |
 | Referans işleme ("inbox'ı işle") | `../references/README.md` · `../references/techniques.md` (grep) |
@@ -71,6 +71,7 @@ services/render-worker   Rust başsız render işçisi (atelier-engine)
 services/api-brain       TypeScript yapay zekâ beyni
 packages/types           Rust'tan üretilen TypeScript tipleri
 packages/tokens          Arayüz token'larının tek kaynağı (tokens.json) ve üreticisi (ADR 0026)
+packages/ui              Panel bileşenleri, ikonlar (icons.json) ve galeri: React Aria + token'lar (ADR 0042)
 apps/site                Tanıtım sitesi: statik Next.js ve Motion (ADR 0038, P11)
 docs/  docs/adr/         Türkçe belgeler ve karar kayıtları
 docs/oturumlar/          Oturum promptları (yol haritası §5)
@@ -84,7 +85,6 @@ vendor/                  Yamalı üçüncü taraf kaynaklar, workspace dışınd
 Kod klasörlerinin hepsi şu an derlenen iskeletlerdir. Henüz olmayan klasörler, adımları gelince açılır:
 - `directives/`: A4.1
 - `evals/`: A4.4
-- `packages/ui`: A6.4
 - `apps/desktop`: A2.6 (görüntüleyici), ardından A7
 - `apps/web`: A9
 - `infra/`: A8.1

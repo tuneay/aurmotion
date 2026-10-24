@@ -1,0 +1,84 @@
+{
+  "$comment": "Our own icons (TYP-18), the single source for the panels (src/icons.tsx) and the engine-drawn canvas and timeline (A7). 16 px grid, 1.5 px stroke (size.icon, size.icon-stroke), round caps and joins, SVG path data only. filled: fill with the stroke color; stroke: a stroke width other than 1.5.",
+  "pointer": { "doc": "The select tool.", "d": ["M4 2.5l8 5.2-3.6.9 2 3.9-1.6.8-2-3.9L4 12z"] },
+  "hand": {
+    "doc": "The hand tool.",
+    "d": [
+      "M5.5 8V4.5a1 1 0 012 0V7m0-2.5V3.5a1 1 0 012 0V7m0-2a1 1 0 012 0v4.5a4 4 0 01-4 4h-.6a4 4 0 01-3.2-1.6L3 10.5a1 1 0 011.5-1.3l1 1V8"
+    ]
+  },
+  "text": { "doc": "The text tool and text layers.", "d": ["M3.5 4h9M8 4v8.5M6.5 12.5h3"] },
+  "shape": {
+    "doc": "The shape tool and shape layers.",
+    "d": ["M5.5 3.5h5a2 2 0 012 2v5a2 2 0 01-2 2h-5a2 2 0 01-2-2v-5a2 2 0 012-2z"]
+  },
+  "pen": { "doc": "The pen tool.", "d": ["M10.5 3.5l2 2-7 7H3.5v-2z"] },
+  "media": {
+    "doc": "Image and video layers.",
+    "d": [
+      "M4.5 3.5h7a2 2 0 012 2v5a2 2 0 01-2 2h-7a2 2 0 01-2-2v-5a2 2 0 012-2z",
+      "M2.5 10.5l3-3 3 3 2-2 2.5 2.5"
+    ]
+  },
+  "audio": {
+    "doc": "Audio layers: a note.",
+    "d": [
+      "M6 11.5V4l6-1.5v7.5",
+      "M3 11.5a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0",
+      "M9 10a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0"
+    ]
+  },
+  "search": {
+    "doc": "Search and zoom.",
+    "d": ["M2.5 7a4.5 4.5 0 109 0 4.5 4.5 0 10-9 0", "M10.5 10.5l3 3"]
+  },
+  "plus": { "doc": "Add.", "d": ["M8 3.5v9M3.5 8h9"] },
+  "minus": { "doc": "Remove, zoom out.", "d": ["M4 8h8"] },
+  "play": {
+    "doc": "Play; filled like every player's transport glyph.",
+    "d": ["M5 3.8v8.4L12 8z"],
+    "filled": true
+  },
+  "pause": { "doc": "Pause.", "d": ["M5.5 4v8M10.5 4v8"] },
+  "start": { "doc": "Go to start.", "d": ["M4 4v8M12 4.5L6.5 8l5.5 3.5z"] },
+  "chevron-down": { "doc": "Open a menu.", "d": ["M4.5 6.5L8 10l3.5-3.5"] },
+  "chevron-right": { "doc": "A submenu.", "d": ["M6.5 4.5L10 8l-3.5 3.5"] },
+  "check": { "doc": "Passed, selected.", "d": ["M3.5 8.5l3 3 6-7"] },
+  "more": {
+    "doc": "More actions.",
+    "d": [
+      "M3.4 8a.6.6 0 101.2 0 .6.6 0 10-1.2 0",
+      "M7.4 8a.6.6 0 101.2 0 .6.6 0 10-1.2 0",
+      "M11.4 8a.6.6 0 101.2 0 .6.6 0 10-1.2 0"
+    ]
+  },
+  "undo": { "doc": "Undo.", "d": ["M5.5 4.5l-3 3 3 3M2.5 7.5H9a3.25 3.25 0 010 6.5H7"] },
+  "sidebar": {
+    "doc": "Show or hide the sidebar.",
+    "d": [
+      "M4.5 3h7a2.5 2.5 0 012.5 2.5v5a2.5 2.5 0 01-2.5 2.5h-7A2.5 2.5 0 012 10.5v-5A2.5 2.5 0 014.5 3z",
+      "M6 3v10"
+    ]
+  },
+  "close": { "doc": "Close.", "d": ["M4.5 4.5l7 7M11.5 4.5l-7 7"] },
+  "sparkle": {
+    "doc": "The director: the logo's 16 px sparkle (ADR 0023), arm 6.4 on the 16 px grid.",
+    "d": [
+      "M8 1.6C8 4.03 11.97 8 14.4 8 11.97 8 8 11.97 8 14.4 8 11.97 4.03 8 1.6 8 4.03 8 8 4.03 8 1.6Z"
+    ],
+    "filled": true,
+    "stroke": 0.92
+  },
+  "warning": {
+    "doc": "A lint warning: a rounded triangle with a mark.",
+    "d": [
+      "M7.13 2.98a1 1 0 011.74 0l5.2 9.03A1 1 0 0113.2 13.5H2.8a1 1 0 01-.87-1.49z",
+      "M8 6.5v2.5M8 11.2v.05"
+    ]
+  },
+  "comment": {
+    "doc": "A comment.",
+    "d": ["M3 4.5a2 2 0 012-2h6a2 2 0 012 2v4.5a2 2 0 01-2 2H7l-3 2.5v-2.5a2 2 0 01-1-1.7z"]
+  },
+  "scenes": { "doc": "Scenes.", "d": ["M3 5.5h10M3 10.5h10"] }
+}

@@ -15,7 +15,7 @@ Ajan oturumları belgeleri baştan sona okumaz; hangi işte neyin okunacağı [`
 | 5 | [`veri-mimarisi.md`](veri-mimarisi.md) | Proje paketi, belge günlüğü, bulut veritabanı, kredi defteri, provenance, gizlilik |
 | 6 | [`teknoloji-yigini.md`](teknoloji-yigini.md) | Teknoloji ve platform kararları: Tauri + React arayüz, yerli GPU yüzeyleri, AWS bulutu, kimlik, ödeme, kod tabanı yapısı |
 | 6a | [`p1-pencere-kompozisyonu-raporu.md`](p1-pencere-kompozisyonu-raporu.md) | P1 ölçümleri: Metal tuval + web paneli aynı pencerede; dikiş, odak, girdi, gecikme ([ADR 0019](adr/0019-mac-kabugu-tauri-kalir.md)) |
-| 6b | [`tasarim-sistemi.md`](tasarim-sistemi.md) | Masaüstü arayüzünün tasarım sistemi: logo, ilkeler, arayüz hareket dili, tipografi, renk katmanları, token'lar; prototipler [`prototipler/`](prototipler/) |
+| 6b | [`tasarim-sistemi.md`](tasarim-sistemi.md) | Masaüstü arayüzünün tasarım sistemi: logo, ilkeler, arayüz hareket dili, tipografi, renk katmanları, token'lar, bileşenler (§11), tuval ve zaman çizelgesinin yerli öğeleri (§12); prototipler [`prototipler/`](prototipler/) |
 | 7 | [`tipografi-stratejisi.md`](tipografi-stratejisi.md) | Serif odaklı yazı kütüphanesi, lisans katmanları, hareket tipografisi kuralları |
 | 8 | [`cozumler.md`](cozumler.md) | Claude'un motion design'daki 13 yetersizliği ve her biri için programın çözümü |
 | 9 | [`direktif-mimarisi.md`](direktif-mimarisi.md) | Programı "eğitmek": 7 katmanlı direktif yapısı, direktif CI, öğrenme döngüsü |

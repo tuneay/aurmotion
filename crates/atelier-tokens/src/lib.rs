@@ -40,6 +40,8 @@ pub struct Palette {
     pub on_primary: Oklch,
     /// Focus ring and the selected clip outline.
     pub ring: Oklch,
+    /// Behind the command palette and other modal surfaces.
+    pub scrim: Oklch,
     /// Slider and toggle knobs.
     pub knob: Oklch,
     /// Toggle track when off.
@@ -76,6 +78,8 @@ pub struct Palette {
     pub person_5: Oklch,
     /// Collaborator color 6.
     pub person_6: Oklch,
+    /// Initials on an avatar or comment marker in any collaborator color.
+    pub on_person: Oklch,
     /// Role tint for text clips: almost gray, enough to scan.
     pub role_text: Oklch,
     /// Role tint for shape clips.
@@ -84,6 +88,12 @@ pub struct Palette {
     pub role_media: Oklch,
     /// Role tint for audio clips and their waveform.
     pub role_audio: Oklch,
+    /// Canvas selection inner line and handle fill; the same in both themes, over any film color.
+    pub selection_line: Oklch,
+    /// Canvas selection outer line and handle edge, so the selection shows on white film too.
+    pub selection_halo: Oklch,
+    /// Text on the canvas size tag, which sits on selection-line.
+    pub selection_text: Oklch,
 }
 
 /// Dark theme colors.
@@ -101,6 +111,7 @@ pub const DARK: Palette = Palette {
     primary: Oklch::new(0.96, 0.0, 0.0, 1.0),
     on_primary: Oklch::new(0.16, 0.0, 0.0, 1.0),
     ring: Oklch::new(1.0, 0.0, 0.0, 0.55),
+    scrim: Oklch::new(0.0, 0.0, 0.0, 0.18),
     knob: Oklch::new(0.98, 0.0, 0.0, 1.0),
     toggle_off: Oklch::new(1.0, 0.0, 0.0, 0.16),
     clip: Oklch::new(1.0, 0.0, 0.0, 0.075),
@@ -119,10 +130,14 @@ pub const DARK: Palette = Palette {
     person_4: Oklch::new(0.8, 0.12, 350.0, 1.0),
     person_5: Oklch::new(0.82, 0.12, 110.0, 1.0),
     person_6: Oklch::new(0.8, 0.1, 210.0, 1.0),
+    on_person: Oklch::new(0.14, 0.0, 0.0, 1.0),
     role_text: Oklch::new(0.34, 0.035, 250.0, 1.0),
     role_shape: Oklch::new(0.36, 0.045, 50.0, 1.0),
     role_media: Oklch::new(0.34, 0.035, 300.0, 1.0),
     role_audio: Oklch::new(0.34, 0.035, 160.0, 1.0),
+    selection_line: Oklch::new(1.0, 0.0, 0.0, 1.0),
+    selection_halo: Oklch::new(0.0, 0.0, 0.0, 0.55),
+    selection_text: Oklch::new(0.14, 0.0, 0.0, 1.0),
 };
 
 /// Light theme colors.
@@ -140,6 +155,7 @@ pub const LIGHT: Palette = Palette {
     primary: Oklch::new(0.18, 0.0, 0.0, 1.0),
     on_primary: Oklch::new(0.98, 0.0, 0.0, 1.0),
     ring: Oklch::new(0.0, 0.0, 0.0, 0.6),
+    scrim: Oklch::new(0.0, 0.0, 0.0, 0.18),
     knob: Oklch::new(1.0, 0.0, 0.0, 1.0),
     toggle_off: Oklch::new(0.0, 0.0, 0.0, 0.14),
     clip: Oklch::new(0.0, 0.0, 0.0, 0.06),
@@ -158,10 +174,14 @@ pub const LIGHT: Palette = Palette {
     person_4: Oklch::new(0.62, 0.16, 350.0, 1.0),
     person_5: Oklch::new(0.6, 0.13, 115.0, 1.0),
     person_6: Oklch::new(0.6, 0.11, 215.0, 1.0),
+    on_person: Oklch::new(0.14, 0.0, 0.0, 1.0),
     role_text: Oklch::new(0.9, 0.03, 250.0, 1.0),
     role_shape: Oklch::new(0.9, 0.04, 55.0, 1.0),
     role_media: Oklch::new(0.9, 0.03, 300.0, 1.0),
     role_audio: Oklch::new(0.9, 0.03, 160.0, 1.0),
+    selection_line: Oklch::new(1.0, 0.0, 0.0, 1.0),
+    selection_halo: Oklch::new(0.0, 0.0, 0.0, 0.55),
+    selection_text: Oklch::new(0.14, 0.0, 0.0, 1.0),
 };
 
 /// Canvas backgrounds the user can pick; the same in both themes.
@@ -216,12 +236,28 @@ pub mod typography {
         weight: 600,
         tracking: -0.08,
     };
+    /// Button, segment and scene names: between body and body-strong.
+    pub const LABEL: TypeStyle = TypeStyle {
+        font: SystemFont::Ui,
+        size: 13.0,
+        line_height: 16.0,
+        weight: 500,
+        tracking: -0.08,
+    };
     /// Panel and dialog titles.
     pub const TITLE: TypeStyle = TypeStyle {
         font: SystemFont::Ui,
         size: 15.0,
         line_height: 20.0,
         weight: 600,
+        tracking: -0.23,
+    };
+    /// The command palette query.
+    pub const QUERY: TypeStyle = TypeStyle {
+        font: SystemFont::Ui,
+        size: 15.0,
+        line_height: 20.0,
+        weight: 400,
         tracking: -0.23,
     };
     /// Home and empty-state headlines.
@@ -247,6 +283,22 @@ pub mod typography {
         line_height: 16.0,
         weight: 500,
         tracking: 0.0,
+    };
+    /// The playhead time label and the canvas size tag.
+    pub const PLAYHEAD: TypeStyle = TypeStyle {
+        font: SystemFont::Monospace,
+        size: 11.0,
+        line_height: 14.0,
+        weight: 500,
+        tracking: 0.0,
+    };
+    /// Initials in avatars and comment markers.
+    pub const INITIALS: TypeStyle = TypeStyle {
+        font: SystemFont::Ui,
+        size: 11.0,
+        line_height: 14.0,
+        weight: 600,
+        tracking: 0.06,
     };
 }
 
@@ -308,6 +360,58 @@ pub mod size {
     pub const ICON_STROKE: f32 = 1.5;
     /// Separator width.
     pub const HAIRLINE: f32 = 1.0;
+    /// Tool pill button.
+    pub const TOOL: f32 = 32.0;
+    /// Slider and toggle knob.
+    pub const KNOB: f32 = 14.0;
+    /// Toggle track width.
+    pub const TOGGLE_WIDTH: f32 = 30.0;
+    /// Toggle track height.
+    pub const TOGGLE_HEIGHT: f32 = 18.0;
+    /// Avatar diameter.
+    pub const AVATAR: f32 = 22.0;
+    /// Scene thumbnail width (16:9).
+    pub const THUMB: f32 = 64.0;
+    /// Timeline transport bar height.
+    pub const TIMELINE_BAR: f32 = 36.0;
+    /// Timeline ruler height; markers sit on it.
+    pub const RULER: f32 = 24.0;
+    /// Ruler marker: director, warning, comment.
+    pub const MARKER: f32 = 16.0;
+    /// Keyframe diamond before its 45° turn.
+    pub const KEYFRAME: f32 = 8.0;
+    /// Canvas selection handle.
+    pub const HANDLE: f32 = 8.0;
+    /// Command palette width.
+    pub const PALETTE: f32 = 560.0;
+    /// Command palette query row height.
+    pub const PALETTE_QUERY: f32 = 52.0;
+    /// Command palette item height.
+    pub const PALETTE_ITEM: f32 = 36.0;
+    /// Focus ring width (WCAG 2.4.13: at least 2 px).
+    pub const RING: f32 = 2.0;
+    /// Gap between a control and its focus ring.
+    pub const RING_OFFSET: f32 = 2.0;
+    /// Tooltip maximum width.
+    pub const TOOLTIP: f32 = 240.0;
+    /// Popover and menu minimum width.
+    pub const POPOVER: f32 = 180.0;
+    /// Slider track width.
+    pub const SLIDER: f32 = 120.0;
+    /// Value well minimum width.
+    pub const VALUE: f32 = 88.0;
+    /// Width of each value in a pair such as x and y.
+    pub const VALUE_PAIR: f32 = 76.0;
+    /// Command palette list maximum height.
+    pub const PALETTE_LIST: f32 = 360.0;
+    /// Command palette distance from the window's top edge.
+    pub const PALETTE_TOP: f32 = 110.0;
+    /// Suggestion card width.
+    pub const CARD: f32 = 300.0;
+    /// The director's thinking line thickness.
+    pub const THINK_LINE: f32 = 1.5;
+    /// Waveform bar width; bars stand space.2xs apart.
+    pub const WAVE_BAR: f32 = 1.5;
 }
 
 /// Box shadows, one slice of layers per theme.
@@ -382,6 +486,40 @@ pub mod shadow {
             color: Oklch::new(0.0, 0.0, 0.0, 0.1),
         },
     ];
+    /// Slider and toggle knobs: a hairline and a short drop. Dark theme.
+    pub const KNOB_DARK: &[Shadow] = &[
+        Shadow {
+            x: 0.0,
+            y: 0.0,
+            blur: 0.0,
+            spread: 0.5,
+            color: Oklch::new(0.0, 0.0, 0.0, 0.3),
+        },
+        Shadow {
+            x: 0.0,
+            y: 1.0,
+            blur: 3.0,
+            spread: 0.0,
+            color: Oklch::new(0.0, 0.0, 0.0, 0.3),
+        },
+    ];
+    /// Slider and toggle knobs: a hairline and a short drop. Light theme.
+    pub const KNOB_LIGHT: &[Shadow] = &[
+        Shadow {
+            x: 0.0,
+            y: 0.0,
+            blur: 0.0,
+            spread: 0.5,
+            color: Oklch::new(0.0, 0.0, 0.0, 0.3),
+        },
+        Shadow {
+            x: 0.0,
+            y: 1.0,
+            blur: 3.0,
+            spread: 0.0,
+            color: Oklch::new(0.0, 0.0, 0.0, 0.3),
+        },
+    ];
 }
 
 /// UI motion (`docs/tasarim-sistemi.md` §3). Springs use Apple's model; no framework default.
@@ -417,6 +555,8 @@ pub mod motion {
     };
     /// How long the changed frames glow before turning into the proof.
     pub const GLOW: Motion = Motion::Hold { ms: 1200 };
+    /// Wait before a tooltip opens; once one is open, the next opens at once.
+    pub const HINT: Motion = Motion::Hold { ms: 500 };
     /// Reduced motion: opacity only (Apple in-place curve).
     pub const FADE: Motion = Motion::Bezier {
         curve: [0.42, 0.0, 0.58, 1.0],
@@ -426,3 +566,17 @@ pub mod motion {
 
 /// Entry scale of popovers and the palette; 1 under reduced motion.
 pub const SCALE_FROM: f32 = 0.98;
+
+/// Opacities, 0–1.
+pub mod opacity {
+    /// A disabled control.
+    pub const DISABLED: f32 = 0.4;
+    /// The primary button under the pointer.
+    pub const PRIMARY_HOVER: f32 = 0.9;
+    /// The Kutup gradient of the change band while it glows.
+    pub const BAND_GLOW: f32 = 0.38;
+    /// The suggestion card's corner light at the corner (ai-start).
+    pub const CARD_LIGHT_NEAR: f32 = 0.2;
+    /// The corner light where it fades out (ai-end).
+    pub const CARD_LIGHT_FAR: f32 = 0.08;
+}

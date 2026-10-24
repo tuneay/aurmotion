@@ -4,7 +4,7 @@
 
 use atelier_tokens::{
     DARK, LIGHT, Motion, Oklch, Palette, SCALE_FROM, Spring, Srgb8, canvas, contrast_ratio, motion,
-    relative_luminance, typography,
+    relative_luminance, size, typography,
 };
 
 const THEMES: [(&str, Palette); 2] = [("dark", DARK), ("light", LIGHT)];
@@ -39,6 +39,26 @@ fn text_meets_aa_on_frame_and_raised() {
             primary >= TEXT_AA,
             "{theme}: on_primary on primary is {primary:.2}:1"
         );
+    }
+}
+
+#[test]
+fn initials_meet_aa_on_every_person_color() {
+    for (theme, p) in THEMES {
+        for (name, person) in [
+            ("person_1", p.person_1),
+            ("person_2", p.person_2),
+            ("person_3", p.person_3),
+            ("person_4", p.person_4),
+            ("person_5", p.person_5),
+            ("person_6", p.person_6),
+        ] {
+            let ratio = on(p.on_person, person);
+            assert!(
+                ratio >= TEXT_AA,
+                "{theme}: on_person on {name} is {ratio:.2}:1"
+            );
+        }
     }
 }
 
@@ -192,10 +212,14 @@ fn type_scale_is_legible() {
         ("small", typography::SMALL),
         ("body", typography::BODY),
         ("body_strong", typography::BODY_STRONG),
+        ("label", typography::LABEL),
         ("title", typography::TITLE),
         ("display", typography::DISPLAY),
         ("value", typography::VALUE),
         ("timecode", typography::TIMECODE),
+        ("query", typography::QUERY),
+        ("playhead", typography::PLAYHEAD),
+        ("initials", typography::INITIALS),
     ] {
         assert!(style.size >= 11.0, "{name} is {} px", style.size);
         assert!(
@@ -203,4 +227,59 @@ fn type_scale_is_legible() {
             "{name} line height below size"
         );
     }
+}
+
+#[test]
+fn canvas_selection_shows_on_any_film_color() {
+    // The selection is colorless: a white line inside a dark halo (ADR 0025). Whatever the film
+    // color under it, one of the two lines must stand out at the non-text AA ratio.
+    for (theme, p) in THEMES {
+        let mut worst = f64::INFINITY;
+        for r in (0..=255).step_by(15) {
+            for g in (0..=255).step_by(15) {
+                for b in (0..=255).step_by(15) {
+                    let film = Srgb8::new(r, g, b).to_srgb();
+                    let line = contrast_ratio(p.selection_line.to_srgb(), film);
+                    let alpha = f64::from(p.selection_halo.alpha);
+                    let halo_top = p.selection_halo.to_srgb();
+                    let halo = [0, 1, 2].map(|i| halo_top[i] * alpha + film[i] * (1.0 - alpha));
+                    worst = worst.min(line.max(contrast_ratio(halo, film)));
+                }
+            }
+        }
+        assert!(
+            worst >= NON_TEXT_AA,
+            "{theme}: selection reaches only {worst:.2}:1 on some film color"
+        );
+    }
+}
+
+#[test]
+fn size_tag_text_meets_aa() {
+    for (theme, p) in THEMES {
+        let ratio = on(p.selection_text, p.selection_line);
+        assert!(ratio >= TEXT_AA, "{theme}: size tag text is {ratio:.2}:1");
+    }
+}
+
+#[test]
+fn targets_meet_minimum_size() {
+    // WCAG 2.2 2.5.8: pointer targets at least 24 by 24 px. Keyframes and markers are smaller to
+    // see but hit-test the full track and ruler height.
+    for (name, px) in [
+        ("row", size::ROW),
+        ("track", size::TRACK),
+        ("tool", size::TOOL),
+        ("ruler", size::RULER),
+        ("palette_item", size::PALETTE_ITEM),
+    ] {
+        assert!(px >= 24.0, "{name} is {px} px");
+    }
+}
+
+#[test]
+fn focus_ring_is_thick_enough() {
+    // WCAG 2.2 2.4.13: the focus indicator is at least a 2 px perimeter.
+    // A constant: checked when the test compiles.
+    const { assert!(size::RING >= 2.0, "the focus ring is under 2 px") };
 }

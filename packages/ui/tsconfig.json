@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "resolveJsonModule": true,
+    // `dataset` is an index signature by design; `dataset.motion` is the idiom, and Biome's
+    // useLiteralKeys rejects the `dataset["motion"]` form this flag would force (as in apps/site).
+    "noPropertyAccessFromIndexSignature": false,
+    "types": ["vite/client", "node"]
+  },
+  "include": ["src", "gallery", "test", "vite.config.ts", "vitest.config.ts"]
+}

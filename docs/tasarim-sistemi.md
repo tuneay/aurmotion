@@ -1,8 +1,8 @@
-# Tasarım Sistemi (v1.0)
+# Tasarım Sistemi (v1.1)
 
 > aurmotion masaüstü uygulamasının kendi arayüzü: logo, ilkeler, arayüz hareket dili, tipografi, renk, boşluk, yarıçap, gölge ve ekran düzeni.
 > Video font kütüphanesi ve filmlerin görsel dili bu belgenin konusu değildir; onlar [`tipografi-stratejisi.md`](tipografi-stratejisi.md) ve [`mimari.md`](mimari.md) §3.2'dedir.
-> Kararlar: ADR [0023](adr/0023-logo-anahtar.md) (logo), [0024](adr/0024-arayuz-yazisi-sistem-fontu.md) (arayüz yazısı), [0025](adr/0025-arayuz-gorsel-dili.md) (görsel dil ve hareket), [0026](adr/0026-tasarim-tokenlari-tek-kaynak.md) (token'lar).
+> Kararlar: ADR [0023](adr/0023-logo-anahtar.md) (logo), [0024](adr/0024-arayuz-yazisi-sistem-fontu.md) (arayüz yazısı), [0025](adr/0025-arayuz-gorsel-dili.md) (görsel dil ve hareket), [0026](adr/0026-tasarim-tokenlari-tek-kaynak.md) (token'lar), [0042](adr/0042-bilesen-kutuphanesi-packages-ui.md) (bileşen kütüphanesi), [0043](adr/0043-tuval-ustu-ogeler-motor-ve-alt-pencere.md) (tuval üstü öğeler).
 > Değerlerin tek kaynağı [`packages/tokens/tokens.json`](../packages/tokens/tokens.json). Bu belgedeki sayılar oradan alınmıştır; çelişirlerse dosya doğrudur ve belge düzeltilir.
 > İlgili: [`FELSEFE.md`](../FELSEFE.md), [`teknoloji-yigini.md`](teknoloji-yigini.md) §3.6 ve §4, [`urun-akisi.md`](urun-akisi.md) §0–§2, ADR [0019](adr/0019-mac-kabugu-tauri-kalir.md).
 
@@ -17,6 +17,7 @@
 - **Yazı:** macOS sistem fontu (SF Pro) ve SF Mono, işletim sistemi üzerinden. Büyük harf hiçbir yerde yok.
 - **Tema:** Sistemi izler; koyu ve açık eşit özenle.
 - **Hareket:** Kendi yaylarımız (Apple modeli). Üstüne gelme ve seçim anlıktır.
+- **Bileşenler:** `packages/ui`, React Aria üzerine kendi görsel dilimiz (§11). Tuvalin ve zaman çizelgesinin üstündekileri motor ya da alt pencere çizer (§12).
 
 ---
 
@@ -48,7 +49,17 @@ Simge küçük bir a: bir daire, bir dikey gövde ve iç boşlukta dört kollu b
 - `aurmotion`, her zaman küçük harf ([0015](adr/0015-urun-adi-aurmotion.md)). Hanken Grotesk 700, harf aralığı −0,035 em. SF Pro logoda kullanılamaz (ADR 0024).
 - Simge yüksekliği 0,76 em ve tabanı yazının taban çizgisine oturur.
 - Simge ile yazı arası ve logonun çevresindeki en küçük boşluk bir gövde genişliğidir.
-- Kelime işaretinin dış hatlara dökülmesi ve harf aralığının elle ayarlanması A6.4'ün çıktısıdır.
+- **Dış hatlar (A6.4):** [`kelime-isareti.svg`](marka/kelime-isareti.svg), [`kilit-yatay.svg`](marka/kilit-yatay.svg) ve siyah zeminli [`kilit-yatay-ters.svg`](marka/kilit-yatay-ters.svg). Üretici [`marka/_tools/kelime_isareti.py`](marka/_tools/kelime_isareti.py): fontun kendi aralık tablosu, −0,035 em ve elle ayar. Font SHA-256'sı manifestle denetlenir; aynı font aynı SVG'yi verir.
+- **Elle aralık** (font biriminde, 1000/em; çiftler göze göre):
+
+| Çift | Ayar | Neden |
+|---|---|---|
+| r → m | −18 | r'nin kolunun altı açık; m'nin gövdesi boşlukta kalıyordu |
+| o → t | −6 | Yuvarlak o, t'nin çizgisinin yanında gevşek duruyordu |
+| t → i | +10 | t'nin çizgisi i'ye uzanıyor; çift sıkışıyordu |
+| diğerleri | 0 | Fontun aralığı yeterli |
+
+![Yatay kilit düzeni](marka/kilit-yatay.svg)
 
 ### 1.4 Uygulama simgesi
 
@@ -106,14 +117,17 @@ Arayüz hareketi filmlerin hareket token'larıyla aynı modeli kullanır: Apple'
 | `motion.drag` | yay, T 0,15 sn, b 0,14 (`@spring.interactive`) | Sürükleme ve ileri-geri sarma sırasında imleci izleme. |
 | `motion.think` | bezier (0, 0,25, 0, 0,95), 700 ms (`@ease.glide`) | Yönetmenin düşünme çizgisi. |
 | `motion.glow` | 1200 ms bekleme | Değişen karelerin parlayıp kanıta dönmesinden önceki süre. |
+| `motion.hint` | 500 ms bekleme | İpucu açılmadan önce. Bir ipucu açıkken sonraki hemen açılır; klavye odağında bekleme yok. |
 | `motion.fade` | bezier (0,42, 0, 0,58, 1), 150 ms | Azaltılmış hareket: yalnızca solma. İpuçları da bununla açılır. |
 
 `atelier-tokens` testleri sınırları denetler: arayüz yayları 100–500 ms bandında, zıplama ≤ 0,15, çıkış ≤ giriş, solma ≤ 150 ms ve doğrusal değil.
 
+**CSS'te yay:** Üretici her yayı iki değişkene yazar: `--motion-<ad>-easing`, yayın kendisinden örneklenmiş bir `linear()`; `--motion-<ad>-duration`, yayın hedefin %0,1'i içinde kaldığı ilk an. Algısal süre T'dir: hareket T anında %98,6 tamamdır, kalan kuyruk gözle seçilmez. Ölçülen durulma süreleri: `quick` 368 ms, `exit` 221 ms, `move` 697 ms, `drag` 210 ms. Formül `packages/tokens/src/spring.ts`'tedir, `atelier-solver`'ın yayıyla aynıdır ve aynı altın değerlerle test edilir ([0042](adr/0042-bilesen-kutuphanesi-packages-ui.md)).
+
 ### 3.2 Kurallar
 
 - **Neden yazılamayan hareket yok** (`HRK-20`). Panel açılır çünkü kullanıcı istedi; nesne kayar çünkü değişti.
-- **Bekleme yok.** Açılış 250 ms'yi geçmez. Seçim ve üstüne gelme anlık olduğu için arayüz hiçbir zaman geride kalmaz.
+- **Bekleme yok.** Açılış algısal olarak 250 ms'yi geçmez (`motion.quick`'in T'si). Seçim ve üstüne gelme anlık olduğu için arayüz hiçbir zaman geride kalmaz.
 - **Kademe içerikten.** Birden çok öğe sırayla gelecekse gecikme içerikten türetilir (uzaklık, önem); sabit ofset yok (`HRK-03`).
 - **Azaltılmış hareket:** Konum, ölçek ve dönüş yoktur. Yalnızca `motion.fade` ile solma kalır; `scale-from` 1 olur.
 
@@ -151,10 +165,14 @@ Karar ve lisans: [ADR 0024](adr/0024-arayuz-yazisi-sistem-fontu.md).
 | `small` | SF Pro | 12 / 16 | 400 | 0 | Üst veri, birimler, durum çubuğu |
 | `body` | SF Pro | 13 / 16 | 400 | −0,08 px | Varsayılan arayüz metni |
 | `body-strong` | SF Pro | 13 / 16 | 600 | −0,08 px | Bölüm başlıkları, vurgu |
+| `label` | SF Pro | 13 / 16 | 500 | −0,08 px | Düğme, kesim ve sahne adları |
 | `title` | SF Pro | 15 / 20 | 600 | −0,23 px | Panel ve pencere başlıkları |
+| `query` | SF Pro | 15 / 20 | 400 | −0,23 px | Komut paletinin sorgusu |
 | `display` | SF Pro | 22 / 28 | 600 | +0,35 px | Ana ekran ve boş durum başlıkları |
 | `value` | SF Mono | 12 / 16 | 400 | 0 | Özellik paneli değerleri |
-| `timecode` | SF Mono | 13 / 16 | 500 | 0 | Zaman kodu, oynatma kafası etiketi |
+| `timecode` | SF Mono | 13 / 16 | 500 | 0 | Zaman kodu |
+| `playhead` | SF Mono | 11 / 14 | 500 | 0 | Oynatma kafası etiketi, tuvaldeki boyut etiketi |
+| `initials` | SF Pro | 11 / 14 | 600 | +0,06 px | Avatar ve yorum işaretindeki baş harf |
 
 Harf aralıkları Apple'ın boyuta göre izleme tablosundan gelir. 20 pikselin üstünde SF Pro Display'e geçildiği için aralık artıya döner.
 
@@ -177,12 +195,18 @@ Harf aralıkları Apple'ın boyuta göre izleme tablosundan gelir. 20 pikselin �
 | `line` / `edge` | beyaz %8,5 / %10 | siyah %8 / %10 | Saç çizgileri, ikincil düğme kenarı |
 | `primary` / `on-primary` | L 0,96 / 0,16 | L 0,18 / 0,98 | Yüzey başına tek birincil düğme |
 | `ring` | beyaz %55 | siyah %60 | Odak halkası, seçili klip kenarı |
+| `scrim` | siyah %18 | siyah %18 | Komut paletinin arkası |
+| `on-person` | L 0,14 | L 0,14 | Kişi renginin üstündeki baş harf |
+| `selection-line` / `selection-halo` | beyaz / siyah %55 | aynı | Tuvaldeki seçim çizgisi ve dış çizgisi, tutamaklar |
+| `selection-text` | L 0,14 | L 0,14 | Tuvaldeki boyut etiketinin yazısı |
 
 **Kontrast** her token'da ölçülür: `text_meets_aa_on_frame_and_raised` ve `markers_and_rings_meet_non_text_aa` testleri.
 
 - Metin her zeminde 4,5:1'i geçmelidir.
 - İşaretler ve halkalar 3:1'i geçmelidir.
 - İlk ölçümde koyu temada üçüncül metin, açılır pencere zemininde 4,44:1 çıktı. Token L 0,60'tan 0,62'ye çekildi.
+- Baş harfler her kişi renginde 4,5:1'i geçer (`initials_meet_aa_on_every_person_color`). İlk ölçümde açık temada `person-2` üstünde L 0,18 yazı 4,43:1 çıktı; `on-person` L 0,14 oldu.
+- Tuvaldeki seçim, filmin rengi ne olursa olsun 3:1'i geçer: beyaz çizgi ya da koyu dış çizgiden biri öne çıkar. Test sRGB küpünü kanal başına 15'er adımla tarar (`canvas_selection_shows_on_any_film_color`); en kötü değer 3,21:1. Boyut etiketinin yazısı 4,5:1'i geçer.
 
 **Tuval zeminleri** temadan bağımsızdır:
 
@@ -239,6 +263,9 @@ Harf aralıkları Apple'ın boyuta göre izleme tablosundan gelir. 20 pikselin �
 - Sahneler kenar çubuğu 232 px. Zaman çizelgesinin isim sütunu da 232 px; ikisi alt alta hizalanır.
 - Özellik paneli 268 px, zaman çizelgesi 224 px.
 - Simge kutusu 16 px, çizgi kalınlığı 1,5 px.
+- Odak halkası 2 px, denetimden 2 px uzakta (WCAG 2.4.13; `focus_ring_is_thick_enough`).
+- İşaretçi hedefleri en az 24 px'tir (WCAG 2.5.8; `targets_meet_minimum_size`). Anahtar kare ve işaret gözle 8 ve 16 px'tir ama izin ve cetvelin tam yüksekliğinde yakalanır.
+- Bileşen ve yerli öğe ölçüleri (A6.4): araç düğmesi 32, düğme topu 14, anahtar 30 × 18, avatar 22, sahne küçük resmi 64, zaman çizelgesi denetim çubuğu 36, cetvel 24, işaret 16, anahtar kare 8, tutamak 8, öneri kartı 300, komut paleti 560 (sorgu 52, öğe 36, liste en çok 360, üstten 110), ipucu en çok 240, açılır pencere en az 180, kaydırıcı 120, değer en az 88 (çiftte 76), düşünme çizgisi 1,5, dalga formu çubuğu 1,5.
 
 ---
 
@@ -247,6 +274,8 @@ Harf aralıkları Apple'ın boyuta göre izleme tablosundan gelir. 20 pikselin �
 - **Yükselti iki kademedir:** düzlem (`frame`) ve yüzen (`raised`). Ara katman yoktur.
 - **Yüzen öğeler** (açılır pencere, komut paleti, araç hapı) tek bir gölge kullanır, `shadow.popover`: 0,5 piksellik bir halka ve tek bir yumuşak düşüş (koyu: 16 px aşağı, 48 px bulanık, siyah %55; açık: siyah %16).
 - **Kesimli denetimin seçili öğesi** `shadow.control` kullanır.
+- **Düğme topları** (kaydırıcı, anahtar) `shadow.knob` kullanır: 0,5 piksellik halka ve 1 px'lik kısa bir düşüş.
+- **Opaklık token'ları:** devre dışı denetim 0,4; birincil düğmenin üstüne gelme 0,9; değişiklik bandının parlaması 0,38; öneri kartının köşe ışığı köşede 0,2, sönerken 0,08.
 - Gerekçesiz cam, parlama ya da renkli gölge yoktur (`GRS-04`). macOS kenar çubuğunun yerli malzemesi bir istisna adayıdır; kararı A7'dedir.
 
 ---
@@ -278,7 +307,7 @@ Harf aralıkları Apple'ın boyuta göre izleme tablosundan gelir. 20 pikselin �
 - zaman çizelgesindeki öneri kartı ve ipuçları
 - tuvalin üstüne açılan komut paleti
 
-Örnekler: `NSPopover`, alt pencere ya da motor çizimi. Görsel dilleri aynı token'lardan gelir (`atelier-tokens`); bu, A6.4 ve A7'nin işidir.
+Hangisinin motorla, hangisinin alt pencereyle çizileceği ve görsel dilleri §12'dedir ([0043](adr/0043-tuval-ustu-ogeler-motor-ve-alt-pencere.md)).
 
 ---
 
@@ -291,12 +320,94 @@ Karar: [ADR 0026](adr/0026-tasarim-tokenlari-tek-kaynak.md).
   - `packages/tokens/src/index.ts`: paneller için TypeScript sabitleri.
   - `packages/tokens/tokens.css`: CSS değişkenleri. Açık değerler `:root`'ta, koyu değerler `prefers-color-scheme` ve `[data-theme]` altında.
   - `crates/atelier-tokens/src/lib.rs`: motorun çizdiği yüzeyler için Rust sabitleri. Değer tipleri elle yazılmış `model.rs`'tedir.
-- **Kurallar:** `crates/atelier-tokens/tests/rules.rs` (kontrast, nötr çerçeve, rol tonları, %18 gri, hareket bantları, tip ölçeği).
+- **Kurallar:** `crates/atelier-tokens/tests/rules.rs` (kontrast, baş harf ve boyut etiketi kontrastı, tuval seçiminin her film renginde görünmesi, nötr çerçeve, rol tonları, %18 gri, hareket bantları, tip ölçeği, hedef boyutu, odak halkası).
+- **Yay:** `packages/tokens/src/spring.ts` elle yazılmıştır; üretici onu yay token'larını CSS `linear()`'a çevirmek için, paneller sürüklemede imleci izlemek için kullanır.
 - **Tazelik:** `scripts/check.sh tokens` yeniden üretir, biçimler ve karşılaştırır; CI'da ayrı bir iştir. Üretilen dosyalar elle düzenlenmez.
 
 ---
 
-## 11. Prototip ve araştırma
+## 11. Bileşenler (A6.4)
+
+Karar: [ADR 0042](adr/0042-bilesen-kutuphanesi-packages-ui.md). Kod: [`packages/ui`](../packages/ui/). Galeri (tasarım dosyası): `pnpm --filter @atelier/ui gallery`.
+
+- **Kurgu:** Davranış React Aria Components'tan, görünüş `src/ui.css`'ten. CSS yalnızca token değişkenleri kullanır; ham uzunluk, süre, easing ya da renk yazılmaz (`test/rules.test.ts`).
+- **Durumlar:** Üstüne gelme `hover`, seçim `selected`, düzenlenen değer `fill`. Hepsi anlıktır.
+- **Odak:** Klavyeyle gelen odakta 2 px `ring`, 2 px uzakta. Fareyle tıklamada halka çıkmaz.
+- **Hareket:** Açılış `motion.quick` ile `scale-from`'dan, kapanış `motion.exit` ile. İpucu `motion.hint` bekler ve `motion.fade` ile açılır. Azaltılmış harekette yalnızca solma kalır; sistem ayarı ya da kökteki `data-motion="reduced"` belirler.
+- **Dil:** Bütün metinler cümle düzeninde, Türkçe sayı biçiminde (`tr-TR`). Değer alanları basamak gruplamaz: 1284, 1.284 değil.
+
+| Bileşen | Görünüş | Klavye |
+|---|---|---|
+| `Button` | 28 px, `radius.m`, `label` yazısı. Birincil `primary`, ikincil `edge` kenarlı, hayalet `text-secondary` | Tab, ↵, boşluk |
+| `IconButton` | 28 px kare, hayalet; adı ve kısayolu ipucunda | Tab, ↵; odakta ipucu |
+| `SegmentedControl` | `fill` iz, seçili kesim `raised` ve `shadow.control` | ←→ gez, boşluk seç |
+| `Toggle` | Etiket solda; 30 × 18 iz, 14 px top. Açıkken iz `text`, top `frame`; top `motion.move` ile kayar | Boşluk |
+| `Slider` | Etiket, 120 px iz (4 px, `fill`), dolgu `text-secondary`, 14 px top, değer `value` yazısında | ←→, Home, End |
+| `ValueField` | Kutusuz değer: etiket solda, değer sağda. Kutu üstüne gelince `fill`, düzenlerken `fill` ve `ring`. Etiketi sürükleyince değer imleci `motion.drag` ile izler; 2 px bir adım, ⇧ ile on adım; her kare tam bir adım | ↑↓ adım, ↵ onay, esc |
+| `Menu`, `Popover` | `raised`, `radius.xl`, `shadow.popover`; öğe 28 px, odakta `selected`; seçimde onay, alt menüde ok; harfli kısayol yalnızca burada | ↑↓, ↵, → alt menü, esc |
+| `Tip` | `raised`, `radius.m`, `small` yazısı, en çok 240 px | Odakta hemen açılır |
+| `Kbd` | Sembolle tuş: ⌘ ⌥ ⇧ ↵; `caption` yazısı, `edge` kenar. Ekran okuyucu adıyla okur ("komut k") | |
+| `List`, `SceneRow`, `LayerRow` | Satır 28 px, `radius.m`. Sahne: 64 px küçük resim, ad (`label`), süre (`small`, `text-tertiary`). Katman: rol ikonu, ad | ↑↓ seçimi taşır |
+| `Avatar`, `AvatarGroup` | 22 px, kişi rengi, baş harf `on-person`. Grupta `frame` halkayla üst üste | |
+| `Marker` | 16 px; yönetmen sparkle'ı (çalışırken Kutup gradyanı), uyarı üçgeni `warn`, yorum yazarın renginde baş harf. Hedef 24 px; ne olduğunu ipucu söyler | Tab; odakta ipucu |
+| `CommandPalette` | 560 px, `radius.2xl`, `raised`, `scrim` önünde, üstten 110 px. Sorgu 52 px `query` yazısı; öğe 36 px; grup başlığı `small`; altta ↑↓ gez · ↵ seç · esc kapat | ⌘K aç, yaz ve süz, ↑↓, ↵, esc |
+| `StatusBar`, `Proof`, `StatusItem` | 30 px, `small`, `text-tertiary`. Kanıt: "21 kare değişti · kalan 219 kare aynı, hash eşit · Geri al", onay `ok`. Kapsam dışında bir karenin hash'i değişirse `error` ve sözle söylenir | Geri al bir düğme |
+
+**İkonlar:** [`packages/ui/icons.json`](../packages/ui/icons.json), tek kaynak; paneller `Icon` ile çizer, motor A7'de aynı dosyayı okur. Yönetmenin sparkle'ı logonun 16 px çizimidir.
+
+**Testler:** Her bileşen klavyeyle sınanır (Vitest + happy-dom). Yay, sürüklemenin yayı ve CSS kuralları ayrıca test edilir.
+
+---
+
+## 12. Tuval ve zaman çizelgesi: yerli öğeler (A6.4)
+
+Karar: [ADR 0043](adr/0043-tuval-ustu-ogeler-motor-ve-alt-pencere.md). Bu öğeler HTML değildir (0019 kural 4). Belirtim çizimleri galerinin son bölümündedir. Uygulama A7'nindir; değerler `atelier-tokens`'tan, ikonlar `icons.json`'dan gelir.
+
+**Çizim yolu:**
+
+- **Motor (wgpu, Vello):** içerikle kayan, yakınlaşan ya da zamana bağlı her şey. Metin CoreText'le sistem fontundan.
+- **Alt pencere** (kenarlıksız, odak almayan `NSPanel`, ana pencereye bağlı; içerik AppKit görünümleri): tuvalin ya da zaman çizelgesinin sınırını aşabilen ya da metin isteyen her şey.
+- `NSPopover` kullanılmaz: ok ve sistem malzemesi token alamaz.
+
+### 12.1 Tuval
+
+| Öğe | Yol | Değerler |
+|---|---|---|
+| Tuval yaprağı | Motor | `radius.l`, kenar `line` (1 px); zemin `canvas.*` |
+| Seçim | Motor | Nesnenin sınırından `space.xs` dışarıda; içte 1 px `selection-line`, dışta 1 px `selection-halo`. Renk yok |
+| Tutamaklar | Motor | Dört köşede `size.handle` (8 px) kare; dolgu `selection-line`, kenar 1 px `selection-halo`; köşe yuvarlatması yok |
+| Boyut etiketi | Motor | Seçimin altında, `space.s` aşağıda, ortada. `playhead` yazısı, `selection-text`; zemin `selection-line`, kenar `selection-halo`, `radius.xs`, iç boşluk `space.2xs` / `space.xs`. Değer piksel cinsinden, "384 × 480" |
+| Araç hapı | Motor | Yaprağın altında, ortada, alttan `space.l`. Zemin `raised`, `radius.xl`, `shadow.popover`, iç boşluk `space.xs`, araç arası `space.2xs`. Araç düğmesi `size.tool` (32), `radius.m`; üstüne gelince `hover`, seçili araç `selected` ve `text`, diğerleri `text-secondary`. Ayraç 1 × 16 px `line`. Yakınlaştırma `label` yazısında ("%62"). Zemin seçici 16 px, `radius.xs`, `edge` kenar |
+| Tuval üstü komut paleti | Alt pencere | §11'deki `CommandPalette`'in ölçüleri ve davranışı; ana pencerenin tamamını `scrim` örter. Sorgu `NSTextField`'dır: IME, dikte, yazım denetimi yerli |
+| İpuçları | Alt pencere | `Tip`'in görünüşü; `motion.hint` bekler, `motion.fade` ile açılır; imlecin altında `space.xs` |
+
+### 12.2 Zaman çizelgesi
+
+Düzen yukarıdan aşağıya: denetim çubuğu (`size.timeline-bar`, 36), cetvel (`size.ruler`, 24), izler (`size.track`, 28). İsim sütunu `size.sidebar` (232).
+
+| Öğe | Yol | Değerler |
+|---|---|---|
+| Zaman kodu | Motor | `timecode` yazısı, `text`; toplam süre `text-tertiary`. Biçim dd:ss:kk (00:03:18) |
+| Cetvel | Motor | Her saniyede 1 px × `space.xs` çentik, `line`. Etiket çentiğin üstünde ortalı, `caption` yazısı, `text-tertiary` ("0:03") |
+| Vuruş ızgarası | Motor | Her vuruşta 1 px dikey çizgi, `beat`, izlerin tam yüksekliğinde. Vuruş çözücüden gelir |
+| İz | Motor | 28 px. İsim sütununda rol ikonu `text-tertiary`, ad `text-secondary`; seçili izde ad `text`, iz zemini `hover` |
+| Klip | Motor | İzin içinde üstten ve alttan `space.xs`, `radius.s`. Dolgu `clip`; rol tonları açıkken `role-*`. Seçili klip `clip-selected` ve içte 1 px `ring` |
+| Anahtar kare | Motor | `size.keyframe` (8) kare, 45° döner; `keyframe`. Seçili olan `text` ve çevresinde `size.ring` kalınlığında `frame` halka |
+| Giriş eğrisi | Motor | Yalnızca seçili klipte; 1,5 px `text-secondary`, klibin içinde `space.2xs` boşlukla; eğri, girişin yay token'ından örneklenir |
+| Dalga formu | Motor | `size.wave-bar` (1,5) çubuklar, aralarında `space.2xs`; renk `role-audio` ile `text`'in %30 karışımı (rol tonları kapalıyken `waveform`). Genlik ses analizinden gelir |
+| Oynatma kafası | Motor | 1 px `text`, cetvelden izlerin sonuna. Üstünde zaman etiketi: `playhead` yazısı, zemin `text`, yazı `frame`, `radius.xs`, iç boşluk `space.2xs` / `space.xs`; saniye virgüllü ("0:03,8") |
+| İşaretler | Motor | `size.marker` (16), cetvelde dikey ortada; `Marker`'ın görünüşü. Altındaki cetvel etiketini `frame` renkli diskiyle örter. Hedef 24 px |
+| Değişiklik bandı | Motor | Cetvelde değişen kare aralığı; üstten ve alttan `space.2xs`, `radius.s`. Parlarken Kutup gradyanı `opacity.band-glow` (0,38) ile; `motion.glow` sonra `selected`'a `motion.fade` ile döner |
+| Düşünme çizgisi | Motor | Zaman çizelgesinin üst kenarında, isim sütunundan sağ kenara; `size.think-line` (1,5) yüksek, Kutup gradyanı. `motion.think` ile soldan sağa açılır, `motion.exit` ile söner |
+| Öneri kartı | Alt pencere | Yönetmen işaretinin altında `space.xs`. `size.card` (300), iç boşluk `space.m`, satır arası `space.s`, `radius.xl`, `raised`, `shadow.popover`. Köşe ışığı: sol üstten radyal Kutup gradyanı, `opacity.card-light-near` → `card-light-far` → saydam. Başlık sparkle ve "Yönetmen" (`body-strong`); metin `body`, `text-secondary`, vurgular `text` ve 500. Eylemler: birincil "Uygula", ikincil "Dal olarak dene", sağda hayalet "Geç" |
+
+**Yönetmen anı** (§3.3) bu öğelerle oynar: kart `motion.exit` ile kapanır → düşünme çizgisi `motion.think` → nesne ve klibi `motion.move` ile kayar → değişiklik bandı parlar, `motion.glow` → bant nötre döner, durum çubuğu kanıtı yazar. Azaltılmış harekette çizgi ve kayma yoktur; bant yalnızca solar.
+
+**Erişilebilirlik:** Motorun çizdiği denetimler (araç hapı, işaretler, klipler) yerli görünümden NSAccessibility öğeleri olarak verilir; adları panellerdeki karşılıklarıyla aynıdır (A7).
+
+---
+
+## 13. Prototip ve araştırma
 
 - **Prototip:** [`prototipler/editor.html`](prototipler/editor.html) ve [`prototipler/logo.html`](prototipler/logo.html). Tarayıcıda açılan tek dosyalık sayfalar; renk katmanları, yönetmen anı ve komut paleti orada oynatılabilir. Bu belge onların yazılı karşılığıdır; çelişirlerse belge ve token'lar doğrudur. Kurucunun claude.ai'daki özel kopyaları aynı içeriği taşır.
 - **Mobbin araştırması** (2026-10-24):

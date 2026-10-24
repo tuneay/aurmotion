@@ -15,6 +15,7 @@
   --color-primary: oklch(0.18 0 0);
   --color-on-primary: oklch(0.98 0 0);
   --color-ring: oklch(0 0 0 / 0.6);
+  --color-scrim: oklch(0 0 0 / 0.18);
   --color-knob: oklch(1 0 0);
   --color-toggle-off: oklch(0 0 0 / 0.14);
   --color-clip: oklch(0 0 0 / 0.06);
@@ -33,12 +34,17 @@
   --color-person-4: oklch(0.62 0.16 350);
   --color-person-5: oklch(0.6 0.13 115);
   --color-person-6: oklch(0.6 0.11 215);
+  --color-on-person: oklch(0.14 0 0);
   --color-role-text: oklch(0.9 0.03 250);
   --color-role-shape: oklch(0.9 0.04 55);
   --color-role-media: oklch(0.9 0.03 300);
   --color-role-audio: oklch(0.9 0.03 160);
+  --color-selection-line: oklch(1 0 0);
+  --color-selection-halo: oklch(0 0 0 / 0.55);
+  --color-selection-text: oklch(0.14 0 0);
   --shadow-popover: 0px 0px 0px 0.5px oklch(0 0 0 / 0.12), 0px 16px 48px 0px oklch(0 0 0 / 0.16);
   --shadow-control: 0px 1px 2px 0px oklch(0 0 0 / 0.18), 0px 0px 0px 0.5px oklch(0 0 0 / 0.1);
+  --shadow-knob: 0px 0px 0px 0.5px oklch(0 0 0 / 0.3), 0px 1px 3px 0px oklch(0 0 0 / 0.3);
   --canvas-checker-light: #ebebeb;
   --canvas-checker-dark: #cdcdcd;
   --canvas-black: #000000;
@@ -54,14 +60,22 @@
   --type-body-tracking: -0.08px;
   --type-body-strong: 600 13px / 16px var(--font-ui);
   --type-body-strong-tracking: -0.08px;
+  --type-label: 500 13px / 16px var(--font-ui);
+  --type-label-tracking: -0.08px;
   --type-title: 600 15px / 20px var(--font-ui);
   --type-title-tracking: -0.23px;
+  --type-query: 400 15px / 20px var(--font-ui);
+  --type-query-tracking: -0.23px;
   --type-display: 600 22px / 28px var(--font-ui);
   --type-display-tracking: 0.35px;
   --type-value: 400 12px / 16px var(--font-mono);
   --type-value-tracking: 0px;
   --type-timecode: 500 13px / 16px var(--font-mono);
   --type-timecode-tracking: 0px;
+  --type-playhead: 500 11px / 14px var(--font-mono);
+  --type-playhead-tracking: 0px;
+  --type-initials: 600 11px / 14px var(--font-ui);
+  --type-initials-tracking: 0.06px;
   --space-2xs: 2px;
   --space-xs: 4px;
   --space-s: 8px;
@@ -86,7 +100,249 @@
   --size-icon: 16px;
   --size-icon-stroke: 1.5px;
   --size-hairline: 1px;
+  --size-tool: 32px;
+  --size-knob: 14px;
+  --size-toggle-width: 30px;
+  --size-toggle-height: 18px;
+  --size-avatar: 22px;
+  --size-thumb: 64px;
+  --size-timeline-bar: 36px;
+  --size-ruler: 24px;
+  --size-marker: 16px;
+  --size-keyframe: 8px;
+  --size-handle: 8px;
+  --size-palette: 560px;
+  --size-palette-query: 52px;
+  --size-palette-item: 36px;
+  --size-ring: 2px;
+  --size-ring-offset: 2px;
+  --size-tooltip: 240px;
+  --size-popover: 180px;
+  --size-slider: 120px;
+  --size-value: 88px;
+  --size-value-pair: 76px;
+  --size-palette-list: 360px;
+  --size-palette-top: 110px;
+  --size-card: 300px;
+  --size-think-line: 1.5px;
+  --size-wave-bar: 1.5px;
+  --motion-quick-duration: 368ms;
+  --motion-quick-easing: linear(
+    0,
+    0.0177,
+    0.0621,
+    0.123,
+    0.1927,
+    0.2662,
+    0.3397,
+    0.4107,
+    0.4778,
+    0.54,
+    0.5969,
+    0.6483,
+    0.6943,
+    0.7353,
+    0.7714,
+    0.8032,
+    0.831,
+    0.8552,
+    0.8762,
+    0.8943,
+    0.91,
+    0.9234,
+    0.935,
+    0.9448,
+    0.9533,
+    0.9605,
+    0.9666,
+    0.9718,
+    0.9762,
+    0.9799,
+    0.9831,
+    0.9858,
+    0.9881,
+    0.99,
+    0.9916,
+    0.9929,
+    0.9941,
+    0.995,
+    0.9958,
+    0.9965,
+    0.9971,
+    0.9976,
+    0.998,
+    0.9983,
+    0.9986,
+    0.9988,
+    1
+  );
+  --motion-exit-duration: 221ms;
+  --motion-exit-easing: linear(
+    0,
+    0.044,
+    0.1424,
+    0.2612,
+    0.3811,
+    0.492,
+    0.5896,
+    0.6724,
+    0.7412,
+    0.7972,
+    0.8421,
+    0.8779,
+    0.906,
+    0.928,
+    0.945,
+    0.9582,
+    0.9683,
+    0.976,
+    0.9819,
+    0.9864,
+    0.9898,
+    0.9923,
+    0.9943,
+    0.9957,
+    0.9968,
+    0.9976,
+    0.9982,
+    0.9987,
+    1
+  );
+  --motion-move-duration: 697ms;
+  --motion-move-easing: linear(
+    0,
+    0.0047,
+    0.0177,
+    0.0376,
+    0.0632,
+    0.0934,
+    0.1271,
+    0.1635,
+    0.2018,
+    0.2415,
+    0.2819,
+    0.3225,
+    0.363,
+    0.403,
+    0.4422,
+    0.4804,
+    0.5173,
+    0.5529,
+    0.5871,
+    0.6196,
+    0.6506,
+    0.68,
+    0.7076,
+    0.7337,
+    0.7581,
+    0.7809,
+    0.8021,
+    0.8219,
+    0.8402,
+    0.8571,
+    0.8727,
+    0.887,
+    0.9001,
+    0.9121,
+    0.923,
+    0.9329,
+    0.9419,
+    0.95,
+    0.9573,
+    0.9639,
+    0.9697,
+    0.975,
+    0.9796,
+    0.9837,
+    0.9873,
+    0.9905,
+    0.9933,
+    0.9956,
+    0.9977,
+    0.9995,
+    1.001,
+    1.0022,
+    1.0032,
+    1.0041,
+    1.0048,
+    1.0053,
+    1.0057,
+    1.006,
+    1.0062,
+    1.0063,
+    1.0063,
+    1.0063,
+    1.0062,
+    1.006,
+    1.0059,
+    1.0057,
+    1.0055,
+    1.0052,
+    1.005,
+    1.0047,
+    1.0045,
+    1.0042,
+    1.004,
+    1.0037,
+    1.0035,
+    1.0032,
+    1.003,
+    1.0028,
+    1.0026,
+    1.0024,
+    1.0022,
+    1.002,
+    1.0018,
+    1.0017,
+    1.0015,
+    1.0014,
+    1.0012,
+    1.0011,
+    1
+  );
+  --motion-drag-duration: 210ms;
+  --motion-drag-easing: linear(
+    0,
+    0.044,
+    0.1462,
+    0.2733,
+    0.4044,
+    0.5272,
+    0.6354,
+    0.7266,
+    0.8007,
+    0.859,
+    0.9037,
+    0.937,
+    0.961,
+    0.9779,
+    0.9893,
+    0.9967,
+    1.0012,
+    1.0037,
+    1.0048,
+    1.005,
+    1.0048,
+    1.0042,
+    1.0036,
+    1.0029,
+    1.0023,
+    1.0018,
+    1.0013,
+    1
+  );
+  --motion-think-duration: 700ms;
+  --motion-think-easing: cubic-bezier(0, 0.25, 0, 0.95);
+  --motion-glow-duration: 1200ms;
+  --motion-hint-duration: 500ms;
+  --motion-fade-duration: 150ms;
+  --motion-fade-easing: cubic-bezier(0.42, 0, 0.58, 1);
   --scale-from: 0.98;
+  --opacity-disabled: 0.4;
+  --opacity-primary-hover: 0.9;
+  --opacity-band-glow: 0.38;
+  --opacity-card-light-near: 0.2;
+  --opacity-card-light-far: 0.08;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -105,6 +361,7 @@
     --color-primary: oklch(0.96 0 0);
     --color-on-primary: oklch(0.16 0 0);
     --color-ring: oklch(1 0 0 / 0.55);
+    --color-scrim: oklch(0 0 0 / 0.18);
     --color-knob: oklch(0.98 0 0);
     --color-toggle-off: oklch(1 0 0 / 0.16);
     --color-clip: oklch(1 0 0 / 0.075);
@@ -123,12 +380,17 @@
     --color-person-4: oklch(0.8 0.12 350);
     --color-person-5: oklch(0.82 0.12 110);
     --color-person-6: oklch(0.8 0.1 210);
+    --color-on-person: oklch(0.14 0 0);
     --color-role-text: oklch(0.34 0.035 250);
     --color-role-shape: oklch(0.36 0.045 50);
     --color-role-media: oklch(0.34 0.035 300);
     --color-role-audio: oklch(0.34 0.035 160);
+    --color-selection-line: oklch(1 0 0);
+    --color-selection-halo: oklch(0 0 0 / 0.55);
+    --color-selection-text: oklch(0.14 0 0);
     --shadow-popover: 0px 0px 0px 0.5px oklch(1 0 0 / 0.14), 0px 16px 48px 0px oklch(0 0 0 / 0.55);
     --shadow-control: 0px 1px 2px 0px oklch(0 0 0 / 0.18), 0px 0px 0px 0.5px oklch(1 0 0 / 0.1);
+    --shadow-knob: 0px 0px 0px 0.5px oklch(0 0 0 / 0.3), 0px 1px 3px 0px oklch(0 0 0 / 0.3);
   }
 }
 
@@ -147,6 +409,7 @@
   --color-primary: oklch(0.96 0 0);
   --color-on-primary: oklch(0.16 0 0);
   --color-ring: oklch(1 0 0 / 0.55);
+  --color-scrim: oklch(0 0 0 / 0.18);
   --color-knob: oklch(0.98 0 0);
   --color-toggle-off: oklch(1 0 0 / 0.16);
   --color-clip: oklch(1 0 0 / 0.075);
@@ -165,10 +428,15 @@
   --color-person-4: oklch(0.8 0.12 350);
   --color-person-5: oklch(0.82 0.12 110);
   --color-person-6: oklch(0.8 0.1 210);
+  --color-on-person: oklch(0.14 0 0);
   --color-role-text: oklch(0.34 0.035 250);
   --color-role-shape: oklch(0.36 0.045 50);
   --color-role-media: oklch(0.34 0.035 300);
   --color-role-audio: oklch(0.34 0.035 160);
+  --color-selection-line: oklch(1 0 0);
+  --color-selection-halo: oklch(0 0 0 / 0.55);
+  --color-selection-text: oklch(0.14 0 0);
   --shadow-popover: 0px 0px 0px 0.5px oklch(1 0 0 / 0.14), 0px 16px 48px 0px oklch(0 0 0 / 0.55);
   --shadow-control: 0px 1px 2px 0px oklch(0 0 0 / 0.18), 0px 0px 0px 0.5px oklch(1 0 0 / 0.1);
+  --shadow-knob: 0px 0px 0px 0.5px oklch(0 0 0 / 0.3), 0px 1px 3px 0px oklch(0 0 0 / 0.3);
 }
