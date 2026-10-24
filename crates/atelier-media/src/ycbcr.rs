@@ -2,9 +2,11 @@
 //!
 //! The codes are the frame's sRGB codes, unchanged: no transfer function is applied here, so a
 //! `#RRGGBB` token decodes back to its code. Every step is integer arithmetic on exact rationals
-//! (BT.709's `Kr = 0.2126`, `Kb = 0.0722`), rounded once, half up; the result depends on nothing
-//! but the input.
+//! (BT.709's `Kr = 0.2126`, `Kb = 0.0722`), rounded once; the result depends on nothing but the
+//! input and the rounding thresholds. Without dither every threshold is half a code: round half
+//! up. With dither (ADR 0069) the 8-bit planes take their thresholds from [`crate::dither`].
 
+use crate::dither::{Plane, Rounding, Thresholds};
 use crate::{MediaCode, MediaError};
 
 /// BT.709 luma weights, in ten-thousandths: `Kr`, `Kg`, `Kb`.
@@ -93,7 +95,17 @@ impl Planes {
 }
 
 /// Converts a frame of interleaved 16-bit sRGB codes (`atelier_render::Frame::rgb16`) to
-/// limited-range BT.709 Y'CbCr in `layout`.
+/// limited-range BT.709 Y'CbCr in `layout`, rounding half up.
+///
+/// # Errors
+///
+/// As [`ycbcr_with`].
+pub fn ycbcr(rgb16: &[u16], width: u32, height: u32, layout: Layout) -> Result<Planes, MediaError> {
+    ycbcr_with(rgb16, width, height, layout, &Rounding)
+}
+
+/// [`ycbcr`], each sample rounded at its own threshold: `floor(v + t / 65536)`, then held in
+/// the layout's nominal range.
 ///
 /// Chroma is filtered before it is subsampled, centred on where each chroma sample sits:
 /// `[1 2 1] / 4` across columns `2k − 1, 2k, 2k + 1`, and for 4:2:0 `[1 1] / 2` down rows
@@ -103,7 +115,13 @@ impl Planes {
 ///
 /// [`MediaCode::Size`]: a side is zero, the width (or for 4:2:0 the height) is odd, or the
 /// sample count is not `3 · width · height`.
-pub fn ycbcr(rgb16: &[u16], width: u32, height: u32, layout: Layout) -> Result<Planes, MediaError> {
+pub fn ycbcr_with(
+    rgb16: &[u16],
+    width: u32,
+    height: u32,
+    layout: Layout,
+    thresholds: &impl Thresholds,
+) -> Result<Planes, MediaError> {
     check_size(width, height, layout)?;
     let (cols, rows_n) = (width as usize, height as usize);
     if rgb16.len() != 3 * cols * rows_n {
@@ -131,9 +149,11 @@ pub fn ycbcr(rgb16: &[u16], width: u32, height: u32, layout: Layout) -> Result<P
     for row in 0..rows_n {
         for col in 0..cols {
             let den = K * FULL;
-            y_plane.push(round(
+            y_plane.push(quantize(
                 16 * scale * den + 219 * scale * luma(px(col, row)),
                 den,
+                thresholds.threshold(Plane::Y, col, row),
+                (16 * scale, 235 * scale),
             ));
         }
     }
@@ -166,8 +186,19 @@ pub fn ycbcr(rgb16: &[u16], width: u32, height: u32, layout: Layout) -> Result<P
             }
             let den_b = CB_SCALE * FULL * weight;
             let den_r = CR_SCALE * FULL * weight;
-            cb.push(round(128 * scale * den_b + 224 * scale * db, den_b));
-            cr.push(round(128 * scale * den_r + 224 * scale * dr, den_r));
+            let range = (16 * scale, 240 * scale);
+            cb.push(quantize(
+                128 * scale * den_b + 224 * scale * db,
+                den_b,
+                thresholds.threshold(Plane::Cb, k, j),
+                range,
+            ));
+            cr.push(quantize(
+                128 * scale * den_r + 224 * scale * dr,
+                den_r,
+                thresholds.threshold(Plane::Cr, k, j),
+                range,
+            ));
         }
     }
     Ok(Planes {
@@ -196,14 +227,17 @@ pub(crate) fn check_size(width: u32, height: u32, layout: Layout) -> Result<(), 
     Ok(())
 }
 
-/// `num / den` rounded half up; both positive.
+/// `floor(num / den + t / 65536)` held in `[lo, hi]`; `den` positive. With `t` half a code
+/// this is `num / den` rounded half up, and a positive value never leaves the range.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
-    reason = "limited-range codes are at most 960 · 4, positive"
+    reason = "held in a limited range, at most 960 · 4, positive"
 )]
-fn round(num: i64, den: i64) -> u16 {
-    ((2 * num + den) / (2 * den)) as u16
+fn quantize(num: i64, den: i64, t: i32, (lo, hi): (i64, i64)) -> u16 {
+    let (num, den) = (i128::from(num), i128::from(den));
+    let code = (num * 65_536 + i128::from(t) * den).div_euclid(den * 65_536);
+    code.clamp(i128::from(lo), i128::from(hi)) as u16
 }
 
 #[cfg(test)]

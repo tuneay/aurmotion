@@ -186,12 +186,23 @@ fn the_record_names_the_encoder_and_its_settings() {
         record.libavcodec
     );
     assert!(record.arguments.contains(&"-crf".to_owned()));
-    assert_eq!(record.dither, "none (A3.1)");
+    assert!(
+        record
+            .dither
+            .starts_with("still blue noise at the rounding, three codes wide"),
+        "{}",
+        record.dither
+    );
     let (_, record) = encode(Codec::ProRes422Hq, "record-prores");
     assert!(
         record.encoder.starts_with("prores_ks (libavcodec "),
         "{}",
         record.encoder
+    );
+    assert!(
+        record.dither.starts_with("none: 10 bits"),
+        "{}",
+        record.dither
     );
 }
 

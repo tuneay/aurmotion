@@ -594,7 +594,8 @@ fn luma_error(a: &atelier_media::Planes, b: &atelier_media::Planes, edge: &[bool
 /// `target/tmp/encoded-edges.txt`.
 #[test]
 fn encoded_edges_are_measured_against_the_reference() {
-    use atelier_media::{Codec, Ffmpeg, ycbcr};
+    use atelier_media::dither::{Dither, Rounding};
+    use atelier_media::{Codec, Ffmpeg, Layout, ycbcr, ycbcr_with};
     let doc = parse_document(text::DOC).unwrap();
     let mut assets = Assets::new();
     assets.insert(text::font());
@@ -617,7 +618,19 @@ fn encoded_edges_are_measured_against_the_reference() {
             .next_frame()
             .unwrap()
             .unwrap();
-        let our_planes = ycbcr(&ours, 1280, 720, codec.layout()).unwrap();
+        // What the encoder was given: 8 bits dithered where the frame has a slow gradient
+        // (ADR 0069), none of it on these edges.
+        let our_planes = match codec.layout() {
+            Layout::Yuv420p8 => ycbcr_with(
+                &ours,
+                1280,
+                720,
+                Layout::Yuv420p8,
+                &Dither::of(&ours, 1280, 720),
+            ),
+            Layout::Yuv422p10 => ycbcr_with(&ours, 1280, 720, Layout::Yuv422p10, &Rounding),
+        }
+        .unwrap();
         let reference_planes = ycbcr(&exact.rgb16(), 1280, 720, codec.layout()).unwrap();
         let encoder = luma_error(&decoded, &our_planes, &exact.edge);
         let total = luma_error(&decoded, &reference_planes, &exact.edge);
