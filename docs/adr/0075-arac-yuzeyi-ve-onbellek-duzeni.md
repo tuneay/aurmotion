@@ -1,6 +1,6 @@
 # 0075. Beynin araç yüzeyi ve önbellek düzeni: her rolde Opus 5.5, rol başına effort, dört dönüş araç, katmanlar önbellekte, her çıktı iki kez tutulur
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi (2026-10-25, kullanıcı onayı)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`mimari.md`](../mimari.md) §4 (roller, model stratejisi, API teknikleri); [`direktif-mimarisi.md`](../direktif-mimarisi.md) §1 (katmanlar ve önbellek), §4; [`oneriler/2026-10-mimari-sicrama.md`](../oneriler/2026-10-mimari-sicrama.md) §5.1; ADR [0051](0051-film-yazim-sdk.md) §5–§6, [0054](0054-iraksama-kapisi.md) §1–§2, [0065](0065-direktif-bicimi-ve-surumleme.md), [0066](0066-ajan-semalari-direktif-ci-ve-kalibrasyon.md), [0074](0074-wasm-koprusu-ve-beyin-ici-kabul-hatti.md); `services/api-brain/CLAUDE.md`
 

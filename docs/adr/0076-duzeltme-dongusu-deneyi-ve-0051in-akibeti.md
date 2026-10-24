@@ -1,6 +1,6 @@
 # 0076. Düzeltme döngüsü deneyi: SDK toplam denemeyi düşürmedi, doğruluğu bozmadı; 0051 kural gereği yeniden açıldı, akıbeti kurucunun
 
-- **Durum:** Önerildi (karar kurucuda)
+- **Durum:** Önerildi (kurucu 4. seçeneği seçti; ikinci ölçüm bekleniyor)
 - **Tarih:** 2026-10-25
 - **Kaynak:** [`a4.2-duzeltme-dongusu-raporu.md`](../a4.2-duzeltme-dongusu-raporu.md) §2–§4; [0051](0051-film-yazim-sdk.md) (yeniden açma koşulu), [0062](0062-sdk-esigi-olcume-gore-duzeltildi.md) §3–§4, [0075](0075-arac-yuzeyi-ve-onbellek-duzeni.md); `services/api-brain/src/experiment/`, `services/api-brain/experiment/a4.2/`
 
@@ -74,7 +74,18 @@ Düzenek raporun §2'sindedir:
 
 ## Karar
 
-Kurucunun. Bu ADR kurucu kararıyla güncellenir ve kabul edilir.
+**Kurucu 4. seçeneği seçti** (2026-10-25): "ADR 0076 için 4. yolu seçiyorum: revise'ın adreslemesi düzeltilsin ve aynı ölçütle yeniden ölçülsün (yaklaşık 11 USD); 0051 o ölçüme kadar açık."
+
+İkinci ölçüm için kurallar:
+- Önceden yazılmış ölçüt ve on düzenleme aynı kalır.
+- Düzenek değişiklikleri koşudan önce commit'lenir ve raporda yazılır.
+- `spec/04`'ün `transition_in` eksiği bu ölçümün dışındadır. Ham kolun referansı değişmez; bu bilinen ve yazılı bir asimetridir.
+
+Sonuç:
+- Ölçüt tutarsa 0051 kalır.
+- Tutmazsa 2. ya da 3. seçenek, yine kurucuya.
+
+Bu ADR ikinci ölçümün sonucuyla kapanır.
 
 ## Sonuçlar
 

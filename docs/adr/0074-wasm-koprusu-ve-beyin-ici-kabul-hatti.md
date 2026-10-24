@@ -1,6 +1,6 @@
 # 0074. WASM köprüsü ve beyin içi kabul hattı: `atelier-core` tek kablolama, ham JSON ABI; film betiği QuickJS sürecinde, konumları V8'inki
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi (2026-10-25, kullanıcı onayı)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [0051](0051-film-yazim-sdk.md) §2, §8; [0059](0059-kabul-hatti-kablolamasi-ve-sdk-yuvarlak-yolculugu.md) (kablolama ve yeniden açma koşulu); [0058](0058-film-yazim-sdk-bicimi.md) §7 (ev sahibi `Host`); [0045](0045-js-motoru-quickjs-ve-kum-havuzu.md) (QuickJS kum havuzu); [`mimari.md`](../mimari.md) §4; `crates/atelier-core/CLAUDE.md`, `services/api-brain/CLAUDE.md`
 
