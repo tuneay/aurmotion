@@ -85,9 +85,10 @@ Kod klasörlerinin hepsi şu an derlenen iskeletlerdir. Henüz olmayan klasörle
 ## 4. Komutlar
 
 ```bash
-scripts/check.sh all    # CI ile birebir aynı: rust + ts + refs. Commit'ten önce yeşil olmalı
+scripts/check.sh all    # CI ile birebir aynı: rust + ts + types + refs. Commit'ten önce yeşil olmalı
 scripts/check.sh rust   # cargo fmt --check, clippy -D warnings, test
 scripts/check.sh ts     # pnpm install --frozen-lockfile, biome ci, tsc
+scripts/check.sh types  # packages/types'ı Rust'tan yeniden üretir; bayatsa hata verir
 scripts/check.sh refs   # katalog doğrulaması; katalog bayatsa hata verir
 pnpm fix                # Biome ile biçimle ve otomatik düzelt
 ```
@@ -116,6 +117,7 @@ pnpm fix                # Biome ile biçimle ve otomatik düzelt
   - `references/catalog.json` ve `references/INDEX.md`
   - `references/techniques.md` içindeki "Görüldüğü yer" sütunu
   - `Cargo.lock` ve `pnpm-lock.yaml`
+  - `packages/types/schema/atelier.schema.json` ve `packages/types/src/index.ts` (`atelier-doc`'tan üretilir; `scripts/check.sh types` yeniden üretir)
 
 ## 6. Test ve ADR disiplini
 

@@ -8,9 +8,13 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "test": "node --test test/*.test.mjs",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
+    "ajv": "8.20.0",
+    "json-schema-to-typescript": "16.0.0",
     "typescript": "catalog:"
   }
 }

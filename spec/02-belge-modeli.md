@@ -283,18 +283,18 @@ Bir belge, ayrıştırma kurallarından ([01](01-kanonik-kodlama.md) §8) sonra 
 | Kod | Kural |
 |---|---|
 | `root` | `film` kimlikli tek bir düğüm var; türü `film`, `parent`'ı yok. Başka hiçbir düğümün `parent`'ı eksik değil |
-| `tree_cycle` | Ebeveyn zinciri döngüsüz ve köke varıyor |
+| `tree_cycle` | Ebeveyn zinciri döngüsüz ve köke varıyor. Var olmayan bir ebeveyne başvuru `dangling_reference`'tır |
 | `kind_parent` | Ebeveyn türü §1'deki tablolara uygun. Bir sahnenin atası sahne değil. Katmanın çocuğu yok |
 | `duplicate_order` | Kardeşler arasında `order` benzersiz |
 | `fill_not_allowed` | `fill` kökte ya da `sequence` düzenli ebeveynin çocuğunda |
 | `transition_position` | `transition_in` yalnızca `sequence` ebeveynin ilk olmayan çocuğu olan sahnede |
-| `via_scope` | `transition_in.via` bu sahnenin torunu; `bond` = `none` ise `via` yok |
-| `dangling_reference` | Her başvuru var ve doğru türde: token (`curve` hareket token'ı, `background` renk, `font` font varlığı), varlık, düğüm, çapa, `from` anahtarı |
+| `via_scope` | `transition_in.via` bu sahnenin torunu; `bond` = `none` ise `via` yok, `bond` ≠ `none` ise `via` var |
+| `dangling_reference` | Her başvuru var ve doğru türde: token (`curve` hareket token'ı, `background` renk, `font` font varlığı), varlık, düğüm (`parent` dahil), çapa, `from` anahtarı (aynı katmanda ve aynı özellikte) |
 | `unknown_primitive`, `unknown_slot`, `prop_schema` | Primitif, hareket yuvası ve parametre şeması A1.4 sözleşmesine uygun |
 | `role_duplicate` | Katmanda birden fazla `enter` ya da `exit` |
 | `duration_rule` | Yay hareketinde `duration` var ya da diğerlerinde yok |
 | `duration_range` | Hareket süresi token aralığı dışında |
 | `keyframe_curve` | `from` ve `curve` birlikte değil; ya da `curve` bir yay |
 | `tempo_missing` | Vuruş cinsinden süre ya da `snap` var ama `tempo` yok |
-| `range` | Bir değer alanının aralığı dışında |
+| `range` | Bir değer alanının aralığı dışında; metin uzunluğu ([01](01-kanonik-kodlama.md) §3.1) dahil |
 | `reading_window` | Sabit süreli bir okuma penceresi, metnin sert okuma süresinden kısa ([03](03-kisit-dili.md) §4) |

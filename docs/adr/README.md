@@ -35,4 +35,6 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0019](0019-mac-kabugu-tauri-kalir.md) | Mac kabuğu Tauri 2 olarak kalır; dört kompozisyon kuralı (P1) | Kabul edildi |
 | [0020](0020-font-dosyalari-depo-disinda.md) | Font dosyaları depo dışında; manifest, lisans ve kartlar depoda | Kabul edildi |
 | [0021](0021-ses-cozme-ve-kendi-dsp.md) | Ses çözme symphonia ile; loudness, gerçek tepe ve tempo kendi DSP'mizle | Kabul edildi |
+| [0022](0022-niyet-belgesi-ayristiricisi.md) | Niyet belgesi ayrıştırıcısı: kendi katı JSON okuyucumuz, serde yalnızca tipleme; Unicode 16.0.0 tabloları sabit | Kabul edildi |
 | [0023](0023-logo-anahtar.md) | Logo: Anahtar simgesi, Kutup gradyanı, Hanken Grotesk kelime işareti | Kabul edildi |
+| [0027](0027-zaman-cozucusu.md) | Zaman çözücüsü: artımlı en uzun yol, çelişki raporu tipi `atelier-doc`'ta, öneriler yazılabilir yollarda | Kabul edildi |

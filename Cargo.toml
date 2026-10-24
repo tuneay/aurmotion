@@ -21,6 +21,17 @@ atelier-text = { path = "crates/atelier-text" }
 # Third-party crates. Exact versions; rationale and license in the linked ADR.
 # ADR 0021: MP4/AAC decoding only, no SIMD (pulls rustfft) and no other codecs.
 symphonia = { version = "=0.6.1", default-features = false, features = ["aac", "isomp4"] }
+# ADR 0016: one serde reading of the document types, JSON Schema derived from it.
+serde = { version = "=1.0.229", features = ["derive"] }
+schemars = "=1.2.3"
+# ADR 0017: state hash, BLAKE3 derive_key.
+blake3 = "=1.8.7"
+# ADR 0017 / spec/01 §3.1: NFC and General_Category tables pinned to Unicode 16.0.0.
+# Newer releases move to newer Unicode; a test asserts the version.
+unicode-normalization = "=0.1.24"
+unicode-properties = { version = "=0.1.3", default-features = false, features = ["general-category"] }
+# A1.2 property tests and stable fuzzing (no nightly, no cargo-fuzz).
+proptest = { version = "=1.12.0", default-features = false, features = ["std"] }
 
 [workspace.lints.rust]
 unsafe_code = "deny"

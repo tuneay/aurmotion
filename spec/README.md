@@ -1,6 +1,6 @@
 # Niyet Belgesi Şartnamesi (şema 1)
 
-> **Durum:** Kabul edildi (A1.1; yazım 2026-10-23, kullanıcı onayı 2026-10-24). Şema sürümü 1.
+> **Durum:** Kabul edildi (A1.1; yazım 2026-10-23, kullanıcı onayı 2026-10-24). Şema sürümü 1. A1.2'de uygulama sırasında bulunan boşluklar kullanıcı onayıyla dolduruldu (2026-10-24): `wrong_type` kodu, 64 düzey derinlik sınırı, yol ve UUID dilbilgisi, `pin.at_ms` aralığı, ret ayrıntısının sırası. Anlam değişmedi; şema sürümü 1 kalır.
 > **Ne:** aurmotion'ın kalbi olan niyet belgesinin bağlayıcı tanımı: tipler, kısıt dili, operasyonlar, kanonik kodlama, durum hash'i ve şema sürümleme. `atelier-doc` (A1.2) ve `atelier-solver` (A1.3) bu metnin uygulamasıdır. Metinle kod ayrışırsa hata koddadır; metin yanlışsa önce metin düzeltilir.
 > **Kaynaklar:** [`cekirdek-mimari.md`](../docs/cekirdek-mimari.md) §2–§4 ve §8.1, [`veri-mimarisi.md`](../docs/veri-mimarisi.md) §3, [`mimari.md`](../docs/mimari.md) §2–§3, ADR [0001](../docs/adr/0001-motor-cekirdegi-rust.md)–[0003](../docs/adr/0003-semaya-bagli-operasyon-gunlugu.md). Bu adımın kararları: ADR [0016](../docs/adr/0016-rust-tiplerinden-typescript-ve-json-schema.md), [0017](../docs/adr/0017-kanonik-kodlama-ve-zaman.md), [0018](../docs/adr/0018-kisit-dili-fark-kisitlari.md).
 

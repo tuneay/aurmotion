@@ -78,7 +78,7 @@ Kök haritadaki `constraints` girdileri. Hepsinin bir `kind`'ı ve boş olamayan
 { "kind": "pin", "anchor": "hero.start", "at_ms": 2000, "cause": "…" }
 ```
 
-`anchor = at_ms` demektir; at_ms film başından ms'dir.
+`anchor = at_ms` demektir; at_ms film başından ms'dir, 0 ≤ at_ms ≤ 3 600 000.
 - Matematik olarak `offset(film.start → anchor)` ile aynıdır. Ama niyet farklıdır: sabitleme kaçış kapısıdır. Arayüz onu iğneyle gösterir, tek tıkla kaldırılır, çelişki raporunda ayrı türden bir öneri alır.
 - Bir değeri (konum, ölçek) elle sabitlemek kısıt değil, anahtar karedir ([02](02-belge-modeli.md) §6).
 
