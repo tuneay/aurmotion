@@ -43,8 +43,8 @@ export function useProjection(): Projection {
 }
 
 /**
- * The window's visible size as React state (ADR 0019, rule 2): the web view is as tall as the
- * screen, so the page lays itself out to this height, not to the viewport's.
+ * The window's visible size as React state (ADR 0019, rule 2): the web view is the screen's
+ * size, so the page lays itself out to this width and height, not to the viewport's.
  */
 export function useLayout(): Layout {
   const [layout, setLayout] = useState<Layout>({

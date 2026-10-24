@@ -51,6 +51,7 @@ export function App() {
   const [picked, setPicked] = useState<string | null>(null);
   const layer = doc?.layers.find((l) => l.id === picked) ?? doc?.layers[0] ?? null;
   const style = {
+    "--visible-width": `${layout.width}px`,
     "--visible-height": `${layout.visible_height}px`,
     "--lights-width": `${layout.lights_width}px`,
   } as CSSProperties;

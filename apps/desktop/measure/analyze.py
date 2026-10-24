@@ -68,8 +68,12 @@ def frame_report(label, presents, fps=None):
     print(f"    upload: {stats(upload)}")
     print(f"    draw: {stats(draw)}")
     print(f"    nextDrawable wait: {stats(acquire)}")
-    stale = [p for p in presents if p.get("n") is not None and p.get("clock") is not None and p["n"] != p["clock"]]
-    print(f"    presents showing a frame behind the clock: {len(stale)}")
+    playing = [p for p in presents if p.get("playing")]
+    stale = [p for p in playing if p.get("n") is not None and p.get("clock") is not None and p["n"] != p["clock"]]
+    if playing:
+        print(f"    presents showing a frame behind the clock: {len(stale)} of {len(playing)}")
+    skipped = sum(1 for p in presents if p.get("presented", 0) <= 0)
+    print(f"    presents without a presentedTime (not composited): {skipped}")
 
 
 def main(path):
@@ -88,15 +92,29 @@ def main(path):
         frames = opens[-1]["frames"]
         print(f"  film: frames {frames}")
 
-    # Rule 3: the window shows after the first present.
+    # Rule 3: the window shows after the first present. The first frame is presented to a
+    # hidden layer, which reports no presentedTime; the first frame on screen is the first
+    # present after the show with one.
     shown = [e for e in events if e["k"] == "shown"]
     firsts = [p for p in presents if p["cause"] == "first"]
     if shown and firsts:
         first = firsts[0]
-        print(
-            f"\nwindow shown @{shown[0]['t'] - t0:.3f}s; first present issued @{first['rendered'] - t0:.3f}s, "
-            f"on screen @{first['presented'] - t0:.3f}s ({(first['presented'] - shown[0]['t']) * 1e3:+.1f} ms after show)"
+        on_screen = [p for p in presents if p.get("presented", 0) > 0 and p["t"] >= shown[0]["t"]]
+        after = (
+            f"first on-screen present #{on_screen[0]['frame']} @{on_screen[0]['presented'] - t0:.3f}s "
+            f"({(on_screen[0]['presented'] - shown[0]['t']) * 1e3:+.1f} ms after show)"
+            if on_screen
+            else "no present reported a presentedTime (window occluded?)"
         )
+        print(
+            f"\nfirst present issued @{first['rendered'] - t0:.3f}s (hidden window); "
+            f"window shown @{shown[0]['t'] - t0:.3f}s; {after}"
+        )
+    # The numbers are valid only while the window is on screen and key (P1's env check).
+    env = [e for e in events if e["k"] == "env"]
+    if env:
+        bad = [e for e in env if not (e.get("visible") and e.get("active"))]
+        print(f"window state samples: {len(env)}, not visible or app inactive: {len(bad)}")
 
     print("\nframes")
     plays = segments(events, "script", "start", "end")

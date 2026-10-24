@@ -1,7 +1,8 @@
 /* The panels' layout. Tokens only, like ui.css (test/rules.test.ts checks). The page is laid
-   out to the window's visible height, which the shell sends as --visible-height: the web view
-   is as tall as the screen and never resizes with the window (ADR 0019, rule 2). The canvas and
-   the timeline holes are under the engine's surface; nothing is drawn in them. */
+   out to the window's visible size, which the shell sends as --visible-width and
+   --visible-height: the web view is the screen's size and never resizes with the window
+   (ADR 0019, rule 2, both axes). The canvas and the timeline holes are under the engine's
+   surface; nothing is drawn in them. */
 *,
 *::before,
 *::after {
@@ -28,7 +29,7 @@ p {
 .d-window {
   position: relative;
   display: grid;
-  width: 100%;
+  width: var(--visible-width);
   height: var(--visible-height);
   grid-template-columns: var(--size-sidebar) 1fr var(--size-inspector);
   grid-template-rows: var(--size-titlebar) 1fr var(--size-timeline) var(--size-statusbar);

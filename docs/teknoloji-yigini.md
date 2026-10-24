@@ -143,6 +143,8 @@ Figma'nın kanıtladığı model de bu: ağır yüzey GPU'da, arayüz web teknol
 
 Girdiden görüntüye gecikme pencere içinde p50 ≈33 ms ölçüldü. Web görünümü olmadan da aynı; yani kabuktan bağımsız, macOS pencere bileşimine ait. 16 ms bütçesi A7'de tam ekran doğrudan sunum ve olay anında render ile yeniden ölçülür.
 
+**A2.6 sonucu (2026-10-24):** Kabuk `apps/desktop`'ta açıldı ([ADR 0067](adr/0067-apps-desktop-iskeleti-ve-kabuk-motor-koprusu.md)). Tuval ve zaman çizelgesi tek bir `CAMetalLayer` yüzeyindedir; yüzey pencerenin tamamını kaplar, panellerin sütunlarında saydamdır ve orada olayları web görünümüne bırakır. Web görünümü ekran boyutundadır ve iki eksende de boyutlanmaz (P1'in ikinci kuralı yataya da genişledi: tam genişlikteki paneller yatay büyümede şerit bırakıyordu); görünen boyut `layout` olayıyla panele gider. Pencere ilk kare sunulana kadar gizlidir. Tuvaldeki kare motorun karesidir ([ADR 0068](adr/0068-sunum-yolu-ve-bit-esitligi-sozlesmesi.md)); ölçümler [raporda](a2.6-goruntuleyici-raporu.md).
+
 ### 3.4 Gözle görülen yerli dokunuşlar
 Kullanıcının "bu gerçek bir Mac uygulaması" hissini aldığı noktalar Tauri içinde de yerli olarak kullanılır:
 - yerli menü çubuğu ve sağ tık menüleri
@@ -163,6 +165,7 @@ Tuval ve zaman çizelgesi zaten yerli Metal görünümleridir. Bu yüzden trackp
 - Belgenin tek sahibi Rust'taki belge çekirdeğidir. React tarafı belgeyi **kopyalamaz**; motorun yayımladığı tipli bir projeksiyona abone olur.
 - Arayüzün kendi durumu (açık paneller, seçimler, sekmeler) ayrı ve hafif bir depoda tutulur.
 - Her kullanıcı eylemi tipli bir komut olarak motora gider. Geri al ve yinele bu yüzden her yerde kendiliğinden çalışır.
+- **A2.6'da kuruldu:** projeksiyon (`Projection`), komutlar (`Command`) ve pencere yerleşimi (`Layout`) `apps/desktop/src-tauri/src/bridge.rs`'te tanımlıdır; `packages/types/src/desktop.ts` onlardan üretilir ve `scripts/check.sh types` tazeliğini denetler ([ADR 0067](adr/0067-apps-desktop-iskeleti-ve-kabuk-motor-koprusu.md)). Panel belgeyi kopyalamaz; kendi durumu seçili katmandır.
 
 ---
 

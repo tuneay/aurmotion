@@ -376,6 +376,8 @@ Karar: [ADR 0042](adr/0042-bilesen-kutuphanesi-packages-ui.md). Kod: [`packages/
 
 Karar: [ADR 0043](adr/0043-tuval-ustu-ogeler-motor-ve-alt-pencere.md). Bu öğeler HTML değildir (0019 kural 4). Belirtim çizimleri galerinin son bölümündedir. Uygulama A7'nindir; değerler `atelier-tokens`'tan, ikonlar `icons.json`'dan gelir.
 
+**A2.6 (2026-10-24):** Görüntüleyici bu tablonun tuval yaprağını, zaman kodunu, cetveli ve etiketlerini, vuruş ızgarasını ve oynatma kafasını etiketiyle motorun yüzeyinde çiziyor; metin CoreText'le sistem fontundan ([ADR 0068](adr/0068-sunum-yolu-ve-bit-esitligi-sozlesmesi.md)). Yaprakta kare 1:1 ya da tam sayı ölçekle gösterilir, ara ölçek yoktur. Kalan öğeler A7.1'indir.
+
 **Çizim yolu:**
 
 - **Motor (wgpu, Vello):** içerikle kayan, yakınlaşan ya da zamana bağlı her şey. Metin CoreText'le sistem fontundan.

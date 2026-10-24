@@ -11,10 +11,11 @@ use std::sync::Arc;
 use atelier_tokens::{DARK, LIGHT, Motion, Palette, Spring, motion};
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
-use objc2::{AnyThread, MainThreadMarker, msg_send};
+use objc2::{AnyThread, MainThreadMarker, MainThreadOnly, msg_send};
 use objc2_app_kit::{
     NSAppearanceNameAqua, NSAppearanceNameDarkAqua, NSApplication, NSAutoresizingMaskOptions,
-    NSColor, NSImage, NSView, NSWindow, NSWindowButton, NSWorkspace,
+    NSBackingStoreType, NSColor, NSImage, NSView, NSWindow, NSWindowButton, NSWindowOcclusionState,
+    NSWindowOrderingMode, NSWindowStyleMask, NSWorkspace,
 };
 use objc2_foundation::{
     NSArray, NSData, NSNumber, NSObjectNSKeyValueCoding, NSPoint, NSRect, NSSize, ns_string,
@@ -159,6 +160,18 @@ struct Shell {
     script: Script,
     /// The scripted run asked to quit: the shell is torn down outside its own borrow.
     quit: bool,
+    /// Projections emitted so far, and the last one's size in bytes.
+    emits: u64,
+    emit_bytes: usize,
+    /// Display link ticks so far.
+    ticks: u64,
+    /// A window frame the scripted stress asks for; set outside the shell's borrow, so the
+    /// resize's synchronous present reaches the shell.
+    pending_frame: Option<NSRect>,
+    /// The panel has mounted and painted its first layout (its `ready` command).
+    panel_ready: bool,
+    /// When the shell was installed, for the cap on waiting for the panel.
+    installed_at: f64,
 }
 
 /// Runs `f` on the shell unless the shell is busy (a re-entrant `AppKit` call) or not installed.
@@ -189,10 +202,15 @@ fn drag_spring() -> Spring {
     }
 }
 
-/// Frames to render ahead of the playhead: one second of the film.
+/// Frames to render ahead of the playhead: one second of the film, but never more than the
+/// cache holds beside the frame on the sheet and the next, so prefetching does not evict what
+/// it just rendered.
 fn prefetch(film: &OpenFilm) -> i64 {
     let fps = film.opened.fps;
-    ((fps.num + fps.den - 1) / fps.den).clamp(8, 120)
+    let second = ((fps.num + fps.den - 1) / fps.den).clamp(8, 120);
+    let frame_bytes = u64::from(film.opened.width) * u64::from(film.opened.height) * 8;
+    let fit = i64::try_from(crate::cache::BUDGET as u64 / frame_bytes.max(1)).unwrap_or(i64::MAX);
+    second.min((fit - 2).max(1))
 }
 
 /// The app: the window, the surface over it, the engine; then the Tauri run loop.
@@ -206,6 +224,7 @@ pub fn run() {
                 .get_webview_window("main")
                 .ok_or("the main window is missing")?;
             let shell_window = window.clone();
+            let handle = app.handle().clone();
             window.with_webview(move |webview| {
                 // SAFETY: Tauri runs this on the main thread with the window's own WKWebView and
                 // NSWindow pointers.
@@ -214,6 +233,7 @@ pub fn run() {
                         webview.inner().cast(),
                         webview.ns_window().cast(),
                         shell_window,
+                        handle,
                         &args,
                     );
                 }
@@ -248,6 +268,7 @@ unsafe fn install(
     webview: *mut AnyObject,
     window: *mut AnyObject,
     tauri_window: WebviewWindow,
+    handle: AppHandle,
     args: &[PathBuf],
 ) {
     let Some(mtm) = MainThreadMarker::new() else {
@@ -261,8 +282,9 @@ unsafe fn install(
         )
     };
     let palette = palette(mtm);
-    let seam = std::env::var_os("ATELIER_DESKTOP_SEAM").is_some();
-    let view = place(mtm, &webview, &ns_window, palette, seam);
+    let seam = std::env::var("ATELIER_DESKTOP_SEAM").ok();
+    let view = place(mtm, &webview, &ns_window, palette, seam.as_deref());
+    let seam = seam.is_some();
     let engine = match Engine::start() {
         Ok(engine) => engine,
         Err(e) => {
@@ -284,18 +306,7 @@ unsafe fn install(
         // SAFETY: the shared application on the main thread.
         unsafe { app.setApplicationIconImage(Some(&icon)) };
     }
-    let bounds = view.size();
-    telemetry::event(
-        "install",
-        json!({
-            "window": [bounds.0, bounds.1],
-            "scale": ns_window.backingScaleFactor(),
-            "window_number": ns_window.windowNumber(),
-            "adapter": engine.adapter,
-            "seam": seam,
-            "args": args.iter().map(|p| p.display().to_string()).collect::<Vec<_>>(),
-        }),
-    );
+    log_install(&ns_window, &view, &engine.adapter, seam, args);
     let mut shell = Shell {
         window: tauri_window,
         ns_window,
@@ -318,6 +329,12 @@ unsafe fn install(
         layout_sent: None,
         script: Script::from_env(),
         quit: false,
+        emits: 0,
+        emit_bytes: 0,
+        ticks: 0,
+        pending_frame: None,
+        panel_ready: false,
+        installed_at: telemetry::now(),
     };
     let held = match args.split_first() {
         Some((doc, assets)) => {
@@ -332,6 +349,15 @@ unsafe fn install(
         s.send_layout();
         s.show();
     });
+    // The window waits for the panel's `ready`; without one it shows after the cap anyway.
+    // The display link may not tick while the window is hidden, so a thread asks.
+    let app = handle;
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(3100));
+        let _ = app.run_on_main_thread(|| {
+            with(Shell::show);
+        });
+    });
 }
 
 /// Lays the window out: the ground color, the web view as tall as the screen and pinned to
@@ -341,20 +367,23 @@ fn place(
     webview: &NSView,
     ns_window: &NSWindow,
     palette: &Palette,
-    seam: bool,
+    seam: Option<&str>,
 ) -> Retained<SurfaceView> {
     // SAFETY: the web view sits in the window's content view, a live view.
     let parent = unsafe { webview.superview() }.expect("the web view has a parent");
     let bounds = parent.bounds();
     // The window's own ground: the frame color, or magenta for a recording that counts gaps.
-    let background = if seam {
+    let background = if seam.is_some() {
         NSColor::magentaColor()
     } else {
         let [r, g, b] = palette.frame.to_srgb();
         NSColor::colorWithSRGBRed_green_blue_alpha(r, g, b, 1.0)
     };
     ns_window.setBackgroundColor(Some(&background));
-    if seam {
+    // `ATELIER_DESKTOP_SEAM=1`: the web view also shows magenta where it has not painted, as
+    // P1 had it (`drawsBackground` off, the under-page color magenta); `=window` keeps the web
+    // view opaque and counts only the window's own gaps.
+    if seam == Some("1") {
         // SAFETY: WKWebView's drawsBackground and underPageBackgroundColor through key-value
         // coding and a selector it answers.
         unsafe {
@@ -365,22 +394,95 @@ fn place(
             let _: () = msg_send![webview, setUnderPageBackgroundColor: &*background];
         }
     }
-    let screen_h = ns_window.screen().map_or(bounds.size.height, |s| {
-        s.frame().size.height.max(bounds.size.height)
-    });
+    // Rule 2, both axes: the web view is the screen's size, pinned to the window's top-left
+    // corner and clipped by it; it never resizes with the window, so WebKit has nothing to
+    // lay out again while the window moves. The page lays itself out to the visible size the
+    // `layout` event tells it.
+    let screen = ns_window.screen().map(|s| s.frame().size);
+    let web_w = screen.map_or(bounds.size.width, |s| s.width.max(bounds.size.width));
+    let web_h = screen.map_or(bounds.size.height, |s| s.height.max(bounds.size.height));
     webview.setFrame(NSRect::new(
-        NSPoint::new(0.0, bounds.size.height - screen_h),
-        NSSize::new(bounds.size.width, screen_h),
+        NSPoint::new(0.0, bounds.size.height - web_h),
+        NSSize::new(web_w, web_h),
     ));
-    webview.setAutoresizingMask(
-        NSAutoresizingMaskOptions::ViewWidthSizable | NSAutoresizingMaskOptions::ViewMinYMargin,
-    );
+    webview.setAutoresizingMask(NSAutoresizingMaskOptions::ViewMinYMargin);
     let view = SurfaceView::new(mtm, NSRect::new(NSPoint::ZERO, bounds.size));
     view.setAutoresizingMask(
         NSAutoresizingMaskOptions::ViewWidthSizable | NSAutoresizingMaskOptions::ViewHeightSizable,
     );
     parent.addSubview(&view);
     view
+}
+
+/// The install event: the window, its frame and screen, the content view's subviews in order
+/// (the web view, then the surface above it: that the canvas has no HTML over it is this
+/// order, ADR 0019 rule 4), the adapter and the arguments.
+fn log_install(
+    ns_window: &NSWindow,
+    view: &SurfaceView,
+    adapter: &str,
+    seam: bool,
+    args: &[PathBuf],
+) {
+    let bounds = view.size();
+    let frame = ns_window.frame();
+    let screen = ns_window.screen().map(|s| s.frame());
+    let hierarchy: Vec<String> = ns_window.contentView().map_or_else(Vec::new, |content| {
+        content
+            .subviews()
+            .iter()
+            .flat_map(|v| {
+                let inner: Vec<String> = v
+                    .subviews()
+                    .iter()
+                    .map(|w| w.class().name().to_string_lossy().into_owned())
+                    .collect();
+                std::iter::once(v.class().name().to_string_lossy().into_owned())
+                    .chain(inner.into_iter().map(|n| format!("  {n}")))
+            })
+            .collect()
+    });
+    telemetry::event(
+        "install",
+        json!({
+            "window": [bounds.0, bounds.1],
+            "frame": [frame.origin.x, frame.origin.y, frame.size.width, frame.size.height],
+            "screen": screen.map(|s| [s.origin.x, s.origin.y, s.size.width, s.size.height]),
+            "scale": ns_window.backingScaleFactor(),
+            "window_number": ns_window.windowNumber(),
+            "hierarchy": hierarchy,
+            "adapter": adapter,
+            "seam": seam,
+            "args": args.iter().map(|p| p.display().to_string()).collect::<Vec<_>>(),
+        }),
+    );
+}
+
+/// A black window the size of the screen behind the app, for the seam recording: nothing but
+/// the app's own gaps can then be magenta in the recorded region.
+fn backdrop(mtm: MainThreadMarker, main: &NSWindow) {
+    let Some(screen) = main.screen() else {
+        return;
+    };
+    // SAFETY: a borderless window on the main thread, kept alive by AppKit once ordered in.
+    let window = unsafe {
+        NSWindow::initWithContentRect_styleMask_backing_defer(
+            NSWindow::alloc(mtm),
+            screen.frame(),
+            NSWindowStyleMask::Borderless,
+            NSBackingStoreType::Buffered,
+            false,
+        )
+    };
+    window.setBackgroundColor(Some(&NSColor::blackColor()));
+    // SAFETY: the window is kept in BACKDROP, so AppKit must not release it on close.
+    unsafe { window.setReleasedWhenClosed(false) };
+    window.orderWindow_relativeTo(NSWindowOrderingMode::Below, main.windowNumber());
+    BACKDROP.with(|cell| *cell.borrow_mut() = Some(window));
+}
+
+thread_local! {
+    static BACKDROP: RefCell<Option<Retained<NSWindow>>> = const { RefCell::new(None) };
 }
 
 /// The theme the system is in.
@@ -457,11 +559,20 @@ pub(crate) fn key_down(key: &Key) -> bool {
 /// A display link tick. A scripted quit tears the shell down here, outside its borrow: the
 /// display link stops, the engine thread joins, then the process exits.
 pub(crate) fn tick(target: f64) {
-    let quit = with(|s| {
+    let outcome = with(|s| {
         s.tick(target);
-        s.quit
-    })
-    .unwrap_or(false);
+        (
+            s.quit,
+            s.pending_frame.take().map(|f| (s.ns_window.clone(), f)),
+        )
+    });
+    let Some((quit, resize)) = outcome else {
+        return;
+    };
+    if let Some((window, frame)) = resize {
+        // AppKit resizes the views synchronously here; the surface presents inside it.
+        window.setFrame_display(frame, true);
+    }
     if quit {
         let shell = SHELL
             .try_with(|cell| cell.borrow_mut().take())
@@ -589,6 +700,8 @@ impl Shell {
                 self.emitted = None;
                 self.send_layout();
                 self.update_projection();
+                self.panel_ready = true;
+                self.show();
             }
             Command::OpenDialog => dialog::pick(
                 &self.ns_window,
@@ -925,12 +1038,37 @@ impl Shell {
         };
         if self.emitted.as_ref() != Some(&self.projection) {
             let _ = self.window.emit(PROJECTION_EVENT, &self.projection);
+            self.emits += 1;
+            self.emit_bytes = serde_json::to_vec(&self.projection).map_or(0, |v| v.len());
             self.emitted = Some(self.projection.clone());
         }
     }
 
+    /// Whether this moment's numbers are valid, as P1 checked them: an occluded or inactive
+    /// window is composited differently. Every thirtieth tick.
+    fn log_environment(&mut self) {
+        self.ticks += 1;
+        if self.ticks % 30 != 1 {
+            return;
+        }
+        let Some(mtm) = MainThreadMarker::new() else {
+            return;
+        };
+        let app = NSApplication::sharedApplication(mtm);
+        telemetry::event(
+            "env",
+            json!({
+                "visible": self.ns_window.occlusionState().contains(NSWindowOcclusionState::Visible),
+                "key": self.ns_window.isKeyWindow(),
+                "active": app.isActive(),
+                "on_screen": self.ns_window.isOnActiveSpace() && self.ns_window.isVisible(),
+            }),
+        );
+    }
+
     fn tick(&mut self, target: f64) {
         let now = Self::now();
+        self.log_environment();
         self.drain();
         self.send_layout();
         if let Some(frame) = self.playhead(target, now) {
@@ -966,16 +1104,43 @@ impl Shell {
         self.present(Cause::First);
     }
 
-    /// Shows the window once a frame has been presented.
+    /// Shows the window once a frame has been presented and the panel has mounted (ADR 0019,
+    /// rule 3: no blank window at launch), or after three seconds without the panel.
     fn show(&mut self) {
         if self.shown || self.view.frames() == 0 {
             return;
         }
+        let waited = telemetry::now() - self.installed_at;
+        if !self.panel_ready && waited < 3.0 {
+            return;
+        }
         self.shown = true;
         let _ = self.window.show();
+        // Launched from a shell the app is not frontmost; an occluded window's layer is not
+        // composited and its drawables report no presentedTime, so the app brings itself up.
+        if let Some(mtm) = MainThreadMarker::new() {
+            // Cooperative activation (`activate`) is refused for a process the user did not
+            // launch; the older call still brings the app up, which the measurements need.
+            #[expect(
+                deprecated,
+                reason = "activate() does not bring a shell-launched process to the front"
+            )]
+            NSApplication::sharedApplication(mtm).activateIgnoringOtherApps(true);
+        }
+        self.ns_window.makeKeyAndOrderFront(None);
+        if std::env::var_os("ATELIER_DESKTOP_SEAM").is_some()
+            && let Some(mtm) = MainThreadMarker::new()
+        {
+            backdrop(mtm, &self.ns_window);
+        }
         telemetry::event(
             "shown",
-            json!({ "frames_presented": self.view.frames(), "document": self.film.is_some() }),
+            json!({
+                "frames_presented": self.view.frames(),
+                "document": self.film.is_some(),
+                "panel_ready": self.panel_ready,
+                "after_install_ms": waited * 1e3,
+            }),
         );
     }
 
@@ -1098,6 +1263,8 @@ impl Shell {
             details.insert("cached".into(), json!(self.cache.len()));
             details.insert("scale".into(), json!(scale));
         }
+        details.insert("emits".into(), json!(self.emits));
+        details.insert("emit_bytes".into(), json!(self.emit_bytes));
         details
     }
 
@@ -1150,7 +1317,7 @@ impl Shell {
                     .stress_origin
                     .get_or_insert_with(|| self.ns_window.frame());
                 if elapsed >= s {
-                    self.ns_window.setFrame_display(origin, true);
+                    self.pending_frame = Some(origin);
                     self.script.stress_origin = None;
                     true
                 } else {
@@ -1158,13 +1325,10 @@ impl Shell {
                     let width = (origin.size.width + 300.0 * phase.sin()).round();
                     let height = (origin.size.height - 160.0 + 160.0 * (phase * 0.5).cos()).round();
                     let top = origin.origin.y + origin.size.height;
-                    self.ns_window.setFrame_display(
-                        NSRect::new(
-                            NSPoint::new(origin.origin.x, top - height),
-                            NSSize::new(width, height),
-                        ),
-                        true,
-                    );
+                    self.pending_frame = Some(NSRect::new(
+                        NSPoint::new(origin.origin.x, top - height),
+                        NSSize::new(width, height),
+                    ));
                     false
                 }
             }

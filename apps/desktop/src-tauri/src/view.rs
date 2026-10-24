@@ -128,6 +128,13 @@ define_class!(
             // SAFETY: a Core Animation gravity constant.
             unsafe { layer.setContentsGravity(kCAGravityTopLeft) };
             layer.setNeedsDisplayOnBoundsChange(false);
+            // A measurement knob, as P1 had: fewer drawables in flight, less latency to the screen.
+            if let Some(count) = std::env::var("ATELIER_DESKTOP_DRAWABLES")
+                .ok()
+                .and_then(|v| v.parse().ok())
+            {
+                layer.setMaximumDrawableCount(count);
+            }
             let _ = self.ivars().layer.set(layer.clone());
             Retained::into_super(layer)
         }
