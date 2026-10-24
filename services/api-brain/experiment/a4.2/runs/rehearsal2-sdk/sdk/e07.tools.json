@@ -1,0 +1,58 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "text({ text: \"Gerisi aynı kalır.\",",
+          "replace": "text({ text: \"Gerisi bit bit aynı.\","
+        }
+      ]
+    },
+    "result": "compiled: 69 operations, 128 source map entries; the working script's changed lines now read:\n  133: const kart2 = s4.layer(\"kart_ayni\", text({ text: \"Gerisi bit bit aynı.\", style: card, color: ink, align: \"center\", x: px(960), y: px(880) }), { text_role: \"read\", timing: fill });"
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "Kullanıcı kartın \"Gerisi bit bit aynı.\" olmasını istedi; 20 karakterlik yeni metin girişinden (480 ms) sonra en az 20/17 ≈ 1,18 s okunabilir kalmalı, kart planın 1700 ms'sinden kısa durmaz.",
+          "id": "kart_ayni_bit_bit_okunur",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1700
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "claims held: 1; telemetry reads them against the accepted document"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document a90fdf1dddf0"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kart_ayni_bit_bit_okunur: \"holds\""
+  }
+]

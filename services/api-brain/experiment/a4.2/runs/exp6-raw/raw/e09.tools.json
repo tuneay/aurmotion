@@ -1,0 +1,77 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"batch\",\"payload\":{\"ops\":[\n{\"type\":\"set\",\"payload\":{\"path\":\"nodes/sh05_imza/transition_in/bond\",\"value\":\"match_cut\"}},\n{\"type\":\"set\",\"payload\":{\"path\":\"nodes/sh05_imza/transition_in/cause\",\"value\":\"Eşleşme kesmesi: kanıttaki düzeltilen karenin dikdörtgeni, kesmenin öbür yanında aynı yerde ve biçimde hedef_kare olarak sürer; imza o biçimden açılır\"}}\n]}}"
+    },
+    "result": "accepted: document 4ac19bdd2c37"
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "x",
+          "id": "x",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit_04"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "claims held: 1; telemetry reads them against the accepted document"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  3 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  sh03_duzeltme: hedef_kod.start is -2000 ms after firca.end; the plan wants at least 0 ms\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim halka_kesmeden_once: \"holds\"\n  claim kod_fircadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2000}}}\n  claim kart_duzelir_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_satirlardan_sonra: \"holds\"\n  claim esitlik_merkezden_disari: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_sonra: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim imza_bir_olcu_uzun: \"unmeasured\"\n  claim duzeltme_kirmizisi_koyu: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2000}}}\n  claim kart_duzelir_okuma_suresi: \"holds\"\n  claim kart_ayni_okuma_suresi: \"holds\"\n  claim imza_glide_700: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":5700}}}\n  claim imza_glide_700: \"unmeasured\"\n  claim kart_ayni_bit_bit_okunur: \"holds\"\n  claim imza_alt_imza_oturunca: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-4700}}}\n  claim imza_alt_imza_oturunca: \"holds\"\n  claim x: \"unmeasured\""
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "Kullanıcının isteği: kanıttan imzaya geçişin bağı eşleşme kesmesi olsun; düzeltilen karenin biçimi kesmenin iki yanında boşluksuz eşleşir",
+          "id": "imza_eslesme_kesmesi",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit_04"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "claims held: 1; telemetry reads them against the accepted document"
+  }
+]

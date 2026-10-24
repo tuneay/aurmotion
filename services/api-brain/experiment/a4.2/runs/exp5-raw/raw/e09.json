@@ -1,0 +1,3 @@
+[
+  "{\"type\":\"batch\",\"payload\":{\"ops\":[\n{\"type\":\"set\",\"payload\":{\"path\":\"nodes/hedef_kare/props/y\",\"value\":{\"px\":300}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"nodes/hedef_kare/motions/enter/cause\",\"value\":\"Eşleşme kesmesi: kanıtın son karesinde şeritteki 0144 nerede duruyorsa imza çekiminin ilk karesinde aynı yerde ve aynı biçimde durur; şerit söner, yalnızca düzeltilen kare kalır ve büyür\"}}\n]}}"
+]

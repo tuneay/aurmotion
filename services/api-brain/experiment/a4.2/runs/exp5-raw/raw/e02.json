@@ -1,0 +1,3 @@
+[
+  "{\"type\":\"batch\",\"payload\":{\"ops\":[{\"type\":\"set\",\"payload\":{\"path\":\"constraints/kart_esitlikten_sonra/delta\",\"value\":{\"ms\":1200}}},{\"type\":\"set\",\"payload\":{\"path\":\"constraints/kart_esitlikten_sonra/cause\",\"value\":\"Kart eşitlikler yandıktan iki vuruş sonra gelir; kullanıcı kanıtı okuyacak zaman ister, kart doruğun önüne geçmez\"}}]}}"
+]

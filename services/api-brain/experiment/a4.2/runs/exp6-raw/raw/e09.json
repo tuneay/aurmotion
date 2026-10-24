@@ -1,0 +1,3 @@
+[
+  "{\"type\":\"batch\",\"payload\":{\"ops\":[\n{\"type\":\"set\",\"payload\":{\"path\":\"nodes/sh05_imza/transition_in/bond\",\"value\":\"match_cut\"}},\n{\"type\":\"set\",\"payload\":{\"path\":\"nodes/sh05_imza/transition_in/cause\",\"value\":\"Eşleşme kesmesi: kanıttaki düzeltilen karenin dikdörtgeni, kesmenin öbür yanında aynı yerde ve biçimde hedef_kare olarak sürer; imza o biçimden açılır\"}}\n]}}"
+]

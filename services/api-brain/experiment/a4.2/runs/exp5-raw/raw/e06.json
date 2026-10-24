@@ -1,0 +1,4 @@
+[
+  "{\"type\":\"batch\",\"payload\":{\"ops\":[{\"type\":\"set\",\"payload\":{\"path\":\"nodes/imza/motions/enter/curve\",\"value\":\"ease.glide\"}},{\"type\":\"set\",\"payload\":{\"path\":\"nodes/imza/motions/enter/duration\",\"value\":{\"ms\":700}}}]}}",
+  "{\"type\":\"batch\",\"payload\":{\"ops\":[{\"type\":\"set\",\"payload\":{\"path\":\"nodes/imza/motions/enter/curve\",\"value\":\"ease.glide\"}},{\"type\":\"set\",\"payload\":{\"path\":\"nodes/imza/motions/enter/duration\",\"value\":{\"ms\":700}}}]}}"
+]

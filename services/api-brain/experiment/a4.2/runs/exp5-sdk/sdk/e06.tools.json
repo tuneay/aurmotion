@@ -1,0 +1,82 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "    curve: glide,\n    duration: ms(600),\n    because: \"İmza düzeltilen karenin dikdörtgen biçiminden büyür: ad, değişen tek noktadan doğar\",",
+          "replace": "    curve: glide,\n    duration: ms(700),\n    because: \"İmza düzeltilen karenin dikdörtgen biçiminden büyür: ad, değişen tek noktadan doğar; kullanıcı istedi: süzülme eğrisiyle 700 ms'de oturur\","
+        }
+      ]
+    },
+    "result": "compiled: 51 operations, 105 source map entries; the working script's changed lines now read:\n  331: duration: ms(700),\n  332: because: \"İmza düzeltilen karenin dikdörtgen biçiminden büyür: ad, değişen tek noktadan doğar; kullanıcı istedi: süzülme eğrisiyle 700 ms'de oturur\","
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "Kullanıcı istedi: \"aurmotion\" imzası süzülme eğrisiyle (ease.glide) 700 ms'de otursun.",
+          "id": "imza_glide_700",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza",
+              "property": "mask"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza",
+              "property": "mask"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 700
+            }
+          },
+          "shot": "sh05_imza"
+        },
+        {
+          "because": "İmzadan önce 300 ms nefes korunur; yalnızca girişin süresi değişti, başlangıcı değil.",
+          "id": "imza_nefes_korunur",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "imza",
+              "property": "mask"
+            },
+            "b": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "claims held: 2; telemetry reads them against the accepted document"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document 799076c252fb"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  3 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  sh03_duzeltme: hedef_kod.start is -2000 ms after firca.end; the plan wants at least 0 ms\n  claim c_sh01_kodlar_baslangic: \"holds\"\n  claim c_sh01_kodlar_bitis: \"holds\"\n  claim c_sh02_isaret_baslangic: \"unmeasured\"\n  claim c_sh02_isaret_bitis: \"unmeasured\"\n  claim c_sh03_kod_fircadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2000}}}\n  claim c_sh03_kart_baslangic: \"holds\"\n  claim c_sh03_kart_sure: \"holds\"\n  claim c_sh04_sonra: \"holds\"\n  claim c_sh04_esitlik: \"holds\"\n  claim c_sh04_kart_baslangic: \"holds\"\n  claim c_sh04_kart_sure: \"holds\"\n  claim c_sh05_imza_nefes: \"holds\"\n  claim c_sh05_imza_sure: \"holds\"\n  claim c_sh01_kodlar_baslangic: \"holds\"\n  claim c_sh01_kodlar_bitis: \"holds\"\n  claim c_sh02_isaret_baslangic: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim c_sh02_isaret_bitis: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim c_sh03_kod_fircadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2000}}}\n  claim c_sh03_kart_baslangic: \"holds\"\n  claim c_sh03_kart_sure: \"holds\"\n  claim c_sh04_sonra: \"holds\"\n  claim c_sh04_esitlik: \"holds\"\n  claim c_sh04_kart_baslangic: \"holds\"\n  claim c_sh04_kart_sure: \"holds\"\n  claim c_sh05_imza_nefes: \"holds\"\n  claim c_sh05_imza_sure: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_tek_kare_fircadan_sonra: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\"\n  claim duzeltme_kirmizisi_koyu_zamanlama_ayni: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2000}}}\n  claim kart_duzelir_120px_okuma_suresi: \"holds\"\n  claim kart_ayni_120px_okuma_suresi: \"holds\"\n  claim imza_glide_700: \"unmeasured\"\n  claim imza_nefes_korunur: \"unmeasured\""
+  }
+]

@@ -1,0 +1,69 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"batch\",\"payload\":{\"ops\":[{\"type\":\"unset\",\"payload\":{\"path\":\"constraints/kart_ayni_gec\"}},{\"type\":\"remove_node\",\"payload\":{\"id\":\"kart_ayni\"}}]}}"
+    },
+    "result": "accepted: document ef18acdcfefe"
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "Kullanıcının düzeltmesi: \"Gerisi bit bit aynı.\" kartı kaldırıldı; kanıt kendini anlatsın. Eşitlik işaretleri sahnenin sonuna kadar son söz olarak kalır, yerine kart gelmez.",
+          "id": "kanit_kartsiz_esitlik_sona_kadar",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "esitlik"
+            },
+            "b": {
+              "edge": "end",
+              "element": "kodlar_sonra"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Kartın kaldırılması kanıtın kendi ritmine dokunmaz: uzaktaki eşitlik yine 140 ms sonra yanar, adım uzaklıktan türer.",
+          "id": "kanit_esitlik_adimi_korunur",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "esitlik_uzak"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 140
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "claims held: 2; telemetry reads them against the accepted document"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  5 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  sh03_duzeltme: hedef_kod.start is -2000 ms after firca.end; the plan wants at least 0 ms\n  sh04_kanit: kart_ayni.start or esitlik.start has no measured event; the plan relates them\n  sh04_kanit: kart_ayni.end or kart_ayni.start has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim halka_kesmeden_once: \"holds\"\n  claim kod_fircadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2000}}}\n  claim kart_duzelir_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_satirlardan_sonra: \"holds\"\n  claim esitlik_merkezden_disari: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"unmeasured\"\n  claim kart_ayni_okunur: \"unmeasured\"\n  claim imza_kareden_sonra: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"unmeasured\"\n  claim imza_bir_olcu_uzun: \"unmeasured\"\n  claim duzeltme_kirmizisi_koyu: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2000}}}\n  claim kart_duzelir_okuma_suresi: \"holds\"\n  claim kart_ayni_okuma_suresi: \"unmeasured\"\n  claim imza_glide_700: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":5700}}}\n  claim imza_glide_700: \"unmeasured\"\n  claim kart_ayni_bit_bit_okunur: \"unmeasured\"\n  claim imza_alt_imza_oturunca: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-4700}}}\n  claim imza_alt_imza_oturunca: \"holds\"\n  claim x: \"unmeasured\"\n  claim imza_eslesme_kesmesi: \"unmeasured\"\n  claim kanit_kartsiz_esitlik_sona_kadar: \"holds\"\n  claim kanit_esitlik_adimi_korunur: \"holds\""
+  }
+]

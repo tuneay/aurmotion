@@ -1,0 +1,3 @@
+[
+  "{\"type\":\"batch\",\"payload\":{\"ops\":[\n{\"type\":\"set\",\"payload\":{\"path\":\"tokens/type.card_small\",\"value\":{\"kind\":\"type\",\"source\":\"document\",\"font\":\"font_display\",\"size_px\":120,\"weight\":600,\"tracking_milli_em\":-12,\"line_height_milli\":1040}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"nodes/kart_duzelir/props/style\",\"value\":{\"token\":\"type.card_small\"}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"nodes/kart_ayni/props/style\",\"value\":{\"token\":\"type.card_small\"}}}\n]}}"
+]

@@ -1,0 +1,250 @@
+[
+  {
+    "genre": "brand",
+    "narrative_contract": "Kullanıcı ne istediğini tek cümleyle yazar, aurmotion o cümlenin kelimelerini kodla ve ölçülmüş eğrilerle filmin öğelerine çevirir, cümle göz önünde bir hareket filmi olur.",
+    "route": "cumle_sahneye_doner",
+    "shots": [
+      {
+        "copy": [
+          "Anlat."
+        ],
+        "duration": {
+          "beats": 3,
+          "div": 1
+        },
+        "focus": "anlat",
+        "id": "s1_anlat",
+        "intent": "Kâğıt beyazı zeminde imleç bir an yanıp söner, sonra tek kelime gelir: «Anlat.» İzleyici filmin bir cümleyle başlayacağını sessizde de anlar.",
+        "plan": {
+          "by": "director@1",
+          "critiques": [],
+          "events": [],
+          "kind": "plan",
+          "relations": [
+            {
+              "a": {
+                "edge": "start",
+                "element": "anlat"
+              },
+              "b": {
+                "edge": "start",
+                "element": "imlec"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 11,
+                "num": 3000
+              }
+            },
+            {
+              "a": {
+                "edge": "end",
+                "element": "anlat"
+              },
+              "b": {
+                "edge": "start",
+                "element": "anlat"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 1,
+                "num": 1200
+              }
+            }
+          ],
+          "shot": "s1_anlat"
+        },
+        "product_truth": "aurmotion'a verilen tek girdi bir tasarım dosyası ya da zaman çizelgesi değil, Türkçe yazılmış bir istektir; imleç, stüdyonun filmi bu satırdan kodla yazacağının işaretidir."
+      },
+      {
+        "bond_in": "Kalıcı öğe: imleç ve satırın taban çizgisi kesmenin iki yanında aynı yerde kalır; «Anlat.» hızlanarak çıkarken imleç aynı satırda cümleyi yazmayı sürdürür.",
+        "copy": [
+          "Yumuşak ışıkta yükselen bir başlık."
+        ],
+        "duration": {
+          "beats": 5,
+          "div": 1
+        },
+        "focus": "cumle",
+        "id": "s2_cumle",
+        "intent": "İmleç kullanıcının isteğini tek satır olarak yazar; cümle okunacak kadar ekranda kalır ve filmin senaryosu olarak yerinde durur.",
+        "plan": {
+          "by": "director@1",
+          "critiques": [],
+          "events": [],
+          "kind": "plan",
+          "relations": [
+            {
+              "a": {
+                "edge": "end",
+                "element": "cumle"
+              },
+              "b": {
+                "edge": "start",
+                "element": "cumle"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 17,
+                "num": 41120
+              }
+            },
+            {
+              "a": {
+                "edge": "end",
+                "element": "imlec"
+              },
+              "b": {
+                "edge": "end",
+                "element": "cumle"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 1,
+                "num": 0
+              }
+            }
+          ],
+          "shot": "s2_cumle"
+        },
+        "product_truth": "aurmotion cümledeki her kelimeyi filmin bir öğesine bağlar: «yumuşak ışık» zemine, «yükselen» harekete, «başlık» metne; yazılan cümle filmin kodunun senaryosu olarak kalır."
+      },
+      {
+        "bond_in": "Kalıcı öğe: cümle aynı konumda kalır ve kaynak olur; «Film olsun.» başlığı cümlenin satırından büyüyerek doğar (T01).",
+        "copy": [
+          "Film olsun."
+        ],
+        "duration": {
+          "beats": 8,
+          "div": 1
+        },
+        "focus": "baslik",
+        "id": "s3_isik_ve_baslik",
+        "intent": "Cümle söylediğini yapar: önce zemine yumuşak bir ışık yayılır, bir vuruş sonra «Film olsun.» başlığı cümlenin içinden kalkıp yükselir ve yerine oturur.",
+        "plan": {
+          "by": "director@1",
+          "critiques": [],
+          "events": [],
+          "kind": "plan",
+          "relations": [
+            {
+              "a": {
+                "edge": "start",
+                "element": "baslik"
+              },
+              "b": {
+                "edge": "start",
+                "element": "isik"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 11,
+                "num": 6000
+              }
+            },
+            {
+              "a": {
+                "edge": "end",
+                "element": "cumle"
+              },
+              "b": {
+                "edge": "start",
+                "element": "baslik"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 1,
+                "num": 0
+              }
+            },
+            {
+              "a": {
+                "edge": "end",
+                "element": "baslik"
+              },
+              "b": {
+                "edge": "start",
+                "element": "baslik"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 1,
+                "num": 2000
+              }
+            }
+          ],
+          "shot": "s3_isik_ve_baslik"
+        },
+        "product_truth": "«Yükselen» rastgele bir animasyon değil: başlık, aurmotion motorunun kare kare ölçülmüş ease.glide eğrisiyle yükselir; ışık markanın kendi paletinden gelir, varsayılan bir gradyandan değil."
+      },
+      {
+        "bond_in": "Kalıcı öğe: «Film olsun.» başlığı vuruş ızgarasının 16. vuruşundaki kesmenin iki yanında aynı yerde durur, sonra kenarlarından aurmotion kelime işaretine katlanır (T17).",
+        "copy": [
+          "Film olsun."
+        ],
+        "duration": {
+          "beats": 10,
+          "div": 1
+        },
+        "focus": "kelime_isareti",
+        "id": "s4_imza",
+        "intent": "Cümleden doğan başlık bir vuruş nefes alır, sonra aurmotion kelime işaretine katlanır; imza sakin ve geniş boşlukta en az üç saniye kalır.",
+        "plan": {
+          "by": "director@1",
+          "critiques": [],
+          "events": [],
+          "kind": "plan",
+          "relations": [
+            {
+              "a": {
+                "edge": "start",
+                "element": "kelime_isareti"
+              },
+              "b": {
+                "edge": "start",
+                "element": "baslik"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 11,
+                "num": 6000
+              }
+            },
+            {
+              "a": {
+                "edge": "end",
+                "element": "baslik"
+              },
+              "b": {
+                "edge": "start",
+                "element": "kelime_isareti"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 1,
+                "num": 0
+              }
+            },
+            {
+              "a": {
+                "edge": "end",
+                "element": "kelime_isareti"
+              },
+              "b": {
+                "edge": "start",
+                "element": "kelime_isareti"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 1,
+                "num": 3000
+              }
+            }
+          ],
+          "shot": "s4_imza"
+        },
+        "product_truth": "Başlığın okuma süresi ve imzanın duruşu tahminle değil, aurmotion motorunun her kareyi ölçmesiyle kuruldu; tek cümleden çıkan film, imzasını taşıyan stüdyonun ölçtüğü filmdir."
+      }
+    ]
+  }
+]

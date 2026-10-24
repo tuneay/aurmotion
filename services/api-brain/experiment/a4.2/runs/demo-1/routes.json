@@ -1,0 +1,29 @@
+{
+  "brief": "8fa1686189dc3738ce59d713c42eca1cf7ef93d6b646c18bd6717eb8c0363c72",
+  "routes": [
+    {
+      "id": "cumle_sahneye_doner",
+      "metaphor": "Kâğıt beyazı zeminde imleçle yazılan tek satır, kelimeleri birer sahne nesnesine dönüşen bir senaryo gibi okunur: «yükselen», «yumuşak», «ışık» kelimeleri yerinden kalkıp çizgiye, ışığa ve harekete dönüşür; satırın taban çizgisi filmin zemini olarak kalır.",
+      "narrative_contract": "Kullanıcı ne istediğini tek cümleyle yazar, aurmotion o cümlenin kelimelerini kodla filmin öğelerine çevirir, cümle göz önünde bir hareket filmi olur.",
+      "premise": "Ekrana yazılan tek bir Türkçe cümlenin kelimeleri, yerlerinden ayrılıp kendi anlattıkları filmi kurar.",
+      "typicality": "high",
+      "why": "Sessizde en doğrudan okunan yol: cümle ve film aynı karede, bağ da taban çizgisi. Kart başına beş kelimeyi aşmayan iki kart («Anlat.», «Film olsun.») yeter. Risk, metinden videoya geçişin herkesin kullandığı kalıbı olmasıdır; bunu ancak kelimelerin gerçekten kendi anlamlarını oynaması kurtarır."
+    },
+    {
+      "id": "satir_egriye_kivrilir",
+      "metaphor": "Cümlenin düz taban çizgisi, motorun ölçülmüş giriş eğrisine kıvrılır; bir nokta bu eğri boyunca kayarken her kare bir kıl çizgiyle işaretlenir. Çizgiler arasındaki aralık önce açık, sonra sık: hızın yavaşlaması gözle okunur. Eğri düzleşir, satır yeniden düz bir çizgi olur ve kelime işaretinin taban çizgisine dönüşür.",
+      "narrative_contract": "Kullanıcı tek bir cümle yazar, aurmotion o cümlenin çizgisini ölçülmüş bir eğriye çevirip her karesini işaretler, cümle ölçülerek kurulmuş bir hareket olur.",
+      "premise": "Yazılan cümlenin taban çizgisi, aurmotion'ın ölçülmüş eğrilerinden birine kıvrılır ve film o eğrinin üstünde kare kare ölçülerek yürür.",
+      "typicality": "mid",
+      "why": "Özelliğin üç iddiasını (kodla yazar, ölçülmüş eğri, her kareyi ölçer) arayüz göstermeden tek bir görsel nesnede toplar ve ürün değişince doğru kalmaz: işaretlenen kareler ve ölçülmüş eğri aurmotion'a özgüdür. Geniş boşluk ve tek odak, açık temanın sakin ve kesin tonuna oturur; eğrinin kıvrılması bir ölçünün başına, düzleşmesi kapanış vuruşuna denk gelir."
+    },
+    {
+      "id": "son_nokta_ilk_kare",
+      "metaphor": "Cümlenin sonundaki nokta. Kullanıcının cümlesi bir noktayla biter; kamera o noktaya yaklaşır ve nokta filmin ilk karesi olur. Nokta yumuşak ışıkta kalkar, ölçülmüş bir eğriyle yol alır ve geçtiği her karede ince bir ölçü izi bırakır; iz, sakin bir hareket filminin kontur çizgisini çizer. Sonda nokta durur ve kelime işaretinin yanında yerini alır.",
+      "narrative_contract": "Kullanıcı cümlesini bir noktayla bitirir, aurmotion o noktayı ölçülmüş bir eğriyle harekete geçirip her karesini işaretler, cümlenin bittiği yerde film başlar.",
+      "premise": "Cümleyi bitiren nokta, filmin başladığı ilk kare olur.",
+      "typicality": "low",
+      "why": "Beklenmedik ama brife sadık bir yol: «anlat, film olsun» özelliğini anlatmanın bittiği an ile filmin başladığı anın aynı nokta olmasıyla gösterir. Tek bir öğe filmin tamamını taşıdığı için çerçeve boyunca kalıcı bir bağ olarak kesmesiz okunur ve tek odak ilkesine en uygun yoldur. 110 BPM'de yedi ölçüye (yaklaşık 15,3 s) değil altı ölçüye (yaklaşık 13,1 s) sığar. Noktanın durduğu an, kelime işaretinden önceki nefes olur."
+    }
+  ]
+}
