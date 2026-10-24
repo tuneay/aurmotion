@@ -8,7 +8,7 @@ Render edilmiş karelerden video dosyası (A2.3). Bağlayıcı tanım [`docs/ren
 |---|---|
 | `ycbcr` | 16 bit sRGB kodları → BT.709 Y'CbCr, sınırlı aralık; 4:2:0 8 bit ya da 4:2:2 10 bit; kroma `[1 2 1]/4` (× `[1 1]/2`); tamsayı, tek yuvarlama; `ycbcr_with` yuvarlamayı örnek başına bir eşikle yapar |
 | `dither` | 8 bit dither (ADR 0069): 64×64 mavi gürültü sıra matrisi, tamsayı void-and-cluster (binom çekirdek) ile üretilir, dosyası yok; `Dither`: durağan, üç kod geniş, yalnızca kaynağın 5×5'te değiştiği yerde; `Rounding` (yarım kod, dithersiz) |
-| `encode` | `Ffmpeg` (program ve sürüm), `Encoder` (FFmpeg süreci, düzlemler `pipe:0`'dan), `Codec`, `VideoFormat`, `VideoRecord`, etiketler (`TAGS`) |
+| `encode` | `Ffmpeg` (program ve sürüm), `Encoder` (FFmpeg süreci, düzlemler `pipe:0`'dan; ölçüm için `start_tuned` ürünün argümanlarına `-x264-params` ekler, kayıt hepsini yazar), `Codec`, `VideoFormat`, `VideoRecord`, etiketler (`TAGS`) |
 | `decode` | Kapılar için geri okuma: `Ffmpeg::decode_strictly` (`-xerror -err_detect explode`), `Ffmpeg::probe` (`Probe`: akış, ilk kare, zaman damgaları), `Ffmpeg::decoder` (`Decoder`, kare kare ham düzlemler), `Ffmpeg::ffprobe` |
 | `color` | Çözücünün tarafı: Y'CbCr'nin etiketlere göre anlamı (`rgb`), CIEDE2000, marka rengi eşikleri (`PRORES_DELTA_E`, `H264_DELTA_E`). Ölçümdür, kareye dokunmaz; `powf` burada serbest |
 | `avfoundation` | Yalnızca macOS: Apple'ın çözücüsü (`apple_read`); `avfoundation.swift` ilk kullanımda `swiftc` ile derlenir, adı kaynağın özetini taşır |
@@ -23,7 +23,7 @@ Akış: `Encoder::start` → her kare için `push(frame.rgb16())` (8 bit dither'
 - **Her ayar açık.** FFmpeg'in ya da kodlayıcının varsayılanına bırakılan ayar yok; bütün argümanlar kayda girer. Yeni bir ayar `arguments`'a, gerekçesi ADR 0040'a yazılır.
 - **x264'ün iş parçacığı sayısı sabit** (`X264_THREADS`). Baytlar ona bağlıdır; varsayılanı makinenin çekirdeğine bağlıdır.
 - **Etiketler 1-13-1, sınırlı aralık, H.264'te kroma `left`.** Hem girişte (ham karelerin anlamı) hem çıkışta (akış ve `colr`) verilir. Aktarımı `bt709` yapma: Mac'te renkler açılır (ADR 0041'in ölçümü).
-- **Dither yalnızca 8 bitte** (ADR 0069): durağan mavi gürültü, üç kod geniş, kaynağın değiştiği yerde. Düz alan yuvarlanmış kodunu korur (marka rengi, düz filmin bit hızı). Kare numarası ve belgenin içeriği tohuma girmez. 10 bit dither almaz (bant yok, bit hızı 7 kat). Dithersiz yol yarım kodluk eşiktir, A2'nin bitleri. Yöntemi, genişliği ya da maskeyi değiştirmek H.264 baytlarını değiştirir: `examples/dither_sweep` yeniden koşar, ADR ister.
+- **Dither yalnızca 8 bitte** (ADR 0069): durağan mavi gürültü, üç kod geniş, kaynağın değiştiği yerde. Düz alan yuvarlanmış kodunu korur (marka rengi, düz filmin bit hızı). Kare numarası ve belgenin içeriği tohuma girmez. 10 bit dither almaz (bant yok, bit hızı 7 kat). Dithersiz yol yarım kodluk eşiktir, A2'nin bitleri. Yöntemi, genişliği ya da maskeyi değiştirmek H.264 baytlarını değiştirir: `examples/dither_sweep` yeniden koşar, ADR ister. Kodlayıcı ayarı da öyle: `dither_sweep x264=<ayarlar>` (ADR 0078).
 - **Ses yok.** Video sessizdir; multipleks A5'in işidir.
 - **Apple'ın kimliğini taşıma:** ProRes satıcı alanını `apl0` yapma.
 - **Çift boyut:** 4:2:0 çift genişlik ve yükseklik, 4:2:2 çift genişlik ister; tek boyut `MediaCode::Size` ile reddedilir.
