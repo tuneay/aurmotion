@@ -1,0 +1,6 @@
+{
+  "text": "Marka filmi, 1920×1080, 60 fps, 100 BPM 4/4 vuruş ızgarası, 12–16 saniye. Ürün: aurmotion, yapay zekâ yerli bir hareket tasarım stüdyosu: kullanıcı ne istediğini anlatır, film kodla yazılır, motor her kareyi ölçer; bir düzeltme yalnızca o noktayı değiştirir ve kapsam dışındaki karelerin hash'leri aynı kalır. Hedef kitle: marka ve ürün ekiplerindeki hareket tasarımcıları. Amaç: \"düzeltme yalnızca o noktayı değiştirir\" vaadini sessizde de anlaşılır biçimde göstermek. Arayüz ekranı yok; film metaforla anlatır. Kopya Türkçe, kart başına en fazla beş kelime. Müzik henüz seçilmedi; kesmeler vuruş ızgarasına oturur.",
+  "language": "tr",
+  "product": "aurmotion",
+  "brandKit": "Fonts: one asset, font_display: Fraunces (variable: wght 100–900, opsz 9–144, SOFT, WONK), SIL Open Font License 1.1; licence record fonts/manifest.json, family fraunces at commit 7ccdec3. Colours: none fixed by the brand; derive the palette from the brand's material (paper and ink). Logo: none in this brief. Images, video, sound: none."
+}
