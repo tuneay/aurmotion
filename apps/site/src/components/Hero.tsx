@@ -66,7 +66,7 @@ export function Hero() {
     if (p === "proof") setDue(0);
   }, []);
   // The sky brightens while the director works and settles to an afterglow (ADR 0023's light).
-  const working = phase === "think" || phase === "morph";
+  const working = phase === "hold" || phase === "swap";
 
   useEffect(() => {
     if (due === null || !inView || !wide || !visible || reduce) return;

@@ -15,11 +15,11 @@ const SPARKLE =
 
 /**
  * "AI-native" sits on Kutup because it names the AI (ADR 0025's color meaning). It opens the way
- * the logo builds, sparkle last-to-first, and a sheen crosses it while the director thinks.
+ * the logo builds, sparkle last-to-first, and a sheen crosses it while the edit is held.
  */
 export function Eyebrow({ phase }: { phase: Phase }) {
   const reduce = useReducedMotion() ?? false;
-  const thinking = phase === "think";
+  const thinking = phase === "hold";
   return (
     <motion.p className={styles.eyebrow} initial={reduce ? false : "closed"} animate="open">
       <motion.span

@@ -5,6 +5,11 @@
   gap: var(--space-xl);
 }
 
+/* The headline and everything that edits it: panel and pointer are placed against this box. */
+.box {
+  position: relative;
+}
+
 .headline {
   font-size: var(--hero-size);
   line-height: var(--hero-line);
@@ -18,9 +23,10 @@
   white-space: nowrap;
 }
 
-/* Both words share one cell, centred on each other; the cell's width glides between them. The
+/* Both words share one cell, centred on each other; the cell's width snaps between them. The
    track follows the cell's width, and a word wider than the cell overflows both sides evenly. */
 .swap {
+  position: relative;
   display: inline-grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
@@ -32,29 +38,40 @@
   }
 }
 
+/* Only the two words are grid items, so the cell keeps their size and their baseline. */
 .word {
-  grid-area: 1 / 1;
   position: relative;
+  grid-area: 1 / 1;
 }
 
-/* The old word is ink with one band of Kutup light in its paint; moving the paint sweeps the band
-   across the letters without splitting them (motion.think). */
-.old {
-  background-image: linear-gradient(
-    90deg,
-    var(--color-text) 0 35%,
-    var(--color-ai-start) 45%,
-    var(--color-ai-end) 55%,
-    var(--color-text) 65% 100%
+/* Selection and light sit behind the words, out of the cell's flow. */
+.selection {
+  position: absolute;
+  inset: 0.1em -0.08em 0.04em;
+  border-radius: 0.12em;
+  background: var(--color-selected);
+}
+
+/* The hold's energy, let go as Kutup light behind the word (ADR 0023's light). */
+.burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 4.5em;
+  height: 2em;
+  border-radius: var(--radius-full);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklch, var(--kutup-1) 55%, transparent),
+    color-mix(in oklch, var(--kutup-2) 22%, transparent) 60%,
+    transparent
   );
-  background-size: 300% 100%;
-  background-position: 100% 0%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  filter: blur(0.12em);
+  pointer-events: none;
 }
 
-/* Hidden until the edit; under reduced motion the new word is set alone instead. */
+/* Hidden until the change; under reduced motion the new word is set alone instead. */
 .new {
   opacity: 0;
 }
@@ -66,6 +83,105 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* The edit panel, a raised popover under the word. */
+.panel {
+  position: absolute;
+  top: calc(100% + var(--space-s));
+  left: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+  height: 36px;
+  padding: 0 var(--space-m) 0 10px;
+  translate: -50% 0;
+  transform-origin: 50% 0;
+  border-radius: var(--radius-xl);
+  background: var(--color-raised);
+  box-shadow: var(--shadow-popover);
+  font: var(--type-body);
+  letter-spacing: var(--type-body-tracking);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.panelMark {
+  width: 14px;
+  height: 14px;
+}
+
+.from,
+.arrow {
+  color: var(--color-text-tertiary);
+}
+
+.to {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.rule {
+  width: var(--size-hairline);
+  height: 16px;
+  background: var(--color-line);
+}
+
+.hint {
+  display: inline-grid;
+}
+
+.hint > * {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.ok {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--color-ok);
+  stroke-width: var(--size-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The pointer's tip is at (16, 16) of its 40 px box, so the box's translate puts the tip on the
+   word; presses scale around the tip. */
+.pointer {
+  position: absolute;
+  left: -16px;
+  top: -16px;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  transform-origin: 16px 16px;
+  pointer-events: none;
+}
+
+.pointerSvg {
+  width: 40px;
+  height: 40px;
+  overflow: visible;
+}
+
+/* The macOS pointer: brand black with a white rim, the same in both themes (ADR 0023). */
+.arrowShape {
+  fill: var(--brand-black);
+  stroke: var(--brand-mark);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.ring {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
 }
 
 .proof {

@@ -36,7 +36,11 @@ pnpm --filter @atelier/site build      # out/ altına statik HTML; scripts/check
   - Büyük başlık ölçeği `globals.css`'te, apple.com ölçümüyle.
   - Kelime işareti Hanken Grotesk 700, `next/font` ile.
 - **Hover:** Renk değişimi anlıktır; CSS'te `transition` yazılmaz. Yalnızca düğme ikonu eylemi önizleyen bir dönüşüm yapar (`src/content/icons.ts`). Dinlenme ve hover path'leri aynı komutları paylaşır; bunu test denetler.
-- **Başlık dönüşümü:** Bütün kelimeler. Kelimeler harflere bölünmez, font kendi kerning'ini korur. Eski kelime harf aralığı açılıp bulanıklaşarak çıkar; yeni kelime aralığı kapanıp netleşerek girer. Ortak hücrenin genişliği em cinsinden ölçülür ve yayla daralır.
+- **Başlık düzenlemesi:**
+  - Kelimenin altında bir düzenleme paneli açılır. İmleç `spring.smooth` ile gelir, basar ve basılı tutar.
+  - Kutup halkası `motion.think` süresince doğrusal dolar; tutmak zaman biriktirmektir.
+  - Halka dolunca dönüşüm bir anda olur: ışık patlar, eski kelime `motion.exit` ile söner, yenisi `spring.snappy` ile oturur.
+  - Kelimeler bütündür. Hücre genişliği yerleşimden (`offsetWidth`) em cinsinden ölçülür; ekrandaki kutu, giriş ölçeğini de içerdiği için kullanılmaz.
 - **Kanıt şeridi:** Oynatma kafası yerli bir `<input type="range">`'dir; klavye ve ekran okuyucu ondan gelir. Etiketin her bilgisi `describeFrame`'den gelir.
 - **Kaydırma:** Navbar'daki zaman çizelgesi kaydırmayı yaysız izler; kaydırma okuyucunun kendi elidir.
 - **Azaltılmış hareket:** Konum, ölçek ve dönüş yok; yalnızca solma. Sahneler bitmiş hallerinde durur.

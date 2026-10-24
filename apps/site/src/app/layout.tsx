@@ -34,6 +34,7 @@ export const viewport: Viewport = {
 /** Theme-independent brand colors as CSS variables, from one source (ADR 0023). */
 const brandColors = {
   "--brand-black": brand.black,
+  "--brand-mark": brand.markOnBlack,
   "--kutup-1": brand.kutup[0],
   "--kutup-2": brand.kutup[1],
 } as CSSProperties;
