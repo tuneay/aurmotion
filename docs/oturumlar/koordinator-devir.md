@@ -39,7 +39,7 @@
 **`main`:** `scripts/check.sh all` yeşil; 320 Rust testi, `packages/ui` 55, `packages/sdk` 22, `directives` 28, `apps/desktop` 3 test.
 
 **Bitenler:**
-- A0; A1.1–A1.4; A2.1–A2.5b (render, metin, H.264 ve ProRes, kalite kapıları, Vello kapı kararı ADR 0060–0061, örtüşen konturlar ve CRF nöbeti ADR 0063–0064); 🏁 **M1 kapandı** (2026-10-24: `first-frame` ve `text-sheet` 4K ProRes, deterministik, dokuz kapı, hash raporu); **A2.6** uygulama görüntüleyicisi (`apps/desktop`: Tauri 2 kabuğu, tek yüzey, köprü Rust'ta, sunum yolu ve bit eşitliği; ADR 0067–0068; ⏸ demo kurucu onaylı); **A3.1** dither, 2×2 süper örnekleme, hareket bulanıklığı, gren ve shader düğümü (ADR 0069–0071; final 4×4 kurucu kararı, 3.1b); A6.1–A6.5 (tasarım sistemi, bileşenler, yedi onaylı ekran ve his prototipleri).
+- A0; A1.1–A1.4; A2.1–A2.5b (render, metin, H.264 ve ProRes, kalite kapıları, Vello kapı kararı ADR 0060–0061, örtüşen konturlar ve CRF nöbeti ADR 0063–0064); 🏁 **M1 kapandı** (2026-10-24: `first-frame` ve `text-sheet` 4K ProRes, deterministik, dokuz kapı, hash raporu); **A2.6** uygulama görüntüleyicisi (`apps/desktop`: Tauri 2 kabuğu, tek yüzey, köprü Rust'ta, sunum yolu ve bit eşitliği; ADR 0067–0068; ⏸ demo kurucu onaylı); **A3.1** dither, 2×2 süper örnekleme, hareket bulanıklığı, gren ve shader düğümü (ADR 0069–0071; final 4×4 kurucu kararı, 3.1b); **A7.1** masaüstü v1: yerli zaman çizelgesi, tuval etkileşimi, alt pencereler, düzenleme ve kanıt, sürekli ölçek, kullanım bulgularının 18'i (ADR 0072–0073); A6.1–A6.5 (tasarım sistemi, bileşenler, yedi onaylı ekran ve his prototipleri).
 - P1, P2 (19 font ailesi), P3, P4 (0008 Claude Cowork), P5 (kodlu primitif çalışma zamanı), P6 (görünüm ölçümü, ADR 0048–0049).
 - Mimari sıçrama: ADR 0051–0054. **A4.0** film yazım SDK'sı: ADR 0058–0059 ve 0062 (0051'in 3× eşiği ölçüme göre düzeltildi; kullanıcı A yolunu seçti). **A4.1** direktifler v1: `directives/` paketi, İngilizce direktifler, ajan şemaları `atelier-perception`'dan üretilir, direktif CI'ı ve kalibrasyon düzeneği (ADR 0065–0066).
 
@@ -48,20 +48,20 @@
 Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar ADR 0064'te; karar gelene kadar 422 HQ); iki Vello gölgelendirici yamasının yukarı bildirimi (dış hizmete veri gönderir, yapılmadı).
 
 **Sıradaki işler, sırayla:**
-1. **A7.1** · Masaüstü v1: çalışıyor (`local_8155b3c0-3acf-4e45-a777-026aeea7d087`, Opus), ADR 0072–0073; girdisi `docs/a7-masaustu-kullanim-bulgulari.md` (23 bulgu, kurucu onaylı).
-2. **A3.1b** · Final 4×4 ve kenarlı gradyan: prompt `docs/oturumlar/a3.1b-final-4x4-ve-kenarli-gradyan.md`, ADR 0077–0078; kurucu 4×4'ü seçti. Render'ın bitlerini değiştirir.
-3. **A4.2** · Beyin servisi: çalışıyor (`local_4e2ccae5-3573-4888-b795-733f1570fe22`, Opus), ADR 0074–0076; API anahtarı kurucudan, deney sürüyor.
-4. **A3.2** · Algı modülü: prompt hazır (`docs/oturumlar/a3.2-algi-modulu.md`, A3.1 yazdı); kurucuya önerilecek, A3.1b ile paralel yürüyebilir (dosyalar kesişmez: `atelier-perception`).
+1. **A4.2** · Beyin servisi: bitti, dal `claude/a4-2-brain-8acb41` (28 commit, kontrol yeşil), **birleşmedi**. Deneyin önceden yazılmış ölçütü tutmadı (SDK toplam deneme 44, ham 38; doğruluk SDK lehine); ADR 0051 kural gereği yeniden açıldı, ADR 0076 dört seçenek sunuyor (A4.2'nin ve koordinatörün önerisi 4: `revise`'ın adreslemesini düzelt, aynı ölçütle yeniden ölç, ~11 USD). Kurucu kararı ve ADR 0074–0075 onayı bekleniyor; karar 4 ise oturum dalında devam eder, birleştirme sonra. Anlam çakışması beklenir: A3.1 ve A7.1 sonrası `atelier-render`/`atelier-engine` API'leri değişti.
+2. **A3.1b** · Final 4×4 ve kenarlı gradyan: çalışıyor (`local_b9bff688-aba9-4ace-a7fa-3f134f5eaab0`, Opus), ADR 0077–0078.
+3. **A7.2** · Proje paketi: prompt `docs/oturumlar/a7.2-proje-paketi.md` (A7.1 yazdı). Başlamadan kurucu kararları: sürüklerken eşitlemesiz sunum varsayılan kalsın mı; tek tık ve tuştaki 16 ms açığı (p50 28–34 ms) kabul mü, deney mi; küçük pencerede paneller (K3) ve yüksek kontrast ile arayüz ölçeği (K4); SQLite bağımlılığı (sürüm, lisans). A7.1'in canlı turu yapılmadı ("Sonra"): A7.2'nin ilk işi kurucuyla sürükleme, menü, Tab, boyutlandırma ve sarma denemesi.
+4. **A3.2** · Algı modülü: prompt hazır (`docs/oturumlar/a3.2-algi-modulu.md`); A4.2'nin notları (telemetrisiz dönüşler, `atelier-eval`'in WASM'a girişi: ADR 0074 "Açık konu") birleştirmede eklenir; kurucuya önerilecek.
 
-**Paralel yürüyebilecekler:** **A4.2** beyin servisi (prompt hazır, `a4.2-beyin-servisi.md`; başlamadan kurucu kararları: A3.2 telemetrinin sırası, Claude API erişimi ve `@anthropic-ai/sdk`, wasm32 hedefi; ajanların modeli kurucu tercihiyle Opus 5.5); P9 (prompt hazır); P7 (P6 bitti, A3.1 bekliyor); P10. Çalışanlar: A7.1 ve A4.2 (ve açılınca A3.1b), kendi çalışma kopyalarında (Opus).
+**Paralel yürüyebilecekler:** **A4.2** beyin servisi (prompt hazır, `a4.2-beyin-servisi.md`; başlamadan kurucu kararları: A3.2 telemetrinin sırası, Claude API erişimi ve `@anthropic-ai/sdk`, wasm32 hedefi; ajanların modeli kurucu tercihiyle Opus 5.5); P9 (prompt hazır); P7 (P6 bitti, A3.1 bekliyor); P10. Çalışan: A3.1b (Opus). A4.2 bitti, karar bekliyor.
 
 **Oturumlar (2026-10-24):** A2.5 `local_c5b0aa23-f917-4998-a691-e94024ca589f`, A4.0 `local_249984b2-aca2-468a-ab04-617d5632eaf4`, A6.5 `local_99d39a9d-7981-4910-829b-6664035ca94b`. A6.5'in galeri sunucusu (3200) açık kalmış olabilir.
 
 ## 4. ADR numaraları
 
-- **`main`'de:** 0001–0043 ve 0045–0071. **0044 kullanılmadı** (dizinde notu var).
+- **`main`'de:** 0001–0043 ve 0045–0073. **0044 kullanılmadı** (dizinde notu var).
 - **Dalda bekleyen:** yok.
-- **Ayrılmış** (dizinde satırı var): A7.1 0072–0073, A4.2 0074–0076, A3.1b 0077–0078. **Sıradaki boş numara:** 0079. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
+- **Ayrılmış** (dizinde satırı var): A4.2 0074–0076, A3.1b 0077–0078. **Sıradaki boş numara:** 0079. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
 
 ## 5. Temizlik
 
@@ -78,7 +78,7 @@ Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar A
 
 ```
 Sen aurmotion'ın yeni koordinatör oturumusun. Önce CLAUDE.md'yi, sonra docs/oturumlar/koordinator-devir.md'yi oku; belgeleri baştan sona okuma. Ardından sırayla:
-1. Çalışan oturumların (A3.1, A7.1, A4.2) biten dallarını devir belgesindeki yöntemle doğrula, ADR onaylarını (A3.1 0069–0071, A7.1 0072–0073, A4.2 0074–0076) bana kısaca özetleyip iste, main'e birleştir; push etme. A3.1 render'ın bitlerini değiştirir: birleşmede altın kareleri ve apps/desktop'ın presented testini yeni main'de yeniden ölç.
-2. A3.1 bitince A3.2'nin promptunu bana öner; A4.2 bitince A4.3'ün.
-3. Her yeni oturumu Opus modeliyle, kendi çalışma kopyasında aç; ADR aralığını §4'ten ver ve dizine yaz.
+1. A4.2'nin ADR 0076 kararını (dört seçenek; öneri 4) ve ADR 0074–0075 onayını bana kısaca özetleyip iste; kararı A4.2 oturumuna ilet. Birleştirme karardan sonra, devir belgesindeki yöntemle; push etme.
+2. A3.1b'nin biten dalını doğrula, ADR 0077–0078'i bana getir, main'e birleştir; altın kareler ve apps/desktop'ın presented testi yeni main'de yeniden ölçülür.
+3. A7.2 için dört kararı sor (devir belgesi §3), sonra docs/oturumlar/a7.2-proje-paketi.md ile kendi çalışma kopyasında Opus modeliyle başlat; A3.2'nin promptunu bana öner (A4.2'nin notlarıyla).
 ```
