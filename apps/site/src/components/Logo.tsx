@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion, type Variants } from "motion/react";
 import { useId } from "react";
 import { brand } from "../content/brand.ts";
 import { t } from "../motion/tokens.ts";
@@ -44,6 +44,20 @@ interface MarkProps {
   className?: string | undefined;
 }
 
+/**
+ * Replaying the logo's build (ADR 0023 §hareket) when a parent switches to its "hover" variant:
+ * the stem drops, the disc slides in, the sparkle settles last. Each starts part-way, so the mark
+ * gathers itself without ever vanishing. Outside a hover parent the variants stay idle.
+ */
+const REBUILD = {
+  stem: { rest: { scaleY: 1 }, hover: { scaleY: [0.35, 1], transition: t.stem } },
+  disc: { rest: { x: 0 }, hover: { x: [-24, 0], transition: { ...t.snappy, delay: 0.1 } } },
+  sparkle: {
+    rest: { scale: 1 },
+    hover: { scale: [0, 1], transition: { ...t.snappy, delay: 0.5 } },
+  },
+} satisfies Record<string, Variants>;
+
 /** The mark alone, in the current text color. */
 export function Mark({ px, className }: MarkProps) {
   const id = useId();
@@ -53,18 +67,27 @@ export function Mark({ px, className }: MarkProps) {
       <defs>
         <mask id={id} maskUnits="userSpaceOnUse" x="-10" y="-10" width="130" height="120">
           <rect x="-10" y="-10" width="130" height="120" fill="#fff" />
-          <path
+          <motion.path
             d={drawing.sparkle}
             fill="#000"
             stroke="#000"
             strokeWidth={drawing.tip}
             strokeLinejoin="round"
+            style={{ transformBox: "fill-box", transformOrigin: "center" }}
+            variants={REBUILD.sparkle}
           />
         </mask>
       </defs>
       <g mask={`url(#${id})`} fill="currentColor">
-        <circle cx={DISC.cx} cy={DISC.cy} r={DISC.r} />
-        <rect x={STEM.x} y="0" width={STEM.width} height={STEM.height} />
+        <motion.circle cx={DISC.cx} cy={DISC.cy} r={DISC.r} variants={REBUILD.disc} />
+        <motion.rect
+          x={STEM.x}
+          y="0"
+          width={STEM.width}
+          height={STEM.height}
+          style={{ transformBox: "fill-box", originY: 0 }}
+          variants={REBUILD.stem}
+        />
         {tier(px) === "big" && <path d={FILLETS} />}
       </g>
     </svg>

@@ -74,9 +74,18 @@ export function Nav() {
           animate={{ opacity: condensed ? 1 : 0 }}
           transition={condensed ? t.quick : t.exit}
         />
-        <a href="/" className={styles.brand} aria-label={`${site.name} home`}>
+        {/* Pointing at the logo replays its build (ADR 0023). */}
+        <motion.a
+          href="/"
+          className={styles.brand}
+          aria-label={`${site.name} home`}
+          initial="rest"
+          animate="rest"
+          whileHover="hover"
+          whileFocus="hover"
+        >
           <Lockup size={20} />
-        </a>
+        </motion.a>
         <ul className={styles.links}>
           {sections.map((s) => (
             <li key={s.id}>
