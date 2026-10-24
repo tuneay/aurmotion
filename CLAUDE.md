@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-**aurmotion:** yapay zekâ yerli bir motion üretim stüdyosu. Kullanıcı ne istediğini anlatır; Claude niyet belgesi ve motorun sözleşmeleri içinde kod yazarak benzersiz işler üretir. Hedef, Claude'un tek başına yapabildiğinin ve After Effects tarzı işlerin ötesi ([ADR 0030](docs/adr/0030-kodlu-primitifler-birinci-sinif.md)). Kodda ürün adı geçmez; nötr kod adı **`atelier`**'dir ([ADR 0012](docs/adr/0012-kod-adi-ve-dil-kurallari.md)). Ad her yerde küçük harfle yazılır ([ADR 0015](docs/adr/0015-urun-adi-aurmotion.md)).
+**aurmotion:** yapay zekâ yerli bir motion üretim stüdyosu. Kullanıcı ne istediğini anlatır; Claude niyet belgesi ve motorun sözleşmeleri içinde kod yazarak benzersiz işler üretir. Hedef, Claude'un tek başına yapabildiğinin ve After Effects tarzı işlerin ötesi ([ADR 0029](docs/adr/0029-kodlu-primitifler-birinci-sinif.md)). Kodda ürün adı geçmez; nötr kod adı **`atelier`**'dir ([ADR 0012](docs/adr/0012-kod-adi-ve-dil-kurallari.md)). Ad her yerde küçük harfle yazılır ([ADR 0015](docs/adr/0015-urun-adi-aurmotion.md)).
 
 Bu dosya her oturumda otomatik yüklenir; bu yüzden kısa tutulur. Ayrıntı bağlantılı belgelerdedir.
 
@@ -19,9 +19,9 @@ Ne okuyacağını görev belirler. Her şeyi okumak zaman ve token yakar: bölü
 |---|---|
 | Niyet belgesi, çözücü, operasyon günlüğü (A1) | `cekirdek-mimari.md` §2–§4, §8.1 · `veri-mimarisi.md` §3 · ADR 0002, 0003 |
 | Hareket token'ları, primitifler, imza hareket (A1.4, A3.3, P9) | `mimari.md` §3.2–§3.3 · `cekirdek-mimari.md` §8.1 · FELSEFE |
-| Kodlu primitifler ve çalışma zamanı (P5, A4.3) | `cekirdek-mimari.md` §4 · `../spec/02-belge-modeli.md` §10 · ADR 0002, 0030 |
+| Kodlu primitifler ve çalışma zamanı (P5, A4.3) | `cekirdek-mimari.md` §4 · `../spec/02-belge-modeli.md` §10 · ADR 0002, 0029 |
 | Render, renk, kalite kapıları (A2, A3.1) | `render-mimarisi.md`, ilgili bölüm · ADR 0004, 0005 |
-| Işık, malzeme, 3D, görünüm ölçümü (P6–P8) | `render-mimarisi.md` §2, §3, §8–§8.1 · ADR 0004, 0030 |
+| Işık, malzeme, 3D, görünüm ölçümü (P6–P8) | `render-mimarisi.md` §2, §3, §8–§8.1 · ADR 0004, 0029 |
 | Metin ve font (A2.2, P2) | `tipografi-stratejisi.md` · `render-mimarisi.md` §5 · ADR 0011 |
 | Algı ve linter'lar (A3.2) | `mimari.md` §3.5 · `cozumler.md` Y1 · araştırma raporu §8 |
 | Ses (P3, A5) | `mimari.md` §3.4 · `cozumler.md` Y2 · FELSEFE ilke 6 |

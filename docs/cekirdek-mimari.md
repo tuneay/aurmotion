@@ -32,7 +32,7 @@ Hedef alanımız ürün ve marka motion'ı: explainer, lansman filmi, reklam, so
 |---|---|---|
 | **S1** | Claude serbest kod yazar → render. | Bugünkü genel yaklaşım. Anthropic'in Claude Motion'ı (Team ve Enterprise planlarında beta; resmi destek sayfasıyla doğrulandı) animasyonu kodla yazıyor, tek elemanı gerisine dokunmadan değiştiriyor, yalnızca MP4 veriyor ve ses için bir vaadi yok. Remotion becerileri, HyperFrames ve Figma Motion da aynı katmanda. Bu artık **taban çizgisi** (`docs/mimari.md` §0.1). |
 | **S2** | Claude, kürate edilmiş primitiflerle yapılandırılmış belge (IR) yazar; program ölçer; döngü döner. | `docs/mimari.md`'deki plan |
-| **S3** | Claude **canlı bir motoru araç olarak kullanır**; bir tasarımcının After Effects'i kullanması gibi. İnsanla aynı belgede, aynı anda çalışır. Kod birinci sınıf bir araçtır: Claude her filme özel primitif, shader ve geçiş yazar; kod motorun sözleşmeleri içinde yaşar ([ADR 0030](adr/0030-kodlu-primitifler-birinci-sinif.md)). | Bu belgenin hedefi |
+| **S3** | Claude **canlı bir motoru araç olarak kullanır**; bir tasarımcının After Effects'i kullanması gibi. İnsanla aynı belgede, aynı anda çalışır. Kod birinci sınıf bir araçtır: Claude her filme özel primitif, shader ve geçiş yazar; kod motorun sözleşmeleri içinde yaşar ([ADR 0029](adr/0029-kodlu-primitifler-birinci-sinif.md)). | Bu belgenin hedefi |
 | **S4** | Belge **niyet ve kısıt** saklar, anahtar kareler çözücünün çıktısıdır (§2). Her değişiklikte film kendini yeniden çözer. | Bu belgenin temel buluşu |
 | **S5** | Kendi verimizle öğrenilmiş hareket öncülleri: motor, siz çalışırken zamanlamayı önerir ("hareket otomatik düzeltmesi"). Üretken modeller, düzenlenebilir katmanlar olarak motorun içinde yer alır. | Uzun vade (§11) |
 
@@ -88,7 +88,7 @@ Bu satırların bağlayıcı karşılığı [`spec/03-kisit-dili.md`](../spec/03
 | **Ses motoru** | Oynatma senkronu, vuruş/bölüm analizi, SFX yerleşimi, miks, LUFS | Rust: cpal, symphonia ve kendi DSP'miz |
 | **Medya G/Ç** | Video çözme/kodlama, donanım kodlayıcılar, içe/dışa aktarım (MP4, ProRes, WebM, GIF, SVG, Figma). Lottie'ye yalnızca "Lottie-güvenli" primitive alt kümesi aktarılır (Lottie efektlerin çoğunu sessizce düşürüyor) | FFmpeg + VideoToolbox / NVENC |
 | **Algı modülü** | Hareket telemetrisi, linter'lar, dikkat haritası, kare farkı (`docs/cozumler.md` Y1–Y2) | Rust, motorun içinde, gerçek zamanlı |
-| **Primitive çalışma zamanı** | Primitifler **veri** (niyet şablonu) ya da **kod** olabilir: kum havuzlu TypeScript mantığı ve WGSL shader. İkisi aynı sözleşmeye uyar; Claude her filme özel kodlu primitif yazar ([ADR 0030](adr/0030-kodlu-primitifler-birinci-sinif.md)). GSAP kullanılmaz: lisansı kodsuz görsel animasyon araçlarında kullanımı yasaklıyor | Gömülü JS motoru (kum havuzlu, kare-saf) + wgpu |
+| **Primitive çalışma zamanı** | Primitifler **veri** (niyet şablonu) ya da **kod** olabilir: kum havuzlu TypeScript mantığı ve WGSL shader. İkisi aynı sözleşmeye uyar; Claude her filme özel kodlu primitif yazar ([ADR 0029](adr/0029-kodlu-primitifler-birinci-sinif.md)). GSAP kullanılmaz: lisansı kodsuz görsel animasyon araçlarında kullanımı yasaklıyor | Gömülü JS motoru (kum havuzlu, kare-saf) + wgpu |
 | **Komut API'si** | Arayüzün, yapay zekânın ve eklentilerin kullandığı **tek** API. Yapay zekâ, kullanıcının yapabildiği her şeyi aynı yoldan yapar | Tipli komutlar; dışarıya MCP sunucusu olarak da açılır |
 
 ---

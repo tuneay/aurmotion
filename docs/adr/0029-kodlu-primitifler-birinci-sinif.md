@@ -1,4 +1,4 @@
-# 0030. Kodlu primitifler birinci sınıf: Claude her filme özel kod yazar, motorun sözleşmeleri içinde
+# 0029. Kodlu primitifler birinci sınıf: Claude her filme özel kod yazar, motorun sözleşmeleri içinde
 
 - **Durum:** Kabul edildi (2026-10-24, kullanıcı yönlendirmesi)
 - **Tarih:** 2026-10-24

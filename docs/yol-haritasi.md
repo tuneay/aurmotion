@@ -35,7 +35,7 @@ A0 Zemin ─▶ A1 Belge + çözücü ─▶ A2 Başsız render (R0) ─▶ A3 H
 
 **Görsel tavan kolları P6–P9** (görünüm ölçümü; ışık, malzeme ve kamera; gerçek 3D; imza hareket motorları) emsallerdeki ışık ve hareket seviyesine ulaşmak için var. P6 hemen başlayabilir (§3).
 
-**P5 · Kodlu primitif çalışma zamanı** A1.4 ve A2.1'den sonra başlar ve A4.3'ü besler (§3, [ADR 0030](adr/0030-kodlu-primitifler-birinci-sinif.md)).
+**P5 · Kodlu primitif çalışma zamanı** A1.4 ve A2.1'den sonra başlar ve A4.3'ü besler (§3, [ADR 0029](adr/0029-kodlu-primitifler-birinci-sinif.md)).
 
 **Kilometre taşları:**
 
@@ -97,7 +97,7 @@ Boyut: **K** küçük · **O** orta · **B** büyük (göreli; takvim değil).
 |---|---|---|---|
 | 4.1 | Direktifler v1 (`directives/`): anayasa, zanaat el kitabı, rol direktifleri; şemalar Rust tiplerinden üretiliyor | Direktif CI'ının ilk hali: değişiklikler eval setinde koşuyor | O |
 | 4.2 | Beyin servisi (TypeScript): yönetmen, sanat yönetmeni, hareket tasarımcısı ajanları; yapılandırılmış çıktıyla IR üretimi | Bir brief'ten geçerli bir niyet belgesi ve animatik | B |
-| 4.3 | **Yapay zekâ kod yazar:** brief'ten markaya özel kodlu primitif, shader ve geçiş üretimi ([ADR 0030](adr/0030-kodlu-primitifler-birinci-sinif.md)); sözleşme ve kalite kapılarından geçiş; kazananın sürümlü olarak kütüphaneye terfisi | Bir brief'ten en az bir imza anı kodla yazılıyor, sözleşme ve kapılardan geçiyor ve filmde kullanılıyor; terfi eden primitif sonraki filmde kütüphaneden seçilebiliyor | B |
+| 4.3 | **Yapay zekâ kod yazar:** brief'ten markaya özel kodlu primitif, shader ve geçiş üretimi ([ADR 0029](adr/0029-kodlu-primitifler-birinci-sinif.md)); sözleşme ve kalite kapılarından geçiş; kazananın sürümlü olarak kütüphaneye terfisi | Bir brief'ten en az bir imza anı kodla yazılıyor, sözleşme ve kapılardan geçiyor ve filmde kullanılıyor; terfi eden primitif sonraki filmde kütüphaneden seçilebiliyor | B |
 | 4.4 | Eleştirmenler, ikili karşılaştırma, şampiyon/rakip döngüsü; altın set | Eleştirmen sıralaması altın sette insan sıralamasıyla tutarlı | B |
 | 4.5 | Kuzey yıldızı testleri (yapay zekâ ile 0001 bölümü; Claude Motion'a karşı kör A/B) | Sonuçlar ve farklar raporlandı | O |
 | ⏸🏁 | **M3 · Yapay zekâ kanıtı** (demo) | Kullanıcı onayı | |
@@ -202,7 +202,7 @@ Her adımın promptu, oturum başlamadan [`oturumlar/`](oturumlar/) klasörüne 
 | P2 · Font doğrulama | ✅ tamamlandı (§7'nin 1–4. adımları) | P2 oturumu, 2026-10-23. 16 aile (8 serif, 5 sans, 3 mono): kaynak, OFL 1.1 lisans hash'i, Türkçe ve Latin Gen.-A kapsamı, eksenler; kart taslakları [`fonts/`](../fonts/INDEX.md). Türkçe 16/16 tam. Font dosyaları depo dışında ([ADR 0020](adr/0020-font-dosyalari-depo-disinda.md)). 5–7. adımlar A2.2'de |
 | P3 · Ses analizi çekirdeği | ✅ tamamlandı | 2026-10-23. `atelier-audio`: MP4/AAC çözme (symphonia 0.6.1), BS.1770 loudness, gerçek tepe, tempo ve vuruş ızgarası ([ADR 0021](adr/0021-ses-cozme-ve-kendi-dsp.md)). 0007: −17,58 LUFS, LRA 8,52 LU, −2,32 dBTP, 94,00 BPM. 0001'in 6 geçişinde yükseliş kesmeye ±120 ms içinde, kırılımdan en fazla 40 ms farklı; çukur seviyeleri kırılımdan en fazla 2,0 dB farklı. Sapma: çukur-vuruş farkı 16,1–22,7 dB, yani iki geçiş kırılımın 20 dB üst sınırını aşıyor; çevreye (önceki 2 sn medyanı) göre derinlik 5,2–12,3 dB |
 | P4 · Referans kütüphanesi büyütme | ⬜ | Videolar kullanıcıdan |
-| P5 · Kodlu primitif çalışma zamanı | ⬜ | A1.4 ve A2.1'den sonra ([ADR 0030](adr/0030-kodlu-primitifler-birinci-sinif.md)) |
+| P5 · Kodlu primitif çalışma zamanı | ⬜ | A1.4 ve A2.1'den sonra ([ADR 0029](adr/0029-kodlu-primitifler-birinci-sinif.md)) |
 | P6 · Görünüm ölçümü | ⬜ | Hemen başlayabilir |
 | P7 · Işık, malzeme ve fiziksel kamera | ⬜ | A2.1, A3.1, P5, P6'dan sonra |
 | P8 · Gerçek 3D ve ürün render'ı | ⬜ | P7'den sonra; S1/S2 kararı kullanıcıda |
