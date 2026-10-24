@@ -1,6 +1,6 @@
 # A7 · Masaüstü kullanım ve erişilebilirlik bulguları
 
-> İnceleme oturumu, 2026-10-24. Konu: A2.6'nın bıraktığı `apps/desktop` (taban `main` `a872a19`), A7.1'in uygulaması için. Bu oturum kod değiştirmedi; her sayı §3'teki ölçümlerden. Dayanaklar: [`tasarim-sistemi.md`](tasarim-sistemi.md) §8, §9, §12, §14.4; [ADR 0019](adr/0019-mac-kabugu-tauri-kalir.md), [0043](adr/0043-tuval-ustu-ogeler-motor-ve-alt-pencere.md), [0067](adr/0067-apps-desktop-iskeleti-ve-kabuk-motor-koprusu.md), [0068](adr/0068-sunum-yolu-ve-bit-esitligi-sozlesmesi.md); [`teknoloji-yigini.md`](teknoloji-yigini.md) §4.2; [`a2.6-goruntuleyici-raporu.md`](a2.6-goruntuleyici-raporu.md).
+> İnceleme oturumu, 2026-10-24; kurucu onayı: "Bulguları onaylıyorum; belge A7.1'e gidebilir." (2026-10-25). Konu: A2.6'nın bıraktığı `apps/desktop` (taban `main` `a872a19`), A7.1'in uygulaması için. Bu oturum kod değiştirmedi; her sayı §3'teki ölçümlerden. Dayanaklar: [`tasarim-sistemi.md`](tasarim-sistemi.md) §8, §9, §12, §14.4; [ADR 0019](adr/0019-mac-kabugu-tauri-kalir.md), [0043](adr/0043-tuval-ustu-ogeler-motor-ve-alt-pencere.md), [0067](adr/0067-apps-desktop-iskeleti-ve-kabuk-motor-koprusu.md), [0068](adr/0068-sunum-yolu-ve-bit-esitligi-sozlesmesi.md); [`teknoloji-yigini.md`](teknoloji-yigini.md) §4.2; [`a2.6-goruntuleyici-raporu.md`](a2.6-goruntuleyici-raporu.md).
 
 ## 1. Kısa sonuç
 
