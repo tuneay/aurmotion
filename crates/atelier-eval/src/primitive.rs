@@ -10,25 +10,19 @@
 //!   `unsupported_channel`.
 
 use atelier_doc::{
-    AssetKind, Canvas, Document, Fps, Id, Language, Layer, PropValue, Srgb, Token, TokenId,
+    AssetKind, Canvas, Document, Id, Language, Layer, PropValue, Srgb, Token, TokenId,
 };
 use atelier_motion::Behavior;
-use atelier_solver::Solution;
 
+use crate::clock::Clock;
 use crate::{Align, Content, EvalCode, EvalError, Transform, TypeSpec, keyframe, motion};
 
-/// One visible layer at `frame`.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the evaluator's state; a struct would only rename it"
-)]
+/// One visible layer at the clock's instant.
 pub(crate) fn resolve(
     doc: &Document,
     language: &Language,
     canvas: Canvas,
-    solution: &Solution,
-    fps: Fps,
-    frame: i64,
+    clock: &Clock<'_>,
     id: &Id,
     layer: &Layer,
 ) -> Result<crate::Layer, EvalError> {
@@ -43,7 +37,7 @@ pub(crate) fn resolve(
         )
     };
     if !matches!(contract.behavior, Behavior::Data) {
-        return crate::code::resolve(doc, canvas, solution, fps, frame, id, layer, contract);
+        return crate::code::resolve(doc, canvas, clock, id, layer, contract);
     }
     let prop = |name: &str| {
         layer.props.get(name).ok_or_else(|| {
@@ -73,7 +67,7 @@ pub(crate) fn resolve(
     };
     // A keyframed property is the keyframes'; otherwise the static prop.
     let animated = |name: &str, fixed: i64| -> Result<f64, EvalError> {
-        Ok(keyframe::value(doc, solution, fps, frame, id, layer, name)?.unwrap_or(real(fixed)))
+        Ok(keyframe::value(doc, clock, id, layer, name)?.unwrap_or(real(fixed)))
     };
 
     let (content, transform) = match layer.primitive.as_str() {
@@ -123,7 +117,7 @@ pub(crate) fn resolve(
         ),
         _ => return Err(unsupported("has no evaluation meaning in the engine yet")),
     };
-    let (motions, opacity) = motion::evaluate(doc, solution, fps, frame, id, layer, contract)?;
+    let (motions, opacity) = motion::evaluate(doc, clock, id, layer, contract)?;
     Ok(crate::Layer {
         id: id.clone(),
         primitive: layer.primitive.clone(),

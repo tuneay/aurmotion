@@ -8,6 +8,7 @@
 
 mod common;
 mod errors;
+mod instants;
 mod keyframes;
 mod motions;
 mod scene;

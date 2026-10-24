@@ -21,6 +21,7 @@
 //!
 //! Architecture: `docs/cekirdek-mimari.md` §4, `docs/render-mimarisi.md` §1.
 
+mod clock;
 mod code;
 mod error;
 mod keyframe;
@@ -33,7 +34,10 @@ use atelier_doc::{ContentHash, Document, Id, Language, Node, PrimitiveRef, Role,
 use atelier_solver::Solution;
 
 pub use atelier_code::{ENGINE as CODE_ENGINE, FillRule, Path, Seg};
+pub use clock::Offset;
 pub use error::{EvalCode, EvalError};
+
+use clock::Clock;
 
 /// The resolved scene at one frame.
 #[derive(Clone, Debug, PartialEq)]
@@ -169,6 +173,31 @@ pub struct MotionState {
 /// A frame outside the film, a primitive or channel without an evaluation meaning yet, an
 /// asset asked for but not provided, or a solution that does not belong to the document.
 pub fn evaluate(doc: &Document, solution: &Solution, frame: i64) -> Result<Scene, EvalError> {
+    evaluate_at(doc, solution, frame, Offset::ZERO)
+}
+
+/// Evaluates `doc` at `offset` from `frame` of its film, for motion blur (ADR 0070): the layers
+/// are those visible at `frame`, their values the curves' at the instant. At [`Offset::ZERO`]
+/// this is [`evaluate`].
+///
+/// # Errors
+///
+/// As [`evaluate`], and an offset past half a frame (`inconsistent`).
+pub fn evaluate_at(
+    doc: &Document,
+    solution: &Solution,
+    frame: i64,
+    offset: Offset,
+) -> Result<Scene, EvalError> {
+    if !offset.is_valid() {
+        return Err(EvalError::inconsistent(
+            "",
+            format!(
+                "the offset {}/{} is not within half a frame",
+                offset.num, offset.den
+            ),
+        ));
+    }
     let Some(Node::Film(film)) = doc.nodes.get("film") else {
         return Err(EvalError::inconsistent(
             "nodes/film",
@@ -203,9 +232,7 @@ pub fn evaluate(doc: &Document, solution: &Solution, frame: i64) -> Result<Scene
             doc,
             &film.language,
             film.canvas,
-            solution,
-            fps,
-            frame,
+            &Clock::new(solution, fps, frame, offset),
             id,
             layer,
         )?);

@@ -5,35 +5,30 @@
 use std::collections::BTreeMap;
 
 use atelier_code::{LogicInput, Prop, Resolved};
-use atelier_doc::{Canvas, Document, Fps, Id, Layer, PropValue};
+use atelier_doc::{Canvas, Document, Id, Layer, PropValue};
 use atelier_motion::{Contract, Randomness};
-use atelier_solver::Solution;
 
+use crate::clock::Clock;
 use crate::{Content, EvalCode, EvalError, MotionState, Transform, keyframe, motion};
 
-/// A code-backed layer at `frame`.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the evaluator's state, as `primitive::resolve` takes it"
-)]
+/// A code-backed layer at the clock's instant. Between frames (ADR 0070) the logic sees the
+/// film on the clock's finer grid: its frame, rate and slot frames all scaled alike.
 pub(crate) fn resolve(
     doc: &Document,
     canvas: Canvas,
-    solution: &Solution,
-    fps: Fps,
-    frame: i64,
+    clock: &Clock<'_>,
     id: &Id,
     layer: &Layer,
     contract: &Contract,
 ) -> Result<crate::Layer, EvalError> {
     let at = |anchor: String| {
-        solution
-            .frame(&anchor, fps)
+        clock
+            .frame(&anchor)
             .ok_or_else(|| EvalError::inconsistent("", format!("no anchor {anchor}")))
     };
     let mut props = BTreeMap::new();
     for (name, value) in &layer.props {
-        let keyed = keyframe::value(doc, solution, fps, frame, id, layer, name.as_str())?;
+        let keyed = keyframe::value(doc, clock, id, layer, name.as_str())?;
         props.insert(name.clone(), prop(value, keyed));
     }
     let seed = match &contract.randomness {
@@ -48,7 +43,7 @@ pub(crate) fn resolve(
             }
         },
     };
-    let motions = motion::progress(doc, solution, fps, frame, id, layer, contract)?;
+    let motions = motion::progress(doc, clock, id, layer, contract)?;
     let slots = motions
         .iter()
         .map(|m| {
@@ -68,8 +63,8 @@ pub(crate) fn resolve(
         })
         .collect();
     let input = LogicInput {
-        frame,
-        fps,
+        frame: clock.now(),
+        fps: clock.fps(),
         start: at(format!("{id}.start"))?,
         end: at(format!("{id}.end"))?,
         canvas,
