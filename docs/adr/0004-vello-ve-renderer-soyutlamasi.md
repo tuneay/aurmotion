@@ -1,6 +1,6 @@
 # 0004. 2D vektör: Vello, renderer soyutlamasının arkasında
 
-- **Durum:** Kabul edildi · kalite kapısı A2.5'te kapanır
+- **Durum:** Kabul edildi · kalite kapısı A2.5'te ölçüldü: Vello kalır ([0060](0060-vello-kalir-egriler-cpu-da-duzlesir.md)); metnin örtüşen konturları [0061](0061-ortusen-konturlar-cpu-da-birlesir.md)
 - **Tarih:** 2026-10-23
 - **Kaynak:** [`cekirdek-mimari.md`](../cekirdek-mimari.md) §12.1, [`render-mimarisi.md`](../render-mimarisi.md) §0, §4 ve §12
 

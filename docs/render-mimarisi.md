@@ -78,7 +78,7 @@ Her kare, düğümlerden oluşan bir grafik olarak render edilir. Grafik niyet b
 
 ## 4. Kenar yumuşatma ve süper örnekleme
 
-- **Geometri:** Vello'nun analitik alan kapsaması, keskin ve doğru kenarlar verir.
+- **Geometri:** Vello'nun analitik alan kapsaması, keskin ve doğru kenarlar verir. Eğriler Vello'ya varmadan CPU'da, f64'te ve 0,001 px içinde kirişlere düzleşir; Vello yalnızca çizgi görür. Vello'nun kendi düzleştirmesi (sabit çeyrek piksel) ve `fine` gölgelendiricisinin dikey kenar hesabı kenar kapısını geçmiyordu; ikisi de ölçülüp kapatıldı ([ADR 0060](adr/0060-vello-kalir-egriler-cpu-da-duzlesir.md)). Açık kalan: aynı yolun örtüşen alt yollarını Vello çift sayar; değişken fontların konturları örtüşür ([ADR 0061](adr/0061-ortusen-konturlar-cpu-da-birlesir.md)).
 - **Süper örnekleme gereken yerler:** İnce kılcal çizgiler (yüksek kontrastlı serifler), alt piksel hızlarda hareket eden metin, shader'lardaki yüksek frekanslı desenler, perspektif düzlemlerdeki ince ayrıntı.
 - **Yöntem:** Final kalitede uzamsal N× süper örnekleme (§9'daki profillere göre). İndirgeme doğrusal ışıkta, kaliteli bir filtreyle (Lanczos-3 ya da Mitchell-Netravali) yapılır. Kutu filtresi kullanılmaz.
 - **Uyarlamalı süper örnekleme:** Motor, hangi katmanların ince ayrıntı ya da hızlı hareket taşıdığını bilir. Süper örnekleme yalnızca onlara uygulanır, statik düz alanlara uygulanmaz.

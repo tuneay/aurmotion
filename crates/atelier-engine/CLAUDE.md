@@ -24,7 +24,8 @@ Motorun API'si: belge, çözücü, değerlendirici, renderer ve kodlayıcı tek 
 - **Her eşik kaynağıyla.** Sabit `gate`'te, belgesi ADR'de: standart (WCAG), öneri (8 bit kapsamanın sınırı) ya da ev kuralı (bant platosu). Bir eşiği testi geçirmek için gevşetme.
 - **Referans kareye dokunmaz.** `powf` serbesttir çünkü referans yalnızca karşılaştırılır. Referansa bir hızlandırma eklersen yakınsama testini (`256` ile `1024` alt satır) koru.
 - **Altın kareler bilinçli yenilenir.** `ATELIER_BLESS=1 cargo test -p atelier-engine --test frames golden_frames` yalnızca bu arka ucun satırlarını yeniden yazar; nedeni commit'e yazılır. Arka uç başına anahtar: arka uç ve adaptör.
-- **Kenar ve titreme kapısının sonucu A2.5'indir.** Testler ölçümün doğruluğunu sınar (referans yakınsar, kusursuz 8 bit kapsama geçer, Vello düz kenarda geçer); eğrili karelerin geçip geçmediğini değil.
+- **Kenar ve titreme kapısı cırcırdır** (ADR 0060). Testler ölçümün doğruluğunu (referans yakınsar, kusursuz 8 bit kapsama geçer) ve render'ın bugünkü düzeyini sınar: işaret, çokgen ve kayan kareler kenar kapısını her karede geçer, kayan metin titreme kapısını geçer. Metin kareleri kenar kapısını yalnızca örtüşen kontur piksellerinde geçemez (ADR 0061); sayısı `edge-accuracy.txt`'te. Bir iyileştirme sayıyı düşürünce test sıkılaşır, gevşemez.
+- **CRF nöbeti H.264 içindir.** `encoded_edges_are_measured_against_the_reference` H.264'ün kenar hatasının rasterleştiricininkini geçmediğini ister (CRF 10 kalır); ProRes 422 HQ'nun satırı ölçülür ve yazılır, ADR 0060'ın açık kararı.
 - **Test profilinde optimize.** Kök `Cargo.toml` `atelier-engine`, `atelier-render` ve `blake3`'ü debug'da da optimize derler; ilk filmin kapıları 115 sn yerine 18 sn.
 
 ## Testler
@@ -33,6 +34,7 @@ Motorun API'si: belge, çözücü, değerlendirici, renderer ve kodlayıcı tek 
 
 `tests/frames/` (GPU'lu; adaptör yoksa başarısız olur, ADR 0033):
 - `gates`: ilk film iki codec'te bütün final kapılarından geçer (rapor `target/tmp/gated-film-*.gates.json`); sentetik koyu rampada 8 bit H.264 bantlaşır, ProRes bantlaşmaz (`target/tmp/banding.txt`).
-- `golden`: altın kare hash'leri (`golden.txt`); kenar doğruluğu (`target/tmp/edge-accuracy.txt`); kılcal titreme (`target/tmp/hairline-flicker.txt`); kodlanmış kenarlar ve CRF nöbeti (`target/tmp/encoded-edges.txt`). `polygon.svg` düz kenarlı kontrol şeklidir.
+- `golden`: altın kare hash'leri (`golden.txt`); kenar doğruluğu (`target/tmp/edge-accuracy.txt`); kılcal titreme (`target/tmp/hairline-flicker.txt`); kodlanmış kenarlar ve CRF nöbeti (`target/tmp/encoded-edges.txt`); kayan kareler, dikey kenarların her alt piksel konumunda doğruluğu (`slide-frame.json`, `target/tmp/sliding-squares.txt`); örtüşen alt yolların çift sayımı (ADR 0061). `polygon.svg` düz kenarlı kontrol şeklidir.
+- `examples/flatten_gate`: A2.5'in ölçüm düzeneği (`crates/atelier-render/CLAUDE.md`).
 - `report`: kare hash'i PNG'nin örnekleridir (FFmpeg çözer); bir düzenleme yalnızca kapsamındaki kareleri değiştirir.
 - `graph`, `render`, `text`, `video`: A2.1–A2.3 (`crates/atelier-render/CLAUDE.md`, `crates/atelier-media/CLAUDE.md`).

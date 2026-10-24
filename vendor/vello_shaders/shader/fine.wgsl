@@ -1036,12 +1036,26 @@ fn fill_path(fill: CmdFill, xy: vec2<f32>, result: ptr<function, array<f32, PIXE
             let xmax0 = max(x0, x1);
             for (var i = 0u; i < PIXELS_PER_THREAD; i += 1u) {
                 let i_f = f32(i);
-                let xmin = min(xmin0 - i_f, 1.0) - 1.0e-6;
-                let xmax = xmax0 - i_f;
-                let b = min(xmax, 1.0);
-                let c = max(b, 0.0);
-                let d = max(xmin, 0.0);
-                let a = (b + 0.5 * (d * d - c * c) - xmin) / (xmax - xmin);
+                // atelier patch (docs/adr/0060-vello-kalir-egriler-cpu-da-duzlesir.md): `a` is
+                // the mean, over the segment's x-span in this pixel, of the coverage right of
+                // the segment: 1 left of the pixel, 1 − x inside it, 0 right of it. Upstream
+                // wrote it as (b + 0.5 (d² − c²) − xmin) / (xmax − xmin) with xmin nudged by
+                // 1e-6, which for a vertical segment divides a difference of f32 squares by
+                // 1e-6 and lost up to a few 1/255 of coverage, differently at each subpixel
+                // position. Piecewise, the span's parts are exact differences and a zero
+                // span is its own case.
+                let xl = xmin0 - i_f;
+                let xr = xmax0 - i_f;
+                let w = xr - xl;
+                var a: f32;
+                if w == 0.0 {
+                    a = clamp(1.0 - xl, 0.0, 1.0);
+                } else {
+                    let left = max(min(xr, 0.0) - xl, 0.0);
+                    let ml = clamp(xl, 0.0, 1.0);
+                    let mr = clamp(xr, 0.0, 1.0);
+                    a = (left + (mr - ml) * (1.0 - 0.5 * (ml + mr))) / w;
+                }
                 acc[i] += i32(round(a * dy * AREA_ONE));
             }
         }

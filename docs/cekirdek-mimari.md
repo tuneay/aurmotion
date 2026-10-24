@@ -223,7 +223,7 @@ Bu sorular v0.1'de açıktı. Ölçüt "en yüksek kalite standardı" olarak bel
 
 1. **2D vektör renderer: Vello (wgpu üzerinde) birincil, bir renderer soyutlamasının arkasında.**
    - **Gerekçe:** Video kalitesini asıl belirleyen şey boru hattıdır: doğrusal ışıkta float kompozit, süper örnekleme, gerçek hareket bulanıklığı, gren ve dither. Bunların hepsi her durumda bizim wgpu kompozitörümüzde yaşar (`docs/render-mimarisi.md`). Vello aynı GPU API'si içinde kalır (kopya yok), analitik kenar yumuşatma ve f32 hassasiyet verir, Rust yerlidir ve metin için aynı ekosistemin font ve yerleşim kütüphaneleriyle bütünleşiktir.
-   - **Kalite kapısı:** Vello, altın kare setinde yüksek örneklemli bir CPU referans render'ına karşı ölçülür: kenar hatası, ince serif çizgilerinde titreme, gradyan bantlaşması, 4K akıcılığı.
+   - **Kalite kapısı:** Vello, altın kare setinde yüksek örneklemli bir CPU referans render'ına karşı ölçülür: kenar hatası, ince serif çizgilerinde titreme, gradyan bantlaşması, 4K akıcılığı. A2.5'te ölçüldü: Vello kalır, eğriler CPU'da düzleşir ([ADR 0060](adr/0060-vello-kalir-egriler-cpu-da-duzlesir.md)); örtüşen konturlar açık ([ADR 0061](adr/0061-ortusen-konturlar-cpu-da-birlesir.md)).
    - **Yedek:** Kapıyı geçemezse aynı soyutlamanın arkasında Skia (Graphite) devreye girer.
 2. **Belge altyapısı: kendi tipli, olay kaynaklı operasyon günlüğümüz.**
    - **Yapı:** Figma tarzı. Özellik düzeyinde son yazan kazanır; çocuk sıralaması kesirli indekslemeyle tutulur; çevrimiçiyken sıralamayı sunucu belirler; çevrimdışıyken yerel öncelikli çalışır.

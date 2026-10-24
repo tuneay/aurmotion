@@ -1,8 +1,8 @@
 # Metal | Apple M5 Pro: recorded with driver "" "", macOS 27.0.1 (26A434)
-Metal | Apple M5 Pro | first-frame 0 | 82ab655070995203353d8fe97c6f0367b7baddea9e3aba82de6afbf317170678
-Metal | Apple M5 Pro | first-frame 51 | 16a79af6b3864bedb748f55a40859c39c95f4be87cd69f746cb8a92361cb299f
-Metal | Apple M5 Pro | first-frame 59 | b3e0f36a35af62be00283991626774ecd7324f7ed05bf4c4ca5b93b9bff656f9
-Metal | Apple M5 Pro | polygon-frame 0 | 8f751c630e75edc95a916b66dde0136b94e88a7f673039d9bdce55d52bc9a5d3
-Metal | Apple M5 Pro | text-frame 0 | a5f400089aed6cf6c83171ebca0d185831e90cd4807ea6c2416349c375f3a135
-Metal | Apple M5 Pro | text-frame 30 | 4c4148f744d6bf9d84cbe13fe3bd8c3b1fa4a9e5f2657db054de6c25b01bb191
-Metal | Apple M5 Pro | text-sheet 0 | 4d791a7219c737a1a28d158fcd572d5da538778f039fbd81cb366e91dd2929c8
+Metal | Apple M5 Pro | first-frame 0 | 98fd2f686c5a6dd5dd89fbc4fc19214cef14c84b6c3277c9714160087bca8501
+Metal | Apple M5 Pro | first-frame 51 | e3cad3fdc11aaa74cc83472821b951eee3d94c81f9bb76fb32df5583890acd38
+Metal | Apple M5 Pro | first-frame 59 | 99d9efde971dae769bf1952d6c530074e7f28ceed12ba786a85d8e93862a9f0f
+Metal | Apple M5 Pro | polygon-frame 0 | 8c9418101c4eae1e7cf9d5e2c8d8a10e73fa6dce08e97c7b76865b1ae0d12806
+Metal | Apple M5 Pro | text-frame 0 | 0274d46b7ccee6c3c481589202c28532c8dc341699b4c88e6efdcd78db9e5438
+Metal | Apple M5 Pro | text-frame 30 | 8ca0cfc5cbdf6d97025455bebe702c2eeb488e6583fb3249f26da8cc5c78f51c
+Metal | Apple M5 Pro | text-sheet 0 | c8373afff5fb5b78942776bb11ea1aa07daea36fce80e25c8310b23c0808b148

@@ -10,6 +10,7 @@
 
 mod color;
 mod compositor;
+mod flatten;
 mod frame_hash;
 mod gpu;
 mod graph;
@@ -21,13 +22,14 @@ use std::fmt;
 use serde::Serialize;
 
 pub use color::{decode, linear};
+pub use flatten::{TOLERANCE as FLATTEN_TOLERANCE, flatten, line_count};
 pub use frame_hash::{FRAME_HASH_CONTEXT, FrameHash, os_build};
 pub use gpu::Gpu;
 pub use graph::{
     Assets, CacheKey, FontUse, NODE_KEY_CONTEXT, Node, NodeId, Op, RenderGraph, compile,
 };
 pub use vector::{BackendError, Coverage, Fill, FillRule, PathEl, Shape, VectorBackend};
-pub use vello_backend::{VELLO_VERSION, Vello};
+pub use vello_backend::{VELLO_CAPACITY, VELLO_VERSION, Vello};
 
 use compositor::Compositor;
 
@@ -265,7 +267,7 @@ impl Renderer {
         RenderRecord {
             engine: ENGINE.into(),
             wgpu: format!("wgpu {WGPU_VERSION}"),
-            vector: self.vector.name().into(),
+            vector: self.vector.name(),
             text: atelier_text::SHAPER.into(),
             code: atelier_eval::CODE_ENGINE.into(),
             fonts: graph.fonts.clone(),
