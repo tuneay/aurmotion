@@ -131,7 +131,7 @@ Her başlık şu yapıda: **Sorun → Kök neden → Çözüm → Nasıl ölçer
 **Çözüm: "Varlık hattı".**
 
 1. **Shader kütüphanesi:** Grenli gradyan, akış alanı, ışık sızıntısı, parçacık. Marka renklerine bağlı; sonsuz çeşitlilik ama kontrollü.
-2. **UI yeniden inşa hattı:** Ekran görüntüsü, Figma veya URL → bileşen kiti (renkler, tipografi ve bileşenler otomatik çıkarılır) → animasyona hazır React bileşenleri; durumlar prop olarak yönetilir. Emsallerin hepsinde arayüz yeniden çizilmiş; bu hat bizim en büyük ayrıştırıcımız.
+2. **UI yeniden inşa hattı:** Ekran görüntüsü, Figma veya URL → bileşen kiti (renkler, tipografi ve bileşenler otomatik çıkarılır) → niyet belgesinde canlandırılabilir bileşenler; durumlar ayrı tutulur. Emsallerin hepsinde arayüz yeniden çizilmiş; bu hat bizim en büyük ayrıştırıcımız. Yüklenen bütün varlık türleri için genişletilmiş hali: "varlık ustalaştırma" ([`mimari.md`](mimari.md) §3.9, [ADR 0034](adr/0034-varlik-ustalastirma.md)).
 3. **Fotoğraf ve video:** Kullanıcı yüklemesi veya stok kaynakları. **Tek bir LUT ile renk birliği** sağlanır (0001'deki fotoğrafların tutarlılığı buradan geliyor) ve kırpma, yüz/konu algılamayla otomatik yapılır.
 4. **Üretken görseller ve video (opsiyonel):** Stil kilidine bağlı, insan onaylı, yalnızca kum havuzunda bir varlık olarak (b-roll plakası, doku döngüsü). Metin ve logo her zaman kodla üstte çizilir; üretken modeller harfleri bozuyor. Hiçbir video modeli sert bağımlılık değildir.
 5. **İkonlar:** Tek bir lisanslı set. Setleri karıştırmak yasak.

@@ -47,3 +47,4 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0031](0031-render-grafigi-ve-dogrusal-kompozitor.md) | Render grafiği ve kompozitör: Vello yalnızca kapsama çizer; R0 çalışma uzayı doğrusal Rec.709, f32; vektör varlık SVG silueti | Kabul edildi |
 | [0032](0032-png-cikti-ve-render-kaydi.md) | PNG çıktı: 16 bit RGB, sRGB; kodlama GPU'da, niceleme CPU'da; render kaydı | Kabul edildi |
 | [0033](0033-ci-gpu-testleri-yazilimsal-vulkan.md) | CI'da GPU testleri yazılımsal Vulkan'da (Mesa lavapipe) koşar; asla atlanmaz | Kabul edildi |
+| [0034](0034-varlik-ustalastirma.md) | Varlık ustalaştırma: yüklenen her şey canlandırılabilir bileşene dönüşür; sadakat kapısı, köken, uydurma yok (P10) | Kabul edildi |
