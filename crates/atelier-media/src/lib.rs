@@ -5,16 +5,24 @@
 //! - [`Encoder`]: an FFmpeg process that compresses and muxes the planes: H.264 High in MP4,
 //!   ProRes 422 HQ in QuickTime, every setting explicit, color tags written (ADR 0040).
 //! - [`VideoRecord`]: the encoder, its version and settings, beside the render record.
+//! - Reading our files back for the quality gates (ADR 0053): libavcodec decodes
+//!   ([`Ffmpeg::decode_strictly`], [`Decoder`]), ffprobe reads ([`Probe`]), on macOS
+//!   AVFoundation too ([`avfoundation`]); [`color`] says what the decoded samples mean.
 //!
-//! Decoding (video sources, `render-mimarisi.md` §6) comes with its own step.
+//! Decoding video sources (`render-mimarisi.md` §6) comes with its own step.
 //!
 //! Architecture: `docs/cekirdek-mimari.md` §4, `docs/render-mimarisi.md` §3, §10.
 
+#[cfg(target_os = "macos")]
+pub mod avfoundation;
+pub mod color;
+mod decode;
 mod encode;
 mod ycbcr;
 
 use std::fmt;
 
+pub use decode::{Decoder, Probe};
 pub use encode::{
     Codec, ColorTags, Encoder, Ffmpeg, Rate, TAGS, VideoFormat, VideoRecord, X264_THREADS,
 };
@@ -31,6 +39,8 @@ pub enum MediaCode {
     Encoder,
     /// The output could not be read back.
     Io,
+    /// An independent decoder refused the file or could not run.
+    Decoder,
 }
 
 /// A coded media error.

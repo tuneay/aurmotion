@@ -68,10 +68,7 @@ pub(crate) fn encode(codec: Codec, name: &str) -> (PathBuf, VideoRecord) {
     (path, encoder.finish().unwrap())
 }
 
-/// Brand color fidelity in video, ΔE2000 (ADR 0041): the 0.5 of `render-mimarisi.md` §3 where
-/// the bits allow it (ProRes's 10 bits), the measured bound of 8-bit limited range for H.264.
-pub(crate) const PRORES_DELTA_E: f64 = 0.5;
-pub(crate) const H264_DELTA_E: f64 = 1.56;
+pub(crate) use atelier_media::color::{H264_DELTA_E, PRORES_DELTA_E};
 
 pub(crate) fn delta_e_bound(codec: Codec) -> f64 {
     match codec {

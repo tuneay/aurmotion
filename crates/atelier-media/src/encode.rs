@@ -119,7 +119,7 @@ pub struct ColorTags {
 /// An FFmpeg executable and its version.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Ffmpeg {
-    program: PathBuf,
+    pub(crate) program: PathBuf,
     /// Its first `-version` line: `ffmpeg version 9.0.2`.
     pub version: String,
     /// Its libavcodec: `libavcodec 63.1.102`.

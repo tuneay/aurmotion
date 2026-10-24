@@ -2,107 +2,28 @@
 
 use std::fmt::Write as _;
 use std::path::Path;
-use std::process::Command;
 
-use atelier_media::{Codec, Encoder, Ffmpeg, MediaCode, ycbcr};
+use atelier_media::color::{delta_e2000, hex, rgb};
+use atelier_media::{Codec, Encoder, Ffmpeg, MediaCode, Probe, ycbcr};
 
-use crate::color::{delta_e2000, hex, rgb};
 use crate::{
     BANDS, CODECS, FRAMES, HEIGHT, WIDTH, band_center, delta_e_bound, encode, format, frame,
 };
 
-fn run(program: &str, args: &[&str]) -> (Vec<u8>, String) {
-    let out = Command::new(program).args(args).output().unwrap();
-    let stderr = String::from_utf8_lossy(&out.stderr).into_owned();
-    assert!(out.status.success(), "{program} {args:?}: {stderr}");
-    (out.stdout, stderr)
+fn probe(file: &Path) -> Probe {
+    Ffmpeg::system().unwrap().probe(file).unwrap()
 }
 
-/// ffprobe's `key=value` lines for the first video stream (with every frame counted) and its
-/// first frame.
-fn probe(file: &Path) -> String {
-    let file = file.to_str().unwrap();
-    let (stream, _) = run(
-        "ffprobe",
-        &[
-            "-v",
-            "error",
-            "-count_frames",
-            "-select_streams",
-            "v:0",
-            "-show_entries",
-            "stream=codec_name,profile,pix_fmt,width,height,r_frame_rate,nb_read_frames,\
-             color_range,color_space,color_transfer,color_primaries,chroma_location,field_order",
-            "-of",
-            "default=noprint_wrappers=1",
-            file,
-        ],
-    );
-    let (first, _) = run(
-        "ffprobe",
-        &[
-            "-v",
-            "error",
-            "-select_streams",
-            "v:0",
-            "-read_intervals",
-            "%+#1",
-            "-show_entries",
-            "frame=color_range,color_space,color_transfer,color_primaries",
-            "-of",
-            "default=noprint_wrappers=1",
-            file,
-        ],
-    );
-    let mut all = String::from_utf8(stream).unwrap();
-    for line in String::from_utf8(first).unwrap().lines() {
-        let _ = writeln!(all, "frame.{line}");
-    }
-    all
-}
-
-/// Every frame decoded to the stream's own sample layout: no conversion between the decoder and
-/// us.
-fn decode_planes(file: &Path, codec: Codec) -> Vec<u8> {
-    let pix_fmt = codec.layout().pix_fmt();
-    let (raw, _) = run(
-        "ffmpeg",
-        &[
-            "-v",
-            "error",
-            "-i",
-            file.to_str().unwrap(),
-            "-f",
-            "rawvideo",
-            "-pix_fmt",
-            pix_fmt,
-            "-",
-        ],
-    );
-    raw
-}
-
-/// The Y'CbCr samples at `(col, row)` of frame `n` in a raw decode.
-fn sample(raw: &[u8], codec: Codec, n: usize, (col, row): (u32, u32)) -> (u16, u16, u16) {
-    let luma = WIDTH as usize * HEIGHT as usize;
-    let (cw, ch) = codec.layout().chroma_size(WIDTH, HEIGHT);
-    let chroma = cw as usize * ch as usize;
-    let bytes = if codec.layout().bits() > 8 { 2 } else { 1 };
-    let at = |plane: usize, i: usize| {
-        let o = (n * (luma + 2 * chroma) + plane + i) * bytes;
-        if bytes == 2 {
-            u16::from_le_bytes([raw[o], raw[o + 1]])
-        } else {
-            u16::from(raw[o])
-        }
-    };
+/// The Y'CbCr samples at `(col, row)` of a decoded frame.
+fn sample(planes: &atelier_media::Planes, (col, row): (u32, u32)) -> (u16, u16, u16) {
+    let (cw, ch) = planes.layout.chroma_size(WIDTH, HEIGHT);
     let (col, row) = (col as usize, row as usize);
     let crow = if ch == HEIGHT { row } else { row / 2 };
     let c = crow * cw as usize + col / 2;
     (
-        at(0, row * WIDTH as usize + col),
-        at(luma, c),
-        at(luma + chroma, c),
+        planes.y[row * WIDTH as usize + col],
+        planes.cb[c],
+        planes.cr[c],
     )
 }
 
@@ -112,38 +33,24 @@ fn sample(raw: &[u8], codec: Codec, n: usize, (col, row): (u32, u32)) -> (u16, u
 fn both_codecs_decode_without_errors() {
     for codec in CODECS {
         let (file, record) = encode(codec, &format!("decode-{codec:?}"));
-        let (_, stderr) = run(
-            "ffmpeg",
-            &[
-                "-v",
-                "error",
-                "-xerror",
-                "-err_detect",
-                "explode",
-                "-i",
-                file.to_str().unwrap(),
-                "-f",
-                "null",
-                "-",
-            ],
-        );
-        assert_eq!(stderr, "", "{codec:?}");
+        Ffmpeg::system().unwrap().decode_strictly(&file).unwrap();
         let probe = probe(&file);
-        let want_frames = format!("nb_read_frames={FRAMES}");
-        assert!(probe.contains(&want_frames), "{codec:?}: {probe}");
-        assert!(
-            probe.contains(&format!("width={WIDTH}\nheight={HEIGHT}")),
-            "{probe}"
-        );
-        assert!(probe.contains("r_frame_rate=30/1"), "{probe}");
-        assert!(probe.contains("field_order=progressive"), "{probe}");
+        assert_eq!(probe.get("nb_read_frames"), FRAMES.to_string(), "{codec:?}");
+        assert_eq!(probe.get("width"), WIDTH.to_string());
+        assert_eq!(probe.get("height"), HEIGHT.to_string());
+        assert_eq!(probe.get("r_frame_rate"), "30/1");
+        assert_eq!(probe.get("field_order"), "progressive");
         let expected = match codec {
-            Codec::H264 => ["codec_name=h264", "profile=High", "pix_fmt=yuv420p"],
-            Codec::ProRes422Hq => ["codec_name=prores", "profile=HQ", "pix_fmt=yuv422p10le"],
+            Codec::H264 => ["h264", "High", "yuv420p"],
+            Codec::ProRes422Hq => ["prores", "HQ", "yuv422p10le"],
         };
-        for e in expected {
-            assert!(probe.contains(e), "{codec:?}: {e} not in {probe}");
+        for (key, want) in ["codec_name", "profile", "pix_fmt"]
+            .into_iter()
+            .zip(expected)
+        {
+            assert_eq!(probe.get(key), want, "{codec:?}: {key}");
         }
+        assert_eq!(probe.timestamps.len(), usize::try_from(FRAMES).unwrap());
         assert_eq!(record.frames, FRAMES);
     }
 }
@@ -155,21 +62,22 @@ fn the_decoder_reads_our_color_tags() {
     for codec in CODECS {
         let (file, record) = encode(codec, &format!("tags-{codec:?}"));
         let probe = probe(&file);
-        for scope in ["", "frame."] {
-            for tag in [
-                "color_primaries=bt709",
-                "color_transfer=iec61966-2-1",
-                "color_space=bt709",
-                "color_range=tv",
+        for entries in [&probe.stream, &probe.first_frame] {
+            for (key, want) in [
+                ("color_primaries", "bt709"),
+                ("color_transfer", "iec61966-2-1"),
+                ("color_space", "bt709"),
+                ("color_range", "tv"),
             ] {
-                assert!(
-                    probe.contains(&format!("{scope}{tag}")),
-                    "{codec:?}: {scope}{tag} not in {probe}"
+                assert_eq!(
+                    entries.get(key).map(String::as_str),
+                    Some(want),
+                    "{codec:?}: {key} in {entries:?}"
                 );
             }
         }
         if codec == Codec::H264 {
-            assert!(probe.contains("chroma_location=left"), "{probe}");
+            assert_eq!(probe.get("chroma_location"), "left");
         }
         assert_eq!(record.tags.transfer, "iec61966-2-1");
     }
@@ -187,13 +95,18 @@ fn tokens_decode_to_their_own_codes() {
     let mut report = String::new();
     for codec in CODECS {
         let (file, _) = encode(codec, &format!("brand-{codec:?}"));
-        let raw = decode_planes(&file, codec);
         let layout = codec.layout();
+        let mut decoder = Ffmpeg::system()
+            .unwrap()
+            .decoder(&file, layout)
+            .unwrap()
+            .sized(WIDTH, HEIGHT);
         let bits = layout.bits();
         let mut worst = (0.0f64, 0u32, [0.0; 3]);
-        for n in 0..usize::try_from(FRAMES).unwrap() {
+        let mut n = 0;
+        while let Some(planes) = decoder.next_frame().unwrap() {
             for (i, &token) in BANDS.iter().enumerate() {
-                let (y, cb, cr) = sample(&raw, codec, n, band_center(i));
+                let (y, cb, cr) = sample(&planes, band_center(i));
                 let rgb16 = [16, 8, 0].map(|s| u16::try_from((token >> s) & 0xff).unwrap() * 257);
                 let flat: Vec<u16> = (0..4).flat_map(|_| rgb16).collect();
                 let ours = ycbcr(&flat, 2, 2, layout).unwrap();
@@ -228,7 +141,9 @@ fn tokens_decode_to_their_own_codes() {
                     );
                 }
             }
+            n += 1;
         }
+        assert_eq!(n, FRAMES, "{codec:?}");
         let _ = writeln!(
             report,
             "{codec:?} worst over {FRAMES} frames: ΔE2000 {:.4} on #{:06x}\n",
