@@ -130,6 +130,9 @@ Her `renders` kaydı şunları taşır:
 - tohumlar
 - profil
 - yapay zekâ adımları için: model kimliği, effort ve token kullanımı
+- yapay zekânın yazdığı **film betiği** ve ürettiği operasyon `batch`'inin kimliği: betik geçicidir ama köken olarak saklanır ve yeniden oynatılabilir ([ADR 0051](adr/0051-film-yazim-sdk.md))
+- film başına yazılan kodlu primitiflerin kaynak ve derlenmiş hash'leri (`compiled`); bunlar derlemeye gömülü değildir, projeyle ya da marka paketiyle taşınır ([ADR 0052](adr/0052-kodlu-primitif-ciktilari.md))
+- iddialar: hangi proje kuralları bu render'da koştu ve geçti
 
 Bu kayıtla her çıktı yeniden üretilebilir ya da "neden böyle çıktı?" sorusu cevaplanabilir.
 

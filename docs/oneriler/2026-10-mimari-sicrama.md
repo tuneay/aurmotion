@@ -1,6 +1,8 @@
 # Mimari sıçrama: Claude'un yazdığı kod motora nasıl bağlanır
 
-> **Durum:** Öneri. Hiçbir madde kullanıcı onaylamadan karar değildir. Mevcut belgeler, ADR'ler ve yol haritası değiştirilmedi; benimsenen maddeleri koordinasyon oturumu işler.
+> **İşlendi (2026-10-24, kullanıcı onayı "ne lazımsa yap").** Yedi önerinin hepsi işlendi: ADR [0051](../adr/0051-film-yazim-sdk.md) (Ö1), [0052](../adr/0052-kodlu-primitif-ciktilari.md) (Ö2), [0053](../adr/0053-hakem-protokolu.md) (Ö4), [0054](../adr/0054-iraksama-kapisi.md) (Ö6); Ö3, Ö5 ve Ö7 `mimari.md` §3.2, §3.3, §3.5, §3.6 ve §4'e, yol haritasına A1.5 ve A4.0 adımları olarak. Taslak ADR dosyaları numaralanıp `docs/adr/` altına taşındı. İşleme sırasında iki ek: **hareket şartnamesi tek dil** (plan, ölçüm ve eleştiri aynı Rust şemasında; derleme döngüsü hedef ile ölçüleni otomatik karşılaştırır) ve **marka paketi** (kimlik, ustalaştırılmış bileşenler, imza primitifleri, tarifler ve önbellekli direktif ön eki tek hash'li paket). Bir düzeltme: P5 dalı (ADR 0046) mantık modülüne `content` kanalında vektör çizim vermişti; Ö2'nin "geometri çıkışı" yeni kanal değil, bu kanalın üstüne kurulur. ADR numaraları 0042–0050 paralel oturumların dallarında olduğu için 0051'den başlandı. Aşağıda yalnızca §7'deki taslak ADR bağlantıları numaralı ADR'lere çevrildi. Yol haritası adım numaraları belge yazılırken eski bir kopyaya göreydi; güncel haritada A4.3 yapay zekânın kod yazması, eleştirmenler **A4.4**, kuzey yıldızı **A4.5**. Metindeki "A4.3 eleştirmen" ve "A4.4 kuzey yıldızı" buna göre okunmalı; ADR'ler ve yol haritası doğru numarayla yazıldı.
+>
+> **Durum (yazıldığında):** Öneri. Hiçbir madde kullanıcı onaylamadan karar değildir. Mevcut belgeler, ADR'ler ve yol haritası değiştirilmedi; benimsenen maddeleri koordinasyon oturumu işler.
 > **Hazırlayan:** Fable oturumu, 2026-10-24 ([prompt](../oturumlar/fable-mimari-sicrama.md)). Kod yazılmadı.
 > **Kanıt düzeyleri:** Her iddia bir etiket taşır. **[ölçüm]**: biz ya da bağımsız biri ölçtü; n yazılır. **[standart]**: yayımlanmış standart ya da hesap. **[öneri]**: yayımlanmış öneri, satıcı ya da ikincil kaynak. **[görüş]**: bu oturumun yargısı; deneyle doğrulanmalı. **[hedef]**: ulaşılması istenen, henüz ölçülmemiş değer. `FELSEFE.md` ilke 3.
 > **Soru:** aurmotion'ı 5–10 kat ileri taşıyacak şey ne? Kat, şu dört ölçütten en az birinde ölçülür: kör testte kazanma oranı (Claude Motion'a ve stüdyo işine karşı); bir filmin brief'ten L3'e süresi ve maliyeti; markalar arası benzersizlik; kullanıcının bir düzeltmeyi yalnızca bir kez söylemesi.
@@ -419,12 +421,12 @@ Claude Motion bunların hiçbirini yapmıyor; yatay bir ürün olarak 2–5'i ya
 
 | ADR / belge | Ne değişiyor | Neden | Yerine ne |
 |---|---|---|---|
-| ADR 0002, 0029: "Claude niyet belgesine tipli operasyon yazar; kod ikinci yol" | Çelişmiyor, inceliyor: Claude **operasyon üreten kod** yazar; kod primitif olarak da birinci sınıf kalır | Operasyon makine arayüzü; kod Claude'un biçimi | [Taslak ADR: film yazım SDK'sı](taslak-adr-film-yazim-sdk.md) |
+| ADR 0002, 0029: "Claude niyet belgesine tipli operasyon yazar; kod ikinci yol" | Çelişmiyor, inceliyor: Claude **operasyon üreten kod** yazar; kod primitif olarak da birinci sınıf kalır | Operasyon makine arayüzü; kod Claude'un biçimi | [ADR 0051](../adr/0051-film-yazim-sdk.md) |
 | ADR 0008: beyin TypeScript, motor masaüstünde | Ek: beyin motor çekirdeğini (`atelier-doc`, `solver`, `motion`, `eval`, `perception`) WASM olarak taşır | Derleme döngüsü masaüstüne gidip gelemez; telemetri GPU istemez | Aynı taslak ADR; Claude'u yine yalnızca beyin çağırır |
-| ADR 0028 §4: `logic` modülü özellik değeri döner | Uzantı: geometri çıkışı, veri varlığı, benzetim | Taban eşitliği | [Taslak ADR: kodlu primitif çıktıları](taslak-adr-kodlu-primitif-ciktilari.md) |
+| ADR 0028 §4: `logic` modülü özellik değeri döner | Uzantı: geometri çıkışı, veri varlığı, benzetim | Taban eşitliği | [ADR 0052](../adr/0052-kodlu-primitif-ciktilari.md) |
 | ADR 0018: fark kısıtları | Değişmiyor; yeniden açma koşulu R2 deneyine bağlanır | Uzamsal düzen boşluğu | A1.5 · Şema 2 |
-| `mimari.md` §3.5–§3.6, `cozumler.md` Y7 | Sertleşiyor: kör, iki sıralı, yazarı görmeyen, çapraz aileli, güç hesaplı hakem | Yanlılık ölçümleri | [Taslak ADR: hakem protokolü](taslak-adr-hakem-protokolu.md) |
-| `mimari.md` §3.6, `cozumler.md` Y3, Y13 | Kapı oluyor: tipiklik tahmini, ürün takası sert kapı, portföy bekçisi, varsayılan sayacı | Yakınsama | [Taslak ADR: ıraksama kapısı](taslak-adr-iraksama-kapisi.md) |
+| `mimari.md` §3.5–§3.6, `cozumler.md` Y7 | Sertleşiyor: kör, iki sıralı, yazarı görmeyen, çapraz aileli, güç hesaplı hakem | Yanlılık ölçümleri | [ADR 0053](../adr/0053-hakem-protokolu.md) |
+| `mimari.md` §3.6, `cozumler.md` Y3, Y13 | Kapı oluyor: tipiklik tahmini, ürün takası sert kapı, portföy bekçisi, varsayılan sayacı | Yakınsama | [ADR 0054](../adr/0054-iraksama-kapisi.md) |
 | `mimari.md` §4: yapılandırılmış çıktı ile IR üretimi | Yapılandırılmış çıktı betiğin ürettiği operasyonlara kayar; model tablosu korunur, Derleyici ve Yargıç satırları eklenir | Ö1, Ö4 | A4.0, A4.3 |
 | Yol haritası A1, A4, P5 | Yeni adımlar A4.0 (SDK), A1.5 (şema 2); P5 kapsamı büyür; A4.4 güç hesabıyla | Ö1, Ö2, Ö4 | Koordinasyon oturumu işler |
 

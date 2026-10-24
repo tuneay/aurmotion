@@ -10,8 +10,4 @@ Kurallar:
 
 | Belge | Konu | Durum |
 |---|---|---|
-| [`2026-10-mimari-sicrama.md`](2026-10-mimari-sicrama.md) | Claude'un yazdığı kodun motora bağlanması; 5–10 kat için yedi öneri | Öneri, 2026-10-24 |
-| [`taslak-adr-film-yazim-sdk.md`](taslak-adr-film-yazim-sdk.md) | Claude filmi TypeScript SDK ile yazar; kod operasyona derlenir; belge tek gerçek | Taslak |
-| [`taslak-adr-kodlu-primitif-ciktilari.md`](taslak-adr-kodlu-primitif-ciktilari.md) | Kodlu primitife geometri, veri ve benzetim çıkışı; uzamsal düzen | Taslak |
-| [`taslak-adr-hakem-protokolu.md`](taslak-adr-hakem-protokolu.md) | Kör, iki sıralı, yazarı görmeyen, kalibrasyon kapılı hakem; istatistiksel güç | Taslak |
-| [`taslak-adr-iraksama-kapisi.md`](taslak-adr-iraksama-kapisi.md) | Rota çeşitliliği, ürün takası kapısı, portföy benzersizlik bekçisi | Taslak |
+| [`2026-10-mimari-sicrama.md`](2026-10-mimari-sicrama.md) | Claude'un yazdığı kodun motora bağlanması; 5–10 kat için yedi öneri | İşlendi, 2026-10-24: ADR [0051](../adr/0051-film-yazim-sdk.md)–[0054](../adr/0054-iraksama-kapisi.md); `mimari.md` v0.4, `cekirdek-mimari.md` §6 ve §12.8, `cozumler.md`, `direktif-mimarisi.md`, `veri-mimarisi.md` §5.1, `spec/README.md`; yol haritasına A1.5 ve A4.0 |

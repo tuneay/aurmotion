@@ -55,3 +55,8 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0039](0039-vello-kapsama-toplami-sabit-noktada.md) | Vello'nun kapsama toplamı sabit noktada: `vello_shaders` 0.11.0 yamalı olarak `vendor/`'da; karo parçalarının sırası bitleri değiştirmez | Kabul edildi |
 | [0040](0040-video-kodlama-ffmpeg-sureci.md) | Video kodlama: FFmpeg ayrı bir süreç; H.264 libx264, ProRes prores_ks; her ayar açık; çözücüler libavcodec ve AVFoundation | Kabul edildi |
 | [0041](0041-video-renk-hatti.md) | Video renk hattı: kodlar sRGB, matris BT.709, sınırlı aralık, etiketler 1-13-1; dönüşüm tamsayıyla; H.264'te marka rengi 8 bitin ölçülmüş sınırında | Kabul edildi |
+| 0042–0050 | Paralel oturumların dallarında: A6.4 (0042, 0043), P5 (0045–0047), P6 (0048, 0049), A2.4 (0050 ayrıldı). Her oturum kendi satırını `main`'e birleşirken ekler | Dallarda |
+| [0051](0051-film-yazim-sdk.md) | Film yazım SDK'sı: Claude filmi `packages/types`'tan üretilmiş TypeScript SDK'sıyla yazar; betik operasyona derlenir, köken olarak saklanır; belge tek gerçek; çelişki raporu betik satırına bağlı; iddialar proje kuralı; motor çekirdeği beyinde WASM | Kabul edildi |
+| [0052](0052-kodlu-primitif-ciktilari.md) | Kodlu primitifin çıktı türleri: `content` kanalının üstüne veri varlığından geometri, deterministik benzetim, uzamsal düzen; film başına kod projeyle taşınır; şema 2 adayları | Kabul edildi |
+| [0053](0053-hakem-protokolu.md) | Hakem protokolü: kör, iki sıralı, yazarı görmeyen, çapraz aileli, kalibrasyon kapılı, Bradley–Terry; istatistiksel güç önceden yazılır | Kabul edildi |
+| [0054](0054-iraksama-kapisi.md) | Iraksama kapısı: tipiklik tahminli rotalar, ürün takası sert kapı, portföy benzersizlik bekçisi, ikinci derece varsayılan sayacı | Kabul edildi |

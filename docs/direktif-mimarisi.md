@@ -19,12 +19,12 @@ Her ajan çağrısı aşağıdaki katmanlardan **bu sırayla** kurulur. Sıra ra
 | 1 | **Anayasa** | Felsefe, 13 ilke, slop tanımı | Çok nadir | `FELSEFE.md` |
 | 2 | **Zanaat el kitabı** | Hareket ilkeleri, tipografi, ses, anti-slop kuralları, sayısal varsayılanlar | Ayda bir | `directives/craft/` |
 | 3 | **Rol direktifi** | Ajanın görevi, girdileri, çıktı şeması, kalite çıtası, yasakları, örnekleri | Haftada bir | `directives/roles/` |
-| 4 | **Kütüphane kartları** | İlgili primitive ve teknik kartları | Kütüphane büyüdükçe | `references/techniques.md`, primitive kayıtları |
+| 4 | **Kütüphane kartları** | İlgili primitive ve teknik kartları; SDK tarifleri (`mimari.md` §3.3) | Kütüphane büyüdükçe | `references/techniques.md`, primitive kayıtları, tarif kütüphanesi (yeri A4.1'de kararlaşır) |
 | 5 | **Proje kilidi** | Marka token'ları, stil kilidi, proje kuralları (düzenleme hafızasından) | Proje boyunca sabit | Proje verisi |
 | 6 | **Emsaller** | Seçilen 2–3 referansın kırılımı ve kontak föyü | Proje boyunca sabit | `references/` |
 | 7 | **Görev** | Bu çekim veya bu düzenleme; telemetri ve eleştiri özetleri | Her çağrıda | Çalışma anı |
 
-**Önbellek stratejisi:** 1–3 tüm projelerde ortak olduğu için uzun ömürlü önbellek alır. 4–6 bir proje boyunca sabittir ve o proje içinde önbellekten okunur. Yalnızca 7 her çağrıda yeniden işlenir. Maliyet ve gecikmedeki asıl kazanç buradan gelir.
+**Önbellek stratejisi:** 1–3 tüm projelerde ortak olduğu için uzun ömürlü önbellek alır. 4–6 bir proje boyunca sabittir ve o proje içinde önbellekten okunur. Yalnızca 7 her çağrıda yeniden işlenir. Maliyet ve gecikmedeki asıl kazanç buradan gelir. 5 ve 6, marka kurulumunda bir kez derlenen **marka paketinin** parçasıdır (`mimari.md` §3.2): kimlik, ustalaştırılmış bileşenler, imza primitifleri, tarifler ve bu katmanların önbellekli ön eki tek hash'le taşınır; her film ondan başlar.
 
 **Çatışma kuralı:** Üst katman alttakini bağlar. Proje kilidi (5) zanaat el kitabının (2) bir varsayılanını değiştirebilir; örneğin bir marka gerçekten zıplayan yaylar istiyor olabilir. Ama hiçbir katman anayasayı (1) delemez. Örneğin "dokunulmayan piksel değişmez" kuralı hiçbir projede gevşemez.
 
@@ -87,6 +87,7 @@ Her rol direktifi aynı iskeletle yazılır:
 - Direktifler kod gibi sürümlenir. Her üretim, hangi direktif sürümleriyle yapıldığını kaydeder. Kötü bir sonucun hangi direktif değişikliğinden çıktığını geriye doğru izleyebiliriz.
 - **Cırcır kuralı direktiflere de uygulanır:** Yeni sürüm, eval setinde eskisini yenemezse yayına girmez.
 - **Kural budaması:** Her kuralın, onu gerekli kılan bir eval vakası olmalıdır. Vakası olmayan kural silinir. Direktifler zamanla şişmez, keskinleşir.
+- **Kalibrasyon kapısı:** Eleştirmen direktifleri için cırcır, altın sette insan sıralamasıyla uyumdur; eşiği geçmeyen eleştirmen sürümü yayına girmez. Kör karşılaştırmanın kendisi de protokole bağlıdır: iki sıra, yazarı görmeyen yargıç, önceden yazılmış güç ([ADR 0053](adr/0053-hakem-protokolu.md)).
 
 ---
 
