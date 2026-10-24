@@ -71,3 +71,4 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0055](0055-cpu-referansi-ve-kenar-dogrulugu.md) | CPU referans render'ı kendi analitik kapsamamız, f64; kenar doğruluğu doğrusal ışıkta, eşik 8 bit kapsamanın sınırı; Vello eğrilerde geçmiyor; CRF 10 kalır | Kabul edildi |
 | [0056](0056-altin-kareler.md) | Altın kareler: yedi kare, arka uç başına hash olarak; yenileme bilinçli bir işlem | Kabul edildi |
 | [0057](0057-kalite-kapilari-ilk-set.md) | Kalite kapılarının ilk seti `atelier-engine`'in `gate` modülünde; çözme ve renk ölçümü `atelier-media`'da | Kabul edildi |
+| 0058–0061 | Paralel oturumlara ayrıldı: A4.0 (0058–0059), A2.5 (0060–0061). Her oturum kendi satırını `main`'e birleşirken ekler | Ayrıldı |

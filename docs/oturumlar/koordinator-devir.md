@@ -57,6 +57,8 @@
 
 A2.4'ün ADR'leri 0051–0054 ile çakışmasın diye 0051–0053'ten 0055–0057'ye kaydırıldı (`d66a857`). Bulgu: Vello eğri kenarlarda kenar doğruluğu kapısını geçmiyor; bu A2.5'in konusu.
 
+**Güncelleme, 2026-10-24 (yeni koordinatör):** iki dalın altı ADR'si de kullanıcı onayıyla kabul edildi ve dallar `main`'e birleşti; A2.5'in promptu artık `main`'de.
+
 **Sıradaki işler, sırayla:**
 1. P6 ve A2.4'ün ADR'leri için kullanıcı onayı; ardından ikisini birleştir.
 2. **A2.5** · Vello kapı kararı. Promptu A2.4 dalında (`docs/oturumlar/a2.5-vello-kapi-karari.md`); birleşince `main`'e gelir.
@@ -71,9 +73,9 @@ A2.4'ün ADR'leri 0051–0054 ile çakışmasın diye 0051–0053'ten 0055–005
 
 ## 4. ADR numaraları
 
-- **Kullanılan:** 0001–0043 ve 0045–0054. **0044 kullanılmadı;** dizinde not düşülmeli.
-- **Dallarda bekleyenler:** 0048–0049 (P6), 0050 ve 0055–0057 (A2.4).
-- **Sıradaki boş numara:** 0058, A4.0'a ayrıldı. Sonrası 0059.
+- **Kullanılan:** 0001–0043 ve 0045–0057. **0044 kullanılmadı;** dizinde notu var.
+- **Dallarda bekleyenler:** yok. 0048–0050 ve 0055–0057, 2026-10-24'te kabul edilip `main`'e birleşti.
+- **Ayrılmış:** 0058–0059 A4.0, 0060–0061 A2.5 (dizinde satırı var). **Sıradaki boş numara:** 0062.
 - **Paralel oturumlara aralık verilir.** Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
 
 ## 5. Temizlik
