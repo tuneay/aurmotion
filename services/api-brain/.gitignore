@@ -1,0 +1,2 @@
+# Model runs write scripts, batches and records here; what is kept goes to experiment/.
+/runs/

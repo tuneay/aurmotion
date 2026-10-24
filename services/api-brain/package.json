@@ -2,15 +2,25 @@
   "name": "@atelier/api-brain",
   "version": "0.0.0",
   "private": true,
-  "description": "API and AI brain service: agents, directives, critics and Temporal workflows.",
+  "description": "The AI brain service: the director, art director and motion designer agents over the directives, the compile loop's tools over the engine core (WebAssembly) and the script sandbox (A4.2).",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
+    "build:engine": "cargo rustc --release --locked --target wasm32-unknown-unknown -p atelier-core --crate-type cdylib && cargo build --release --locked -p atelier-code --bin atelier-code-run",
+    "test": "node --test --no-warnings 'test/unit/*.test.ts'",
+    "test:engine": "node --test --no-warnings 'test/engine/*.test.ts'",
     "typecheck": "tsc -p tsconfig.json"
   },
-  "devDependencies": {
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.2.0",
+    "@atelier/directives": "workspace:*",
+    "@atelier/sdk": "workspace:*",
+    "@atelier/types": "workspace:*",
     "typescript": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2"
   }
 }
