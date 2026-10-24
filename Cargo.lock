@@ -76,6 +76,7 @@ dependencies = [
  "atelier-solver",
  "atelier-text",
  "blake3",
+ "serde",
 ]
 
 [[package]]
@@ -90,6 +91,10 @@ dependencies = [
 [[package]]
 name = "atelier-media"
 version = "0.0.0"
+dependencies = [
+ "blake3",
+ "serde",
+]
 
 [[package]]
 name = "atelier-motion"
@@ -129,6 +134,7 @@ version = "0.0.0"
 dependencies = [
  "atelier-doc",
  "atelier-engine",
+ "atelier-media",
  "atelier-render",
 ]
 

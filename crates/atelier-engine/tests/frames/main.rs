@@ -3,6 +3,7 @@
 //! Fraunces; its font stays outside git (ADR 0020) and a missing file fails the test.
 //! Graph tests need no GPU. Render tests need an adapter and fail without one: CI renders on
 //! software Vulkan (ADR 0033).
+//! The first film (A2.3): `first-frame.json` whole, as H.264 and ProRes; FFmpeg decodes it.
 
 #![expect(
     clippy::unwrap_used,
@@ -12,6 +13,7 @@
 mod graph;
 mod render;
 mod text;
+mod video;
 
 use atelier_doc::{Document, parse_document};
 use atelier_render::{Assets, RenderGraph, compile};

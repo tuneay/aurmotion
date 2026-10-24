@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs exactly the checks CI runs (.github/workflows/ci.yml), so a green local run means a green CI run.
-# Usage: scripts/check.sh [rust|ts|types|tokens|refs|all]
+# Usage: scripts/check.sh [rust|media|ts|types|tokens|refs|all]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -14,6 +14,13 @@ rust() {
   cargo fmt --all --check
   cargo clippy --workspace --all-targets --locked --quiet -- -D warnings
   cargo test --workspace --locked --quiet
+}
+
+# The media tests alone: atelier-media encodes synthetic frames (no GPU) and has them decoded by
+# FFmpeg and, on macOS, by AVFoundation (ADR 0040). CI's macOS job runs this; `rust` covers it
+# everywhere else.
+media() {
+  cargo test -p atelier-media --locked --quiet
 }
 
 ts() {
@@ -77,6 +84,7 @@ refs() {
 
 case "${1:-all}" in
   rust) rust ;;
+  media) media ;;
   ts) ts ;;
   types) types ;;
   tokens) tokens ;;
@@ -91,7 +99,7 @@ case "${1:-all}" in
     refs
     ;;
   *)
-    echo "usage: $0 [rust|ts|types|tokens|refs|all]" >&2
+    echo "usage: $0 [rust|media|ts|types|tokens|refs|all]" >&2
     exit 2
     ;;
 esac

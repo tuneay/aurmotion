@@ -206,7 +206,7 @@ crates/                 Rust
   atelier-render         render grafiği, wgpu, Vello entegrasyonu
   atelier-text           şekillendirme, yerleşim, glif render
   atelier-audio          analiz, miks, loudness
-  atelier-media          FFmpeg, kodlama ve çözme
+  atelier-media          video kodlama: renk hattı bizde, FFmpeg süreci sıkıştırır (ADR 0040, 0041); çözme kendi adımında
   atelier-perception     telemetri, linter'lar
   atelier-engine         yukarıdakileri birleştiren motor API'si
 apps/

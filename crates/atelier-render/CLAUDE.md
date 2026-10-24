@@ -40,4 +40,4 @@ Akış: `atelier_eval::evaluate` → `compile` → `Renderer::render` → `Frame
   - `render`: GPU'lu. Üç bağımsız render'ın bit eşitliği; piksellerin anlamı (doğrusal ışıkta source-over); token renginin 16 bit koda dönüşü; PNG başlığı. Son kare ve kayıt `target/tmp/`'ye yazılır.
   - `text`: belge `text-frame.json`, font Fraunces (depo dışında; belgedeki hash dosyanın BLAKE3'ü, test karşılaştırır). Grafik, üç render'ın bit eşitliği, glif başına alt piksel kayma, iki kutupta ışığın korunması (gama ölçümü `target/tmp/text-frame.gamma.txt`).
 - **GPU testleri atlanmaz.** Adaptör yoksa başarısız olur. CI lavapipe kullanır (ADR 0033).
-- **Komut satırı:** `cargo run -p atelier-render-worker -- <belge.json> <kare> <çıktı.png> [varlık…]`, kaydı `<çıktı.png>.render.json` olarak yazar.
+- **Komut satırı:** `cargo run -p atelier-render-worker -- <belge.json> <kare> <çıktı.png> [varlık…]`, kaydı `<çıktı.png>.render.json` olarak yazar. Aralık (`0..60`) ya da `film` video yazar; ayrıntı `crates/atelier-media/CLAUDE.md`.
