@@ -65,3 +65,5 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0052](0052-kodlu-primitif-ciktilari.md) | Kodlu primitifin çıktı türleri: `content` kanalının üstüne veri varlığından geometri, deterministik benzetim, uzamsal düzen; film başına kod projeyle taşınır; şema 2 adayları | Kabul edildi |
 | [0053](0053-hakem-protokolu.md) | Hakem protokolü: kör, iki sıralı, yazarı görmeyen, çapraz aileli, kalibrasyon kapılı, Bradley–Terry; istatistiksel güç önceden yazılır | Kabul edildi |
 | [0054](0054-iraksama-kapisi.md) | Iraksama kapısı: tipiklik tahminli rotalar, ürün takası sert kapı, portföy benzersizlik bekçisi, ikinci derece varsayılan sayacı | Kabul edildi |
+| [0048](0048-gorunum-olcumu-yontemi.md) | Görünüm ölçümü: motorun çıktı dönüşümünün tersiyle doğrusal ışık; codec ayrımı (sınır anlamı, sınıflama, I kare sondası, sentetik kalibrasyon); kanıt düzeyleri | Önerildi |
+| [0049](0049-gorunum-tokenlari.md) | Görünüm token'ları önerisi `atelier.look@1`: gren, vurgu, beyaz, arka plan bulanıklığı; T04 testi | Önerildi |
