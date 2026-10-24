@@ -66,6 +66,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "atelier-desktop"
+version = "0.0.0"
+dependencies = [
+ "atelier-doc",
+ "atelier-engine",
+ "atelier-render",
+ "atelier-solver",
+ "atelier-tokens",
+ "blake3",
+ "png",
+ "schemars",
+ "serde",
+ "serde_json",
+ "wgpu",
+]
+
+[[package]]
 name = "atelier-doc"
 version = "0.0.0"
 dependencies = [

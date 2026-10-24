@@ -58,6 +58,8 @@ pub enum RenderCode {
     Graph,
     /// The frame could not be read back.
     Readback,
+    /// The frame could not be put in a texture for presentation (ADR 0068).
+    Texture,
     /// The PNG or the record could not be written.
     Output,
 }
@@ -171,6 +173,29 @@ impl Frame {
             .collect()
     }
 
+    /// The codes as RGBA16 texels: the samples of [`Frame::rgb16`] with a full alpha channel
+    /// after each pixel, rows top to bottom, so a texture can hold them (ADR 0068).
+    #[must_use]
+    pub fn rgba16(&self) -> Vec<u16> {
+        self.encoded
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .flat_map(|p| [quantize(p[0]), quantize(p[1]), quantize(p[2]), u16::MAX])
+            .collect()
+    }
+
+    /// The codes in an `Rgba16Uint` texture on `gpu`, bit for bit: what a viewer loads
+    /// (ADR 0068). Read back with [`Gpu::read_rgba16`], the texels are [`Frame::rgba16`] and
+    /// their RGB hashes to [`Frame::hash`].
+    ///
+    /// # Errors
+    ///
+    /// The frame is larger than the device's textures go.
+    pub fn texture(&self, gpu: &Gpu) -> Result<wgpu::Texture, RenderError> {
+        gpu.texture_rgba16(self.width, self.height, &self.rgba16())
+    }
+
     /// The frame as a 16-bit RGB PNG with an sRGB chunk; fixed compression and filter, so the
     /// same frame gives the same bytes.
     ///
@@ -241,6 +266,13 @@ impl Renderer {
             vector,
             compositor,
         }
+    }
+
+    /// The device the frames are rendered on. A viewer presents them on the same device
+    /// (ADR 0068); the device and queue clone cheaply and cross threads.
+    #[must_use]
+    pub fn gpu(&self) -> &Gpu {
+        &self.gpu
     }
 
     /// Renders a graph.

@@ -32,19 +32,21 @@ ts() {
   pnpm --filter @atelier/site --silent build >/dev/null
 }
 
-# packages/types is generated from atelier-doc and atelier-code (ADR 0016): Rust writes the JSON Schema,
-# json-schema-to-typescript writes the TypeScript, Biome formats both. If regenerating changes
-# them, the committed files were stale.
+# packages/types is generated from atelier-doc, atelier-code and atelier-desktop (ADR 0016, 0067):
+# Rust writes the JSON Schema, json-schema-to-typescript writes the TypeScript, Biome formats
+# both. If regenerating changes them, the committed files were stale.
 types() {
   local generated=(
     packages/types/schema/atelier.schema.json packages/types/src/index.ts
     packages/types/schema/code.schema.json packages/types/src/code.ts
+    packages/types/schema/desktop.schema.json packages/types/src/desktop.ts
   )
   local before after
   before=$(git hash-object "${generated[@]}")
   pnpm install --frozen-lockfile --reporter=silent
   cargo run --locked --quiet -p atelier-doc --bin atelier-doc-schema -- "${generated[0]}"
   cargo run --locked --quiet -p atelier-code --bin atelier-code-schema -- "${generated[2]}"
+  cargo run --locked --quiet -p atelier-desktop --bin atelier-desktop-schema -- "${generated[4]}"
   pnpm --filter @atelier/types --silent run generate
   pnpm exec biome format --write "${generated[@]}" >/dev/null
   after=$(git hash-object "${generated[@]}")

@@ -2,11 +2,12 @@
   "name": "@atelier/types",
   "version": "0.0.0",
   "private": true,
-  "description": "TypeScript types generated from the Rust document and command types.",
+  "description": "TypeScript types generated from the Rust document, logic and desktop bridge types.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./code": "./src/code.ts"
+    "./code": "./src/code.ts",
+    "./desktop": "./src/desktop.ts"
   },
   "scripts": {
     "generate": "node scripts/generate.mjs",

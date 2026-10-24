@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "services/sync", "services/render-worker"]
+members = ["crates/*", "services/sync", "services/render-worker", "apps/desktop/src-tauri"]
 # Patched third-party sources (ADR 0039); built as dependencies, not linted as ours.
 exclude = ["vendor/*"]
 
