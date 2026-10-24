@@ -273,24 +273,26 @@ export function NewFilmFlow({
                 Önizlemeler markanın kendi işaretiyle, 5 saniyelik döngü.
               </p>
             </header>
-            <TileGrid
-              label="Rotalar"
-              onSelect={(k) => {
-                if (k) setChosen(new Set([String(k)]));
-              }}
-              selectedKey={chosen.size === 1 ? ([...chosen][0] ?? null) : null}
-            >
-              {ROUTES.map((r) => (
-                <Tile
-                  key={r.id}
-                  id={r.id}
-                  name={r.title}
-                  media={<Preview variant={r.variant} label={`${r.title} önizlemesi`} />}
-                  meta={`${r.idea} Müzik: ${r.music}.`}
-                  trailing={r.unexpected ? <Badge>beklenmedik rota</Badge> : undefined}
-                />
-              ))}
-            </TileGrid>
+            <div className="s-routes">
+              <TileGrid
+                label="Rotalar"
+                onSelect={(k) => {
+                  if (k) setChosen(new Set([String(k)]));
+                }}
+                selectedKey={chosen.size === 1 ? ([...chosen][0] ?? null) : null}
+              >
+                {ROUTES.map((r) => (
+                  <Tile
+                    key={r.id}
+                    id={r.id}
+                    name={r.title}
+                    media={<Preview variant={r.variant} label={`${r.title} önizlemesi`} />}
+                    meta={`${r.idea} Müzik: ${r.music}.`}
+                    trailing={r.unexpected ? <Badge>beklenmedik rota</Badge> : undefined}
+                  />
+                ))}
+              </TileGrid>
+            </div>
             <div className="s-checks s-mix">
               <span className="ui-row-label">Karıştır:</span>
               {ROUTES.map((r) => (

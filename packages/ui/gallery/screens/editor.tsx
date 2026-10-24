@@ -6,7 +6,6 @@
 import { motion } from "@atelier/tokens";
 import { springSettleMs } from "@atelier/tokens/spring";
 import { type Key, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Dialog as AriaDialog, Popover as AriaPopover } from "react-aria-components";
 import {
   Avatar,
   AvatarGroup,
@@ -156,8 +155,28 @@ export function EditorScreen(props: EditorProps) {
     moving: TimelineState["moving"];
   }>({ think: undefined, moving: undefined });
   const playhead = usePlayhead(fill === "empty" ? 0 : 90);
-  const anchor = useRef<HTMLSpanElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const timelineBox = useRef<HTMLDivElement>(null);
+
+  // The card (a child window in the app) closes on esc, on a press outside it, and with
+  // motion.exit when its suggestion is applied. The listener is added after the opening press.
+  useEffect(() => {
+    if (!card) return;
+    const onDown = (e: PointerEvent) => {
+      if (cardRef.current && !cardRef.current.contains(e.target as Node)) setCard(null);
+    };
+    // React flushes this effect inside the opening press's own event; listen from the next task
+    // so that press does not close what it opened.
+    const id = window.setTimeout(() => document.addEventListener("pointerdown", onDown), 0);
+    return () => {
+      window.clearTimeout(id);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [card]);
+  const cardLeft = (x: number) => {
+    const width = timelineBox.current?.clientWidth ?? 0;
+    return Math.max(0, Math.min(x - 24, width - 300 - 12));
+  };
 
   // The error state: an edit that leaked outside its scope. The card's whole clip moved while
   // the suggestion meant only its entry, so three frames at the clip's end changed too.
@@ -204,13 +223,28 @@ export function EditorScreen(props: EditorProps) {
     },
     [doc, setDoc],
   );
+  // A scrub emits a value per frame; the run is one edit. Changes to the same property of the
+  // same layer within half a second share one history entry, and the proof compares against the
+  // document the run started from. An emit that changes nothing is dropped.
+  const run = useRef<{ key: string; at: number; before: Doc } | null>(null);
   const updateLayer = (id: string, patch: Partial<Layer>) => {
-    const next: Doc = {
-      ...doc,
-      layers: doc.layers.map((l) => (l.id === id ? { ...l, ...patch } : l)),
-    };
     const a = doc.layers.find((l) => l.id === id);
-    commit(next, a ? [{ from: a.from, to: Math.max(a.to, (patch.to ?? a.to) + 1) }] : []);
+    if (!a) return;
+    const changed = { ...a, ...patch };
+    if (JSON.stringify(changed) === JSON.stringify(a)) return;
+    const next: Doc = { ...doc, layers: doc.layers.map((l) => (l.id === id ? changed : l)) };
+    const scope = [{ from: Math.min(a.from, changed.from), to: Math.max(a.to, changed.to) + 1 }];
+    const key = `${id}:${Object.keys(patch).join(",")}`;
+    const now = performance.now();
+    const last = run.current;
+    if (last && last.key === key && now - last.at < 500) {
+      run.current = { ...last, at: now };
+      setEdit({ before: last.before, after: next, scope });
+      setDoc(next);
+      return;
+    }
+    run.current = { key, at: now, before: doc };
+    commit(next, scope);
   };
   const undo = useCallback(() => {
     const prev = history.at(-1);
@@ -226,28 +260,43 @@ export function EditorScreen(props: EditorProps) {
     (ops: readonly Op[]) => {
       const after = applyOps(doc, ops);
       const frames = changedFrames(doc, after);
-      setCard(null);
       setBranch(null);
       setMoment({ phase: "closing", start: performance.now(), ops, before: doc, after, frames });
     },
     [doc],
   );
 
+  // The moment's clock. The document is committed once, on entering the move phase (or the glow
+  // phase under reduced motion); `committed` remembers which moment did it, since the effect
+  // re-runs on every phase change and StrictMode mounts it twice.
+  const committed = useRef(0);
   useEffect(() => {
     if (!moment || moment.phase === "idle" || moment.phase === "proof") return;
     let raf = 0;
+    let phase: Phase = moment.phase;
     const closing = reduced ? 0 : springSettleMs(motion.exit);
     const think = reduced ? 0 : motion.think.ms;
     const move = reduced ? 0 : springSettleMs(motion.move);
+    const layerOf = (op: Op) => (op.id === "delay-card" ? "card" : "logo");
     const deltas = Object.fromEntries(
       moment.ops.map((op) => {
-        const a = moment.before.layers.find(
-          (l) => l.id === (op.id === "delay-card" ? "card" : "logo"),
-        );
+        const a = moment.before.layers.find((l) => l.id === layerOf(op));
         const b = moment.after.layers.find((l) => l.id === a?.id);
         return [a?.id ?? op.id, (b?.from ?? 0) - (a?.from ?? 0)];
       }),
     );
+    const commitOnce = () => {
+      if (committed.current === moment.start) return;
+      committed.current = moment.start;
+      setHistory((h) => [...h, moment.before]);
+      setDoc(moment.after);
+      setApplied((s) => new Set([...s, ...moment.ops.map((o) => o.id)]));
+    };
+    const enter = (next: Phase) => {
+      if (phase === next) return;
+      phase = next;
+      setMoment((m) => (m ? { ...m, phase: next } : m));
+    };
     const tick = (now: number) => {
       const t = now - moment.start;
       if (t < closing) {
@@ -255,7 +304,8 @@ export function EditorScreen(props: EditorProps) {
         return;
       }
       if (t < closing + think) {
-        setMoment((m) => (m && m.phase !== "think" ? { ...m, phase: "think" } : m));
+        setCard(null);
+        enter("think");
         setAnim({
           think: { progress: THINK((t - closing) / think), opacity: 1 },
           moving: undefined,
@@ -265,15 +315,9 @@ export function EditorScreen(props: EditorProps) {
       }
       if (t < closing + think + move) {
         const u = t - closing - think;
-        setMoment((m) => {
-          if (m && m.phase !== "move") {
-            setHistory((h) => [...h, m.before]);
-            setDoc(m.after);
-            setApplied((s) => new Set([...s, ...m.ops.map((o) => o.id)]));
-            return { ...m, phase: "move" };
-          }
-          return m;
-        });
+        setCard(null);
+        commitOnce();
+        enter("move");
         const p = uiSpring("move", u);
         setAnim({
           think: { progress: 1, opacity: Math.max(0, 1 - uiSpring("exit", u)) },
@@ -283,28 +327,19 @@ export function EditorScreen(props: EditorProps) {
         return;
       }
       if (t < closing + think + move + motion.glow.ms) {
-        setMoment((m) => {
-          if (m && m.phase !== "glow") {
-            if (m.phase !== "move") {
-              setHistory((h) => [...h, m.before]);
-              setDoc(m.after);
-              setApplied((s) => new Set([...s, ...m.ops.map((o) => o.id)]));
-            }
-            return { ...m, phase: "glow" };
-          }
-          return m;
-        });
+        setCard(null);
+        commitOnce();
+        enter("glow");
         setAnim({ think: undefined, moving: undefined });
         raf = requestAnimationFrame(tick);
         return;
       }
-      setMoment((m) => (m ? { ...m, phase: "proof" } : m));
+      commitOnce();
+      enter("proof");
       setEdit({
         before: moment.before,
         after: moment.after,
-        scope: moment.ops.flatMap((op) =>
-          scopeOf(moment.before, moment.after, op.id === "delay-card" ? "card" : "logo"),
-        ),
+        scope: moment.ops.flatMap((op) => scopeOf(moment.before, moment.after, layerOf(op))),
       });
     };
     raf = requestAnimationFrame(tick);
@@ -868,7 +903,7 @@ export function EditorScreen(props: EditorProps) {
                       onChange={(from) => updateLayer(layer.id, { from })}
                     />
                     <ValueField
-                      label="Giriş süresi"
+                      label="Süre"
                       value={layer.entry}
                       minValue={0}
                       maxValue={layer.to - layer.from}
@@ -947,7 +982,7 @@ export function EditorScreen(props: EditorProps) {
             {applied.size > 0 || proof ? <Badge>{history.length} düzenleme</Badge> : null}
             <Toggle label="Rol tonları" isSelected={roleTints} onChange={setRoleTints} />
           </div>
-          <div className="s-tl-canvas">
+          <div className="s-tl-canvas" data-card={card?.marker.id}>
             <Timeline
               doc={doc}
               tracks={tracks}
@@ -970,36 +1005,30 @@ export function EditorScreen(props: EditorProps) {
               moving={anim.moving}
               roleTints={roleTints}
             />
-            <span
-              ref={anchor}
-              className="s-anchor"
-              style={{ left: card ? Math.max(0, card.x) : 0 }}
-              aria-hidden="true"
-            />
-            <AriaPopover
-              triggerRef={anchor}
-              isOpen={card !== null}
-              onOpenChange={(open) => {
-                if (!open) setCard(null);
-              }}
-              placement="bottom start"
-              offset={4}
-              className="s-card"
-              isNonModal
-            >
-              <AriaDialog
-                className="s-card-dialog"
+            {card ? (
+              <div
+                ref={cardRef}
+                className="s-card"
+                role="dialog"
                 aria-label={
-                  card?.marker.kind === "director"
+                  card.marker.kind === "director"
                     ? "Yönetmen önerisi"
-                    : card?.marker.kind === "warning"
+                    : card.marker.kind === "warning"
                       ? "Uyarı"
                       : "Yorum"
                 }
+                data-exiting={moment?.phase === "closing" || undefined}
+                style={{ left: cardLeft(card.x) }}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    e.stopPropagation();
+                    setCard(null);
+                  }
+                }}
               >
-                {card ? cardBody(card.marker) : null}
-              </AriaDialog>
-            </AriaPopover>
+                {cardBody(card.marker)}
+              </div>
+            ) : null}
           </div>
         </section>
       </div>

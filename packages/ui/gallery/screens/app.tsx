@@ -33,7 +33,7 @@ import { EditorScreen } from "./editor";
 import { ExportScreen } from "./export";
 import { AVAILABLE, BRAND, credits, DOC, type Doc, PEOPLE } from "./film";
 import { type Brief, HomeScreen } from "./home";
-import { clear, observeEventTiming, stats, subscribe } from "./latency";
+import { clear, mark, observeEventTiming, stats, subscribe } from "./latency";
 import { LibraryScreen } from "./library";
 import { NewFilmFlow } from "./new-film";
 import { ReviewScreen } from "./review";
@@ -197,7 +197,11 @@ export function App() {
     return () => window.clearTimeout(id);
   }, [toast]);
 
-  usePaletteShortcut(useCallback(() => setPalette(true), []));
+  const openPalette = useCallback(() => {
+    mark("komut paleti aç");
+    setPalette(true);
+  }, []);
+  usePaletteShortcut(openPalette);
 
   const go = useCallback((s: Screen) => setScreen(s), []);
   const startFilm = (b: Brief) => {
@@ -258,6 +262,7 @@ export function App() {
       return;
     }
     if (k.startsWith("go:")) {
+      mark(`git: ${k.slice(3)}`);
       go(k.slice(3) as Screen);
       return;
     }
@@ -280,7 +285,7 @@ export function App() {
           title={`${BRAND.name} · çalışma alanı`}
           subtitle={BRAND.note}
           trailing={
-            <Button variant="ghost" onPress={() => setPalette(true)} data-probe="palet-ac">
+            <Button variant="ghost" onPress={openPalette} data-probe="palet-ac">
               <Icon name="search" />
               Ara <Kbd keys={["⌘", "K"]} />
             </Button>
@@ -341,7 +346,7 @@ export function App() {
           onHome={() => go("home")}
           onReview={() => go("review")}
           onExport={() => go("export")}
-          onPalette={() => setPalette(true)}
+          onPalette={openPalette}
           paletteQuery={query}
           onCommands={(g, run) => {
             editorCommands.current = { groups: g, run };

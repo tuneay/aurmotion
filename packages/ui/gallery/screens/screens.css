@@ -41,10 +41,11 @@ p {
   font: var(--type-small);
   letter-spacing: var(--type-small-tracking);
 }
+/* `clip`, not `hidden`: focusing something inside must never scroll the window out of view. */
 .s-stage {
   height: calc(var(--stage-h) * var(--stage-scale));
   margin: var(--space-l);
-  overflow: hidden;
+  overflow: clip;
 }
 .s-scaled {
   position: relative;
@@ -210,7 +211,7 @@ p {
   border-radius: var(--radius-xl);
   background:
     radial-gradient(
-      90% 120% at 0% 0%,
+      30% 140% at 0% 0%,
       color-mix(
         in oklch,
         var(--color-ai-start) calc(var(--opacity-card-light-near) * 100%),
@@ -536,15 +537,12 @@ p {
   outline: none;
   touch-action: none;
 }
-.s-anchor {
-  position: absolute;
-  top: var(--size-ruler);
-  width: var(--size-hairline);
-  height: var(--size-hairline);
-}
-
-/* The suggestion, warning and comment card: a child window in the app (ADR 0043). */
+/* The suggestion, warning and comment card: a child window in the app (ADR 0043). It opens
+   with motion.quick; when its suggestion is applied it leaves with motion.exit (§3.3, step 1). */
 .s-card {
+  position: absolute;
+  top: calc(var(--size-ruler) + var(--space-xs));
+  z-index: 4;
   width: var(--size-card);
   padding: var(--space-m);
   display: grid;
@@ -571,16 +569,12 @@ p {
   color: var(--color-text);
   outline: none;
 }
-.s-card[data-entering] {
+.s-card {
   animation: ui-enter var(--ui-enter-duration) var(--ui-enter-easing);
 }
 .s-card[data-exiting] {
-  animation: ui-exit var(--ui-exit-duration) var(--ui-exit-easing);
-}
-.s-card-dialog {
-  display: grid;
-  gap: var(--space-s);
-  outline: none;
+  animation: ui-exit var(--ui-exit-duration) var(--ui-exit-easing) forwards;
+  pointer-events: none;
 }
 .s-card p {
   color: var(--color-text-secondary);
@@ -727,9 +721,16 @@ p {
 }
 .s-animatic {
   display: grid;
-  grid-template-columns: 1fr var(--size-sidebar);
+  grid-template-columns: minmax(0, calc(var(--size-palette) + var(--size-sidebar))) var(
+      --size-sidebar
+    );
   gap: var(--space-l);
   align-items: start;
+}
+/* Three routes side by side, each as large as the window allows. */
+.s-routes .ui-tiles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: calc(3 * (var(--size-palette) - var(--size-sidebar)));
 }
 .s-animatic > div {
   display: grid;

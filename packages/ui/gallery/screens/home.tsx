@@ -81,7 +81,6 @@ export function Composer({
           maxValue={90}
           step={5}
           unit="sn"
-          layout="inline"
         />
         <SegmentedControl
           label="Oran"
