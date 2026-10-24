@@ -19,6 +19,10 @@ const HOME: char = '\u{f729}';
 const END: char = '\u{f72b}';
 const ESCAPE: char = '\u{1b}';
 
+/// How long after an input the drawables keep skipping the display's refresh: a key repeat or
+/// a click's answer (an engine frame, the layer bounds) lands in it; playback starts after it.
+const INTERACTIVE_S: f64 = 0.25;
+
 /// A press in the surface.
 pub(crate) fn pointer_down(p: Pointer) {
     with(|s| s.pointer_down(p));
@@ -104,7 +108,10 @@ impl Shell {
         let Some(what) = self.hit(p.x, p.y) else {
             return;
         };
+        self.view.set_interactive(true);
+        self.interactive_until = now + INTERACTIVE_S;
         self.note_input("press", p.timestamp);
+        crate::telemetry::event("ui", serde_json::json!({ "press": format!("{what:?}") }));
         match what {
             What::Tool(t) => {
                 self.canvas.tool = t;
@@ -138,6 +145,7 @@ impl Shell {
             }
             What::Ruler | What::Lanes => {
                 self.drag = Drag::Scrub;
+                self.view.set_interactive(true);
                 if self.film.as_ref().is_some_and(|f| f.playback.playing()) {
                     self.pause(now);
                 }
@@ -148,6 +156,7 @@ impl Shell {
             What::Transport => {}
         }
         self.dirty = true;
+        self.at_event();
     }
 
     /// A press on the canvas: the hand moves the sheet; the pointer selects the topmost layer
@@ -159,6 +168,7 @@ impl Shell {
                 y: p.y,
                 pan: self.canvas.pan,
             };
+            self.view.set_interactive(true);
             return;
         }
         let scale = self.view.scale();
@@ -198,6 +208,7 @@ impl Shell {
             Drag::Scrub => {
                 self.note_input("scrub", p.timestamp);
                 self.scrub_to(p.x, Self::now());
+                self.at_event();
             }
             Drag::Pan { x, y, pan } => {
                 let scale = self.view.scale();
@@ -210,6 +221,7 @@ impl Shell {
                 }
                 self.note_input("pan", p.timestamp);
                 self.dirty = true;
+                self.at_event();
             }
             Drag::None => {}
         }
@@ -217,6 +229,7 @@ impl Shell {
 
     fn pointer_up(&mut self, _p: Pointer) {
         self.drag = Drag::None;
+        self.interactive_until = Self::now() + INTERACTIVE_S;
         if let Some(film) = &mut self.film {
             film.session.editor.end_run();
         }
@@ -244,6 +257,7 @@ impl Shell {
             });
             chrome::with(|c| match tip {
                 Some((label, _rect)) => {
+                    crate::telemetry::event("ui", serde_json::json!({ "tip": label }));
                     let immediate = c.tip_open();
                     c.show_tip(&label, NSPoint::new(p.x, p.y), now, immediate);
                 }
@@ -286,6 +300,11 @@ impl Shell {
 
     fn key_down(&mut self, key: &Key) -> bool {
         let now = Self::now();
+        // A step of the playhead answers at once; play keeps the refresh's cadence.
+        if matches!(key.chars.chars().next(), Some(LEFT | RIGHT | HOME | END)) {
+            self.view.set_interactive(true);
+            self.interactive_until = now + INTERACTIVE_S;
+        }
         chrome::with(|c| c.input(true));
         let step = if key.shift { 10 } else { 1 };
         let c = key.chars.chars().next();
@@ -321,7 +340,31 @@ impl Shell {
         }
         self.note_input("key", key.timestamp);
         self.dirty = true;
+        self.at_event();
         true
+    }
+
+    /// Ends the interactive present once no input has come for [`INTERACTIVE_S`] and nothing
+    /// drags.
+    pub(super) fn settle_input(&mut self, now: f64) {
+        if self.drag == Drag::None && self.interactive_until > 0.0 && now > self.interactive_until {
+            self.interactive_until = 0.0;
+            self.view.set_interactive(false);
+        }
+    }
+
+    /// An input is drawn and presented when it arrives, not at the next display link tick (ADR
+    /// 0019's open item, ADR 0072). `ATELIER_DESKTOP_EVENT_RENDER=0` waits for the tick, for the
+    /// comparison.
+    fn at_event(&mut self) {
+        if !std::env::var("ATELIER_DESKTOP_EVENT_RENDER").is_ok_and(|v| v == "0") {
+            let now = Self::now();
+            if let Some(frame) = self.playhead(self.view.target_timestamp(), now) {
+                self.want(frame);
+                self.upload(frame);
+            }
+            self.present(crate::view::Cause::Event);
+        }
     }
 
     /// Opens a marker's card under it, `space.xs` below the ruler.
@@ -369,6 +412,7 @@ impl Shell {
 
     /// Opens the command palette over the window.
     pub(super) fn open_palette(&mut self, now: f64) {
+        crate::telemetry::event("ui", serde_json::json!({ "open": "palette" }));
         let commands = self.palette_commands();
         chrome::with(|c| c.open_palette(commands, now));
     }
@@ -529,6 +573,7 @@ impl Shell {
     pub(super) fn act(&mut self, now: f64) {
         let actions = chrome::with(chrome::Chrome::drain).unwrap_or_default();
         for action in actions {
+            crate::telemetry::event("ui", serde_json::json!({ "action": format!("{action:?}") }));
             match action {
                 Action::Apply(i) => {
                     let reduced = self.reduced_motion;

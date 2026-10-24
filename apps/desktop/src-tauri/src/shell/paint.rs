@@ -4,7 +4,7 @@
 //! the same targets the pointer uses (`tasarim-sistemi.md` §12).
 
 use super::{Shell, with};
-use crate::draw::{self, CanvasView, Film, Marker, TimelineView, View, What};
+use crate::draw::{self, CanvasView, Film, Marker, Target, TimelineView, View, What};
 use crate::time;
 use crate::view::Cause;
 
@@ -24,8 +24,13 @@ pub(crate) struct Element {
 
 /// The surface's controls as accessibility elements.
 pub(crate) fn accessibility() -> Vec<Element> {
-    with(|s| {
-        s.targets
+    with(|s| accessibility_of(&s.targets)).unwrap_or_default()
+}
+
+/// Targets as accessibility elements: the controls, not the regions behind them.
+fn accessibility_of(targets: &[Target]) -> Vec<Element> {
+    {
+        targets
             .iter()
             .enumerate()
             .filter_map(|(index, t)| {
@@ -48,8 +53,7 @@ pub(crate) fn accessibility() -> Vec<Element> {
                 })
             })
             .collect()
-    })
-    .unwrap_or_default()
+    }
 }
 
 /// Presses the target at `index`, as a click in its middle would.
@@ -167,12 +171,19 @@ impl Shell {
         let presenter = &self.presenter;
         let clear = drawing.clear;
         let surface = &self.view;
-        self.composer
-            .compose(&device, &queue, &drawing, scale, palette, |batches| {
-                surface.present(&device, &queue, cause, input, details, |target, size| {
-                    presenter.draw(&device, &queue, target, size, clear, batches);
-                })
-            });
+        let acquired =
+            self.composer
+                .compose(&device, &queue, &drawing, scale, palette, |batches| {
+                    surface.present(&device, &queue, cause, input, details, |target, size| {
+                        presenter.draw(&device, &queue, target, size, clear, batches);
+                    })
+                });
+        if acquired.is_none() {
+            crate::telemetry::event(
+                "no_drawable",
+                serde_json::json!({ "cause": format!("{cause:?}") }),
+            );
+        }
         self.sheet = drawing.sheet;
         self.timeline = Some(drawing.timeline);
         let changed = self.targets.len() != drawing.targets.len()
@@ -184,6 +195,11 @@ impl Shell {
         self.targets = drawing.targets;
         if changed {
             self.view.accessibility_changed();
+            let elements: Vec<serde_json::Value> = accessibility_of(&self.targets)
+                .into_iter()
+                .map(|e| serde_json::json!([e.role, e.label]))
+                .collect();
+            crate::telemetry::event("accessibility", serde_json::json!({ "elements": elements }));
         }
     }
 

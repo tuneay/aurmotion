@@ -117,7 +117,7 @@ function Titlebar({ projection }: { readonly projection: Projection }) {
           </Button>
         ) : null}
         {doc ? (
-          <span data-probe="geri-al">
+          <span>
             <IconButton
               label="Geri al"
               shortcut={["⌘", "Z"]}
@@ -141,7 +141,7 @@ function Titlebar({ projection }: { readonly projection: Projection }) {
           </Button>
         ) : null}
         {doc ? (
-          <span data-probe="oynat">
+          <span>
             <IconButton
               label={projection.playback.playing ? "Durdur" : "Oynat"}
               shortcut={["␣"]}
@@ -166,7 +166,7 @@ function Scenes({
   const current =
     doc?.scenes.find((s) => frame >= s.first_frame && frame < s.end_frame) ?? doc?.scenes[0];
   return (
-    <aside className="d-scenes" data-probe="sahne-sec">
+    <aside className="d-scenes">
       <header className="d-head">
         <span>Sahneler</span>
       </header>
@@ -261,7 +261,7 @@ function Inspector({
   if (!doc) return <aside className="d-inspector" />;
   if (!layer) {
     return (
-      <aside className="d-inspector" data-probe="katman-sec">
+      <aside className="d-inspector">
         <header className="d-head">
           <span>Katmanlar</span>
         </header>
@@ -318,7 +318,7 @@ function Inspector({
 function Design({ doc, layer }: { readonly doc: DocumentView; readonly layer: LayerView }) {
   const names = Object.keys(layer.params).sort();
   return (
-    <section className="d-group" data-probe="deger">
+    <section className="d-group">
       <h4>
         Özellikler <span className="d-meta">{layer.primitive}</span>
       </h4>
@@ -478,7 +478,7 @@ function Motion({ doc, layer }: { readonly doc: DocumentView; readonly layer: La
   const { timing } = layer;
   return (
     <>
-      <section className="d-group" data-probe="deger">
+      <section className="d-group">
         <h4>Zamanlama</h4>
         <Row
           label="Boyut"
@@ -499,7 +499,7 @@ function Motion({ doc, layer }: { readonly doc: DocumentView; readonly layer: La
         />
       </section>
       {layer.motions.length > 0 ? (
-        <section className="d-group" data-probe="deger">
+        <section className="d-group">
           <h4>Hareketler</h4>
           {layer.motions.map((m) => (
             <MotionRow key={m.slot} layer={layer.id} motion={m} curves={curves.map((c) => c.id)} />

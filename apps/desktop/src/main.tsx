@@ -37,7 +37,7 @@ class Boundary extends Component<{ readonly children: ReactNode }, { error: stri
 }
 
 reportErrors();
-startProbe();
+startProbe((what, ms) => send({ kind: "latency", what, ms }));
 const root = document.getElementById("root");
 if (root) {
   createRoot(root).render(

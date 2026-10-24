@@ -114,6 +114,8 @@ enum Stage {
     Play(f64),
     Scrub(f64),
     Stress(f64),
+    /// Toggles full screen: the 16 ms experiment's other setting (ADR 0019).
+    FullScreen,
     Quit,
 }
 
@@ -139,6 +141,7 @@ impl Script {
                             "play" => Some(Stage::Play(seconds.unwrap_or(5.0))),
                             "scrub" => Some(Stage::Scrub(seconds.unwrap_or(4.0))),
                             "stress" => Some(Stage::Stress(seconds.unwrap_or(8.0))),
+                            "fullscreen" => Some(Stage::FullScreen),
                             "quit" => Some(Stage::Quit),
                             _ => None,
                         }
@@ -253,6 +256,8 @@ struct Shell {
     moment: MomentView,
     /// The chrome is animating: present every tick.
     animating: bool,
+    /// Until when the drawables skip the display's refresh after an input (0: they do not).
+    interactive_until: f64,
 }
 
 /// Runs `f` on the shell unless the shell is busy (a re-entrant `AppKit` call) or not installed.
@@ -436,6 +441,7 @@ unsafe fn install(
         scroll: 0.0,
         moment: MomentView::default(),
         animating: false,
+        interactive_until: 0.0,
     };
     let held = match args.split_first() {
         Some((doc, assets)) => {
@@ -1424,6 +1430,7 @@ impl Shell {
         self.log_environment();
         self.drain();
         self.act(now);
+        self.settle_input(now);
         self.send_layout();
         self.step_moment(now);
         self.sync_engine();
@@ -1569,6 +1576,10 @@ impl Shell {
         let elapsed = now - started;
         let done = match stage {
             Stage::Wait(s) => elapsed >= s,
+            Stage::FullScreen => {
+                self.ns_window.toggleFullScreen(None);
+                true
+            }
             Stage::Quit => {
                 self.quit = true;
                 false

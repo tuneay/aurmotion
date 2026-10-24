@@ -1,64 +1,84 @@
-// The panels' latency probe (tasarim-sistemi.md §14.4, the "ui" method): from an input's own
-// timestamp to the first task after the paint that shows its answer. The answer is the
-// projection in which the probe's key changed (a selection, a new record, the play state), or
-// the next paint for an input the panel answers itself (a tab). Every measurement goes to the
-// shell's log as a `latency` command; nothing synthetic is counted.
-import type { Projection } from "@atelier/types/desktop";
-import { send } from "./bridge";
+// The panels' latency probe (tasarim-sistemi.md §14.4, the "ui" method): from the timestamp of
+// the input that made the panel act to the first task after the paint that shows the answer.
+// A command the panel sends is timed from the event being handled when it is sent (a click, a
+// key, the pointer move of a drag) and answered by the projection in which its part changed (a
+// selection, a new record, the play state, the frame). An input the panel answers itself (a tab)
+// is timed to its own next paint. Every measurement goes to the shell's log; nothing synthetic
+// is counted.
+import type { Command, Projection } from "@atelier/types/desktop";
 
-/** What a probe waits for: the part of the projection its answer changes, or none. */
-const KEYS: Readonly<Record<string, ((p: Projection) => unknown) | null>> = {
-  "katman-sec": (p) => p.edit.selected,
-  deger: (p) => p.edit.seq,
-  "geri-al": (p) => p.edit.seq,
-  oynat: (p) => p.playback.playing,
-  "sahne-sec": (p) => p.playback.frame,
-  sekme: null,
-};
+/** What a command's answer changes in the projection. */
+function answer(command: Command): ((p: Projection) => unknown) | null {
+  switch (command.kind) {
+    case "select":
+      return (p) => p.edit.selected;
+    case "set_prop":
+    case "set_duration":
+    case "set_curve":
+    case "undo":
+    case "redo":
+      return (p) => p.edit.seq;
+    case "toggle_play":
+    case "play":
+    case "pause":
+      return (p) => p.playback.playing;
+    case "go_to":
+    case "step":
+      return (p) => p.playback.frame;
+    default:
+      return null;
+  }
+}
 
 interface Pending {
   readonly what: string;
   readonly t0: number;
-  readonly key: ((p: Projection) => unknown) | null;
+  readonly key: (p: Projection) => unknown;
   readonly before: unknown;
 }
 
 let pending: Pending | null = null;
 let current: Projection | null = null;
+let post: ((what: string, ms: number) => void) | null = null;
 
-function report(p: Pending) {
+function report(what: string, t0: number) {
   requestAnimationFrame(() => {
-    setTimeout(() => {
-      send({ kind: "latency", what: p.what, ms: performance.now() - p.t0 });
-    }, 0);
+    setTimeout(() => post?.(what, performance.now() - t0), 0);
   });
 }
 
-function onInput(e: Event) {
-  const target = e.target instanceof Element ? e.target.closest("[data-probe]") : null;
-  const what = target?.getAttribute("data-probe");
-  if (!what || !(what in KEYS) || !current) return;
-  if (e instanceof KeyboardEvent && !["Enter", " ", "ArrowUp", "ArrowDown"].includes(e.key)) {
-    return;
-  }
-  const key = KEYS[what] ?? null;
-  const p: Pending = { what, t0: e.timeStamp, key, before: key ? key(current) : null };
-  if (key) pending = p;
-  else report(p);
+/** The timestamp of the event being handled, or now when none is (a spring's frame). */
+function inputTime(): number {
+  const e = (window as { event?: Event }).event;
+  return e ? e.timeStamp : performance.now();
 }
 
-/** Starts listening to the inputs that carry a `data-probe`. */
-export function startProbe(): void {
-  document.addEventListener("pointerdown", onInput, { capture: true });
-  document.addEventListener("keydown", onInput, { capture: true });
+/** Called as a command goes out: its answer is awaited. */
+export function sent(command: Command): void {
+  const key = answer(command);
+  if (!key || !current) return;
+  pending = { what: command.kind, t0: inputTime(), key, before: key(current) };
+}
+
+/** An input the panel answers itself, timed to its next paint (`data-probe` on its element). */
+function onLocal(e: Event) {
+  const target = e.target instanceof Element ? e.target.closest("[data-probe]") : null;
+  const what = target?.getAttribute("data-probe");
+  if (what) report(what, e.timeStamp);
+}
+
+/** Starts the probe; `to` writes a measurement to the shell's log. */
+export function startProbe(to: (what: string, ms: number) => void): void {
+  post = to;
+  document.addEventListener("pointerdown", onLocal, { capture: true });
 }
 
 /** Called after every render with the projection it showed. */
 export function rendered(projection: Projection): void {
   current = projection;
   const p = pending;
-  if (p?.key && p.key(projection) !== p.before) {
+  if (p && p.key(projection) !== p.before) {
     pending = null;
-    report(p);
+    report(p.what, p.t0);
   }
 }

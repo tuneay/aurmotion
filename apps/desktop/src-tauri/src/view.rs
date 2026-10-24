@@ -46,6 +46,8 @@ pub(crate) enum Cause {
     Resize,
     /// The first frame, before the window is shown.
     First,
+    /// An input, drawn at once rather than at the next tick (`ATELIER_DESKTOP_EVENT_RENDER=1`).
+    Event,
 }
 
 impl Cause {
@@ -54,6 +56,7 @@ impl Cause {
             Cause::Tick => "tick",
             Cause::Resize => "resize",
             Cause::First => "first",
+            Cause::Event => "event",
         }
     }
 }
@@ -157,6 +160,11 @@ define_class!(
                 .and_then(|v| v.parse().ok())
             {
                 layer.setMaximumDrawableCount(count);
+            }
+            // The other knob P1 measured: no wait for the display's refresh at present. The app
+            // turns it off only while an input drags (`set_interactive`); this forces it off.
+            if std::env::var("ATELIER_DESKTOP_SYNC").is_ok_and(|v| v == "0") {
+                layer.setDisplaySyncEnabled(false);
             }
             let _ = self.ivars().layer.set(layer.clone());
             Retained::into_super(layer)
@@ -481,6 +489,18 @@ impl SurfaceView {
     pub(crate) fn accessibility_changed(&self) {
         // SAFETY: AppKit's notification name; the element is this live view.
         unsafe { NSAccessibilityPostNotification(self, NSAccessibilityLayoutChangedNotification) };
+    }
+
+    /// While an input drags (a scrub, the hand), drawables are presented without waiting for
+    /// the display's refresh: the input is on screen a frame sooner (ADR 0072). Off again for
+    /// playback, whose cadence the refresh keeps. `ATELIER_DESKTOP_SYNC=0` keeps it off.
+    pub(crate) fn set_interactive(&self, on: bool) {
+        if std::env::var("ATELIER_DESKTOP_SYNC").is_ok_and(|v| v == "0") {
+            return;
+        }
+        if let Some(layer) = self.ivars().layer.get() {
+            layer.setDisplaySyncEnabled(!on);
+        }
     }
 
     /// Stops the display link; no tick fires after this.

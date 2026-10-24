@@ -5,6 +5,7 @@ import type { Command, Layout, Projection } from "@atelier/types/desktop";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useEffect, useState } from "react";
+import { sent } from "./latency";
 
 /** The event carrying the projection; the same string as `bridge::PROJECTION_EVENT`. */
 const PROJECTION = "projection";
@@ -15,6 +16,7 @@ const COMMAND = "command";
 
 /** Sends a command to the shell. The projection that follows is the answer. */
 export function send(command: Command): void {
+  sent(command);
   void invoke(COMMAND, { command });
 }
 
