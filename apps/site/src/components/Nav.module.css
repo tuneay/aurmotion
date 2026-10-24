@@ -27,6 +27,41 @@
   box-shadow: var(--shadow-popover);
 }
 
+/* Inset by the pill's radius so the line never meets the rounded corners. */
+.timeline {
+  position: absolute;
+  left: var(--radius-2xl);
+  right: var(--radius-2xl);
+  bottom: 0;
+  height: var(--size-hairline);
+  background: var(--color-line);
+  pointer-events: none;
+}
+
+.played {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--color-text-tertiary);
+}
+
+.cut {
+  position: absolute;
+  bottom: 0;
+  width: var(--size-hairline);
+  height: 5px;
+  background: var(--color-text-tertiary);
+}
+
+.head {
+  position: absolute;
+  bottom: -1.5px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: var(--radius-full);
+  background: var(--color-text);
+}
+
 .brand {
   display: inline-flex;
   padding: var(--space-xs);

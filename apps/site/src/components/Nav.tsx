@@ -1,6 +1,12 @@
 "use client";
 
-import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import {
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "motion/react";
 import { useEffect, useState } from "react";
 import { site } from "../content/site.ts";
 import { t } from "../motion/tokens.ts";
@@ -49,9 +55,33 @@ function useActiveSection(): SectionId | null {
   return active;
 }
 
+/** Where each section starts along the page's scroll range, from 0 to 1. */
+function useSectionMarks(): number[] {
+  const [marks, setMarks] = useState<number[]>([]);
+  useEffect(() => {
+    const place = () => {
+      const range = document.documentElement.scrollHeight - window.innerHeight;
+      if (range <= 0) return;
+      setMarks(
+        sections.flatMap((s) => {
+          const el = document.getElementById(s.id);
+          return el ? [Math.min(1, el.offsetTop / range)] : [];
+        }),
+      );
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, []);
+  return marks;
+}
+
 export function Nav() {
   const reduce = useReducedMotion() ?? false;
-  const { scrollY } = useScroll();
+  const { scrollY, scrollYProgress } = useScroll();
+  // Scroll is the reader's own hand, so the playhead follows it directly, without a spring.
+  const progress = useTransform(scrollYProgress, (v) => `${v * 100}%`);
+  const marks = useSectionMarks();
   const [condensed, setCondensed] = useState(false);
   useMotionValueEvent(scrollY, "change", (y) => setCondensed(y > SCROLLED_AT));
   useEffect(() => setCondensed(window.scrollY > SCROLLED_AT), []);
@@ -74,6 +104,20 @@ export function Nav() {
           animate={{ opacity: condensed ? 1 : 0 }}
           transition={condensed ? t.quick : t.exit}
         />
+        {/* The page read as a film: a timeline on the pill's lower edge, sections as cuts. */}
+        <motion.span
+          className={styles.timeline}
+          aria-hidden="true"
+          initial={false}
+          animate={{ opacity: condensed ? 1 : 0 }}
+          transition={condensed ? t.quick : t.exit}
+        >
+          <motion.span className={styles.played} style={{ width: progress }} />
+          {marks.map((m) => (
+            <span key={m} className={styles.cut} style={{ left: `${m * 100}%` }} />
+          ))}
+          <motion.span className={styles.head} style={{ left: progress }} />
+        </motion.span>
         {/* Pointing at the logo replays its build (ADR 0023). */}
         <motion.a
           href="/"
