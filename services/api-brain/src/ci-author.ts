@@ -10,6 +10,7 @@ import type { Applier, Author, Brief, Compiler, DirectiveSet } from "@atelier/di
 import type { Proposal } from "@atelier/types";
 import type { ShotList } from "@atelier/types/agent";
 import { libraryCards, shotListSection } from "./agents/context.ts";
+import { fillPlans, PLAN_PRUNE } from "./agents/director.ts";
 import { ENGINE_FACTS } from "./agents/motion-designer.ts";
 import { ask } from "./agents/structured.ts";
 import type { Core } from "./engine/core.ts";
@@ -53,11 +54,13 @@ export function modelAuthor(
       messages: [
         opening(
           context,
-          `${briefText}\n\nThis brief is already directed: it is the chosen route. Write its shot list: your Outputs 2 and 3, \`route\` \`brief\`. Each shot's \`plan\` is a motion spec of kind \`plan\` for that shot, \`by\` \`${actor}\`, with no critiques; relations without a \`property\`. Every shot after the first names its bond in \`bond_in\`.`,
+          `${briefText}\n\nThis brief is already directed: it is the chosen route. Write its shot list: your Outputs 2 and 3, \`route\` \`brief\`. Each shot's \`plan\` is a motion spec of kind \`plan\` for that shot: its relations, without a \`property\` (the brain writes the plan's author and its events). Every shot after the first names its bond in \`bond_in\`.`,
         ),
       ],
       variant: "shot_list",
       root: "ShotList",
+      prune: PLAN_PRUNE,
+      fill: fillPlans(actor),
     });
     const { value: submission, rounds: designer } = await ask({
       model,

@@ -12,6 +12,31 @@ import { type Brief, briefSection, libraryCards } from "./context.ts";
 import { ask } from "./structured.ts";
 import type { SwapVerdict } from "./swap.ts";
 
+/** What the director's plans leave to the brain: the author, no critiques, and no events until
+ * telemetry can measure them (A3.2). A plan is its relations. With events, the strict grammar of a
+ * shot list exceeds what the API compiles (measured, ADR 0075). */
+export const PLAN_PRUNE: Readonly<Record<string, readonly string[]>> = {
+  MotionSpec: ["by", "critiques", "events"],
+};
+
+/** Puts back what `PLAN_PRUNE` left out of every shot's plan. */
+export function fillPlans(
+  actor: string,
+): (raw: Record<string, unknown>) => Record<string, unknown> {
+  return (raw) => {
+    const shots = Array.isArray(raw["shots"])
+      ? (raw["shots"] as Array<Record<string, unknown>>)
+      : [];
+    return {
+      ...raw,
+      shots: shots.map((shot) => ({
+        ...shot,
+        plan: { ...(shot["plan"] as object), by: actor, critiques: [], events: [] },
+      })),
+    };
+  };
+}
+
 /** The routes for `brief`. The brief's content hash is the brain's to write. */
 export async function routes(
   model: Model,
@@ -53,7 +78,7 @@ export async function shotList(
   const parts = [
     briefSection(brief),
     section("chosen-route", JSON.stringify(route, null, 2)),
-    `The user chose route \`${route.id}\`. Write its shot list: your Outputs 2 and 3. \`route\` is \`${route.id}\`. Each shot's \`plan\` is a motion spec of kind \`plan\` for that shot, \`by\` \`${actor}\`, with no critiques. Name layers by the ids the motion designer will give them; the focus is one of them. Write relations without a \`property\`: until telemetry exists (A3.2) the engine measures timing on the solver's timeline, where a relation between element edges is exact; a property waits for telemetry. Events may stay empty. Every shot after the first names its bond in \`bond_in\`; the first has none. Durations are in beats on the brief's tempo when it has one.`,
+    `The user chose route \`${route.id}\`. Write its shot list: your Outputs 2 and 3. \`route\` is \`${route.id}\`. Each shot's \`plan\` is a motion spec of kind \`plan\` for that shot: its relations. Name layers by the ids the motion designer will give them; the focus is one of them. Write relations without a \`property\`: until telemetry exists (A3.2) the engine measures timing on the solver's timeline, where a relation between element edges is exact; a property and planned events wait for telemetry, so the brain writes a plan's events as empty and its author as \`${actor}\`. Every shot after the first names its bond in \`bond_in\`; the first has none. Durations are in beats on the brief's tempo when it has one.`,
   ];
   if (previous !== undefined) {
     const lines = previous.rejected.map(
@@ -74,6 +99,8 @@ export async function shotList(
     messages: [opening(libraryCards(), parts.join("\n\n"))],
     variant: "shot_list",
     root: "ShotList",
+    prune: PLAN_PRUNE,
+    fill: fillPlans(actor),
   });
   return { list: value, rounds };
 }

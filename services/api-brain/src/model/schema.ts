@@ -62,10 +62,46 @@ function isMap(node: Schema): boolean {
   return typeof extra === "object" && extra !== null;
 }
 
-/** The strict schema of the agent type `root`, with `omit` removed from its top level (fields the
- * brain fills, such as a route set's brief hash). */
-export function strictSchema(root: string, omit: readonly string[] = []): Schema {
-  const defs = AGENT_SCHEMA.$defs;
+/** The strict schema of the agent type `root`, with `omit` removed from its top level and the
+ * fields `prune` names removed from those types wherever they appear: fields the brain fills (a
+ * route set's brief hash; a plan's author, its empty critiques and events). `kinds` narrows a
+ * tagged union to the kinds its gate allows. The brain puts pruned fields back before the engine
+ * core reads the output with the whole type and its gate. */
+export function strictSchema(
+  root: string,
+  omit: readonly string[] = [],
+  prune: Readonly<Record<string, readonly string[]>> = {},
+  kinds: Readonly<Record<string, readonly string[]>> = {},
+): Schema {
+  const defs = Object.fromEntries(
+    Object.entries(AGENT_SCHEMA.$defs).map(([name, def]): [string, Schema] => {
+      let out = def;
+      const keep = kinds[name];
+      if (keep !== undefined) {
+        // A union narrowed to the kinds its gate allows (a look's tokens are never curves).
+        const kindOf = (b: Schema): unknown =>
+          (b.properties?.["kind"] as Schema | undefined)?.["const"];
+        const branches = ((def["oneOf"] ?? def.anyOf ?? []) as Schema[]).filter((b) =>
+          keep.includes(String(kindOf(b))),
+        );
+        const { oneOf: _o, anyOf: _a, ...rest } = def;
+        out = { ...rest, anyOf: branches };
+      }
+      const cut = prune[name];
+      if (cut !== undefined) {
+        const properties = { ...out.properties };
+        for (const key of cut) {
+          delete properties[key];
+        }
+        out = {
+          ...out,
+          properties,
+          required: (out.required ?? []).filter((k) => !cut.includes(k)),
+        };
+      }
+      return [name, out];
+    }),
+  );
   const used = new Map<string, Schema>();
   const stack: string[] = [];
 

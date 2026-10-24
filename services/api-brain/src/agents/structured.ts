@@ -27,6 +27,8 @@ export async function ask<K extends Variant>(options: {
   readonly variant: K;
   readonly root: string;
   readonly omit?: readonly string[];
+  readonly prune?: Readonly<Record<string, readonly string[]>>;
+  readonly kinds?: Readonly<Record<string, readonly string[]>>;
   readonly fill?: (value: Record<string, unknown>) => Record<string, unknown>;
 }): Promise<{
   readonly value: Extract<AgentOutput, Record<K, unknown>>[K];
@@ -34,7 +36,12 @@ export async function ask<K extends Variant>(options: {
 }> {
   const format: Anthropic.JSONOutputFormat = {
     type: "json_schema",
-    schema: strictSchema(options.root, options.omit ?? []),
+    schema: strictSchema(
+      options.root,
+      options.omit ?? [],
+      options.prune ?? {},
+      options.kinds ?? {},
+    ),
   };
   const messages = [...options.messages];
   for (let round = 1; round <= ROUNDS; round += 1) {

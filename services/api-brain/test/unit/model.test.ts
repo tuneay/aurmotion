@@ -114,6 +114,21 @@ test("strict schemas keep the generated types and drop only what strict mode can
   // JsonValue recurses; its leaf ends the recursion.
   const list = JSON.stringify(strictSchema("ShotList"));
   assert.ok(list.includes("JsonValue__leaf"));
+  // A plan without the fields the brain fills: the critiques and their recursion are gone.
+  const plan = strictSchema("ShotList", [], { MotionSpec: ["by", "critiques", "events"] }) as {
+    $defs: Record<string, { properties?: object }>;
+  };
+  assert.deepEqual(Object.keys(plan.$defs["MotionSpec"]?.properties ?? {}).sort(), [
+    "kind",
+    "relations",
+    "shot",
+  ]);
+  assert.ok(!JSON.stringify(plan).includes("JsonValue"));
+  // A look's tokens narrowed to the kinds its gate allows.
+  const look = JSON.stringify(
+    strictSchema("Look", [], {}, { Token: ["color", "palette", "type"] }),
+  );
+  assert.ok(look.includes('"const":"palette"') && !look.includes('"const":"spring"'));
 });
 
 test("the tool loop runs every call in order, answers in one message, and nudges an early stop", async () => {

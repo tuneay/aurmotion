@@ -36,6 +36,9 @@ export async function look(
     messages: [opening(libraryCards(), task)],
     variant: "look",
     root: "Look",
+    // The look's gate refuses curves among its tokens; with them the strict grammar exceeds what
+    // the API compiles (measured, ADR 0075).
+    kinds: { Token: ["color", "palette", "type"] },
   });
   return { look: value, rounds };
 }
