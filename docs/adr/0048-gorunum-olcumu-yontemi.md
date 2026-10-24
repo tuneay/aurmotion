@@ -2,11 +2,11 @@
 
 - **Durum:** Önerildi
 - **Tarih:** 2026-10-24
-- **Kaynak:** `references/_tools/measure_look.py`; `references/<format>/<id>/look-measurements.json` (0001, 0007); [`render-mimarisi.md`](../render-mimarisi.md) §3, §8, §8.1
+- **Kaynak:** `references/_tools/measure_look.py`; `references/<format>/<id>/look-measurements.json` (0001, 0007, 0006); [`render-mimarisi.md`](../render-mimarisi.md) §3, §8, §8.1
 
 ## Bağlam
 
-P7'nin ışığı ve A3.2'nin görünüm ölçütleri, emsallerin ışığını ve dokusunu sayıyla bilmek zorunda. Bu sayılar şunları kapsar: parlaklık dağılımı, vurgu yuvarlanması, gren, nötrlerin sıcaklığı, bulanıklık ve bantlaşma. Emsaller 8 bit 4:2:0 H.264 dosyalarıdır: 0001 0,021, 0007 ise 0,012 bit/piksel. Codec greni siler, P ve B karelerde dondurur ve bant üretir. Ölçülen doku ile kaynak doku aynı şey değildir. Aynı ölçüm daha sonra motorun kendi render'ına da uygulanacak. Bu yüzden yöntemin sabit ve yeniden üretilebilir olması gerekir.
+P7'nin ışığı ve A3.2'nin görünüm ölçütleri, emsallerin ışığını ve dokusunu sayıyla bilmek zorunda. Bu sayılar şunları kapsar: parlaklık dağılımı, vurgu yuvarlanması, gren, nötrlerin sıcaklığı, bulanıklık ve bantlaşma. Emsaller 8 bit 4:2:0 H.264 dosyalarıdır: 0001 0,021, 0007 0,012, 0006 0,026 bit/piksel. Codec greni siler, P ve B karelerde dondurur ve bant üretir. Ölçülen doku ile kaynak doku aynı şey değildir. Aynı ölçüm daha sonra motorun kendi render'ına da uygulanacak. Bu yüzden yöntemin sabit ve yeniden üretilebilir olması gerekir.
 
 ## Değerlendirilen seçenekler
 
