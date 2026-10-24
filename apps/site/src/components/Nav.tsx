@@ -103,7 +103,7 @@ export function Nav() {
               Open in browser
             </Button>
           </span>
-          <Button href={site.links.download} kind="primary" size="s" icon="download">
+          <Button href={site.links.download} kind="primary" size="s" icon="mac">
             Download for Mac
           </Button>
         </div>

@@ -102,7 +102,7 @@ export function Hero() {
           and changes only what you touch.
         </p>
         <div className={styles.actions}>
-          <Button href={site.links.download} kind="primary" size="m" icon="download">
+          <Button href={site.links.download} kind="primary" size="m" icon="mac">
             Download for Mac
           </Button>
           <Button href={site.links.web} kind="secondary" size="m" icon="browser">

@@ -9,3 +9,28 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* A 16 px window the Apple logo and the arrow roll through. */
+.box {
+  position: relative;
+  display: inline-block;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  flex: none;
+  overflow: hidden;
+}
+
+.apple {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.under {
+  position: absolute;
+  inset: 0;
+}
