@@ -2,12 +2,13 @@
   "name": "@atelier/types",
   "version": "0.0.0",
   "private": true,
-  "description": "TypeScript types generated from the Rust document, command and agent output types.",
+  "description": "TypeScript types generated from the Rust document, logic, agent output and desktop bridge types.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./code": "./src/code.ts",
-    "./agent": "./src/agent.ts"
+    "./agent": "./src/agent.ts",
+    "./desktop": "./src/desktop.ts"
   },
   "scripts": {
     "generate": "node scripts/generate.mjs",

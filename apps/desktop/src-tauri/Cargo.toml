@@ -1,0 +1,49 @@
+[package]
+name = "atelier-desktop"
+description = "The desktop shell: a Tauri 2 window with the engine's native canvas and timeline, and React panels on the typed bridge (ADR 0067, ADR 0068)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "atelier-desktop"
+path = "src/main.rs"
+
+[[bin]]
+name = "atelier-desktop-schema"
+path = "src/bin/atelier-desktop-schema.rs"
+
+[dependencies]
+atelier-doc.workspace = true
+atelier-engine.workspace = true
+atelier-render.workspace = true
+atelier-solver.workspace = true
+atelier-tokens.workspace = true
+blake3.workspace = true
+png.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wgpu.workspace = true
+
+# The shell itself is macOS only (ADR 0007, ADR 0067): the window, the surface and the open
+# panel. Elsewhere the crate is its bridge, time, layout, cache, engine thread and presenter.
+[target.'cfg(target_os = "macos")'.dependencies]
+block2.workspace = true
+objc2.workspace = true
+objc2-app-kit.workspace = true
+objc2-core-graphics.workspace = true
+objc2-foundation.workspace = true
+objc2-metal.workspace = true
+objc2-quartz-core.workspace = true
+tauri.workspace = true
+
+[target.'cfg(target_os = "macos")'.build-dependencies]
+tauri-build.workspace = true
+
+[lints]
+workspace = true

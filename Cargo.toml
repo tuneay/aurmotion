@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "services/sync", "services/render-worker"]
+members = ["crates/*", "services/sync", "services/render-worker", "apps/desktop/src-tauri"]
 # Patched third-party sources (ADR 0039); built as dependencies, not linted as ours.
 exclude = ["vendor/*"]
 
@@ -65,6 +65,18 @@ naga = { version = "=30.0.1", default-features = false, features = ["wgsl-in"] }
 # on the CPU before Vello sees them; Vello sums signed area per pixel and counts an overlap twice.
 # No features: single-threaded, no rayon, serde or glam. Pulls i_float, i_shape, i_tree, i_key_sort.
 i_overlay = { version = "=9.1.0", default-features = false }
+# ADR 0067: the desktop shell, macOS only (ADR 0007, 0019). Tauri 2 is the window and the typed
+# bridge to the panels; the objc2 crates and block2 are the AppKit, Core Animation and Metal
+# bindings the engine's surface needs. The versions are P1's (p1-pencere-kompozisyonu-raporu §2).
+tauri = { version = "=2.12.5", features = ["custom-protocol"] }
+tauri-build = "=2.7.4"
+objc2 = "=0.6.5"
+objc2-app-kit = "=0.3.2"
+objc2-core-graphics = "=0.3.2"
+objc2-foundation = "=0.3.2"
+objc2-metal = "=0.3.2"
+objc2-quartz-core = "=0.3.2"
+block2 = "=0.6.2"
 
 # ADR 0039: Vello's fine shader sums coverage in fixed point, so the order its atomics give a
 # tile's segments no longer changes the bits. Upstream vello_shaders 0.11.0 plus that patch.
