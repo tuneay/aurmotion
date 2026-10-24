@@ -1,9 +1,9 @@
 // The patch of each experiment step in the format alone (ADR 0076), counted with the real
 // tokenizer and without the claims (the claims are the same JSON in both arms):
 //
-// - contributing: what reached the final document. SDK: every `revise` of the step (each one edits
-//   the working copy the next one starts from) or the birth's last compiled script; raw: every
-//   accepted operation.
+// - contributing: what reached the final document. SDK: every `revise` of the step that compiled
+//   (each one edits the working copy the next one starts from; a refused one leaves it as it was)
+//   or the birth's last compiled script; raw: every accepted operation.
 // - written: every authoring payload of the step, whatever came of it.
 //
 //   node services/api-brain/scripts/experiment-effective.ts <out-dir>...
@@ -42,7 +42,7 @@ function contributing(step: string, calls: readonly ToolCall[]): string[] {
     const last = compiled.at(-1);
     return last === undefined ? [] : [payload(last)];
   }
-  return calls.filter((c) => c.tool === "revise").map(payload);
+  return calls.filter((c) => c.tool === "revise" && c.result.startsWith("compiled")).map(payload);
 }
 
 requireKey();
@@ -72,10 +72,11 @@ for (const out of process.argv.slice(2)) {
       const w = await count(authoring.map(payload));
       rows.push(`| ${out.split("/").pop()} | ${arm} | ${step} | ${c} | ${w} |`);
       if (step !== "birth") {
-        const t = totals.get(arm) ?? { contributing: [], written: [] };
+        const key = `${out.split("/").pop()} ${arm}`;
+        const t = totals.get(key) ?? { contributing: [], written: [] };
         t.contributing.push(c);
         t.written.push(w);
-        totals.set(arm, t);
+        totals.set(key, t);
       }
     }
   }
