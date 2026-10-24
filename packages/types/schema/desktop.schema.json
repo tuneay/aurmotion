@@ -457,6 +457,11 @@
       "additionalProperties": false,
       "description": "What the shell tells the panel about the window (ADR 0019, rule 2): the web view is as\ntall as the screen and the window clips it, so the panel lays its status bar out at the\nvisible height itself.",
       "properties": {
+        "lights_width": {
+          "description": "The right edge of the window's standard buttons (close, minimize, zoom) in points, as the\nwindow reports it; the title bar's leading content starts after it.",
+          "format": "double",
+          "type": "number"
+        },
         "scale": {
           "description": "The display's scale.",
           "format": "double",
@@ -473,7 +478,7 @@
           "type": "number"
         }
       },
-      "required": ["width", "visible_height", "scale"],
+      "required": ["width", "visible_height", "scale", "lights_width"],
       "type": "object"
     },
     "MotionView": {

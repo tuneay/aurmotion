@@ -340,6 +340,9 @@ pub struct Layout {
     pub visible_height: f64,
     /// The display's scale.
     pub scale: f64,
+    /// The right edge of the window's standard buttons (close, minimize, zoom) in points, as the
+    /// window reports it; the title bar's leading content starts after it.
+    pub lights_width: f64,
 }
 
 /// The bridge's root, for the schema only: every type the panels and the shell share.

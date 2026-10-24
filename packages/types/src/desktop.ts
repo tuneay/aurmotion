@@ -159,6 +159,11 @@ export interface DesktopBridge {
  */
 export interface Layout {
   /**
+   * The right edge of the window's standard buttons (close, minimize, zoom) in points, as the
+   * window reports it; the title bar's leading content starts after it.
+   */
+  lights_width: number;
+  /**
    * The display's scale.
    */
   scale: number;
