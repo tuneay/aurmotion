@@ -2,21 +2,27 @@
 // edits' totals: attempts and pipeline submissions until accepted, first-try acceptances, patch
 // size in real tokens, correct and in-scope edits, the plans' timing misses, wall clock, cost.
 //
-//   node services/api-brain/scripts/experiment-table.ts <out-dir>
+//   node services/api-brain/scripts/experiment-table.ts <out-dir>...
+//
+// Several out-dirs (repetitions, or arms run apart) are read together, each arm named by its dir.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Step } from "../src/experiment/run.ts";
 
-const [dir] = process.argv.slice(2);
-if (dir === undefined) {
-  process.stderr.write("usage: experiment-table.ts <out-dir>\n");
+const dirs = process.argv.slice(2);
+if (dirs.length === 0) {
+  process.stderr.write("usage: experiment-table.ts <out-dir>...\n");
   process.exit(2);
 }
-const results = JSON.parse(readFileSync(join(dir, "results.json"), "utf8")) as Record<
-  string,
-  { steps: Step[]; totals: { calls: number; counts: number; usd: number } }
->;
+type Arm = { steps: Step[]; totals: { calls: number; counts: number; usd: number } };
+const results: Record<string, Arm> = {};
+for (const dir of dirs) {
+  const one = JSON.parse(readFileSync(join(dir, "results.json"), "utf8")) as Record<string, Arm>;
+  for (const [arm, value] of Object.entries(one)) {
+    results[dirs.length === 1 ? arm : `${arm} (${dir.split("/").pop() ?? dir})`] = value;
+  }
+}
 
 const median = (xs: number[]): number => {
   const s = [...xs].sort((a, b) => a - b);

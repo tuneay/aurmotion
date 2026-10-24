@@ -3,6 +3,10 @@
 // agents that never see the document. Results land in `<out>/<arm>/` and `<out>/results.json`.
 //
 //   node services/api-brain/scripts/experiment.ts <film-run-dir> <out-dir> [--arms sdk,raw] [--edits N]
+//     [--from <earlier-out-dir> --after <step>]
+//
+// `--from` continues an earlier run: the arm starts from that run's state after `<step>` (`birth`
+// or an edit id) and runs the edits after it; an interrupted run keeps what it paid for.
 //
 // The frozen inputs are a film run's (scripts/film.ts): its brief (from provenance.json, or the
 // experiment's brief.json beside an inputs folder), its last shot list and its look.
@@ -33,7 +37,12 @@ const option = (name: string): string | undefined => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const arms = (option("--arms") ?? "sdk,raw").split(",");
-const edits = EDITS.slice(0, Number(option("--edits") ?? EDITS.length));
+const from = option("--from");
+const after = option("--after") ?? "birth";
+const skip = after === "birth" ? 0 : EDITS.findIndex((e) => e.id === after) + 1;
+const edits = EDITS.slice(0, Number(option("--edits") ?? EDITS.length)).slice(
+  from === undefined ? 0 : skip,
+);
 requireKey();
 
 const read = <T>(name: string): T => JSON.parse(readFileSync(join(filmDir, name), "utf8")) as T;
@@ -76,7 +85,22 @@ for (const arm of arms) {
     envelope: envelopeFor(core.hash({ arm, brief: briefHash }), actorOf(set, "editor")),
     dir: join(out, arm),
   };
-  const steps = arm === "sdk" ? await sdkArm(input) : await rawArm(input);
+  const start = (() => {
+    if (from === undefined) {
+      return undefined;
+    }
+    if (arm === "sdk") {
+      return { script: readFileSync(join(from, arm, `${after}.ts`), "utf8") };
+    }
+    const done = ["birth", ...EDITS.slice(0, skip).map((e) => e.id)];
+    return {
+      ops: done.flatMap(
+        (id) => JSON.parse(readFileSync(join(from, arm, `${id}.json`), "utf8")) as string[],
+      ),
+    };
+  })();
+  const armInput = start === undefined ? input : { ...input, start };
+  const steps = arm === "sdk" ? await sdkArm(armInput) : await rawArm(armInput);
   results[arm] = { steps, calls: model.ledger.calls, totals: model.ledger.total() };
   writeFileSync(join(out, `${arm}.json`), `${JSON.stringify(results[arm], null, 2)}\n`);
   for (const s of steps) {

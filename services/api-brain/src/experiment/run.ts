@@ -68,6 +68,9 @@ export interface ArmInput {
   readonly edits: readonly Edit[];
   readonly envelope: Envelope;
   readonly dir: string;
+  /** Where to start instead of a birth by the model: an accepted script (SDK arm) or the accepted
+   * operations so far (raw arm), from an earlier run; edits continue from there. */
+  readonly start?: { readonly script?: string; readonly ops?: readonly string[] };
 }
 
 const EDIT_SCHEMA = (() => {
@@ -120,39 +123,46 @@ export async function sdkArm(input: ArmInput): Promise<Step[]> {
   const steps: Step[] = [];
   const context = [libraryCards(), lookSection(look)].join("\n\n");
 
-  // Birth: the motion designer with the four returns.
+  if (input.start?.script !== undefined) {
+    const given = session.compile({ script: input.start.script, claims: [] });
+    if (given.kind !== "compiled" || session.apply().kind !== "accepted") {
+      throw new Error(`the given script is not accepted: ${JSON.stringify(given)}`);
+    }
+  }
+  // Birth: the motion designer with the four returns (unless an earlier run gave it).
   const birthTask = [
     briefSection(brief),
     shotListSection(list),
     `Write this film as one script with its claims. Copy the director's words verbatim. Give each shot the director's id and each layer the id the plans name. ${ENGINE_FACTS}\nSubmit with \`compile\`, then call \`apply\`, \`lint\` and \`telemetry\`; you may call all four in one turn, they run in that order. The film is done when \`apply\` accepts it and \`lint\` has no error; then stop calling tools.`,
   ].join("\n\n");
-  steps.push(
-    await measure(model, core, dir, "birth", async () => {
-      const end = await toolLoop({
-        model,
-        role: "motion-designer",
-        purpose: "sdk birth",
-        system: system(set, "motion-designer"),
-        messages: [opening(context, birthTask)],
-        tools: filmTools(session),
-        pending: () => pendingFilm(session),
-        maxTurns: MAX_TURNS,
-      });
-      return {
-        end,
-        authored: end.calls
-          .filter((c) => c.tool === "compile")
-          .map((c) => (c.input as Submission).script),
-        accepted: session.baseline?.script ?? "",
-        state: () => ({
-          done: pendingFilm(session) === undefined,
-          canonical: session.baseline?.canonical,
-        }),
-        planMissed: () => missed(session.telemetry()),
-        attempts: () => session.attempts,
-      };
-    }),
-  );
+  if (input.start?.script === undefined)
+    steps.push(
+      await measure(model, core, dir, "birth", async () => {
+        const end = await toolLoop({
+          model,
+          role: "motion-designer",
+          purpose: "sdk birth",
+          system: system(set, "motion-designer"),
+          messages: [opening(context, birthTask)],
+          tools: filmTools(session),
+          pending: () => pendingFilm(session),
+          maxTurns: MAX_TURNS,
+        });
+        return {
+          end,
+          authored: end.calls
+            .filter((c) => c.tool === "compile")
+            .map((c) => (c.input as Submission).script),
+          accepted: session.baseline?.script ?? "",
+          state: () => ({
+            done: pendingFilm(session) === undefined,
+            canonical: session.baseline?.canonical,
+          }),
+          planMissed: () => missed(session.telemetry()),
+          attempts: () => session.attempts,
+        };
+      }),
+    );
   save(dir, "birth.ts", session.baseline?.script ?? "");
 
   // Edits: the editor, a fresh conversation each, on the arm's own source.
@@ -280,34 +290,40 @@ export async function rawArm(input: ArmInput): Promise<Step[]> {
     shotListSection(list),
     `Write this film as one \`batch\` operation that builds the document from nothing, with its claims. Copy the director's words verbatim. Give each shot the director's id and each layer the id the plans name. The document carries the values of the library tokens it uses. ${ENGINE_FACTS.replace("Do not call `f.lock`", "Do not write a lock")}\nSubmit with \`apply_ops\`, then call \`lint\` and \`telemetry\`; you may call all three in one turn, they run in that order. The film is done when \`apply_ops\` is accepted and \`lint\` has no error; then stop calling tools.`,
   ].join("\n\n");
-  steps.push(
-    await measure(model, core, dir, "birth", async () => {
-      const end = await toolLoop({
-        model,
-        role: "motion-designer",
-        purpose: "raw birth",
-        system: system(set, "motion-designer"),
-        messages: [opening(context, birthTask)],
-        tools,
-        pending: () => pending(undefined),
-        maxTurns: MAX_TURNS,
-      });
-      return {
-        end,
-        authored: end.calls
-          .filter((c) => c.tool === "apply_ops")
-          .map((c) => (c.input as { ops: string }).ops),
-        accepted: session.written[0] ?? "",
-        state: () => ({
-          done: pending(undefined) === undefined,
-          canonical: session.accepted?.canonical,
-        }),
-        planMissed: () => missed(session.telemetry()),
-        attempts: () => session.attempts,
-      };
-    }),
-  );
-  save(dir, "birth.json", session.written[0] ?? "");
+  for (const text of input.start?.ops ?? []) {
+    if (session.applyOps(text, []).kind !== "accepted") {
+      throw new Error("a given operation is not accepted");
+    }
+  }
+  if (input.start?.ops === undefined)
+    steps.push(
+      await measure(model, core, dir, "birth", async () => {
+        const end = await toolLoop({
+          model,
+          role: "motion-designer",
+          purpose: "raw birth",
+          system: system(set, "motion-designer"),
+          messages: [opening(context, birthTask)],
+          tools,
+          pending: () => pending(undefined),
+          maxTurns: MAX_TURNS,
+        });
+        return {
+          end,
+          authored: end.calls
+            .filter((c) => c.tool === "apply_ops")
+            .map((c) => (c.input as { ops: string }).ops),
+          accepted: session.written[0] ?? "",
+          state: () => ({
+            done: pending(undefined) === undefined,
+            canonical: session.accepted?.canonical,
+          }),
+          planMissed: () => missed(session.telemetry()),
+          attempts: () => session.attempts,
+        };
+      }),
+    );
+  save(dir, "birth.json", `${JSON.stringify(session.written.slice(0, 1), null, 2)}\n`);
 
   for (const edit of input.edits) {
     const current = session.accepted;
@@ -360,7 +376,7 @@ export async function rawArm(input: ArmInput): Promise<Step[]> {
         };
       }),
     );
-    save(dir, `${edit.id}.json`, session.written.slice(startLog).join("\n"));
+    save(dir, `${edit.id}.json`, `${JSON.stringify(session.written.slice(startLog), null, 2)}\n`);
   }
   return steps;
 }
