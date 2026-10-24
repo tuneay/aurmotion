@@ -45,6 +45,8 @@ export interface CommandPaletteProps {
   readonly onAction: (id: Key) => void;
   /** The query's placeholder, in sentence case. */
   readonly placeholder: string;
+  /** Every change of the query; a screen adds a command built from it, e.g. "Yönetmene sor: …". */
+  readonly onQueryChange?: (query: string) => void;
 }
 
 /** Opens the palette on ⌘K (Ctrl K off the Mac). */
@@ -71,6 +73,7 @@ export function CommandPalette({
   groups,
   onAction,
   placeholder,
+  onQueryChange,
 }: CommandPaletteProps) {
   const { contains } = useFilter({ sensitivity: "base" });
   return (
@@ -79,7 +82,12 @@ export function CommandPalette({
         <Dialog className="ui-palette-dialog" aria-label="Komut paleti">
           {({ close }) => (
             <Autocomplete filter={contains}>
-              <SearchField className="ui-palette-query" aria-label="Komut ara" autoFocus>
+              <SearchField
+                className="ui-palette-query"
+                aria-label="Komut ara"
+                autoFocus
+                {...(onQueryChange ? { onChange: onQueryChange } : {})}
+              >
                 <Icon name="search" />
                 <Input placeholder={placeholder} />
               </SearchField>

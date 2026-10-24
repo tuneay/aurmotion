@@ -64,6 +64,16 @@
 .ui-icon[data-filled] {
   fill: currentColor;
 }
+/* Icons inside text lines, badges, notices and the checkbox box are 12 px; zero-specificity
+   wrappers keep every later `.ui-x .ui-icon` rule above them. */
+:where(.ui-field-error, .ui-notice, .ui-badge, .ui-checkbox-box) .ui-icon {
+  width: calc(var(--size-icon) - var(--space-xs));
+  height: calc(var(--size-icon) - var(--space-xs));
+  flex: none;
+}
+:where(.ui-tab, .ui-dropzone) .ui-icon {
+  color: var(--color-text-tertiary);
+}
 :where(
   .ui-button,
   .ui-icon-button,
@@ -73,7 +83,11 @@
   .ui-row,
   .ui-marker,
   .ui-status-action,
-  .ui-menu-item
+  .ui-menu-item,
+  .ui-tab,
+  .ui-tile,
+  .ui-link,
+  .ui-dropzone
 )[data-focus-visible] {
   outline: var(--size-ring) solid var(--color-ring);
   outline-offset: var(--size-ring-offset);
@@ -736,4 +750,534 @@
 .ui-status-action[data-hovered] {
   background: var(--color-hover);
   color: var(--color-text);
+}
+
+/* ---------- text fields ---------- */
+.ui-field {
+  display: grid;
+  gap: var(--space-xs);
+  color: var(--color-text);
+  font: var(--type-body);
+  letter-spacing: var(--type-body-tracking);
+}
+.ui-field-label {
+  color: var(--color-text-secondary);
+}
+/* A label kept for screen readers only. */
+.ui-field-label[data-hidden],
+.ui-progress-label[data-hidden] {
+  position: absolute;
+  width: var(--size-hairline);
+  height: var(--size-hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.ui-field-well {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--size-row);
+  padding: 0 var(--space-s);
+  border-radius: var(--radius-m);
+  background: var(--color-fill);
+}
+.ui-field-well:focus-within {
+  box-shadow: 0 0 0 var(--size-ring) var(--color-ring);
+}
+.ui-field[data-invalid] .ui-field-well {
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-error);
+}
+.ui-field[data-disabled] {
+  opacity: var(--opacity-disabled);
+}
+.ui-field-leading {
+  display: inline-flex;
+  color: var(--color-text-tertiary);
+}
+.ui-field-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  letter-spacing: inherit;
+  outline: none;
+}
+.ui-field-input::placeholder {
+  color: var(--color-text-tertiary);
+}
+textarea.ui-field-input {
+  padding: var(--space-s) 0;
+  resize: none;
+}
+.ui-field[data-size="query"] .ui-field-well {
+  padding: var(--space-xs) var(--space-m);
+  font: var(--type-query);
+  letter-spacing: var(--type-query-tracking);
+}
+.ui-field-note {
+  color: var(--color-text-tertiary);
+  font: var(--type-small);
+  letter-spacing: var(--type-small-tracking);
+}
+.ui-field-error {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-error);
+  font: var(--type-small);
+  letter-spacing: var(--type-small-tracking);
+}
+
+/* ---------- checkbox ---------- */
+.ui-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-s);
+  min-height: var(--size-row);
+  padding: var(--space-xs) 0;
+  color: var(--color-text);
+  font: var(--type-body);
+  letter-spacing: var(--type-body-tracking);
+  cursor: default;
+}
+.ui-checkbox-box {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  margin-top: var(--space-2xs);
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--radius-xs);
+  background: var(--color-fill);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-edge);
+  color: var(--color-frame);
+}
+.ui-checkbox:is([data-selected], [data-indeterminate]) .ui-checkbox-box {
+  background: var(--color-text);
+  box-shadow: none;
+}
+.ui-checkbox[data-focus-visible] .ui-checkbox-box {
+  outline: var(--size-ring) solid var(--color-ring);
+  outline-offset: var(--size-ring-offset);
+}
+.ui-checkbox[data-disabled] {
+  opacity: var(--opacity-disabled);
+}
+.ui-checkbox-text {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+/* ---------- tabs ---------- */
+.ui-tabs {
+  display: grid;
+  gap: var(--space-m);
+  min-height: 0;
+}
+.ui-tab-list {
+  display: flex;
+  gap: var(--space-l);
+  border-bottom: var(--size-hairline) solid var(--color-line);
+}
+.ui-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+  height: var(--size-row);
+  color: var(--color-text-secondary);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  outline: none;
+  cursor: default;
+}
+.ui-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-1 * var(--size-hairline));
+  height: var(--size-ring);
+  border-radius: var(--radius-xs);
+}
+.ui-tab[data-hovered],
+.ui-tab[data-selected] {
+  color: var(--color-text);
+}
+.ui-tab[data-selected] .ui-icon {
+  color: var(--color-text);
+}
+.ui-tab[data-selected]::after {
+  background: var(--color-text);
+}
+.ui-tab[data-disabled] {
+  opacity: var(--opacity-disabled);
+}
+.ui-tab-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-tab-list[data-orientation="vertical"] {
+  flex-direction: column;
+  gap: var(--space-2xs);
+  border-bottom: 0;
+}
+.ui-tab-list[data-orientation="vertical"] .ui-tab {
+  padding: 0 var(--space-s);
+  border-radius: var(--radius-m);
+}
+.ui-tab-list[data-orientation="vertical"] .ui-tab::after {
+  content: none;
+}
+.ui-tab-list[data-orientation="vertical"] .ui-tab[data-hovered] {
+  background: var(--color-hover);
+}
+.ui-tab-list[data-orientation="vertical"] .ui-tab[data-selected] {
+  background: var(--color-selected);
+}
+.ui-tab-panel {
+  min-height: 0;
+  outline: none;
+}
+
+/* ---------- tiles ---------- */
+.ui-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--size-sidebar), 1fr));
+  gap: var(--space-s);
+  outline: none;
+}
+/* The row's single grid cell is `display: contents`, so the row itself lays the tile out. */
+.ui-tile {
+  display: grid;
+  gap: var(--space-s);
+  min-width: 0;
+  padding: var(--space-s);
+  border-radius: var(--radius-l);
+  color: var(--color-text);
+  outline: none;
+  cursor: default;
+}
+.ui-tile[data-hovered] {
+  background: var(--color-hover);
+}
+.ui-tile[data-selected] {
+  background: var(--color-selected);
+}
+.ui-tile-media {
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-s);
+  background: var(--color-fill);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-edge);
+}
+.ui-tile-media > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ui-tile-text {
+  display: grid;
+  gap: var(--space-2xs);
+}
+.ui-tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+.ui-tile-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+}
+.ui-tile-meta {
+  color: var(--color-text-tertiary);
+  font: var(--type-small);
+  letter-spacing: var(--type-small-tracking);
+}
+
+/* ---------- empty state, notice, badge ---------- */
+.ui-empty {
+  display: grid;
+  gap: var(--space-m);
+  max-width: calc(var(--size-palette) - 2 * var(--space-2xl));
+}
+.ui-empty-title {
+  margin: 0;
+  color: var(--color-text);
+  font: var(--type-display);
+  letter-spacing: var(--type-display-tracking);
+}
+.ui-empty-text {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--type-body);
+  letter-spacing: var(--type-body-tracking);
+}
+.ui-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+.ui-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  min-height: var(--size-row);
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-m);
+  border-radius: var(--radius-m);
+  background: var(--color-fill);
+  color: var(--color-text);
+  font: var(--type-body);
+  letter-spacing: var(--type-body-tracking);
+}
+.ui-notice-text {
+  flex: 1;
+  min-width: 0;
+}
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  height: calc(var(--size-row) - var(--space-s));
+  padding: 0 var(--space-s);
+  border-radius: var(--radius-full);
+  background: var(--color-fill);
+  color: var(--color-text-secondary);
+  font: var(--type-small);
+  letter-spacing: var(--type-small-tracking);
+  white-space: nowrap;
+}
+:is(.ui-notice, .ui-badge)[data-state="ok"] .ui-icon {
+  color: var(--color-ok);
+}
+:is(.ui-notice, .ui-badge)[data-state="warn"] .ui-icon {
+  color: var(--color-warn);
+}
+:is(.ui-notice, .ui-badge)[data-state="error"] .ui-icon {
+  color: var(--color-error);
+}
+
+/* ---------- progress and meter ---------- */
+.ui-progress {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-s);
+  color: var(--color-text-secondary);
+  font: var(--type-small);
+  letter-spacing: var(--type-small-tracking);
+}
+.ui-progress-value {
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+.ui-progress-track {
+  grid-column: 1 / -1;
+  position: relative;
+  height: var(--space-xs);
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--color-fill);
+}
+.ui-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--color-text-secondary);
+  transition: width var(--motion-move-duration) var(--motion-move-easing);
+}
+.ui-progress[data-variant="ai"] .ui-progress-fill {
+  background: linear-gradient(90deg, var(--color-ai-start), var(--color-ai-end));
+}
+/* Indeterminate: the thinking line sweeps on motion.think; under reduced motion it rests. */
+@keyframes ui-sweep {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 400% 0;
+  }
+}
+.ui-progress[data-indeterminate] .ui-progress-fill {
+  width: 25%;
+  animation: ui-sweep var(--motion-think-duration) var(--motion-think-easing) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .ui-progress-fill {
+    transition: none;
+  }
+  :root:not([data-motion="full"]) .ui-progress[data-indeterminate] .ui-progress-fill {
+    width: 100%;
+    opacity: var(--opacity-band-glow);
+    animation: none;
+  }
+}
+:root[data-motion="reduced"] .ui-progress-fill {
+  transition: none;
+}
+:root[data-motion="reduced"] .ui-progress[data-indeterminate] .ui-progress-fill {
+  width: 100%;
+  opacity: var(--opacity-band-glow);
+  animation: none;
+}
+
+/* ---------- table ---------- */
+.ui-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--color-text);
+  font: var(--type-body);
+  letter-spacing: var(--type-body-tracking);
+  font-variant-numeric: tabular-nums;
+}
+.ui-table th {
+  height: var(--size-row);
+  padding: 0 var(--space-s);
+  text-align: left;
+  color: var(--color-text-tertiary);
+  font: var(--type-small);
+  letter-spacing: var(--type-small-tracking);
+}
+.ui-table td {
+  height: var(--size-row);
+  padding: 0 var(--space-s);
+  border-top: var(--size-hairline) solid var(--color-line);
+}
+.ui-table :is(th, td):first-child {
+  padding-left: 0;
+}
+.ui-table :is(th, td):last-child {
+  padding-right: 0;
+}
+.ui-table :is(th, td)[data-align="end"] {
+  text-align: right;
+}
+.ui-table tfoot td {
+  border-top: var(--size-hairline) solid var(--color-edge);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+}
+
+/* ---------- swatch ---------- */
+.ui-swatch {
+  display: inline-grid;
+  gap: var(--space-xs);
+}
+.ui-swatch-color {
+  display: block;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  border-radius: var(--radius-xs);
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-edge);
+}
+.ui-swatch[data-size="l"] .ui-swatch-color {
+  width: var(--size-thumb);
+  height: var(--size-thumb);
+  border-radius: var(--radius-m);
+}
+.ui-swatch-text {
+  display: grid;
+  gap: var(--space-2xs);
+  color: var(--color-text-secondary);
+  font: var(--type-small);
+  letter-spacing: var(--type-small-tracking);
+}
+.ui-swatch-value {
+  color: var(--color-text-tertiary);
+  font: var(--type-value);
+}
+
+/* ---------- dialog ---------- */
+.ui-dialog {
+  position: fixed;
+  left: 50%;
+  top: var(--size-palette-top);
+  width: min(calc(var(--size-palette) - 2 * var(--space-2xl)), calc(100% - 2 * var(--space-l)));
+  translate: -50% 0;
+  border-radius: var(--radius-2xl);
+  background: var(--color-raised);
+  box-shadow: var(--shadow-popover);
+  color: var(--color-text);
+}
+.ui-dialog[data-size="wide"] {
+  width: min(calc(2 * var(--size-palette)), calc(100% - 2 * var(--space-l)));
+}
+.ui-dialog[data-entering] {
+  animation: ui-enter var(--ui-enter-duration) var(--ui-enter-easing);
+}
+.ui-dialog[data-exiting] {
+  animation: ui-exit var(--ui-exit-duration) var(--ui-exit-easing);
+}
+.ui-dialog-body {
+  display: grid;
+  gap: var(--space-m);
+  padding: var(--space-l);
+  outline: none;
+}
+.ui-dialog-title {
+  margin: 0;
+  font: var(--type-title);
+  letter-spacing: var(--type-title-tracking);
+}
+.ui-dialog-content {
+  display: grid;
+  gap: var(--space-m);
+  color: var(--color-text-secondary);
+  font: var(--type-body);
+  letter-spacing: var(--type-body-tracking);
+}
+.ui-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-s);
+}
+
+/* ---------- drop zone ---------- */
+.ui-dropzone {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-s);
+  padding: var(--space-xl);
+  border: var(--size-hairline) dashed var(--color-edge);
+  border-radius: var(--radius-l);
+  background: var(--color-fill);
+  color: var(--color-text-secondary);
+  font: var(--type-body);
+  letter-spacing: var(--type-body-tracking);
+  text-align: center;
+}
+.ui-dropzone[data-drop-target] {
+  border-color: var(--color-text);
+  background: var(--color-selected);
+  color: var(--color-text);
+}
+.ui-dropzone[data-disabled] {
+  opacity: var(--opacity-disabled);
+}
+
+/* ---------- link ---------- */
+.ui-link {
+  border-radius: var(--radius-xs);
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-edge);
+  text-underline-offset: var(--space-2xs);
+  cursor: default;
+}
+.ui-link[data-hovered] {
+  text-decoration-color: var(--color-text);
 }

@@ -24,6 +24,14 @@ export {
   Toggle,
   type ToggleProps,
 } from "./controls";
+export {
+  Checkbox,
+  type CheckboxProps,
+  TextArea,
+  type TextAreaProps,
+  TextField,
+  type TextFieldProps,
+} from "./fields";
 export * from "./icons";
 export {
   type LayerRole,
@@ -64,4 +72,38 @@ export {
   type StatusItemProps,
   StatusSpacer,
 } from "./status-bar";
+export {
+  Badge,
+  type BadgeProps,
+  type Column,
+  Dialog,
+  type DialogProps,
+  DropZone,
+  type DropZoneProps,
+  EmptyState,
+  type EmptyStateProps,
+  Link,
+  Meter,
+  type MeterProps,
+  Notice,
+  type NoticeProps,
+  Progress,
+  type ProgressProps,
+  type Row,
+  type State,
+  Swatch,
+  type SwatchProps,
+  Tab,
+  TabList,
+  Table,
+  type TableProps,
+  TabPanel,
+  type TabProps,
+  Tabs,
+  type TabsProps,
+  Tile,
+  TileGrid,
+  type TileGridProps,
+  type TileProps,
+} from "./surfaces";
 export { ValueField, type ValueFieldProps } from "./value-field";

@@ -1,0 +1,749 @@
+/* The screens page (A6.5). Tokens only, like ui.css; test/rules.test.ts checks this file too.
+   The window's size and scale come in as --stage-w, --stage-h and --stage-scale from main.tsx. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--color-frame);
+  color: var(--color-text);
+  font: var(--type-body);
+  letter-spacing: var(--type-body-tracking);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h4,
+p {
+  margin: 0;
+}
+
+/* ---------- the page around the window ---------- */
+.s-dev {
+  display: grid;
+  gap: var(--space-s);
+  padding: var(--space-l);
+  padding-left: max(var(--space-l), env(safe-area-inset-left, var(--space-l)));
+  padding-right: max(var(--space-l), env(safe-area-inset-right, var(--space-l)));
+  border-bottom: var(--size-hairline) solid var(--color-line);
+}
+.s-dev-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-m);
+}
+.s-dev-note {
+  color: var(--color-text-tertiary);
+  font: var(--type-small);
+  letter-spacing: var(--type-small-tracking);
+}
+/* `clip`, not `hidden`: focusing something inside must never scroll the window out of view. */
+.s-stage {
+  height: calc(var(--stage-h) * var(--stage-scale));
+  margin: var(--space-l);
+  overflow: clip;
+}
+.s-scaled {
+  position: relative;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  transform: scale(var(--stage-scale));
+  transform-origin: 0 0;
+}
+
+/* ---------- window ---------- */
+.s-window {
+  width: var(--stage-w);
+  height: var(--stage-h);
+  display: grid;
+  grid-template-rows: var(--size-titlebar) 1fr var(--size-statusbar);
+  overflow: hidden;
+  border-radius: var(--radius-l);
+  background: var(--color-frame);
+  box-shadow: var(--shadow-popover);
+  color: var(--color-text);
+  user-select: none;
+}
+.s-body {
+  min-height: 0;
+  display: grid;
+}
+.s-titlebar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0 var(--space-m) 0 var(--space-l);
+}
+.s-lights {
+  display: flex;
+  gap: var(--space-s);
+  margin-right: var(--space-m);
+}
+.s-lights i {
+  display: block;
+  width: var(--space-m);
+  height: var(--space-m);
+  border-radius: var(--radius-full);
+  background: var(--color-fill);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-edge);
+}
+.s-titlebar-side {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.s-titlebar-side[data-end] {
+  justify-content: flex-end;
+}
+.s-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  white-space: nowrap;
+}
+.s-title b {
+  font: var(--type-body-strong);
+  letter-spacing: var(--type-body-strong-tracking);
+}
+.s-title > span {
+  color: var(--color-text-tertiary);
+}
+.s-spacer {
+  flex: 1;
+}
+
+/* ---------- home window ---------- */
+.s-home {
+  display: grid;
+  grid-template-columns: var(--size-sidebar) 1fr;
+  min-height: 0;
+}
+.s-areas {
+  padding: var(--space-xs) var(--space-s);
+}
+.s-page {
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  align-content: start;
+  gap: var(--space-xl);
+  padding: var(--space-l) var(--space-2xl) var(--space-2xl) var(--space-l);
+}
+.s-page-head,
+.s-section-head,
+.s-flow-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+.s-page-head h1,
+.s-flow-head h1 {
+  flex: 1;
+  font: var(--type-display);
+  letter-spacing: var(--type-display-tracking);
+}
+.s-flow-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+}
+.s-page-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+.s-section {
+  display: grid;
+  gap: var(--space-m);
+  align-content: start;
+}
+.s-section-head h2 {
+  flex: 1;
+  font: var(--type-title);
+  letter-spacing: var(--type-title-tracking);
+}
+.s-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xl);
+  align-items: start;
+}
+.s-note {
+  color: var(--color-text-tertiary);
+  font: var(--type-small);
+  letter-spacing: var(--type-small-tracking);
+}
+.s-note b,
+.s-estimate b,
+.s-queue-head b,
+.s-comment-head b {
+  color: var(--color-text);
+  font-weight: 500;
+}
+.s-row {
+  height: var(--size-row);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+.s-poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.s-placeholder {
+  color: var(--color-text-tertiary);
+  font: var(--type-small);
+  letter-spacing: var(--type-small-tracking);
+}
+
+/* The "new film" entry carries the app icon's corner light (§5.3): the one aurora on the home. */
+.s-composer {
+  display: grid;
+  gap: var(--space-m);
+  padding: var(--space-l);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(
+      30% 140% at 0% 0%,
+      color-mix(
+        in oklch,
+        var(--color-ai-start) calc(var(--opacity-card-light-near) * 100%),
+        transparent
+      ),
+      color-mix(
+          in oklch,
+          var(--color-ai-end) calc(var(--opacity-card-light-far) * 100%),
+          transparent
+        )
+        45%,
+      transparent 70%
+    ),
+    var(--color-raised);
+  box-shadow: 0 0 0 var(--size-hairline) var(--color-line);
+}
+.s-composer-row,
+.s-examples,
+.s-estimate,
+.s-checks.s-mix {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
+}
+.s-examples {
+  color: var(--color-text-tertiary);
+}
+.s-estimate {
+  color: var(--color-text-secondary);
+}
+.s-estimate > span:first-child {
+  flex: 1;
+}
+.s-swatch-strip {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+.s-swatch-strip i {
+  flex: 1;
+}
+.s-inline-swatches {
+  display: inline-flex;
+  gap: var(--space-2xs);
+}
+.s-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-m);
+}
+.s-rules,
+.s-checks {
+  display: grid;
+  gap: var(--space-2xs);
+}
+.s-glyph {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--color-text-secondary);
+  font: var(--type-value);
+}
+.s-person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+.s-queue {
+  display: grid;
+  gap: var(--space-l);
+}
+.s-queue-item {
+  display: grid;
+  gap: var(--space-s);
+}
+.s-queue-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  color: var(--color-text-secondary);
+}
+.s-toast {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--size-titlebar) + var(--space-s));
+  width: var(--size-palette);
+  translate: -50% 0;
+  z-index: 50;
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-popover);
+  animation: ui-enter var(--ui-enter-duration) var(--ui-enter-easing);
+}
+
+/* ---------- editor ---------- */
+.s-editor {
+  display: grid;
+  grid-template-columns: var(--size-sidebar) 1fr var(--size-inspector);
+  grid-template-rows: 1fr var(--size-timeline);
+  min-height: 0;
+}
+.s-scenes {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-height: 0;
+  padding: var(--space-xs) var(--space-s) var(--space-s);
+}
+.s-scenes-head {
+  height: var(--size-statusbar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-s);
+  color: var(--color-text-secondary);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+}
+.s-scenes-note {
+  margin-top: auto;
+  padding: var(--space-s) var(--space-s) 0;
+}
+.s-center {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-width: 0;
+  min-height: 0;
+  padding: 0 var(--space-2xs) var(--space-s);
+}
+.s-center > .ui-notice {
+  margin-top: var(--space-2xs);
+}
+.s-sheet {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-l);
+  box-shadow: 0 0 0 var(--size-hairline) var(--color-line);
+  background: var(--canvas-black);
+}
+.s-sheet[data-ground="checker"] {
+  background-color: var(--canvas-checker-dark);
+  background-image: conic-gradient(
+    var(--canvas-checker-light) 25%,
+    var(--canvas-checker-dark) 0 50%,
+    var(--canvas-checker-light) 0 75%,
+    var(--canvas-checker-dark) 0
+  );
+  background-size: var(--space-l) var(--space-l);
+}
+.s-sheet[data-ground="white"] {
+  background: var(--canvas-white);
+}
+.s-sheet[data-ground="gray"] {
+  background: var(--canvas-gray-18);
+}
+.s-film {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.s-pill {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-l);
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-xs);
+  border-radius: var(--radius-xl);
+  background: var(--color-raised);
+  box-shadow: var(--shadow-popover);
+  color: var(--color-text-secondary);
+}
+.s-tool {
+  width: var(--size-tool);
+  height: var(--size-tool);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: default;
+}
+.s-tool[data-hovered] {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+.s-tool[data-on] {
+  background: var(--color-selected);
+  color: var(--color-text);
+}
+.s-tool[data-focus-visible],
+.s-timeline:focus-visible {
+  outline: var(--size-ring) solid var(--color-ring);
+  outline-offset: var(--size-ring-offset);
+}
+.s-pill-div {
+  width: var(--size-hairline);
+  height: var(--size-icon);
+  margin: 0 var(--space-xs);
+  background: var(--color-line);
+}
+.s-zoom {
+  padding: 0 var(--space-s);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+}
+.s-ground-chip {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  border-radius: var(--radius-xs);
+  background: var(--canvas-black);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-edge);
+}
+.s-ground-chip[data-ground="white"] {
+  background: var(--canvas-white);
+}
+.s-ground-chip[data-ground="gray"] {
+  background: var(--canvas-gray-18);
+}
+.s-ground-chip[data-ground="checker"] {
+  background: var(--canvas-checker-light);
+}
+.s-inspector {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-2xs) var(--space-m) var(--space-s) var(--space-s);
+}
+.s-inspector-head {
+  min-height: var(--size-statusbar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+.s-inspector-head b {
+  font: var(--type-body-strong);
+  letter-spacing: var(--type-body-strong-tracking);
+}
+.s-role {
+  color: var(--color-text-tertiary);
+}
+.s-group {
+  display: grid;
+  gap: var(--space-2xs);
+}
+.s-group h4 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--size-row);
+  font: var(--type-body-strong);
+  letter-spacing: var(--type-body-strong-tracking);
+}
+.s-pair {
+  height: var(--size-row);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.s-pair-values {
+  display: flex;
+  gap: var(--space-xs);
+}
+.s-token {
+  padding: var(--space-2xs) var(--space-s);
+  border-radius: var(--radius-s);
+  background: var(--color-fill);
+  color: var(--color-text);
+  font: var(--type-value);
+}
+.s-value-text {
+  color: var(--color-text);
+  font: var(--type-value);
+}
+.s-tl {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: grid;
+  grid-template-rows: var(--size-timeline-bar) 1fr;
+  min-height: 0;
+  border-top: var(--size-hairline) solid var(--color-line);
+}
+.s-transport {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0 var(--space-m);
+}
+.s-timecode {
+  margin-left: var(--space-s);
+  color: var(--color-text);
+  font: var(--type-timecode);
+}
+.s-timecode span {
+  color: var(--color-text-tertiary);
+}
+.s-tl-canvas {
+  position: relative;
+  min-height: 0;
+}
+.s-timeline {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  touch-action: none;
+}
+/* The suggestion, warning and comment card: a child window in the app (ADR 0043). It opens
+   with motion.quick; when its suggestion is applied it leaves with motion.exit (§3.3, step 1). */
+.s-card {
+  position: absolute;
+  top: calc(var(--size-ruler) + var(--space-xs));
+  z-index: 4;
+  width: var(--size-card);
+  padding: var(--space-m);
+  display: grid;
+  gap: var(--space-s);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(
+      90% 120% at 0% 0%,
+      color-mix(
+        in oklch,
+        var(--color-ai-start) calc(var(--opacity-card-light-near) * 100%),
+        transparent
+      ),
+      color-mix(
+          in oklch,
+          var(--color-ai-end) calc(var(--opacity-card-light-far) * 100%),
+          transparent
+        )
+        45%,
+      transparent 70%
+    ),
+    var(--color-raised);
+  box-shadow: var(--shadow-popover);
+  color: var(--color-text);
+  outline: none;
+}
+.s-card {
+  animation: ui-enter var(--ui-enter-duration) var(--ui-enter-easing);
+}
+.s-card[data-exiting] {
+  animation: ui-exit var(--ui-exit-duration) var(--ui-exit-easing) forwards;
+  pointer-events: none;
+}
+.s-card p {
+  color: var(--color-text-secondary);
+}
+.s-card b {
+  color: var(--color-text);
+  font-weight: 500;
+}
+.s-card-who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font: var(--type-body-strong);
+  letter-spacing: var(--type-body-strong-tracking);
+}
+.s-card-who .ui-icon {
+  width: calc(var(--size-icon) - var(--space-xs));
+  height: calc(var(--size-icon) - var(--space-xs));
+}
+.s-card-acts {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+/* Branch review: champion and branch side by side. */
+.s-branch {
+  display: grid;
+  gap: var(--space-m);
+}
+.s-branch-sheets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-l);
+}
+.s-branch-sheets figure {
+  margin: 0;
+  display: grid;
+  gap: var(--space-xs);
+}
+.s-branch-sheets .s-sheet {
+  aspect-ratio: 16 / 9;
+}
+.s-branch-sheets figcaption {
+  color: var(--color-text-tertiary);
+  font: var(--type-small);
+}
+.s-branch-ops {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+/* ---------- review ---------- */
+.s-review {
+  display: grid;
+  grid-template-columns: 1fr var(--size-sidebar);
+  gap: var(--space-l);
+  min-height: 0;
+  padding: var(--space-s) var(--space-l) var(--space-l) var(--space-l);
+}
+.s-player {
+  display: grid;
+  gap: var(--space-m);
+  align-content: start;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.s-player .s-sheet {
+  aspect-ratio: 16 / 9;
+}
+.s-player-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+.s-player-bar .ui-slider {
+  grid-template-columns: auto var(--size-palette) auto;
+}
+.s-comments {
+  display: grid;
+  gap: var(--space-m);
+  align-content: start;
+  min-height: 0;
+  overflow: auto;
+}
+.s-comment-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-m);
+}
+.s-comment {
+  display: flex;
+  gap: var(--space-s);
+  align-items: flex-start;
+}
+.s-comment-body {
+  display: grid;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+.s-comment-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-text-secondary);
+}
+.s-comment-body p {
+  color: var(--color-text);
+}
+.s-comment-acts {
+  display: flex;
+  gap: var(--space-2xs);
+}
+.s-comment-new {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+.s-comment-new .ui-field {
+  flex: 1;
+}
+
+/* ---------- new film ---------- */
+.s-flow {
+  padding-right: var(--space-l);
+}
+.s-questions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-l) var(--space-xl);
+}
+.s-question {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: var(--space-s);
+}
+.s-routing {
+  display: grid;
+  gap: var(--space-m);
+  max-width: calc(2 * var(--size-card));
+}
+.s-animatic {
+  display: grid;
+  grid-template-columns: minmax(0, calc(var(--size-palette) + var(--size-sidebar))) var(
+      --size-sidebar
+    );
+  gap: var(--space-l);
+  align-items: start;
+}
+/* Three routes side by side, each as large as the window allows. */
+.s-routes .ui-tiles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: calc(3 * (var(--size-palette) - var(--size-sidebar)));
+}
+.s-animatic > div {
+  display: grid;
+  gap: var(--space-s);
+}
+.s-animatic .s-sheet {
+  aspect-ratio: 16 / 9;
+}
+.s-storyboard {
+  display: grid;
+  gap: var(--space-s);
+}
+.s-storyboard h2 {
+  font: var(--type-title);
+  letter-spacing: var(--type-title-tracking);
+}
