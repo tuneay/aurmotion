@@ -6,7 +6,8 @@
 //! The first film (A2.3): `first-frame.json` whole, as H.264 and ProRes; FFmpeg decodes it.
 //! The quality gates (A2.4): the final-render gates on the first film and on a synthetic
 //! gradient; the golden frames' hashes, and edge accuracy and hairline flicker against the CPU
-//! reference.
+//! reference. The Vello gate (A2.5): `slide-frame.json` slides a mark a pixel over four
+//! seconds for the fine shader's vertical edges and the overlap finding.
 
 #![expect(
     clippy::unwrap_used,

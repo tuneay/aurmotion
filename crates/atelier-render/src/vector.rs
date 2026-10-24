@@ -52,8 +52,8 @@ pub struct Coverage {
 
 /// A 2D rasterizer behind which Vello stands, with a door open for Skia (Graphite).
 pub trait VectorBackend {
-    /// The backend and its exact version, for the render record.
-    fn name(&self) -> &'static str;
+    /// The backend, its exact version and how it is set, for the render record.
+    fn name(&self) -> String;
 
     /// Rasterizes the union coverage of `fills` into a fresh `width × height` target.
     ///

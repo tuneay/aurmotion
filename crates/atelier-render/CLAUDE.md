@@ -8,7 +8,8 @@ Render grafiği, 2D vektör soyutlaması ve doğrusal float wgpu kompozitörü (
 |---|---|
 | `graph` | Çözülmüş sahne (`atelier_eval::Scene`) → `RenderGraph`; düğüm kimlikleri ve önbellek anahtarları; `Assets` (hash'le adreslenen varlık baytları); metin katmanı `atelier-text` ile glif dolgularına; kullanılan fontlar (`FontUse`) |
 | `vector` | Kendi yol tipimiz, `VectorBackend` trait'i, SVG silueti (`Shape::from_svg`) |
-| `vello_backend` | `Vello`: trait'in uygulaması, yalnızca kapsama |
+| `flatten` | Eğriler CPU'da kirişlere düzleşir (`TOLERANCE` 0,001 px, ADR 0060); yalnızca IEEE-kesin işlemler; `line_count` arka ucun tampon kontrolü için |
+| `vello_backend` | `Vello`: trait'in uygulaması, yalnızca kapsama; düzleşmiş yolları verir, `VELLO_CAPACITY`'yi aşan düğümü adıyla reddeder; `with_flattening(None)` Vello'nun kendi düzleştirmesi, yalnızca ölçüm için |
 | `compositor` | wgpu hesaplama geçişleri: source-over ve çıktı dönüşümü; geri okuma |
 | `composite.wgsl`, `encode.wgsl` | Gölgelendiriciler |
 | `color` | sRGB kod değeri → doğrusal f32 tablosu |
@@ -21,6 +22,8 @@ Akış: `atelier_eval::evaluate` → `compile` → `Renderer::render` → `Frame
 ## Kurallar
 
 - **Vello yalnızca kapsama çizer.** Beyaz şekil, saydam zemin; alfa kenar kapsamasıdır. Renk, opaklık ve karıştırma kompozitörde, f32'de ve doğrusal ışıkta yapılır. Vello'ya renk ya da kompozit görevi verme; 8 bitliği karıştırmaya taşınır.
+- **Vello yalnızca çizgi görür** (ADR 0060). Eğriler `flatten` ile CPU'da, f64'te, 0,001 px içinde kirişlere düzleşir; Vello'nun kendi düzleştirmesi (sabit çeyrek piksel) kapıyı geçmiyordu. Toleransı değiştirmek altın kareleri değiştirir ve ADR ister. Düzleştirmede `hypot`, `powf` ya da başka libm çağrısı yok: kirişler her platformda aynı bit.
+- **Tampon sınırı sessiz kalmaz.** Vello bir render'da en çok `VELLO_CAPACITY` (2²¹) çizgi ve karo parçası tutar; aşınca sahneyi boş çizer. Arka uç çizgi sayısını ve karo geçişlerini önceden sayar, aşan düğümü `BackendError` ile reddeder. Bir test sabiti Vello'nunkiyle karşılaştırır.
 - **Trait'te Vello tipi yok.** `VectorBackend` kendi yol tipimizi alır, `wgpu::Texture` döner. Skia (Graphite) yedeği aynı yere oturabilmeli (A2.5).
 - **CPU'da kareye platforma bağlı kayan nokta dokunmaz.** sRGB çözme bir tablodur; kodlama eğrisi GPU'dadır; niceleme yalnızca IEEE-kesin işlemlerle yapılır. `powf`, `exp` ya da `sin`'i kare yoluna koyma.
 - **Kompozitörde her piksel bağımsızdır.** Atomik yok, gruplar arası indirgeme yok. Sonuç yalnızca girdilere ve arka uca bağlı kalmalı.
@@ -31,7 +34,8 @@ Akış: `atelier_eval::evaluate` → `compile` → `Renderer::render` → `Frame
 - **Render kaydı karenin fontlarını taşır:** her dosyanın BLAKE3'ü ve eksen değerleri, şekillendiricinin sürümü. Kodlu katmanların değerlerini veren JS motoru da `code` alanındadır (ADR 0045). İşletim sisteminin derlemesi de kayıttadır (`os_build`): Metal sürücü sürümü vermez.
 - **Kodlu primitifin yolları** (`Content::Vector`, ADR 0046) şekil gibi bir vektör düğümüdür; renk kompozitörde.
 - **Kare hash'i kodlardandır** (`Frame::rgb16`), doğrusal ya da kodlanmış f32 tampondan değil: boyut, sonra kodlar, küçük uçlu. Girdiyi değiştiren her değişiklik yeni bir bağlam dizgesidir (`v2`) ve ADR ister.
-- **Vello'nun `fine` gölgelendiricisi yamalı** (`vendor/vello_shaders`, ADR 0039): kapsama alanı sabit noktada toplanır, karodaki parça sırası sonucu değiştirmez. Vello yükseltmesi yamayı yeniden uygular; `a_full_sheet_of_text_is_bit_identical_across_five_renders` düştüğünü yakalar.
+- **Vello'nun `fine` gölgelendiricisi iki yerde yamalı** (`vendor/vello_shaders`, `fill_path`): kapsama alanı sabit noktada toplanır, karodaki parça sırası sonucu değiştirmez (ADR 0039); bir parçanın pikseldeki alanı parçalı ortalama olarak hesaplanır, dikey kenarda f32 kareler farkı 10⁻⁶'ya bölünmez (ADR 0060). Vello yükseltmesi ikisini de yeniden uygular; `a_full_sheet_of_text_is_bit_identical_across_five_renders` ilkinin, `axis_aligned_edges_hold_at_every_subpixel_offset` ikincisinin düştüğünü yakalar.
+- **Örtüşen alt yollar çift sayılır** (ADR 0061, açık): Vello alt yolların işaretli alanını piksel başına toplar; aynı yönde sarılmış iki kontur bir pikseli birlikte kısmen örtüyorsa örtüşme iki kez sayılır. Değişken fontların konturları örtüşür; metin kareleri kenar kapısını yalnızca bu piksellerde geçemiyor. Çözüm (CPU'da birleşim) kurucu kararı bekliyor.
 - **Sürümler iki yerde:** `VELLO_VERSION`, `WGPU_VERSION` ve kök `Cargo.toml`. Bir test ikisini karşılaştırır; yükseltme ikisini birlikte değiştirir ve determinizm kaydını yeniler.
 
 ## Testler
@@ -44,3 +48,4 @@ Akış: `atelier_eval::evaluate` → `compile` → `Renderer::render` → `Frame
   - `text`: belge `text-frame.json`, font Fraunces (depo dışında; belgedeki hash dosyanın BLAKE3'ü, test karşılaştırır). Grafik, üç render'ın bit eşitliği, glif başına alt piksel kayma, iki kutupta ışığın korunması (gama ölçümü `target/tmp/text-frame.gamma.txt`).
 - **GPU testleri atlanmaz.** Adaptör yoksa başarısız olur. CI lavapipe kullanır (ADR 0033).
 - **Komut satırı:** `cargo run -p atelier-render-worker -- <belge.json> <kare> <çıktı.png> [varlık…]`, kaydı `<çıktı.png>.render.json` olarak yazar. Aralık (`0..60`) ya da `film` video yazar; ayrıntı `crates/atelier-media/CLAUDE.md`.
+- **Ölçüm düzeneği:** `cargo run --release -p atelier-engine --example flatten_gate -- [cpu=<px>] [count] [4k]` altın seti bir düzleştirme seçeneğiyle ölçer: kenar hatası, üç render'ın eşitliği, süre, Vello'nun çizgi ve parça sayaçları (`count`, `--features vello/debug_layers` ile). ADR 0060'ın tabloları buradan.

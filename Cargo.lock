@@ -92,6 +92,7 @@ dependencies = [
  "atelier-text",
  "blake3",
  "serde",
+ "vello",
 ]
 
 [[package]]

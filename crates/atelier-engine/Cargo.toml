@@ -20,6 +20,8 @@ serde.workspace = true
 [dev-dependencies]
 atelier-motion.workspace = true
 blake3.workspace = true
+# The A2.5 measurement example reads Vello's bump counters (ADR 0060).
+vello.workspace = true
 
 [lints]
 workspace = true
