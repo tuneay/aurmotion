@@ -113,7 +113,7 @@ Masaüstü arayüzü yazılmadan önce burada durulur. Kod oturumları (A4, A5) 
 |---|---|---|
 | 6.1 | Ürünün adı ve kimliği (bu süreçte siz düşünüyorsunuz) | Ad, logo yönü, ürünün kendi tipografisi |
 | 6.2 | Tasarım ilkeleri ve arayüz hareket dili | Ürünün hareketi, kendi hareket token'larımızla |
-| 6.3 | Token'lar: renk (nötr gri çerçeve), tipografi, boşluk, yarıçap, gölge, hareket | Tek kaynak; Swift ve TypeScript'e otomatik üretim |
+| 6.3 | Token'lar: renk (nötr gri çerçeve), tipografi, boşluk, yarıçap, gölge, hareket | Tek kaynak; Rust ve TypeScript'e otomatik üretim |
 | 6.4 | Bileşenler: React Aria üzerine kendi görsel dilimiz; zaman çizelgesi ve tuval kontrollerinin görsel dili | Bileşen kütüphanesi, tasarım dosyası |
 | 6.5 | Ana ekranların tasarımı (`docs/urun-akisi.md` §2) ve kritik akışların gerçek kodla prototipi | Onaylı ekranlar ve his prototipleri |
 
@@ -201,7 +201,7 @@ Her adımın promptu, oturum başlamadan [`oturumlar/`](oturumlar/) klasörüne 
 | A4 · Yapay zekâ beyni (M3) | ⬜ | |
 | A5 · Ses motoru | ⬜ | |
 | Belgelerde ürün adı → aurmotion | ✅ tamamlandı | 2026-10-23. Uzantı `.aurmotion`, kavram "Ev slop'u" ([ADR 0015](adr/0015-urun-adi-aurmotion.md)) |
-| A6 · Tasarım sistemi | ⬜ | Birlikte. 6.1'in ad kısmı karara bağlandı: aurmotion. Logo yönü ve tipografi açık |
+| A6 · Tasarım sistemi | 6.1–6.3 ✅ tamamlandı, 6.4–6.5 ⬜ | A6 oturumu, 2026-10-24; her ana seçim kullanıcı onaylı. 6.1: logo Anahtar, klasik sparkle, Kutup gradyanı, Hanken Grotesk kelime işareti ([ADR 0023](adr/0023-logo-anahtar.md)); arayüz yazısı macOS sistem fontu, yalnızca işletim sistemi üzerinden ([0024](adr/0024-arayuz-yazisi-sistem-fontu.md)). 6.2–6.3: tek nötr düzlem, dört renk anlamı (yapay zekâ, durum, kişi, rol), büyük harf yok, arayüz hareket token'ları ve yönetmen anı ([0025](adr/0025-arayuz-gorsel-dili.md), [`tasarim-sistemi.md`](tasarim-sistemi.md), prototipler [`prototipler/`](prototipler/)). Token'lar `packages/tokens/tokens.json` → TypeScript, CSS ve `atelier-tokens` ([0026](adr/0026-tasarim-tokenlari-tek-kaynak.md)); 10 kural testi (WCAG AA, nötr çerçeve, rol tonu, hareket bantları), `check.sh tokens` ve CI işi. Kontrast testi koyu temada üçüncül metni 4,44:1'de yakaladı, token düzeltildi. Sıradaki: A6.4 bileşenler, ardından A6.5 ekranlar |
 | A7 · Masaüstü uygulaması (M4) | ⬜ | |
 | A8 · Bulut | ⬜ | |
 | A9 · S1 akışları | ⬜ | |
