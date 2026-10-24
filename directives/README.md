@@ -61,11 +61,12 @@ pnpm --filter @atelier/directives typecheck   # tsc
 node directives/ci/run.ts                     # beş brief, fikstür yazar, gerçek kabul hattı (cargo gerekir)
 node directives/ci/run.ts --out champion.json # raporu sakla
 node directives/ci/run.ts --champion champion.json   # cırcır: gerileme varsa çıkış kodu 1
+node services/api-brain/scripts/directive-ci.ts <etiket> [--champion directives/ci/reports/<etiket>.json]   # model yazar (anahtar gerekir)
 ```
 
 ## Direktif CI'ının ilk hali
 
-`ci/` beş brief'i ([`ci/briefs.ts`](ci/briefs.ts): `spec/ornekler`'in beş belgesi, beklenen altın hash ya da 04'ün beklenen reddi) bir **yazar**dan geçirir: yazar, brief'ten bir SDK betiği yazar. Bugün yazar fikstürdür (commit'li örnek betikler); A4.2'de beyin servisi bir modeldir. Her betik dört dönüşten geçer: `tsc` tanıları, SDK derlemesi, kabul hattı (`atelier-doc-apply`) ve beklentiyle karşılaştırma (altın hash ya da `infeasible`, 200 ms). Bir ret betik satırlarına bağlı açıklanır. Hareket şartnamesi farkı (`atelier_perception::agent::diff`) telemetri gelince (A3.2) beşinci karşılaştırma olur.
+`ci/` beş brief'i ([`ci/briefs.ts`](ci/briefs.ts): `spec/ornekler`'in beş belgesi, beklenen altın hash ya da 04'ün beklenen reddi) bir **yazar**dan geçirir: yazar, brief'ten bir SDK betiği yazar. Yazar ya fikstürdür (commit'li örnek betikler, `run.ts`) ya da modeldir (A4.2: beyin servisinin yönetmeni ve hareket tasarımcısı, tek geçişte, `services/api-brain/scripts/directive-ci.ts`). Her betik dört dönüşten geçer: `tsc` tanıları, SDK derlemesi, kabul hattı ve beklentiyle karşılaştırma. Fikstür yazar için beklenti altın hash'tir; model altın baytları bilemeyeceği için onun ölçüsü kabuldür (`match: accepted`); 04'ün beklentisi ikisinde de `infeasible`, 200 ms. Model yazarın betiği yalnızca beynin kum havuzunda derlenir, kabul hattı beynin çekirdeğidir (WASM), doğuş kaydının aktörü `motion-designer@1`'dir; rapor set hash'i ve ajanların `rol@sürüm`'üyle `ci/reports/<etiket>.json`'da saklanır. Bir ret betik satırlarına bağlı açıklanır. Hareket şartnamesi farkı (`atelier_perception::agent::diff`) telemetri gelince (A3.2) beşinci karşılaştırma olur.
 
 ## Bilinçli olarak burada olmayanlar
 
