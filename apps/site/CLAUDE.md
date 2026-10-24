@@ -30,11 +30,14 @@ pnpm --filter @atelier/site build      # out/ altına statik HTML; scripts/check
   - Ürün iddiaları `docs/`'taki bir karara ya da akışa dayanır.
   - Ürün adı ve bağlantılar yalnızca `src/content/site.ts`'te.
   - Büyük harf yok; bir test bunu CSS'te denetler.
+- **Apple logosu:** "Download for Mac" düğmesinde işletim sisteminin fontundaki U+F8FF glifi kullanılır (ADR 0024'teki yol). Apple çizimi depoya girmez. Apple dışı cihazlarda düğmede indirme oku görünür. Apple'ın marka kuralları logonun izinsiz kullanımına izin vermez; bu risk kurucunun bilgisindedir (2026-10-24).
 - **Yazı:**
   - Sayfa yazısı `system-ui`'dır; SF Pro dosyası hiçbir yere girmez.
   - Büyük başlık ölçeği `globals.css`'te, apple.com ölçümüyle.
   - Kelime işareti Hanken Grotesk 700, `next/font` ile.
 - **Hover:** Renk değişimi anlıktır; CSS'te `transition` yazılmaz. Yalnızca düğme ikonu eylemi önizleyen bir dönüşüm yapar (`src/content/icons.ts`). Dinlenme ve hover path'leri aynı komutları paylaşır; bunu test denetler.
 - **Başlık dönüşümü:** Bütün kelimeler. Kelimeler harflere bölünmez, font kendi kerning'ini korur. Eski kelime harf aralığı açılıp bulanıklaşarak çıkar; yeni kelime aralığı kapanıp netleşerek girer. Ortak hücrenin genişliği em cinsinden ölçülür ve yayla daralır.
+- **Kanıt şeridi:** Oynatma kafası yerli bir `<input type="range">`'dir; klavye ve ekran okuyucu ondan gelir. Etiketin her bilgisi `describeFrame`'den gelir.
+- **Kaydırma:** Navbar'daki zaman çizelgesi kaydırmayı yaysız izler; kaydırma okuyucunun kendi elidir.
 - **Azaltılmış hareket:** Konum, ölçek ve dönüş yok; yalnızca solma. Sahneler bitmiş hallerinde durur.
 - **Doğrulama:** Tarayıcı paneli gizliyken WAAPI animasyonları ilerlemez. Görsel kontrolü panel açıkken yap ya da `document.getAnimations().forEach(a => a.finish())` ile son kareye sar.
