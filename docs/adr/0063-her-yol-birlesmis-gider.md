@@ -1,6 +1,6 @@
 # 0063. Her yol rasterleştiriciye birleşmiş gider: kirişlerin birleşimi `i_overlay` ile CPU'da, metinde ayrı glif başına; fontun örtüşme bayrağı okunmaz; bir katmanın glifleri tek yol; vektör düğümü kaynağı ve çizileni ayrı taşır
 
-- **Durum:** Önerildi (A2.5b, 2026-10-24); bağımlılık kurucu onaylı (`i_overlay` 9.1.0, 2026-10-24)
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı; bağımlılık `i_overlay` 9.1.0 aynı gün onaylı)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`render-mimarisi.md`](../render-mimarisi.md) §4, §5, §12; [0055](0055-cpu-referansi-ve-kenar-dogrulugu.md), [0060](0060-vello-kalir-egriler-cpu-da-duzlesir.md), [0061](0061-ortusen-konturlar-cpu-da-birlesir.md); `crates/atelier-render/src/{overlap,graph}.rs`, `crates/atelier-engine/tests/frames/golden.rs`, `crates/atelier-text/tests/text/overlap.rs`, `crates/atelier-engine/examples/flatten_gate.rs`
 
