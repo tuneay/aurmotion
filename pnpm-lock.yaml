@@ -207,6 +207,19 @@ importers:
         specifier: 'catalog:'
         version: 7.0.2
 
+  packages/sdk:
+    dependencies:
+      '@atelier/types':
+        specifier: workspace:*
+        version: link:../types
+    devDependencies:
+      '@types/node':
+        specifier: 24.19.2
+        version: 24.19.2
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+
   packages/tokens:
     devDependencies:
       typescript:

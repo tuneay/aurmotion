@@ -7,6 +7,7 @@ Motorun API'si: belge, çözücü, değerlendirici, renderer ve kodlayıcı tek 
 | Modül | İş |
 |---|---|
 | `lib` | `render_frame`, `render_still`, `hash_report`, `render_video`, `film_frames`; hepsi tek döngüden: bir kez çöz, her kareyi değerlendir, render et, hash'le |
+| `apply` | Kabul hattının kablolaması: `hooks` (yayımlanmış sözleşmeler ve çözücü), `birth` (bir kaydı boş duruma uygular, sonucu `Value` olarak verir). `bin/atelier-doc-apply` bunu stdin ve stdout'a bağlar ([ADR 0059](../../docs/adr/0059-kabul-hatti-kablolamasi-ve-sdk-yuvarlak-yolculugu.md)) |
 | `report` | `HashReport`: belgenin durum hash'i, aralık, her karenin hash'i, render kaydı; `changed` iki raporun farkı |
 | `reference` | CPU referans render'ı: aynı render grafiği, kendi analitik kapsamamız, f64. Ölçüttür, kapı değil |
 | `gate` | Kapılar ve raporları (`Line`, `Gates`). `final_video` final videonun kapılarını koşar; `edge_line`, `flicker_line` motorun kapıları |
@@ -27,6 +28,8 @@ Motorun API'si: belge, çözücü, değerlendirici, renderer ve kodlayıcı tek 
 - **Test profilinde optimize.** Kök `Cargo.toml` `atelier-engine`, `atelier-render` ve `blake3`'ü debug'da da optimize derler; ilk filmin kapıları 115 sn yerine 18 sn.
 
 ## Testler
+
+`tests/sdk/` (GPU'suz): `packages/sdk/examples/out/` altındaki commit'li batch'ler kabul hattından geçer; 01, 02, 03 ve 05 `atelier-doc`'un altın baytlarını bit bit verir, 04'ün sonucu commit'li redle bayt bayt aynıdır (ADR 0059). Bayatsa yenileme komutları `packages/sdk/CLAUDE.md`'de.
 
 `tests/frames/` (GPU'lu; adaptör yoksa başarısız olur, ADR 0033):
 - `gates`: ilk film iki codec'te bütün final kapılarından geçer (rapor `target/tmp/gated-film-*.gates.json`); sentetik koyu rampada 8 bit H.264 bantlaşır, ProRes bantlaşmaz (`target/tmp/banding.txt`).

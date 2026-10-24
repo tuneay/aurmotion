@@ -1,0 +1,167 @@
+{
+  "rejected": {
+    "code": "infeasible",
+    "conflict": {
+      "code": "infeasible",
+      "cycle": [
+        {
+          "bound_ms": {
+            "den": 1,
+            "num": 0
+          },
+          "from": "closing.end",
+          "sources": [
+            "timing:closing",
+            "containment:closing"
+          ],
+          "to": "s2.end"
+        },
+        {
+          "bound_ms": {
+            "den": 1,
+            "num": -2000
+          },
+          "from": "s2.end",
+          "sources": [
+            "timing:s2"
+          ],
+          "to": "s2.start"
+        },
+        {
+          "bound_ms": {
+            "den": 1,
+            "num": 0
+          },
+          "from": "s2.start",
+          "sources": [
+            "containment:closing"
+          ],
+          "to": "closing.start"
+        },
+        {
+          "bound_ms": {
+            "den": 1,
+            "num": 0
+          },
+          "from": "closing.start",
+          "sources": [
+            "motion_role:closing.enter",
+            "containment:closing.enter"
+          ],
+          "to": "closing.enter.start"
+        },
+        {
+          "bound_ms": {
+            "den": 1,
+            "num": 600
+          },
+          "from": "closing.enter.start",
+          "sources": [
+            "motion_duration:closing.enter"
+          ],
+          "to": "closing.enter.end"
+        },
+        {
+          "bound_ms": {
+            "den": 1,
+            "num": 1300
+          },
+          "from": "closing.enter.end",
+          "sources": [
+            "reading:closing"
+          ],
+          "to": "closing.exit.start"
+        },
+        {
+          "bound_ms": {
+            "den": 1,
+            "num": 300
+          },
+          "from": "closing.exit.start",
+          "sources": [
+            "motion_duration:closing.exit"
+          ],
+          "to": "closing.exit.end"
+        },
+        {
+          "bound_ms": {
+            "den": 1,
+            "num": 0
+          },
+          "from": "closing.exit.end",
+          "sources": [
+            "motion_role:closing.exit",
+            "containment:closing.exit"
+          ],
+          "to": "closing.end"
+        }
+      ],
+      "excess_ms": {
+        "den": 1,
+        "num": 200
+      },
+      "remedies": [
+        {
+          "edge": 1,
+          "options": [
+            {
+              "change": {
+                "fixed_at_least": {
+                  "beats": 5,
+                  "div": 1
+                }
+              },
+              "path": "nodes/s2/timing"
+            },
+            {
+              "change": {
+                "fixed_at_least": {
+                  "ms": 2200
+                }
+              },
+              "path": "nodes/s2/timing"
+            }
+          ],
+          "source": "timing:s2"
+        },
+        {
+          "edge": 4,
+          "options": [
+            {
+              "change": {
+                "at_most": {
+                  "ms": 400
+                }
+              },
+              "path": "nodes/closing/motions/enter/duration"
+            }
+          ],
+          "source": "motion_duration:closing.enter"
+        },
+        {
+          "edge": 5,
+          "options": [
+            {
+              "change": {
+                "shorten_text": {
+                  "by": 4,
+                  "to_at_most": 22
+                }
+              },
+              "path": "nodes/closing/props/text"
+            }
+          ],
+          "source": "reading:closing"
+        }
+      ]
+    },
+    "issues": [
+      {
+        "code": "infeasible",
+        "detail": "a cycle of 8 constraints needs 200 ms more than it allows",
+        "path": ""
+      }
+    ],
+    "op_id": "0192e4c8-0000-7000-8000-000000000001"
+  }
+}
