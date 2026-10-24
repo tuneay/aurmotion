@@ -1,0 +1,52 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "text({ text: \"Bir kare düzelir.\"",
+          "replace": "text({ text: \"Tek kare düzelir.\""
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullanıcı kartın \"Tek kare düzelir.\" olmasını istedi; yeni metin okunacak kadar ekranda kalmalı ve kart yalnızca metniyle değişmeli, zamanlaması aynı kalmalı.",
+          "id": "kart_duzelir_tek_kare",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_duzelir"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_duzelir"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1600
+            }
+          },
+          "shot": "sh03_duzeltme"
+        }
+      ]
+    },
+    "result": "compiled: 56 operations, 95 source map entries; the working script's changed lines now read:\n  79: const kart3 = s3.layer(\"kart_duzelir\", text({ text: \"Tek kare düzelir.\", style: typeCard, color: ink, align: \"center\", x: px(960), y: px(300) }), { text_role: \"read\", timing: fill });"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document 3f373ce1f244"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kod_firca_sonrasi: \"holds\"\n  claim kart_duzelir_tutus: \"holds\"\n  claim esitlik_kodlardan_sonra: \"holds\"\n  claim esitlik_uzaklikla: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_duzelir_tek_kare: \"holds\""
+  }
+]

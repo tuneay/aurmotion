@@ -1,0 +1,314 @@
+[
+  {
+    "genre": "brand",
+    "narrative_contract": "Hareket tasarımcısı şeritteki tek bir kareyi işaret eder, aurmotion yalnızca o kareyi yeniden yazar, kapsam dışındaki her karenin kodu aynı kalır ve bu yan yana gösterilir.",
+    "route": "serit_tek_kare",
+    "shots": [
+      {
+        "copy": [],
+        "duration": {
+          "beats": 4,
+          "div": 1
+        },
+        "focus": "serit",
+        "id": "sh01_serit",
+        "intent": "Dünyayı kurar: yatay akan film şeridi zamanın kendisidir, her karenin altında kısa bir mürekkep kodu durur; göz şeridin akışını izler, kodları o karenin parmak izi olarak okur.",
+        "plan": {
+          "by": "director@1",
+          "critiques": [],
+          "events": [],
+          "kind": "plan",
+          "relations": [
+            {
+              "a": {
+                "edge": "start",
+                "element": "kodlar"
+              },
+              "b": {
+                "edge": "start",
+                "element": "serit"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 1,
+                "num": 300
+              }
+            },
+            {
+              "a": {
+                "edge": "end",
+                "element": "kodlar"
+              },
+              "b": {
+                "edge": "end",
+                "element": "serit"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 1,
+                "num": 0
+              }
+            }
+          ],
+          "shot": "sh01_serit"
+        },
+        "product_truth": "aurmotion her kareyi ölçer ve her kareye içerik adresli bir parmak izi verir: karenin altındaki kod, o karenin render hash'idir."
+      },
+      {
+        "bond_in": "Kalıcı öğe: serit aynı konumda kesmeden geçer, akışı yavaşlayarak durur; kamera kesmede durmaz.",
+        "copy": [],
+        "duration": {
+          "beats": 4,
+          "div": 1
+        },
+        "focus": "isaret",
+        "id": "sh02_isaret",
+        "intent": "Kullanıcının eylemi: tasarımcı şeritteki tek bir kareyi işaret eder; mürekkep bir halka yalnızca o kareyi çevreler, komşular dokunulmadan kalır.",
+        "plan": {
+          "by": "director@1",
+          "critiques": [],
+          "events": [],
+          "kind": "plan",
+          "relations": [
+            {
+              "a": {
+                "edge": "start",
+                "element": "isaret"
+              },
+              "b": {
+                "edge": "start",
+                "element": "serit"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 1,
+                "num": 600
+              }
+            },
+            {
+              "a": {
+                "edge": "end",
+                "element": "isaret"
+              },
+              "b": {
+                "edge": "end",
+                "element": "serit"
+              },
+              "bound": "at_most",
+              "offset_ms": {
+                "den": 1,
+                "num": -600
+              }
+            }
+          ],
+          "shot": "sh02_isaret"
+        },
+        "product_truth": "aurmotion'da düzeltmenin kapsamı tek bir kareye kadar daraltılabilir: kullanıcı neyi değiştireceğini bir noktayı işaret ederek söyler."
+      },
+      {
+        "bond_in": "Kamera hareketi: işaretlenen kareye yavaş itiş; isaret halkası hedef_kare ile birlikte taşınır.",
+        "copy": [
+          "Bir kare düzelir."
+        ],
+        "duration": {
+          "beats": 4,
+          "div": 1
+        },
+        "focus": "hedef_kare",
+        "id": "sh03_duzeltme",
+        "intent": "Ürünün değişikliği: tek bir fırça darbesi yalnızca hedef kareyi yeniden yazar; fırça bittiğinde o karenin kodu, ve yalnızca o kod, yeni bir koda döner.",
+        "plan": {
+          "by": "director@1",
+          "critiques": [],
+          "events": [],
+          "kind": "plan",
+          "relations": [
+            {
+              "a": {
+                "edge": "start",
+                "element": "hedef_kod"
+              },
+              "b": {
+                "edge": "end",
+                "element": "firca"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 1,
+                "num": 0
+              }
+            },
+            {
+              "a": {
+                "edge": "start",
+                "element": "kart_duzelir"
+              },
+              "b": {
+                "edge": "start",
+                "element": "firca"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 1,
+                "num": 600
+              }
+            },
+            {
+              "a": {
+                "edge": "end",
+                "element": "kart_duzelir"
+              },
+              "b": {
+                "edge": "start",
+                "element": "kart_duzelir"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 1,
+                "num": 1600
+              }
+            }
+          ],
+          "shot": "sh03_duzeltme"
+        },
+        "product_truth": "aurmotion bir düzeltmede yalnızca kapsamdaki kareyi yeniden render eder; hash'i değişen tek kare odur."
+      },
+      {
+        "bond_in": "Kamera hareketi: hedef_kare merkezde kalarak kamera geri çekilir ve şeridin bütününü açar.",
+        "copy": [
+          "Gerisi aynı kalır."
+        ],
+        "duration": {
+          "beats": 6,
+          "div": 1
+        },
+        "focus": "esitlik",
+        "id": "sh04_kanit",
+        "intent": "Kanıt ve doruk: komşu karelerin önceki ve sonraki kodları yan yana durur; eşitlik işaretleri düzeltilen kareden dışarı doğru, uzaklığa göre birer birer yanar, harf bile oynamaz.",
+        "plan": {
+          "by": "director@1",
+          "critiques": [],
+          "events": [],
+          "kind": "plan",
+          "relations": [
+            {
+              "a": {
+                "edge": "start",
+                "element": "kodlar_sonra"
+              },
+              "b": {
+                "edge": "start",
+                "element": "kodlar_once"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 1,
+                "num": 300
+              }
+            },
+            {
+              "a": {
+                "edge": "start",
+                "element": "esitlik"
+              },
+              "b": {
+                "edge": "start",
+                "element": "kodlar_sonra"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 1,
+                "num": 300
+              }
+            },
+            {
+              "a": {
+                "edge": "start",
+                "element": "kart_ayni"
+              },
+              "b": {
+                "edge": "start",
+                "element": "esitlik"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 1,
+                "num": 600
+              }
+            },
+            {
+              "a": {
+                "edge": "end",
+                "element": "kart_ayni"
+              },
+              "b": {
+                "edge": "start",
+                "element": "kart_ayni"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 1,
+                "num": 1700
+              }
+            }
+          ],
+          "shot": "sh04_kanit"
+        },
+        "product_truth": "aurmotion kapsam dışındaki her karenin hash'inin bit bit aynı kaldığını kullanıcıya yan yana gösterir: değişmeyen kodlar, hash raporunun kendisidir."
+      },
+      {
+        "bond_in": "Kalıcı öğe: düzeltilen hedef_kare merkezde kalır, şerit onun etrafında söner ve imza o karenin biçiminden büyür.",
+        "copy": [
+          "aurmotion"
+        ],
+        "duration": {
+          "beats": 6,
+          "div": 1
+        },
+        "focus": "imza",
+        "id": "sh05_imza",
+        "intent": "Kapanış: düzeltilen tek kare imzaya dönüşür; vaadin sahibi, değişen tek noktadan doğan ad olarak en az üç saniye ekranda kalır.",
+        "plan": {
+          "by": "director@1",
+          "critiques": [],
+          "events": [],
+          "kind": "plan",
+          "relations": [
+            {
+              "a": {
+                "edge": "start",
+                "element": "imza"
+              },
+              "b": {
+                "edge": "start",
+                "element": "hedef_kare"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 1,
+                "num": 300
+              }
+            },
+            {
+              "a": {
+                "edge": "end",
+                "element": "imza"
+              },
+              "b": {
+                "edge": "start",
+                "element": "imza"
+              },
+              "bound": "at_least",
+              "offset_ms": {
+                "den": 1,
+                "num": 3000
+              }
+            }
+          ],
+          "shot": "sh05_imza"
+        },
+        "product_truth": "aurmotion'ın imzası, kapsamı tek kareye daralan düzeltmenin kendisinden doğar: ad, hash'i değişen tek kareden büyür."
+      }
+    ]
+  }
+]

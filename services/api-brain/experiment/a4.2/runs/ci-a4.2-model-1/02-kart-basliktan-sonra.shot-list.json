@@ -1,0 +1,188 @@
+{
+  "genre": "brand",
+  "narrative_contract": "Kullanıcı filmde tek bir kelimeyi değiştirir, aurmotion yalnız o kelimenin karelerini yeniden işler, kapsam dışındaki her kare bit bit aynı kalır ve bunun kanıtı kullanıcıya gösterilir.",
+  "route": "brief",
+  "shots": [
+    {
+      "copy": [
+        "Bir kelime değişti.",
+        "Gerisi aynı."
+      ],
+      "duration": {
+        "beats": 4,
+        "div": 1
+      },
+      "focus": "s1_card",
+      "id": "s1",
+      "intent": "Değişikliği ve sınırını tek nefeste söylemek: başlık değişen kelimeyi duyurur, kart hemen ardından geri kalanın yerinde durduğunu söyler; kart başlığın girişi bitmeden başladığı için göz yeniden başlamaz, ikisi de ölçü başındaki kesmeye kadar ekranda kalır.",
+      "plan": {
+        "by": "director@1",
+        "critiques": [],
+        "events": [],
+        "kind": "plan",
+        "relations": [
+          {
+            "a": {
+              "edge": "start",
+              "element": "s1_title"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s1"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          {
+            "a": {
+              "edge": "start",
+              "element": "s1_card"
+            },
+            "b": {
+              "edge": "end",
+              "element": "s1_title"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": -120
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "s1"
+            },
+            "b": {
+              "edge": "end",
+              "element": "s1_title"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 17,
+              "num": 19000
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "s1"
+            },
+            "b": {
+              "edge": "end",
+              "element": "s1_card"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 833
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "s1"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s1"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 2000
+            }
+          }
+        ],
+        "shot": "s1"
+      },
+      "product_truth": "aurmotion'da bir kelime değişince yalnız o kelimenin dokunduğu kareler yeniden işlenir; içerik adresli render önbelleği kapsam dışındaki her kareyi bit bit aynı bırakır."
+    },
+    {
+      "bond_in": "Eşleşme kesmesi: 1. sahnenin kartı \"Gerisi aynı.\" ölçü başında kesilir ve kapanış cümlesi aynı satır konumunda, aynı yazı stiliyle onun yerine geçer; göz aynı noktada kalır.",
+      "copy": [
+        "Dokunmadığın piksel değişmez."
+      ],
+      "duration": {
+        "beats": 8,
+        "div": 1
+      },
+      "focus": "s2_closing",
+      "id": "s2",
+      "intent": "Sözü kapatmak: değişmeyen karelerin bir iddia değil kanıtlanan bir sonuç olduğunu söyleyen kapanış cümlesi, filmin en uzun sahnesinde rahatça okunur ve son vuruşa kadar yerinde durur.",
+      "plan": {
+        "by": "director@1",
+        "critiques": [],
+        "events": [],
+        "kind": "plan",
+        "relations": [
+          {
+            "a": {
+              "edge": "start",
+              "element": "s2"
+            },
+            "b": {
+              "edge": "end",
+              "element": "s1"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          {
+            "a": {
+              "edge": "start",
+              "element": "s2_closing"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s2"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "s2"
+            },
+            "b": {
+              "edge": "end",
+              "element": "s2_closing"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 17,
+              "num": 29000
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "s2"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s2"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 4000
+            }
+          }
+        ],
+        "shot": "s2"
+      },
+      "product_truth": "aurmotion bu sözü kanıtla verir: değişen kare aralıklarını ve kapsam dışındaki karelerin hash eşitliğini gösteren raporu kullanıcıya açar."
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+[
+  "{\"type\":\"set\",\"payload\":{\"path\":\"nodes/imza/motions/enter/duration\",\"value\":{\"ms\":700}}}",
+  "{\"type\":\"set\",\"payload\":{\"path\":\"nodes/imza/motions/enter/duration\",\"value\":{\"ms\":700}}}"
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "const red = f.color(\"color.correction\", \"#b8361f\");",
+          "replace": "const red = f.color(\"color.correction\", \"#a02e1a\");"
+        }
+      ],
+      "claims": []
+    },
+    "result": "compiled: 56 operations, 95 source map entries; the working script's changed lines now read:\n  7: const red = f.color(\"color.correction\", \"#a02e1a\");"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document 555a171d150a"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kod_firca_sonrasi: \"holds\"\n  claim kart_duzelir_tutus: \"holds\"\n  claim esitlik_kodlardan_sonra: \"holds\"\n  claim esitlik_uzaklikla: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_duzelir_tek_kare: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim sh05_imza_on_vurus: \"holds\""
+  }
+]

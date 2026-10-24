@@ -1,0 +1,145 @@
+{
+  "assets": [
+    {
+      "asset": {
+        "kind": "font",
+        "note": "Fraunces, değişken font (wght 100–900, opsz 9–144, SOFT, WONK); SIL Open Font License 1.1; lisans kaydı fonts/manifest.json, aile fraunces, commit 7ccdec3. Marka kitinin tek fontu; ilk kareden önce yüklenir, yedek aileye düşmez."
+      },
+      "id": "font_display"
+    }
+  ],
+  "curves": [
+    "spring.calm",
+    "spring.smooth",
+    "ease.glide",
+    "ease.exit",
+    "ease.layout"
+  ],
+  "identity": {
+    "breath_ms": {
+      "max_ms": 600,
+      "min_ms": 300
+    },
+    "color": "Kâğıt ve mürekkep. Zemin her zaman sıcak kâğıttır; sıcaklığı sahneden sahneye palette.paper içinde kayar, geniş her alan grenlidir ve düz renk kalmaz. Mürekkep hiçbir zaman saf siyah değildir; okunan her yazı color.ink ile en az 4.5:1 kontrastta durur. Düzeltme kırmızısı yalnızca değişen tek noktaya aittir (halka, fırça izi, yeni kod); aynı anda tek bir öğede görünür ve karenin yaklaşık %3'ünü geçmez. Mavi-mor ton, parlama, cam ve neon yok.",
+    "cut_density": "Az kesme, çok süreklilik: geçişlerin çoğu kalıcı öğe (şerit, tek kare) ya da yavaş kamera itişi ve geri çekilişiyle bağlanır, sert kesme yalnızca bağı varsa kullanılır. Kesmeler vuruş ızgarasına, bölüm değişimleri ölçü başına oturur; kanıt ve imza çekimleri medyan çekimin en az 1,5 katıdır, yoğunluk kapanışa doğru azalır ve film sükûnetle biter.",
+    "motifs": [
+      "Film şeridi (zamanın kendisi): açılışta öncü, işaret ve düzeltmede destek olarak yavaşlayıp durur, kapanışta tek karenin etrafında söner.",
+      "Kare kodu (karenin parmak izi, render hash'i): şerit görünürken sessiz doku olarak destek verir; yalnızca kanıt anında öncü olur ve okunur; değişmeyen kodlarda tek harf bile oynamaz.",
+      "Mürekkep halka: yalnızca kullanıcının işaret ettiği anda öncüdür ve tek bir kareyi çevreler; sonra hedef kareyle taşınır ve düzeltme bitince kaybolur.",
+      "Fırça darbesi: yalnızca düzeltme anında, tek kare içinde öncü; başka hiçbir sahnede görünmez.",
+      "Eşitlik işareti: yalnızca kanıtta öncü; düzeltilen kareden dışarı doğru uzaklığa göre birer birer yanar, adım uzaklıktan türetilir, eşit aralıklı değildir.",
+      "Tek kare (düzeltilen nokta): kapanışta öncü olur ve imzanın biçimini verir; imzadan sonra kaybolur."
+    ],
+    "personality": "Titiz bir düzeltmen: mürekkep kâğıda yalnızca gereken yerde dokunur; hareket sakin, kesin ve sıçramasızdır, durağan bir dünyanın içinde yalnızca tek nokta değişir.",
+    "shot_ms": {
+      "max_ms": 4800,
+      "min_ms": 1800
+    },
+    "signature_transition": "Tek kareden büyüme: düzeltilen kare kalıcı öğe olarak yerinde kalır, çevresindeki şerit söner ve sonraki sahne ya da imza o karenin dikdörtgen biçiminden açılır; kamera kesmede durmaz, iz kesintisiz sürer.",
+    "sound": "Akustik ve yakın: kâğıt sürtünmesi, kalem ucu, yumuşak tuşlu bir çalgı; düzeltme anı tek ve kesin bir kalem ucu geçici sesiyle vuruşa oturur, eşitlik işaretleri aynı ton ailesinden en az üç varyantla uzaklıkla azalan kazançta çalar; doruktan ve imzadan önce 300–600 ms nefes; geçişlerde vınlama yağmuru yok; müzik seçilmeden hikâye sessizde kartlarla anlaşılır.",
+    "typography": "Yalnızca Fraunces. Kartlar ve imza 560–640 ağırlıkta, 56 px üstünde satır yüksekliği 1,00–1,07, 80 px üstünde izleme −10 ile −15 binde em; opsz boyutu izler, ince ağırlık yok. Kodlar 40–48 px, 400–480 ağırlıkta, hafif pozitif izlemeyle; kanıt dışında doku olarak geride durur. Kart başına en fazla beş kelime, ad küçük harfle aurmotion. Kartlar ease.glide ile oturur, ease.exit ile hızlanarak çıkar; içeriği değişen tek yazı düzeltilen karenin kodudur ve ease.layout ortasında yer değiştirir."
+  },
+  "tokens": [
+    {
+      "because": "Markanın malzemesi kâğıttır: sıcak, hafif sarımsı bir kâğıt beyazı; saf beyaz değil, ton taşıyan bir zemin (GRS-07).",
+      "name": "color.paper",
+      "token": {
+        "kind": "color",
+        "source": "document",
+        "srgb": "#f1ece2"
+      }
+    },
+    {
+      "because": "Mürekkep: kartlar, şerit çizgileri ve imza için; saf siyah değil, kâğıda sıcak tonla bağlanır ve kâğıt üzerinde yüksek kontrast verir.",
+      "name": "color.ink",
+      "token": {
+        "kind": "color",
+        "source": "document",
+        "srgb": "#17150f"
+      }
+    },
+    {
+      "because": "Sulandırılmış mürekkep: karelerin altındaki kodlar ve şeridin ikincil izleri için; kâğıt üzerinde yaklaşık 6:1 kontrastla okunur ama başlığın önüne geçmez.",
+      "name": "color.ink_soft",
+      "token": {
+        "kind": "color",
+        "source": "document",
+        "srgb": "#5c564b"
+      }
+    },
+    {
+      "because": "Düzeltmenin kırmızı kalemi: yalnızca değişen tek noktaya ait renk (halka, fırça izi, yeni kod); kâğıt üzerinde yaklaşık 5:1 kontrast verir ve vaadi renkle tek noktaya bağlar.",
+      "name": "color.correction",
+      "token": {
+        "kind": "color",
+        "source": "document",
+        "srgb": "#b8361f"
+      }
+    },
+    {
+      "because": "Grenli zeminin kâğıt aralığı: sıcaklık sahneler arasında bu tonlar içinde kayar, mavi-mor varsayılan gradyanın tam karşıtı; grain_gradient ile hep grenli kullanılır.",
+      "name": "palette.paper",
+      "token": {
+        "kind": "palette",
+        "source": "document",
+        "srgb": [
+          "#f1ece2",
+          "#ece5d7",
+          "#e6ddcb"
+        ]
+      }
+    },
+    {
+      "because": "Kapanışın biraz daha sıcak kâğıdı: imza düzeltilen kareden büyürken zemin kâğıdın en sıcak ucuna yaslanır, renk ailesi değişmez.",
+      "name": "palette.paper_close",
+      "token": {
+        "kind": "palette",
+        "source": "document",
+        "srgb": [
+          "#ece5d7",
+          "#e6ddcb",
+          "#ddd2bc"
+        ]
+      }
+    },
+    {
+      "because": "Kart başlıkları (\"Bir kare düzelir.\"): Fraunces 600 ağırlıkta, 132 px; satır yüksekliği 1,04, izleme −12 binde em; kodlarla 3 kat boyut farkı hiyerarşiyi kurar.",
+      "name": "type.card",
+      "token": {
+        "font": "font_display",
+        "kind": "type",
+        "line_height_milli": 1040,
+        "size_px": 132,
+        "source": "document",
+        "tracking_milli_em": -12,
+        "weight": 600
+      }
+    },
+    {
+      "because": "Karelerin parmak izi kodları: Fraunces 440 ağırlıkta, 44 px okunabilirlik sınırının üstünde; küçük boyutta hafif pozitif izleme, rakamlar tablo hizasında karşılaştırılır.",
+      "name": "type.code",
+      "token": {
+        "font": "font_display",
+        "kind": "type",
+        "line_height_milli": 1200,
+        "size_px": 44,
+        "source": "document",
+        "tracking_milli_em": 15,
+        "weight": 440
+      }
+    },
+    {
+      "because": "İmza, küçük harfle aurmotion: düzeltilen kareden büyüyen ad; Fraunces 600, 200 px, sıkı satır ve −15 binde em izleme ile en az üç saniye ekranda kalır.",
+      "name": "type.signature",
+      "token": {
+        "font": "font_display",
+        "kind": "type",
+        "line_height_milli": 1000,
+        "size_px": 200,
+        "source": "document",
+        "tracking_milli_em": -15,
+        "weight": 600
+      }
+    }
+  ]
+}

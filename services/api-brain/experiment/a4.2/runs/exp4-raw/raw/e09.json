@@ -1,0 +1,4 @@
+[
+  "{\"type\":\"batch\",\"payload\":{\"ops\":[\n{\"type\":\"set\",\"payload\":{\"path\":\"nodes/hedef_kare/props/y\",\"value\":{\"px\":360}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"nodes/hedef_kare/props/size\",\"value\":{\"px\":230}}}\n]}}",
+  "{\"type\":\"set\",\"payload\":{\"path\":\"nodes/hedef_kare/props/y\",\"value\":{\"px\":360}}}"
+]

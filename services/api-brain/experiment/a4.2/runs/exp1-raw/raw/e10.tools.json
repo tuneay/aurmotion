@@ -1,0 +1,93 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"batch\",\"payload\":{\"ops\":[{\"type\":\"unset\",\"payload\":{\"path\":\"constraints/kart_ayni_after_esitlik\"}},{\"type\":\"remove_node\",\"payload\":{\"id\":\"kart_ayni\"}}]}}",
+      "claims": [
+        {
+          "because": "x",
+          "id": "_",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "esitlik"
+            },
+            "b": {
+              "edge": "end",
+              "element": "kodlar_sonra"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "accepted: document 8910d731cec1"
+  },
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"set\",\"payload\":{\"path\":\"constraints/esitlik_uzak_step/delta\",\"value\":{\"ms\":140}}}",
+      "claims": [
+        {
+          "because": "Kullanıcı: \"Gerisi bit bit aynı.\" kartını kaldır; kanıt kendini anlatsın. Eşitlik işaretleri sahnenin sonuna kadar kart olmadan ekranda kalır.",
+          "id": "kanit_kartsiz_esitlik",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "esitlik"
+            },
+            "b": {
+              "edge": "end",
+              "element": "kodlar_sonra"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Kullanıcı: kanıt kendini anlatsın. Uzaktaki eşitlikler de kodlarla birlikte kesmeye kadar kalır; onları bir kart bölmez.",
+          "id": "kanit_kartsiz_esitlik_uzak",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "esitlik_uzak"
+            },
+            "b": {
+              "edge": "end",
+              "element": "kodlar_sonra"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "accepted: document 8910d731cec1"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  5 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  sh03_duzeltme: hedef_kod.start is -2400 ms after firca.end; the plan wants at least 0 ms\n  sh04_kanit: kart_ayni.start or esitlik.start has no measured event; the plan relates them\n  sh04_kanit: kart_ayni.end or kart_ayni.start has no measured event; the plan relates them\n  claim cl_kodlar_sonra_gelir: \"holds\"\n  claim cl_kodlar_seritle_biter: \"holds\"\n  claim cl_isaret_gec: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim cl_isaret_erken_biter: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim cl_kod_fircadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2400}}}\n  claim cl_kart_duzelir_gec: \"holds\"\n  claim cl_kart_duzelir_okunur: \"holds\"\n  claim cl_sonra_once: \"holds\"\n  claim cl_esitlik_sonra: \"holds\"\n  claim cl_kart_ayni_gec: \"unmeasured\"\n  claim cl_kart_ayni_okunur: \"unmeasured\"\n  claim cl_imza_kareden: \"holds\"\n  claim cl_imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"unmeasured\"\n  claim imza_cekimi_on_vurus: \"holds\"\n  claim imza_glide_700: \"unmeasured\"\n  claim kart_ayni_bit_bit_okunur: \"unmeasured\"\n  claim kanit_satiri_imzadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-4500}}}\n  claim kanit_satiri_imzadan_sonra: \"holds\"\n  claim x: undefined\n  claim kanit_imza_eslesme_kesmesi: \"unmeasured\"\n  claim _: undefined\n  claim kanit_kartsiz_esitlik: \"holds\"\n  claim kanit_kartsiz_esitlik_uzak: \"holds\""
+  }
+]

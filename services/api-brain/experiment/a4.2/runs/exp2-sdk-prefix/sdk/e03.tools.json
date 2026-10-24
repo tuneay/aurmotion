@@ -1,0 +1,52 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "    timing: fixed(beats(6)),\n    arrange: \"parallel\",\n  });\n  s5.layer(",
+          "replace": "    timing: fixed(beats(10)),\n    arrange: \"parallel\",\n  });\n  s5.layer("
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullanıcı: imza çekimi bir ölçü (dört vuruş) daha uzun sürsün; 6 vuruştan 10 vuruşa, 100 bpm'de 6000 ms.",
+          "id": "imza_cekimi_on_vurus",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kodlar_son"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 6000
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 53 operations, 105 source map entries"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document ec6c475673b5"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_serit_yavaslarken: \"holds\"\n  claim isaret_kesmeden_once: \"holds\"\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_duzelir_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_iki_siradan_sonra: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\""
+  }
+]

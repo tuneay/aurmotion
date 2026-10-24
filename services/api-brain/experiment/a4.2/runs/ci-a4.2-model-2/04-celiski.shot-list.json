@@ -1,0 +1,187 @@
+{
+  "genre": "brand",
+  "narrative_contract": "Yazar tek bir kelimeyi değiştirir, aurmotion yalnız o kelimenin kare aralığını yeniden çizer, dokunulmayan her kare bit bit aynı kalır ve kanıtı kullanıcıya gösterilir.",
+  "route": "brief",
+  "shots": [
+    {
+      "copy": [
+        "Tek kelimeyi değiştir"
+      ],
+      "duration": {
+        "beats": 8,
+        "div": 1
+      },
+      "focus": "baslik",
+      "id": "sahne1",
+      "intent": "Sözleşmenin ilk yarısı: yazarın eylemi. Tek cümle sahneye girer, okunur, hızlanarak çıkar; kesme en hızlı karesine düşer.",
+      "plan": {
+        "by": "director@1",
+        "critiques": [],
+        "events": [],
+        "kind": "plan",
+        "relations": [
+          {
+            "a": {
+              "edge": "start",
+              "element": "zemin"
+            },
+            "b": {
+              "edge": "start",
+              "element": "sahne1"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          {
+            "a": {
+              "edge": "start",
+              "element": "baslik"
+            },
+            "b": {
+              "edge": "start",
+              "element": "sahne1"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "baslik"
+            },
+            "b": {
+              "edge": "start",
+              "element": "baslik"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 17,
+              "num": 36300
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "sahne1"
+            },
+            "b": {
+              "edge": "end",
+              "element": "baslik"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          }
+        ],
+        "shot": "sahne1"
+      },
+      "product_truth": "aurmotion'da düzenleme bir kelimedir: yazar betikte tek kelimeyi değiştirir ve derleyici yalnız o kelimenin kare aralığını yeniden çizer."
+    },
+    {
+      "bond_in": "Kalıcı öğe ve hız eşleşmesi: tanecikli zemin iki sahnede kesintisiz akar; başlık hızlanarak çıkarken kesme en hızlı karesine düşer ve kapanış cümlesi aynı karede girişine başlar.",
+      "copy": [
+        "Dokunulmayan kare değişmez"
+      ],
+      "duration": {
+        "beats": 4,
+        "div": 1
+      },
+      "focus": "kapanis",
+      "id": "sahne2",
+      "intent": "Sözleşmenin sonucu: dokunulmayan kareler aynı kalır. Sahne dört vuruşa (2000 ms) kısaldı; kapanış cümlesi 600 ms giriş, 26 karakter için 1300 ms okuma ve 300 ms çıkış, yani 2200 ms ister. Bu plan bilerek 200 ms eksik kalır: beklenen sonuç ret ve yazarın düzelttiği rapordur.",
+      "plan": {
+        "by": "director@1",
+        "critiques": [],
+        "events": [],
+        "kind": "plan",
+        "relations": [
+          {
+            "a": {
+              "edge": "start",
+              "element": "kapanis"
+            },
+            "b": {
+              "edge": "end",
+              "element": "baslik"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          {
+            "a": {
+              "edge": "start",
+              "element": "kapanis"
+            },
+            "b": {
+              "edge": "start",
+              "element": "sahne2"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "kapanis"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kapanis"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 2200
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "sahne2"
+            },
+            "b": {
+              "edge": "end",
+              "element": "kapanis"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "zemin"
+            },
+            "b": {
+              "edge": "end",
+              "element": "sahne2"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          }
+        ],
+        "shot": "sahne2"
+      },
+      "product_truth": "aurmotion kapsam dışındaki her karenin hash eşitliğini kullanıcıya raporla gösterir; değişmeyen kare bit bit aynı kalır."
+    }
+  ]
+}

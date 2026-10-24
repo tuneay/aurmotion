@@ -1,0 +1,1286 @@
+{
+  "provenance": {
+    "set": "10dc2951795b9773d7e6b266826783bec7039c412a1645dfe4416d194e3373c7",
+    "files": [
+      "constitution@1",
+      "craft-anti-slop@1",
+      "craft-composition@1",
+      "craft-motion@1",
+      "craft-sound@1",
+      "craft-typography@1",
+      "art-director@1",
+      "critic@1",
+      "director@1",
+      "editor@1",
+      "judge@1",
+      "motion-designer@1"
+    ],
+    "actors": {
+      "director": "director@1",
+      "motion_designer": "motion-designer@1"
+    },
+    "model": "claude-opus-5-5",
+    "effort": {
+      "director": "high",
+      "motion-designer": "medium"
+    },
+    "facts": false,
+    "authored": [
+      {
+        "example": "01-tek-baslik",
+        "list": {
+          "genre": "brand",
+          "narrative_contract": "Kullanıcı bir noktayı düzeltir, aurmotion yalnızca o noktayı değiştirir, gerisi bit bit aynı kalır.",
+          "route": "brief",
+          "shots": [
+            {
+              "copy": [
+                "Dokunulmayan piksel değişmez"
+              ],
+              "duration": {
+                "ms": 2500
+              },
+              "focus": "cumle",
+              "id": "cumle_sahnesi",
+              "intent": "Tek cümle kâğıt zemine düz yayla yerleşir, okunacak kadar kalır ve hızlanarak çıkar; kesme en hızlı karede düşer. Söz, gösterilen dinginliğin kendisidir: hiçbir şey gereğinden fazla kımıldamaz.",
+              "plan": {
+                "by": "director@1",
+                "critiques": [],
+                "events": [],
+                "kind": "plan",
+                "relations": [
+                  {
+                    "a": {
+                      "edge": "start",
+                      "element": "cumle"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "cumle_sahnesi"
+                    },
+                    "bound": "at_least",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 0
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "cumle"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "cumle"
+                    },
+                    "bound": "at_least",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 2500
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "cumle"
+                    },
+                    "b": {
+                      "edge": "end",
+                      "element": "cumle_sahnesi"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 0
+                    }
+                  }
+                ],
+                "shot": "cumle_sahnesi"
+              },
+              "product_truth": "aurmotion bir düzeltmede yalnızca kapsamdaki kareleri yeniden üretir ve kapsam dışındaki her karenin hash eşitliğini kullanıcıya kanıt olarak gösterir; cümle bu kanıtlı sözün adıdır."
+            }
+          ]
+        },
+        "rounds": {
+          "director": 1,
+          "designer": 1
+        }
+      },
+      {
+        "example": "02-kart-basliktan-sonra",
+        "list": {
+          "genre": "brand",
+          "narrative_contract": "Kullanıcı filmde tek bir kelimeyi değiştirir, aurmotion yalnız o kelimenin karelerini yeniden işler, kapsam dışındaki her kare bit bit aynı kalır ve bunun kanıtı kullanıcıya gösterilir.",
+          "route": "brief",
+          "shots": [
+            {
+              "copy": [
+                "Bir kelime değişti.",
+                "Gerisi aynı."
+              ],
+              "duration": {
+                "beats": 4,
+                "div": 1
+              },
+              "focus": "s1_card",
+              "id": "s1",
+              "intent": "Değişikliği ve sınırını tek nefeste söylemek: başlık değişen kelimeyi duyurur, kart hemen ardından geri kalanın yerinde durduğunu söyler; kart başlığın girişi bitmeden başladığı için göz yeniden başlamaz, ikisi de ölçü başındaki kesmeye kadar ekranda kalır.",
+              "plan": {
+                "by": "director@1",
+                "critiques": [],
+                "events": [],
+                "kind": "plan",
+                "relations": [
+                  {
+                    "a": {
+                      "edge": "start",
+                      "element": "s1_title"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "s1"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 0
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "start",
+                      "element": "s1_card"
+                    },
+                    "b": {
+                      "edge": "end",
+                      "element": "s1_title"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": -120
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "s1"
+                    },
+                    "b": {
+                      "edge": "end",
+                      "element": "s1_title"
+                    },
+                    "bound": "at_least",
+                    "offset_ms": {
+                      "den": 17,
+                      "num": 19000
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "s1"
+                    },
+                    "b": {
+                      "edge": "end",
+                      "element": "s1_card"
+                    },
+                    "bound": "at_least",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 833
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "s1"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "s1"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 2000
+                    }
+                  }
+                ],
+                "shot": "s1"
+              },
+              "product_truth": "aurmotion'da bir kelime değişince yalnız o kelimenin dokunduğu kareler yeniden işlenir; içerik adresli render önbelleği kapsam dışındaki her kareyi bit bit aynı bırakır."
+            },
+            {
+              "bond_in": "Eşleşme kesmesi: 1. sahnenin kartı \"Gerisi aynı.\" ölçü başında kesilir ve kapanış cümlesi aynı satır konumunda, aynı yazı stiliyle onun yerine geçer; göz aynı noktada kalır.",
+              "copy": [
+                "Dokunmadığın piksel değişmez."
+              ],
+              "duration": {
+                "beats": 8,
+                "div": 1
+              },
+              "focus": "s2_closing",
+              "id": "s2",
+              "intent": "Sözü kapatmak: değişmeyen karelerin bir iddia değil kanıtlanan bir sonuç olduğunu söyleyen kapanış cümlesi, filmin en uzun sahnesinde rahatça okunur ve son vuruşa kadar yerinde durur.",
+              "plan": {
+                "by": "director@1",
+                "critiques": [],
+                "events": [],
+                "kind": "plan",
+                "relations": [
+                  {
+                    "a": {
+                      "edge": "start",
+                      "element": "s2"
+                    },
+                    "b": {
+                      "edge": "end",
+                      "element": "s1"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 0
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "start",
+                      "element": "s2_closing"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "s2"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 0
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "s2"
+                    },
+                    "b": {
+                      "edge": "end",
+                      "element": "s2_closing"
+                    },
+                    "bound": "at_least",
+                    "offset_ms": {
+                      "den": 17,
+                      "num": 29000
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "s2"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "s2"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 4000
+                    }
+                  }
+                ],
+                "shot": "s2"
+              },
+              "product_truth": "aurmotion bu sözü kanıtla verir: değişen kare aralıklarını ve kapsam dışındaki karelerin hash eşitliğini gösteren raporu kullanıcıya açar."
+            }
+          ]
+        },
+        "rounds": {
+          "director": 2,
+          "designer": 1
+        }
+      },
+      {
+        "example": "03-m2-0001-54-67",
+        "list": {
+          "genre": "feature",
+          "narrative_contract": "Kullanıcı tek bir belge yazar; aurmotion onu her biçime çıkarır ve her kareyi ölçer; dokunulmayan piksel değişmez.",
+          "route": "brief",
+          "shots": [
+            {
+              "copy": [
+                "Export to",
+                "MP4",
+                "WebM",
+                "ProRes",
+                "GIF",
+                "PNG"
+              ],
+              "duration": {
+                "beats": 11,
+                "div": 2
+              },
+              "focus": "format_swap",
+              "id": "shot_17",
+              "intent": "Tek belge, beş çıkış: 'Export to' etiketi sabit kalır, yalnızca biçim adı ve zemin paleti her vuruşta birlikte değişir. Son addan yarım vuruş sonra iris, işaretin doğacağı noktaya kapanır. Biçim adları ürünün gerçek dışa aktarım listesiyle doğrulanmadan yazılmaz; uymayan ad listeden çıkar.",
+              "plan": {
+                "by": "director@1",
+                "critiques": [],
+                "events": [],
+                "kind": "plan",
+                "relations": [
+                  {
+                    "a": {
+                      "edge": "start",
+                      "element": "format_swap"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "export_label"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 0
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "start",
+                      "element": "iris"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "format_swap"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 3,
+                      "num": 10000
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "iris"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "iris"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 3,
+                      "num": 1000
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "iris"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "export_label"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 3,
+                      "num": 11000
+                    }
+                  }
+                ],
+                "shot": "shot_17"
+              },
+              "product_truth": "aurmotion'da biçimler ayrı projeler değil, aynı belgenin render çıktılarıdır: etiket ve belge yerinde durur, yalnızca çıkış biçiminin adı değişir."
+            },
+            {
+              "bond_in": "Eşleşme kesmesi: shot_17'de irisin kapandığı nokta, aynı konumda ve boyutta shot_18'in işaretidir; işaret o noktadan büyür.",
+              "copy": [
+                "Measure each frame"
+              ],
+              "duration": {
+                "beats": 5,
+                "div": 2
+              },
+              "focus": "mark",
+              "id": "shot_18",
+              "intent": "Nokta işarete dönüşür; cümle hızla oturur, bir vuruş sonra işaret cümlenin ortasında büyüyüp kelimeleri iki yana iter, son yarım vuruşta kadrajı örter. Cümle itilirken okunmaya devam eder; örtü kelimelere en son ulaşır.",
+              "plan": {
+                "by": "director@1",
+                "critiques": [],
+                "events": [],
+                "kind": "plan",
+                "relations": [
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "measure_line"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "measure_line"
+                    },
+                    "bound": "at_most",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 400
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "start",
+                      "element": "mark"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "measure_line"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 3,
+                      "num": 2000
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "mark"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "measure_line"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 3,
+                      "num": 5000
+                    }
+                  }
+                ],
+                "shot": "shot_18"
+              },
+              "product_truth": "aurmotion her kareyi belgenin planına karşı ölçer: hareket telemetrisi her karede süreyi, eğriyi ve okuma süresini okur; işaret bu ölçünün kendisi olarak cümleye girer."
+            },
+            {
+              "bond_in": "Kalıcı renk alanı: shot_18'de kadrajı örten işaretin rengi, kesmeden geçerek shot_19'un koyu alanı olur.",
+              "copy": [
+                "Prove every untouched pixel"
+              ],
+              "duration": {
+                "beats": 5,
+                "div": 1
+              },
+              "focus": "promise",
+              "id": "shot_19",
+              "intent": "Ölçü başında, işaretin koyu alanında vaat tek başına durur ve beş vuruş boyunca okunur; dördüncü vuruşun sonunda cümle kenarlarından içe, doğmakta olan işarete çöker ve son kenarı kesmeyle kaybolur.",
+              "plan": {
+                "by": "director@1",
+                "critiques": [],
+                "events": [],
+                "kind": "plan",
+                "relations": [
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "promise"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "promise"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 3,
+                      "num": 10000
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "start",
+                      "element": "mark"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "promise"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 3,
+                      "num": 8000
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "mark"
+                    },
+                    "b": {
+                      "edge": "end",
+                      "element": "promise"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 0
+                    }
+                  }
+                ],
+                "shot": "shot_19"
+              },
+              "product_truth": "aurmotion bir düzenlemede kapsam dışındaki her karenin hash eşitliğini kullanıcıya gösterir: dokunulmayan pikselin değişmediği söylenmez, kanıtlanır."
+            },
+            {
+              "bond_in": "Kalıcı öğe: shot_19'da cümlenin çöktüğü işaret aynı konumda shot_20'ye taşınır ve kilide yerleşir.",
+              "copy": [
+                "aurmotion"
+              ],
+              "duration": {
+                "beats": 13,
+                "div": 2
+              },
+              "focus": "mark",
+              "id": "shot_20",
+              "intent": "İşaret kilit konumuna kayarken 'aurmotion' yanına oturur; kilit en az üç saniye kımıldamadan durur, bu nefestir; ardından vuruşta yarım vuruşluk bir kararma ile film mürekkebe biter.",
+              "plan": {
+                "by": "director@1",
+                "critiques": [],
+                "events": [],
+                "kind": "plan",
+                "relations": [
+                  {
+                    "a": {
+                      "edge": "start",
+                      "element": "wordmark"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "mark"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 0
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "start",
+                      "element": "ink"
+                    },
+                    "b": {
+                      "edge": "end",
+                      "element": "wordmark"
+                    },
+                    "bound": "at_least",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 3000
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "start",
+                      "element": "ink"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "mark"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 4000
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "ink"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "ink"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 3,
+                      "num": 1000
+                    }
+                  }
+                ],
+                "shot": "shot_20"
+              },
+              "product_truth": "Kilit, filmin bütün sözleşmesini taşıyan işaretin vardığı yerdir: nokta, ölçü, örtü ve vaadin çöktüğü hedef aurmotion'ın kendi işaretiydi."
+            }
+          ]
+        },
+        "rounds": {
+          "director": 1,
+          "designer": 1
+        }
+      },
+      {
+        "example": "04-celiski",
+        "list": {
+          "genre": "brand",
+          "narrative_contract": "Kullanıcı tek bir kelimeyi değiştirir, aurmotion yalnızca o kelimenin karelerini yeniden çizer, dokunulmayan her kare bit bit aynı kalır ve bunun kanıtı gösterilir.",
+          "route": "brief",
+          "shots": [
+            {
+              "copy": [
+                "Bir kelimeyi değiştir."
+              ],
+              "duration": {
+                "beats": 8,
+                "div": 1
+              },
+              "focus": "baslik",
+              "id": "sahne_1",
+              "intent": "İzleyici değişikliğin tek bir noktaya dokunduğunu görür; cümle tek odak olarak girer, okunur ve hızlanarak çıkar.",
+              "plan": {
+                "by": "director@1",
+                "critiques": [],
+                "events": [],
+                "kind": "plan",
+                "relations": [
+                  {
+                    "a": {
+                      "edge": "start",
+                      "element": "baslik"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "sahne_1"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 0
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "baslik"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "baslik"
+                    },
+                    "bound": "at_least",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 2000
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "sahne_1"
+                    },
+                    "b": {
+                      "edge": "end",
+                      "element": "baslik"
+                    },
+                    "bound": "at_least",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 0
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "zemin"
+                    },
+                    "b": {
+                      "edge": "end",
+                      "element": "sahne_1"
+                    },
+                    "bound": "at_least",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 0
+                    }
+                  }
+                ],
+                "shot": "sahne_1"
+              },
+              "product_truth": "aurmotion'da bir kelime değişince yalnızca o kelimenin kare aralığı yeniden çizilir; geri kalan kareler içerik adresli önbellekten aynı hash ile gelir."
+            },
+            {
+              "bond_in": "Kalıcı öğe: markanın tanecikli zemini (zemin) kesmenin iki yanında akmaya devam eder; kapanış cümlesi kesmenin üstünde girer, göz baştan başlamaz.",
+              "copy": [
+                "Dokunmadığın kare değişmez"
+              ],
+              "duration": {
+                "beats": 4,
+                "div": 1
+              },
+              "focus": "kapanis",
+              "id": "sahne_2",
+              "intent": "Kapanış cümlesi sözü tek cümlede verir; sahne bilerek dört vuruşa (2000 ms) indirildi, cümle ise 600 ms giriş, 1300 ms okuma ve 300 ms çıkışla 2200 ms ister.",
+              "plan": {
+                "by": "director@1",
+                "critiques": [],
+                "events": [],
+                "kind": "plan",
+                "relations": [
+                  {
+                    "a": {
+                      "edge": "start",
+                      "element": "kapanis"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "sahne_2"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 0
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "kapanis"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "kapanis"
+                    },
+                    "bound": "at_least",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 2200
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "sahne_2"
+                    },
+                    "b": {
+                      "edge": "end",
+                      "element": "kapanis"
+                    },
+                    "bound": "at_least",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 0
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "start",
+                      "element": "zemin"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "sahne_2"
+                    },
+                    "bound": "at_most",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 0
+                    }
+                  }
+                ],
+                "shot": "sahne_2"
+              },
+              "product_truth": "aurmotion, kapsam dışındaki her karenin hash eşitliğini kullanıcıya raporla kanıtlar: değişen kare aralıkları ve değişmeyenlerin aynı hash'i yan yana gösterilir."
+            }
+          ]
+        },
+        "rounds": {
+          "director": 1,
+          "designer": 1
+        }
+      },
+      {
+        "example": "05-elle-sabitleme",
+        "list": {
+          "genre": "brand",
+          "narrative_contract": "İzleyici «Kare kanıtı» cümlesini okur, cümle hızlanarak çıktığı karede aurmotion işareti iner ve ölçeğini %90'dan %100'e süzerek kilitlenir; söz, yerine kanıtını bırakır.",
+          "route": "brief",
+          "shots": [
+            {
+              "copy": [
+                "Kare kanıtı"
+              ],
+              "duration": {
+                "ms": 3500
+              },
+              "focus": "isaret",
+              "id": "sahne_1",
+              "intent": "Önce söz okunur, sonra söz tam bittiği karede işarete devredilir: cümlenin çıkışı ile işaretin inişi tek bir an, 2000 ms; işaret 400 ms süzülerek yerine oturur ve tutulur.",
+              "plan": {
+                "by": "director@1",
+                "critiques": [],
+                "events": [],
+                "kind": "plan",
+                "relations": [
+                  {
+                    "a": {
+                      "edge": "start",
+                      "element": "isaret"
+                    },
+                    "b": {
+                      "edge": "end",
+                      "element": "cumle"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 0
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "cumle"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "cumle"
+                    },
+                    "bound": "at_least",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 1500
+                    }
+                  },
+                  {
+                    "a": {
+                      "edge": "end",
+                      "element": "isaret"
+                    },
+                    "b": {
+                      "edge": "start",
+                      "element": "isaret"
+                    },
+                    "bound": "exactly",
+                    "offset_ms": {
+                      "den": 1,
+                      "num": 400
+                    }
+                  }
+                ],
+                "shot": "sahne_1"
+              },
+              "product_truth": "aurmotion, dokunulmayan karelerin hash eşitliğini kullanıcıya kanıt olarak gösterir; «Kare kanıtı» bu kanıta, işaretin inişi ise o kanıtın imzasına bağlanır."
+            }
+          ]
+        },
+        "rounds": {
+          "director": 1,
+          "designer": 1
+        }
+      }
+    ],
+    "calls": [
+      {
+        "role": "director",
+        "purpose": "ci 01-tek-baslik shot-list#1",
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "stop": "end_turn",
+        "ms": 15544.281,
+        "input": 4,
+        "output": 1453,
+        "thinking": 849,
+        "cacheRead": 0,
+        "cacheWrite5m": 391,
+        "cacheWrite1h": 27630,
+        "usd": 0.252071
+      },
+      {
+        "role": "motion-designer",
+        "purpose": "ci 01-tek-baslik script#1",
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "stop": "end_turn",
+        "ms": 32655.546374999998,
+        "input": 4,
+        "output": 3596,
+        "thinking": 1193,
+        "cacheRead": 0,
+        "cacheWrite5m": 1169,
+        "cacheWrite1h": 28111,
+        "usd": 0.302669
+      },
+      {
+        "role": "director",
+        "purpose": "ci 02-kart-basliktan-sonra shot-list#1",
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "stop": "end_turn",
+        "ms": 40910.619167000004,
+        "input": 4,
+        "output": 3861,
+        "thinking": 3169,
+        "cacheRead": 27630,
+        "cacheWrite5m": 335,
+        "cacheWrite1h": 0,
+        "usd": 0.084437
+      },
+      {
+        "role": "director",
+        "purpose": "ci 02-kart-basliktan-sonra shot-list#2",
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "stop": "end_turn",
+        "ms": 13884.993374999991,
+        "input": 4,
+        "output": 1552,
+        "thinking": 152,
+        "cacheRead": 27965,
+        "cacheWrite5m": 3919,
+        "cacheWrite1h": 0,
+        "usd": 0.056244
+      },
+      {
+        "role": "motion-designer",
+        "purpose": "ci 02-kart-basliktan-sonra script#1",
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "stop": "end_turn",
+        "ms": 63371.85187500001,
+        "input": 4,
+        "output": 7353,
+        "thinking": 3158,
+        "cacheRead": 28111,
+        "cacheWrite5m": 2200,
+        "cacheWrite1h": 0,
+        "usd": 0.16369820000000002
+      },
+      {
+        "role": "director",
+        "purpose": "ci 03-m2-0001-54-67 shot-list#1",
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "stop": "end_turn",
+        "ms": 174199.384375,
+        "input": 4,
+        "output": 16821,
+        "thinking": 14464,
+        "cacheRead": 27630,
+        "cacheWrite5m": 560,
+        "cacheWrite1h": 0,
+        "usd": 0.344762
+      },
+      {
+        "role": "motion-designer",
+        "purpose": "ci 03-m2-0001-54-67 script#1",
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "stop": "end_turn",
+        "ms": 216172.067791,
+        "input": 4,
+        "output": 22974,
+        "thinking": 15377,
+        "cacheRead": 28111,
+        "cacheWrite5m": 3722,
+        "cacheWrite1h": 0,
+        "usd": 0.4837282
+      },
+      {
+        "role": "director",
+        "purpose": "ci 04-celiski shot-list#1",
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "stop": "end_turn",
+        "ms": 33975.02754099993,
+        "input": 4,
+        "output": 3390,
+        "thinking": 2142,
+        "cacheRead": 27630,
+        "cacheWrite5m": 321,
+        "cacheWrite1h": 0,
+        "usd": 0.074947
+      },
+      {
+        "role": "motion-designer",
+        "purpose": "ci 04-celiski script#1",
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "stop": "end_turn",
+        "ms": 56334.185834,
+        "input": 4,
+        "output": 6707,
+        "thinking": 2779,
+        "cacheRead": 28111,
+        "cacheWrite5m": 1997,
+        "cacheWrite1h": 0,
+        "usd": 0.1497632
+      },
+      {
+        "role": "director",
+        "purpose": "ci 05-elle-sabitleme shot-list#1",
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "stop": "end_turn",
+        "ms": 28161.74604099989,
+        "input": 4,
+        "output": 2538,
+        "thinking": 1949,
+        "cacheRead": 27630,
+        "cacheWrite5m": 326,
+        "cacheWrite1h": 0,
+        "usd": 0.057932
+      },
+      {
+        "role": "motion-designer",
+        "purpose": "ci 05-elle-sabitleme script#1",
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "stop": "end_turn",
+        "ms": 47484.22691700002,
+        "input": 4,
+        "output": 5272,
+        "thinking": 2863,
+        "cacheRead": 28111,
+        "cacheWrite5m": 1086,
+        "cacheWrite1h": 0,
+        "usd": 0.11650819999999999
+      }
+    ],
+    "totals": {
+      "calls": 11,
+      "counts": 0,
+      "usd": 2.0867598000000003,
+      "input": 322740,
+      "output": 75517
+    }
+  },
+  "report": {
+    "set": "10dc2951795b9773d7e6b266826783bec7039c412a1645dfe4416d194e3373c7",
+    "match": "accepted",
+    "results": [
+      {
+        "example": "01-tek-baslik",
+        "script": "/Users/tuneay/dev/Studio/.claude/worktrees/a4-2-brain-8acb41/services/api-brain/runs/ci-a4.2-model-1/01-tek-baslik.ts",
+        "diagnostics": [],
+        "compiled": true,
+        "outcome": {
+          "rejected": {
+            "code": "locked",
+            "issues": [
+              {
+                "code": "locked",
+                "detail": "agents cannot write locks",
+                "path": "locks/cumle_metni"
+              }
+            ],
+            "op_id": "e089d275-7c38-7434-8c2a-000000000000"
+          }
+        },
+        "explained": "rejected: locked\n  locked at locks/cumle_metni: agents cannot write locks\n    file:///Users/tuneay/dev/Studio/.claude/worktrees/a4-2-brain-8acb41/services/api-brain/runs/ci-a4.2-model-1/01-tek-baslik.ts:79:5",
+        "met": false,
+        "detail": "rejected (locked); expected an accepted document"
+      },
+      {
+        "example": "02-kart-basliktan-sonra",
+        "script": "/Users/tuneay/dev/Studio/.claude/worktrees/a4-2-brain-8acb41/services/api-brain/runs/ci-a4.2-model-1/02-kart-basliktan-sonra.ts",
+        "diagnostics": [],
+        "compiled": true,
+        "outcome": {
+          "rejected": {
+            "code": "locked",
+            "issues": [
+              {
+                "code": "locked",
+                "detail": "agents cannot write locks",
+                "path": "locks/card_text"
+              },
+              {
+                "code": "locked",
+                "detail": "agents cannot write locks",
+                "path": "locks/closing_text"
+              },
+              {
+                "code": "locked",
+                "detail": "agents cannot write locks",
+                "path": "locks/title_text"
+              }
+            ],
+            "op_id": "e089d275-7c38-7434-8c2a-000000000000"
+          }
+        },
+        "explained": "rejected: locked\n  locked at locks/card_text: agents cannot write locks\n    file:///Users/tuneay/dev/Studio/.claude/worktrees/a4-2-brain-8acb41/services/api-brain/runs/ci-a4.2-model-1/02-kart-basliktan-sonra.ts:159:5\n  locked at locks/closing_text: agents cannot write locks\n    file:///Users/tuneay/dev/Studio/.claude/worktrees/a4-2-brain-8acb41/services/api-brain/runs/ci-a4.2-model-1/02-kart-basliktan-sonra.ts:160:5\n  locked at locks/title_text: agents cannot write locks\n    file:///Users/tuneay/dev/Studio/.claude/worktrees/a4-2-brain-8acb41/services/api-brain/runs/ci-a4.2-model-1/02-kart-basliktan-sonra.ts:158:5",
+        "met": false,
+        "detail": "rejected (locked); expected an accepted document"
+      },
+      {
+        "example": "03-m2-0001-54-67",
+        "script": "/Users/tuneay/dev/Studio/.claude/worktrees/a4-2-brain-8acb41/services/api-brain/runs/ci-a4.2-model-1/03-m2-0001-54-67.ts",
+        "diagnostics": [
+          {
+            "line": 13,
+            "column": 44,
+            "code": 2322,
+            "message": "Type 'TokenRef<\"color\">' is not assignable to type 'string'."
+          },
+          {
+            "line": 13,
+            "column": 51,
+            "code": 2322,
+            "message": "Type 'TokenRef<\"color\">' is not assignable to type 'string'."
+          },
+          {
+            "line": 14,
+            "column": 46,
+            "code": 2322,
+            "message": "Type 'TokenRef<\"color\">' is not assignable to type 'string'."
+          },
+          {
+            "line": 14,
+            "column": 52,
+            "code": 2322,
+            "message": "Type 'TokenRef<\"color\">' is not assignable to type 'string'."
+          },
+          {
+            "line": 15,
+            "column": 50,
+            "code": 2322,
+            "message": "Type 'TokenRef<\"color\">' is not assignable to type 'string'."
+          },
+          {
+            "line": 15,
+            "column": 57,
+            "code": 2322,
+            "message": "Type 'TokenRef<\"color\">' is not assignable to type 'string'."
+          },
+          {
+            "line": 16,
+            "column": 44,
+            "code": 2322,
+            "message": "Type 'TokenRef<\"color\">' is not assignable to type 'string'."
+          },
+          {
+            "line": 16,
+            "column": 50,
+            "code": 2322,
+            "message": "Type 'TokenRef<\"color\">' is not assignable to type 'string'."
+          },
+          {
+            "line": 17,
+            "column": 44,
+            "code": 2322,
+            "message": "Type 'TokenRef<\"color\">' is not assignable to type 'string'."
+          },
+          {
+            "line": 17,
+            "column": 51,
+            "code": 2322,
+            "message": "Type 'TokenRef<\"color\">' is not assignable to type 'string'."
+          },
+          {
+            "line": 18,
+            "column": 48,
+            "code": 2322,
+            "message": "Type 'TokenRef<\"color\">' is not assignable to type 'string'."
+          },
+          {
+            "line": 18,
+            "column": 53,
+            "code": 2322,
+            "message": "Type 'TokenRef<\"color\">' is not assignable to type 'string'."
+          },
+          {
+            "line": 100,
+            "column": 20,
+            "code": 2322,
+            "message": "Type '\"persistent\"' is not assignable to type '\"camera_move\" | \"match_cut\" | \"none\" | \"persistent_element\"'."
+          },
+          {
+            "line": 121,
+            "column": 20,
+            "code": 2322,
+            "message": "Type '\"persistent\"' is not assignable to type '\"camera_move\" | \"match_cut\" | \"none\" | \"persistent_element\"'."
+          }
+        ],
+        "compiled": false,
+        "met": false,
+        "detail": "tsc: Type 'TokenRef<\"color\">' is not assignable to type 'string'. (/Users/tuneay/dev/Studio/.claude/worktrees/a4-2-brain-8acb41/services/api-brain/runs/ci-a4.2-model-1/03-m2-0001-54-67.ts:13)"
+      },
+      {
+        "example": "04-celiski",
+        "script": "/Users/tuneay/dev/Studio/.claude/worktrees/a4-2-brain-8acb41/services/api-brain/runs/ci-a4.2-model-1/04-celiski.ts",
+        "diagnostics": [
+          {
+            "line": 8,
+            "column": 53,
+            "code": 2322,
+            "message": "Type 'TokenRef<\"color\">' is not assignable to type 'string'."
+          },
+          {
+            "line": 8,
+            "column": 60,
+            "code": 2322,
+            "message": "Type 'TokenRef<\"color\">' is not assignable to type 'string'."
+          },
+          {
+            "line": 67,
+            "column": 9,
+            "code": 6133,
+            "message": "'baslikOut' is declared but its value is never read."
+          },
+          {
+            "line": 96,
+            "column": 5,
+            "code": 2322,
+            "message": "Type 'Layer<Record<never, never>, never>' is not assignable to type '\"camera_move\" | \"match_cut\" | \"none\" | \"persistent_element\"'."
+          },
+          {
+            "line": 97,
+            "column": 5,
+            "code": 2322,
+            "message": "Type 'string' is not assignable to type 'LayerRef'."
+          },
+          {
+            "line": 122,
+            "column": 9,
+            "code": 6133,
+            "message": "'kapanisOut' is declared but its value is never read."
+          }
+        ],
+        "compiled": false,
+        "met": false,
+        "detail": "tsc: Type 'TokenRef<\"color\">' is not assignable to type 'string'. (/Users/tuneay/dev/Studio/.claude/worktrees/a4-2-brain-8acb41/services/api-brain/runs/ci-a4.2-model-1/04-celiski.ts:8)"
+      },
+      {
+        "example": "05-elle-sabitleme",
+        "script": "/Users/tuneay/dev/Studio/.claude/worktrees/a4-2-brain-8acb41/services/api-brain/runs/ci-a4.2-model-1/05-elle-sabitleme.ts",
+        "diagnostics": [
+          {
+            "line": 68,
+            "column": 9,
+            "code": 6133,
+            "message": "'cumleIn' is declared but its value is never read."
+          },
+          {
+            "line": 86,
+            "column": 35,
+            "code": 2345,
+            "message": "Argument of type '{ property: \"scale\"; value: { milli: number; }; at: KeyframeAt; curve: TokenRef<\"bezier\">; }' is not assignable to parameter of type 'KeyframeFields<\"scale\" | \"x\" | \"y\">'.\nType '{ property: \"scale\"; value: { milli: number; }; at: KeyframeAt; curve: TokenRef<\"bezier\">; }' is not assignable to type '{ readonly property: \"scale\" | \"x\" | \"y\"; readonly at: KeyframeAt; readonly value: TokenRef<\"color\"> | { px: number; } | { milli: number; } | { mdeg: number; }; } & { ...; }'.\nProperty 'from' is missing in type '{ property: \"scale\"; value: { milli: number; }; at: KeyframeAt; curve: TokenRef<\"bezier\">; }' but required in type '{ readonly from: KeyframeRef; readonly curve: TokenRef<EasedKind>; }'."
+          },
+          {
+            "line": 95,
+            "column": 22,
+            "code": 2345,
+            "message": "Argument of type 'Ms' is not assignable to parameter of type 'number'."
+          }
+        ],
+        "compiled": false,
+        "met": false,
+        "detail": "tsc: 'cumleIn' is declared but its value is never read. (/Users/tuneay/dev/Studio/.claude/worktrees/a4-2-brain-8acb41/services/api-brain/runs/ci-a4.2-model-1/05-elle-sabitleme.ts:68)"
+      }
+    ],
+    "met": 0,
+    "total": 5
+  }
+}

@@ -1,0 +1,262 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "curve: glide, duration: ms(780), because: \"İmza düzeltilen karenin",
+          "replace": "curve: glide, duration: ms(700), because: \"İmza düzeltilen karenin"
+        }
+      ],
+      "claims": [
+        {
+          "because": "",
+          "id": "imza_glide_700",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza",
+              "property": "scale"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza",
+              "property": "scale"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 700
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "the submission is not readable: range at submission/claims/18/because: 0 characters; 1–500 allowed"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "the working script has not compiled; fix it and compile before applying"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "the working script is not accepted yet; apply first"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "the working script is not accepted yet; apply first"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "curve: glide, duration: ms(780), because: \"\\u0130mza d\\u00fczeltilen karenin",
+          "replace": "curve: glide, duration: ms(700), because: \"\\u0130mza d\\u00fczeltilen karenin"
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullanıcının düzeltmesi: \"aurmotion\" imzası süzülme eğrisiyle (ease.glide) 700 ms'de otursun.",
+          "id": "imza_glide_700",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza",
+              "property": "scale"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza",
+              "property": "scale"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 700
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "the submission is not readable: edit 1: `find` must occur exactly once in the script; it occurs 0 times"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "the working script has not compiled; fix it and compile before applying"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "the working script is not accepted yet; apply first"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "the working script is not accepted yet; apply first"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "source: hedefKare, curve: glide, duration: ms(780)",
+          "replace": "source: hedefKare, curve: glide, duration: ms(700)"
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullan\\u0131c\\u0131n\\u0131n d\\u00fczeltmesi: aurmotion imzas\\u0131 s\\u00fcz\\u00fclme e\\u011frisiyle (ease.glide) 700 ms'de otursun.",
+          "id": "imza_glide_700",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza",
+              "property": "scale"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza",
+              "property": "scale"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 700
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "the submission is not readable: edit 1: `find` must occur exactly once in the script; it occurs 0 times"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "the working script has not compiled; fix it and compile before applying"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "the working script is not accepted yet; apply first"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "the working script is not accepted yet; apply first"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "source: hedefKare, curve: glide, duration: ms(700)",
+          "replace": "source: hedefKare, curve: glide, duration: ms(700)"
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullanıcının düzeltmesi: aurmotion imzası süzülme eğrisiyle (ease.glide) 700 ms'de otursun.",
+          "id": "imza_glide_700",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza",
+              "property": "scale"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza",
+              "property": "scale"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 700
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 53 operations, 105 source map entries"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document 18f36897cfa0"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_serit_yavaslarken: \"holds\"\n  claim isaret_kesmeden_once: \"holds\"\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_duzelir_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_iki_siradan_sonra: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\"\n  claim kart_duzelir_okuma_120px: \"holds\"\n  claim kart_ayni_okuma_120px: \"holds\"\n  claim imza_glide_700: \"unmeasured\""
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "source: hedefKare, curve: glide, duration: ms(700)",
+          "replace": "source: hedefKare, curve: glide, duration: ms(700)"
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullan\\u0131c\\u0131n\\u0131n d\\u00fczeltmesi: aurmotion imzas\\u0131 s\\u00fcz\\u00fclme e\\u011frisiyle (ease.glide) 700 ms'de otursun.",
+          "id": "imza_glide_700",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza",
+              "property": "mask"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza",
+              "property": "mask"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 700
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 53 operations, 105 source map entries"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document 18f36897cfa0"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_serit_yavaslarken: \"holds\"\n  claim isaret_kesmeden_once: \"holds\"\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_duzelir_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_iki_siradan_sonra: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\"\n  claim kart_duzelir_okuma_120px: \"holds\"\n  claim kart_ayni_okuma_120px: \"holds\"\n  claim imza_glide_700: \"unmeasured\"\n  claim imza_glide_700: \"unmeasured\""
+  }
+]

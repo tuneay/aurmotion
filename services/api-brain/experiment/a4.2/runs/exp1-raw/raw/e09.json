@@ -1,0 +1,4 @@
+[
+  "{\"type\":\"batch\",\"payload\":{\"ops\":[\n{\"type\":\"set\",\"payload\":{\"path\":\"nodes/sh05_imza/transition_in/bond\",\"value\":\"match_cut\"}},\n{\"type\":\"set\",\"payload\":{\"path\":\"nodes/sh05_imza/transition_in/cause\",\"value\":\"Eşleşme kesmesi: kanıt şeridinin merkezindeki düzeltilen kare, kesmede aynı konum ve ölçekte (960, 470; 860 binde) hedef_kare olarak eşleşir; şerit onun etrafında söner ve imza o karenin biçiminden büyür.\"}}\n]}}",
+  "{\"type\":\"set\",\"payload\":{\"path\":\"nodes/sh05_imza/transition_in/bond\",\"value\":\"match_cut\"}}"
+]

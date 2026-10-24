@@ -1,0 +1,102 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"set\",\"payload\":{\"path\":\"nodes/sh05_imza/transition\",\"value\":{\"bond\":\"match_cut\",\"from\":\"kare_kanit\",\"to\":\"hedef_kare\",\"cause\":\"Kullanıcı kanıttan imzaya geçişin eşleşme kesmesiyle bağlanmasını istedi: kanıttaki karenin dikdörtgeni, aynı yerde ve aynı ölçekte imzanın karesiyle eşleşir\"}}}",
+      "claims": [
+        {
+          "because": "Kullanıcı kanıttan imzaya geçişin bağının eşleşme kesmesi olmasını istedi: kanıttaki kare biter bitmez imzanın karesi aynı biçimle başlar",
+          "id": "kanit_imza_match_cut",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "b": {
+              "edge": "end",
+              "element": "kare_kanit"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "rejected: unwritable_path\n  unwritable_path at nodes/sh05_imza/transition: cannot write here\n    (no script line)"
+  },
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"set\",\"payload\":{\"path\":\"nodes/sh05_imza/bond\",\"value\":{\"kind\":\"match_cut\",\"from\":\"kare_kanit\",\"to\":\"hedef_kare\",\"cause\":\"Kullanıcı kanıttan imzaya geçişin eşleşme kesmesiyle bağlanmasını istedi\"}}}",
+      "claims": [
+        {
+          "because": "Kullan\\u0131c\\u0131 kan\\u0131ttan imzaya ge\\u00e7i\\u015fin ba\\u011f\\u0131n\\u0131n e\\u015fle\\u015fme kesmesi olmas\\u0131n\\u0131 istedi",
+          "id": "kanit_imza_match_cut",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "b": {
+              "edge": "end",
+              "element": "kare_kanit"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "rejected: unwritable_path\n  unwritable_path at nodes/sh05_imza/bond: cannot write here\n    (no script line)"
+  },
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"set\",\"payload\":{\"path\":\"constraints/kanit_imza_match_cut\",\"value\":{\"kind\":\"offset\",\"from\":\"kare_kanit.end\",\"to\":\"hedef_kare.start\",\"delta\":{\"ms\":0},\"cause\":\"Kanıttan imzaya geçişin bağı eşleşme kesmesidir: kanıttaki kare aynı biçim, aynı yer (960, 460) ve aynı ölçekle (0,9) imzanın karesine kesilir; kullanıcı bunu istedi\"}}}",
+      "claims": [
+        {
+          "because": "Kullanıcı kanıt çekiminden imza çekimine geçişin bağının eşleşme kesmesi olmasını istedi: kanıttaki kare biter bitmez imzanın karesi aynı biçimle, aynı yerde başlar",
+          "id": "kanit_imza_match_cut",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "b": {
+              "edge": "end",
+              "element": "kare_kanit"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "accepted: document 9381d1c9074a"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  3 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  sh03_duzeltme: hedef_kod.start is -2400 ms after firca.end; the plan wants at least 0 ms\n  claim kodlar_seritle_biter: \"holds\"\n  claim kodlar_seritten_sonra: \"holds\"\n  claim isaret_serit_icinde: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim kod_fircadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2400}}}\n  claim kart_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_satirlardan_sonra: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_sonra: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim imza_bir_olcu_uzun: \"holds\"\n  claim x: \"holds\"\n  claim kart_duzelir_okuma_120px: \"holds\"\n  claim kart_ayni_okuma_120px: \"holds\"\n  claim imza_glide_700: \"unmeasured\"\n  claim kart_ayni_bit_bit_okunur: \"holds\"\n  claim kanit_satiri_imzadan_sonra: \"unmeasured\"\n  claim kanit_imza_match_cut: \"unmeasured\""
+  }
+]

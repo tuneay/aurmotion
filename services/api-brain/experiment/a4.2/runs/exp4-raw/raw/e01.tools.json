@@ -1,0 +1,72 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"set\",\"payload\":{\"path\":\"nodes/kart_duzelir/props/text\",\"value\":{\"text\":\"Tek kare düzelir.\"}}}",
+      "claims": [
+        {
+          "because": "x",
+          "id": "y",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_duzelir"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_duzelir"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1600
+            }
+          },
+          "shot": "sh03_duzeltme"
+        }
+      ]
+    },
+    "result": "accepted: document 2bcde563aacf"
+  },
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"set\",\"payload\":{\"path\":\"nodes/kart_duzelir/props/text\",\"value\":{\"text\":\"Tek kare düzelir.\"}}}",
+      "claims": [
+        {
+          "because": "Kullanıcı kartın \"Bir kare düzelir.\" yerine \"Tek kare düzelir.\" demesini istedi; yeni metin 17 karakter, okunması için kart en az 1,6 saniye ekranda kalır.",
+          "id": "kart_tek_kare_okunur",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_duzelir"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_duzelir"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1600
+            }
+          },
+          "shot": "sh03_duzeltme"
+        }
+      ]
+    },
+    "result": "accepted: document 2bcde563aacf"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim c_kodlar_seritten_sonra: \"holds\"\n  claim c_kodlar_seritle_biter: \"holds\"\n  claim c_isaret_durustan_sonra: \"holds\"\n  claim c_kod_fircadan_sonra: \"holds\"\n  claim c_kart_fircadan_sonra: \"holds\"\n  claim c_sonra_onceden: \"holds\"\n  claim c_esitlik_sonradan: \"holds\"\n  claim c_kart_esitlikten: \"holds\"\n  claim c_imza_kareden: \"holds\"\n  claim c_imza_uc_saniye: \"holds\"\n  claim y: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\""
+  }
+]

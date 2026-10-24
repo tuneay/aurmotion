@@ -1,0 +1,118 @@
+{
+  "genre": "brand",
+  "narrative_contract": "Kullanıcı tek bir noktayı değiştirir, aurmotion yalnızca o noktayı yeniden çizer, dokunulmayan her kare bit bit aynı kalır ve işaret yerine oturur.",
+  "route": "brief",
+  "shots": [
+    {
+      "copy": [
+        "Kare sabit."
+      ],
+      "duration": {
+        "ms": 3500
+      },
+      "focus": "isaret",
+      "id": "s1",
+      "intent": "Önce cümle okunur; çıkışı tam 2000 ms'de işaretin inişine bağlanır, işaret 900‰'den 1000‰'e süzülerek yerine oturur ve tutulur.",
+      "plan": {
+        "by": "director@1",
+        "critiques": [],
+        "events": [],
+        "kind": "plan",
+        "relations": [
+          {
+            "a": {
+              "edge": "start",
+              "element": "cumle"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s1"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "cumle"
+            },
+            "b": {
+              "edge": "start",
+              "element": "cumle"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1883
+            }
+          },
+          {
+            "a": {
+              "edge": "start",
+              "element": "isaret"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s1"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 2000
+            }
+          },
+          {
+            "a": {
+              "edge": "start",
+              "element": "isaret"
+            },
+            "b": {
+              "edge": "end",
+              "element": "cumle"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "isaret"
+            },
+            "b": {
+              "edge": "start",
+              "element": "isaret"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 1500
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "s1"
+            },
+            "b": {
+              "edge": "end",
+              "element": "isaret"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          }
+        ],
+        "shot": "s1"
+      },
+      "product_truth": "aurmotion bir düzeltmede kapsam dışındaki her karenin hash eşitliğini kullanıcıya rapor olarak gösterir; değişmeyen karenin değişmediğini kanıtlar."
+    }
+  ]
+}

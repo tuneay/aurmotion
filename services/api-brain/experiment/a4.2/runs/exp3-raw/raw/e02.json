@@ -1,0 +1,3 @@
+[
+  "{\"type\":\"batch\",\"payload\":{\"ops\":[\n{\"type\":\"set\",\"payload\":{\"path\":\"constraints/kart_ayni_after_esitlik/delta\",\"value\":{\"ms\":1200}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"constraints/kart_ayni_after_esitlik/cause\",\"value\":\"Sonuç kartı eşitlikler yandıktan bir vuruş daha geç, 1200 ms sonra gelir; göz önce eşitlikleri okur\"}},\n{\"type\":\"set\",\"payload\":{\"path\":\"constraints/sh04_len/delta\",\"value\":{\"beats\":7,\"div\":1}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"constraints/sh04_len/cause\",\"value\":\"Kanıt yedi vuruş sürer; geç gelen sonuç kartı yine okunacak kadar kalır, göz karşılaştırmaya zaman bulur\"}}\n]}}"
+]

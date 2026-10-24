@@ -1,0 +1,7 @@
+{"probe":"Submission","stop":"max_tokens","input":2267,"output":16,"usd":0.009388}
+{"probe":"MotionSpec-pruned","stop":"max_tokens","input":3973,"output":16,"usd":0.016212}
+{"probe":"MotionSpec-relations-only","stop":"max_tokens","input":1969,"output":16,"usd":0.008196}
+{"probe":"ShotList-relations-only","stop":"max_tokens","input":3843,"output":16,"usd":0.015692}
+{"probe":"Identity","stop":"max_tokens","input":1144,"output":16,"usd":0.004896}
+{"probe":"LookToken","stop":"max_tokens","input":2906,"output":16,"usd":0.011944}
+{"probe":"Look-no-curves","stop":"max_tokens","input":3821,"output":16,"usd":0.015604}

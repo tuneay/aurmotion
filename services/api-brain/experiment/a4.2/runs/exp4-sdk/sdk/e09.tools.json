@@ -1,0 +1,122 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "  const kanitiGor = s5.layer(",
+          "replace": "  s5.transition({ bond: \"match_cut\", via: hedefKare, overlap: ms(0), because: \"Kullanıcının isteği: kanıttan imzaya eşleşme kesmesi; kanıttaki düzeltilmiş d40a kodu kesmede aynı yerde, aynı kırmızıyla hedef_kare olarak devam eder, göz yeniden başlamaz\" });\n  const kanitiGor = s5.layer("
+        }
+      ],
+      "claims": [
+        {
+          "because": "",
+          "id": "x",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "b": {
+              "edge": "end",
+              "element": "kodlar_sonra"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "the submission is not readable: range at submission/claims/15/because: 0 characters; 1–500 allowed"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "  const kanitiGor = s5.layer(",
+          "replace": "  s5.transition({ bond: \"match_cut\", via: hedefKare, overlap: ms(0), because: \"Kullan\ffffffffffffffffffffffffffffffffffffffff\" });\n  const kanitiGor = s5.layer("
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullanıcının isteği: kanıttan imzaya geçişin bağı eşleşme kesmesidir; düzeltilmiş kod kanıtta kesmeye kadar durur ve hedef_kare olarak kesmenin ilk karesinde devam eder.",
+          "id": "sh04_sh05_eslesme_kesmesi",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "b": {
+              "edge": "end",
+              "element": "kodlar_sonra"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "the submission is not readable: forbidden_char at submission/script: U+000C is not allowed"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "  const kanitiGor = s5.layer(",
+          "replace": "  s5.transition({ bond: \"match_cut\", via: hedefKare, overlap: ms(0), because: \"Kullanıcının isteği: kanıttan imzaya eşleşme kesmesi; kanıttaki düzeltilmiş d40a kodu kesmede hedef_kare olarak aynı kırmızıyla devam eder, göz yeniden başlamaz\" });\n  const kanitiGor = s5.layer("
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullanıcının isteği: kanıttan imzaya geçişin bağı eşleşme kesmesidir; düzeltilmiş kod kanıtta kesmeye kadar durur ve hedef_kare olarak kesmenin ilk karesinde devam eder.",
+          "id": "sh04_sh05_eslesme_kesmesi",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "b": {
+              "edge": "end",
+              "element": "kodlar_sonra"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 58 operations, 100 source map entries; the working script's changed lines now read:\n  131: s5.transition({ bond: \"match_cut\", via: hedefKare, overlap: ms(0), because: \"Kullanıcının isteği: kanıttan imzaya eşleşme kesmesi; kanıttaki düzeltilmiş d40a kodu kesmede hedef_kare olarak aynı kırmızıyla devam eder, göz yeniden başlamaz\" });\n  132: const kanitiGor = s5.layer(\"kaniti_gor\", text({ text: \"Kanıtı gör\", style: typeCode, color: ink, align: \"center\", x: px(960), y: px(700) }), { text_role: \"read\", timing: fill });\n  133: const kanitiGorIn = kanitiGor.enter({ style: \"reveal\", curve: glide, duration: ms(600), because: \"Küçük satır imzanın altına oturur; ad yerleştikten sonra davet okunur\" });\n  134: f.constraint(\"sh05_kaniti_gor_imzadan_sonra\", kanitiGorIn.start.after(imzaIn.end, ms(0)), \"Kullanıcının isteği: satır imza oturduktan sonra girer\");\n  135: });\n  136: "
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document ad5eebe1c65e"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kod_firca_sonrasi: \"holds\"\n  claim kart_duzelir_tutus: \"holds\"\n  claim esitlik_kodlardan_sonra: \"holds\"\n  claim esitlik_uzaklikla: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_duzelir_tek_kare: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim sh05_imza_on_vurus: \"holds\"\n  claim kart_duzelir_okuma_korunur: \"holds\"\n  claim kart_ayni_okuma_korunur: \"holds\"\n  claim imza_glide_700: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":5600}}}\n  claim imza_glide_700: \"unmeasured\"\n  claim kart_ayni_bit_bit_okunur: \"holds\"\n  claim kaniti_gor_imzadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-4900}}}\n  claim kaniti_gor_imzadan_sonra: \"unmeasured\"\n  claim sh04_sh05_eslesme_kesmesi: \"unmeasured\""
+  }
+]

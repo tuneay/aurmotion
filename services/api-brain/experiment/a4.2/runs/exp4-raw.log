@@ -1,0 +1,12 @@
+raw birth: done, 3 attempt(s), 3 apply, patch 9362 tok, 699.6 s, $1.806
+raw e01: done, 2 attempt(s), 2 apply, patch 298 tok, correct true, scope true, 21.1 s, $0.115
+raw e02: done, 1 attempt(s), 1 apply, patch 431 tok, correct true, scope true, 21.2 s, $0.110
+raw e03: done, 2 attempt(s), 1 apply, patch 318 tok, correct true, scope true, 30.3 s, $0.134
+raw e04: done, 1 attempt(s), 1 apply, patch 77 tok, correct true, scope true, 21.8 s, $0.107
+raw e05: done, 2 attempt(s), 1 apply, patch 488 tok, correct true, scope true, 23.8 s, $0.126
+raw e06: done, 2 attempt(s), 2 apply, patch 294 tok, correct true, scope true, 29.2 s, $0.130
+raw e07: done, 1 attempt(s), 1 apply, patch 287 tok, correct true, scope true, 16.4 s, $0.102
+raw e08: done, 3 attempt(s), 2 apply, patch 263 tok, correct true, scope true, 44.3 s, $0.188
+raw e09: done, 4 attempt(s), 3 apply, patch 293 tok, correct false, scope false, 49.4 s, $0.204
+raw e10: done, 2 attempt(s), 1 apply, patch 388 tok, correct true, scope true, 27.3 s, $0.137
+exit 0

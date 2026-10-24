@@ -1,0 +1,18 @@
+{
+  "done": true,
+  "chosen": "serit_tek_kare",
+  "document": "d7fb2ca93c4e5e14b044eea7ebcedd043e8b89dad978bbb6940589022a4d0afd",
+  "attempts": {
+    "compile": 4,
+    "apply": 1
+  },
+  "swapRounds": 1,
+  "totals": {
+    "calls": 13,
+    "counts": 0,
+    "usd": 2.068482,
+    "input": 404548,
+    "output": 61848
+  }
+}
+exit 0

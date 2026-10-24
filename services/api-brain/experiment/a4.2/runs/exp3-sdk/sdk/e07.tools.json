@@ -1,0 +1,126 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "text({ text: \"Gerisi aynı kalır.\",",
+          "replace": "text({ text: \"Gerisi bit bit aynı.\","
+        }
+      ],
+      "claims": [
+        {
+          "because": "",
+          "id": "x",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 17,
+              "num": 20000
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "the submission is not readable: range at submission/claims/25/because: 0 characters; 1–500 allowed"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "text({ text: \"Gerisi ayn\" + \"\"",
+          "replace": ""
+        }
+      ],
+      "claims": []
+    },
+    "result": "the submission is not readable: edit 1: `find` must occur exactly once in the working script, which already has your earlier revisions of this edit; it occurs 0 times"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "text({ text: \"Gerisi ayn\" + \"\"",
+          "replace": ""
+        }
+      ],
+      "claims": []
+    },
+    "result": "the submission is not readable: edit 1: `find` must occur exactly once in the working script, which already has your earlier revisions of this edit; it occurs 0 times"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "text({ text: \"Gerisi ayn\" + \"\"",
+          "replace": ""
+        }
+      ],
+      "claims": []
+    },
+    "result": "the submission is not readable: edit 1: `find` must occur exactly once in the working script, which already has your earlier revisions of this edit; it occurs 0 times"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "text({ text: \"Gerisi aynı kalır.\",",
+          "replace": "text({ text: \"Gerisi bit bit aynı.\","
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullanıcı kartın \"Gerisi bit bit aynı.\" demesini istedi; 20 karakterlik yeni metin en az 20÷17 s ekranda kalıp okunmalı (TYP-01).",
+          "id": "kart_ayni_bit_bit_okunur",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 17,
+              "num": 20000
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "compiled: 69 operations, 128 source map entries; the working script's changed lines now read:\n  133: const kart2 = s4.layer(\"kart_ayni\", text({ text: \"Gerisi bit bit aynı.\", style: card, color: ink, align: \"center\", x: px(960), y: px(880) }), { text_role: \"read\", timing: fill });"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document a90fdf1dddf0"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_bekler: \"holds\"\n  claim isaret_once_biter: \"holds\"\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_satirlardan_sonra: \"holds\"\n  claim esitlik_adim_2: \"holds\"\n  claim esitlik_adim_3: \"holds\"\n  claim kart_kanittan_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim imza_on_vurus: \"holds\"\n  claim duzeltme_kirmizisi_koyu_zamanlama_ayni: \"holds\"\n  claim duzeltme_kirmizisi_koyu_firca_ayni: \"holds\"\n  claim kart_duzelir_boyut_120: \"holds\"\n  claim kart_ayni_boyut_120: \"holds\"\n  claim imza_glide_700: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":5700}}}\n  claim imza_glide_700: \"unmeasured\"\n  claim imza_glide_700: \"unmeasured\"\n  claim kart_ayni_bit_bit_okunur: \"holds\""
+  }
+]

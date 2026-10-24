@@ -1,0 +1,3 @@
+[
+  "{\"type\":\"batch\",\"payload\":{\"ops\":[\n{\"type\":\"unset\",\"payload\":{\"path\":\"constraints/kart_esitlikten\"}},\n{\"type\":\"unset\",\"payload\":{\"path\":\"constraints/kart_ayni_okunur\"}},\n{\"type\":\"remove_node\",\"payload\":{\"id\":\"kart_ayni\"}}\n]}}"
+]

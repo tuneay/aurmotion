@@ -1,0 +1,82 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "  s5.transition({\n    bond: \"persistent_element\",\n    via: hedef5,\n    overlap: ms(0),\n    because: \"Kalıcı öğe: düzeltilen hedef_kare merkezde kalır, şerit onun etrafında söner ve imza o karenin biçiminden büyür.\",\n  });",
+          "replace": "  s5.transition({\n    bond: \"match_cut\",\n    via: hedef5,\n    overlap: ms(0),\n    because: \"Eşleşme kesmesi: kanıtta merkezdeki düzeltilen kare, kesmede aynı yerde ve aynı biçimde hedef_kare olarak eşlenir; imza o karenin biçiminden büyür. Kullanıcı bu geçişin bağının eşleşme kesmesi olmasını istedi.\",\n  });"
+        }
+      ],
+      "claims": [
+        {
+          "because": "x",
+          "id": "kanit_imza_eslesme_kesmesi",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "b": {
+              "edge": "end",
+              "element": "kart_ayni"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 60 operations, 119 source map entries"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [],
+      "claims": [
+        {
+          "because": "Kullanıcı istedi: kanıt çekiminden imza çekimine geçişin bağı eşleşme kesmesidir; düzeltilen kare kesmenin tam karesinde, araya boşluk ya da bindirme girmeden imza çekiminde eşlenir.",
+          "id": "kanit_imza_eslesme_kesmesi",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "b": {
+              "edge": "end",
+              "element": "kart_ayni"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 60 operations, 119 source map entries"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document 9cf4f6385ade"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim c_kodlar_seritten_sonra: \"holds\"\n  claim c_kodlar_seritle_biter: \"holds\"\n  claim c_isaret_gec_baslar: \"holds\"\n  claim c_isaret_erken_biter: \"holds\"\n  claim c_kod_fircadan_sonra: \"holds\"\n  claim c_kart_fircadan_sonra: \"holds\"\n  claim c_kart_duzelir_okunur: \"holds\"\n  claim c_sonra_onceden_sonra: \"holds\"\n  claim c_esitlik_sonra: \"holds\"\n  claim c_kart_ayni_sonra: \"holds\"\n  claim c_kart_ayni_okunur: \"holds\"\n  claim c_imza_kareden_sonra: \"holds\"\n  claim c_imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim imza_bir_olcu_uzun: \"holds\"\n  claim imza_glide_700: \"unmeasured\"\n  claim kart_ayni_bit_bit: \"holds\"\n  claim alt_satir_imza_oturduktan_sonra: \"holds\"\n  claim kanit_imza_eslesme_kesmesi: \"unmeasured\""
+  }
+]

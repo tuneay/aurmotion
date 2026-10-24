@@ -1,0 +1,81 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"batch\",\"payload\":{\"ops\":[{\"type\":\"set\",\"payload\":{\"path\":\"tokens/type.card/size_px\",\"value\":120}},{\"type\":\"set\",\"payload\":{\"path\":\"tokens/type.card/because\",\"value\":\"Kart başlıkları (\\\"Tek kare düzelir.\\\"): Fraunces 600 ağırlıkta, 120 px (kullanıcı düzeltmesi: kart yazıları biraz küçülsün); satır yüksekliği 1,04, izleme −12 binde em; kodlarla yaklaşık 2,7 kat boyut farkı hiyerarşiyi kurar.\"}}]}}",
+      "claims": [
+        {
+          "because": "Kart yazıları biraz küçülsün: 132 px yerine 120 px. Yalnızca boyut değişir; kartın okunma süresi aynı kalır.",
+          "id": "kart_duzelir_okuma_suresi",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_duzelir"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_duzelir"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1600
+            }
+          },
+          "shot": "sh03_duzeltme"
+        },
+        {
+          "because": "Kart yazıları biraz küçülsün: 132 px yerine 120 px. Yalnızca boyut değişir; kartın okunma süresi aynı kalır.",
+          "id": "kart_ayni_okuma_suresi",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1700
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "rejected: unwritable_path\n  unwritable_path at tokens/type.card/because: cannot write here\n    (no script line)"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  3 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  sh03_duzeltme: hedef_kod.start is -2400 ms after firca.end; the plan wants at least 0 ms\n  claim cl_kodlar_sonra_gelir: \"holds\"\n  claim cl_kodlar_seritle_biter: \"holds\"\n  claim cl_isaret_gec: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim cl_isaret_erken_biter: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim cl_kod_fircadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2400}}}\n  claim cl_kart_duzelir_gec: \"holds\"\n  claim cl_kart_duzelir_okunur: \"holds\"\n  claim cl_sonra_once: \"holds\"\n  claim cl_esitlik_sonra: \"holds\"\n  claim cl_kart_ayni_gec: \"holds\"\n  claim cl_kart_ayni_okunur: \"holds\"\n  claim cl_imza_kareden: \"holds\"\n  claim cl_imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\""
+  },
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"set\",\"payload\":{\"path\":\"tokens/type.card/size_px\",\"value\":120}}",
+      "claims": []
+    },
+    "result": "accepted: document efe311fabe09"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  3 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  sh03_duzeltme: hedef_kod.start is -2400 ms after firca.end; the plan wants at least 0 ms\n  claim cl_kodlar_sonra_gelir: \"holds\"\n  claim cl_kodlar_seritle_biter: \"holds\"\n  claim cl_isaret_gec: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim cl_isaret_erken_biter: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim cl_kod_fircadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2400}}}\n  claim cl_kart_duzelir_gec: \"holds\"\n  claim cl_kart_duzelir_okunur: \"holds\"\n  claim cl_sonra_once: \"holds\"\n  claim cl_esitlik_sonra: \"holds\"\n  claim cl_kart_ayni_gec: \"holds\"\n  claim cl_kart_ayni_okunur: \"holds\"\n  claim cl_imza_kareden: \"holds\"\n  claim cl_imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\""
+  }
+]

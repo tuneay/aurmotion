@@ -1,0 +1,241 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "f.constraint(\"sh04_kart\", kart4.start.after(esit.start, ms(700)), \"Kart eşitlikten sonra, kanıt okunduktan sonra gelir\");",
+          "replace": "f.constraint(\"sh04_kart\", kart4.start.after(esit.start, ms(1300)), \"Kart eşitlikten bir vuruş (600 ms) daha geç gelir; kullanıcı kanıtın kartsız okunmasını istedi\");"
+        }
+      ],
+      "claims": [
+        {
+          "because": "",
+          "id": "x",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1300
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "the submission is not readable: range at submission/claims/6/because: 0 characters; 1–500 allowed"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "f.constraint(\"sh04_kart\", kart4.start.after(esit.start, ms(700)), \"Kart eşitlikten sonra, kanıt okunduktan sonra gelir\");",
+          "replace": "f.constraint(\"sh04_kart\", kart4.start.after(esit.start, ms(1300)), \"Kart eşitlikten bir vuruş (600 ms) daha geç gelir; kullanıcının isteği\");"
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullanıcı: \"Gerisi aynı kalır.\" kartı bir vuruş (600 ms) daha geç girsin; kart eşitlik yandıktan en az 1300 ms sonra başlar.",
+          "id": "kart_ayni_bir_vurus_gec",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1300
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "compiled: 56 operations, 95 source map entries; the working script's changed lines now read:\n  116: f.constraint(\"sh04_kart\", kart4.start.after(esit.start, ms(1300)), \"Kart eşitlikten bir vuruş (600 ms) daha geç gelir; kullanıcının isteği\");"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "rejected: infeasible\n  infeasible at (root): a cycle of 11 constraints needs 300 ms more than it allows\n    (no script line)\nconflict: 300 ms missing over 11 edges\n  1. esitlik.start → kart_ayni.start ≥ 1300 ms\n       constraint:sh04_kart  script:116:5\n  2. kart_ayni.start → kart_ayni.enter.start ≥ 0 ms\n       motion_role:kart_ayni.enter  script:108:9\n       containment:kart_ayni.enter  script:108:9\n  3. kart_ayni.enter.start → kart_ayni.enter.end ≥ 600 ms\n       motion_duration:kart_ayni.enter  script:108:9\n  4. kart_ayni.enter.end → kart_ayni.exit.start ≥ 900 ms\n       reading:kart_ayni  script:107:39\n  5. kart_ayni.exit.start → kart_ayni.exit.end ≥ 300 ms\n       motion_duration:kart_ayni.exit  script:109:9\n  6. kart_ayni.exit.end → kart_ayni.end ≥ 0 ms\n       motion_role:kart_ayni.exit  script:109:9\n       containment:kart_ayni.exit  script:109:9\n  7. kart_ayni.end → sh04_kanit.end ≥ 0 ms\n       timing:kart_ayni  script:107:20\n       containment:kart_ayni  script:107:20\n  8. sh04_kanit.end → sh04_kanit.start ≥ -3600 ms\n       timing:sh04_kanit  script:87:19\n  9. sh04_kanit.start → kodlar_once.start ≥ 0 ms\n       constraint:sh04_once_bas  script:110:5\n       containment:kodlar_once  script:94:19\n  10. kodlar_once.start → kodlar_sonra.start ≥ 400 ms\n       constraint:sh04_sonra  script:111:5\n  11. kodlar_sonra.start → esitlik.start ≥ 400 ms\n       constraint:sh04_esitlik  script:112:5\n  remedy for edge 1 (constraint:sh04_kart):\n       constraints/sh04_kart/min_gap: {\"at_most\":{\"ms\":1000}}  script:116:5\n       constraints/sh04_kart: \"remove\"  script:116:5\n  remedy for edge 4 (reading:kart_ayni):\n       nodes/kart_ayni/props/text: {\"shorten_text\":{\"by\":6,\"to_at_most\":12}}  script:107:39\n  remedy for edge 8 (timing:sh04_kanit):\n       nodes/sh04_kanit/timing: {\"fixed_at_least\":{\"beats\":7,\"div\":1}}  script:87:19\n       nodes/sh04_kanit/timing: {\"fixed_at_least\":{\"ms\":3900}}  script:87:19\n  remedy for edge 10 (constraint:sh04_sonra):\n       constraints/sh04_sonra/min_gap: {\"at_most\":{\"ms\":100}}  script:111:5\n       constraints/sh04_sonra: \"remove\"  script:111:5\n  remedy for edge 11 (constraint:sh04_esitlik):\n       constraints/sh04_esitlik/min_gap: {\"at_most\":{\"ms\":100}}  script:112:5\n       constraints/sh04_esitlik: \"remove\"  script:112:5"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "the working script is not accepted yet; apply first"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "the working script is not accepted yet; apply first"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "f.constraint(\"sh04_kart\", kart4.start.after(esit.start, ms(1300)), \"Kart e\\u015fitlikten bir vuru\\u015f (600 ms) daha ge\\u00e7 gelir; kullan\\u0131c\\u0131n\\u0131n iste\\u011fi\");",
+          "replace": "f.constraint(\"sh04_kart\", kart4.start.after(esit.start, ms(1300)), \"Kart e\\u015fitlikten bir vuru\\u015f (600 ms) daha ge\\u00e7 gelir; kullan\\u0131c\\u0131n\\u0131n iste\\u011fi\");"
+        },
+        {
+          "find": "    timing: fixed(beats(6)),\n    arrange: \"parallel\",\n  });\n  s4.layer(",
+          "replace": "    timing: fixed(beats(7)),\n    arrange: \"parallel\",\n  });\n  s4.layer("
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullanıcı: \"Gerisi aynı kalır.\" kartı bir vuruş (600 ms) daha geç girsin; kart eşitlik yandıktan en az 1300 ms sonra başlar.",
+          "id": "kart_ayni_bir_vurus_gec",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1300
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "the submission is not readable: edit 1: `find` must occur exactly once in the working script, which already has your earlier revisions of this edit; it occurs 0 times"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "rejected: infeasible\n  infeasible at (root): a cycle of 11 constraints needs 300 ms more than it allows\n    (no script line)\nconflict: 300 ms missing over 11 edges\n  1. esitlik.start → kart_ayni.start ≥ 1300 ms\n       constraint:sh04_kart  script:116:5\n  2. kart_ayni.start → kart_ayni.enter.start ≥ 0 ms\n       motion_role:kart_ayni.enter  script:108:9\n       containment:kart_ayni.enter  script:108:9\n  3. kart_ayni.enter.start → kart_ayni.enter.end ≥ 600 ms\n       motion_duration:kart_ayni.enter  script:108:9\n  4. kart_ayni.enter.end → kart_ayni.exit.start ≥ 900 ms\n       reading:kart_ayni  script:107:39\n  5. kart_ayni.exit.start → kart_ayni.exit.end ≥ 300 ms\n       motion_duration:kart_ayni.exit  script:109:9\n  6. kart_ayni.exit.end → kart_ayni.end ≥ 0 ms\n       motion_role:kart_ayni.exit  script:109:9\n       containment:kart_ayni.exit  script:109:9\n  7. kart_ayni.end → sh04_kanit.end ≥ 0 ms\n       timing:kart_ayni  script:107:20\n       containment:kart_ayni  script:107:20\n  8. sh04_kanit.end → sh04_kanit.start ≥ -3600 ms\n       timing:sh04_kanit  script:87:19\n  9. sh04_kanit.start → kodlar_once.start ≥ 0 ms\n       constraint:sh04_once_bas  script:110:5\n       containment:kodlar_once  script:94:19\n  10. kodlar_once.start → kodlar_sonra.start ≥ 400 ms\n       constraint:sh04_sonra  script:111:5\n  11. kodlar_sonra.start → esitlik.start ≥ 400 ms\n       constraint:sh04_esitlik  script:112:5\n  remedy for edge 1 (constraint:sh04_kart):\n       constraints/sh04_kart/min_gap: {\"at_most\":{\"ms\":1000}}  script:116:5\n       constraints/sh04_kart: \"remove\"  script:116:5\n  remedy for edge 4 (reading:kart_ayni):\n       nodes/kart_ayni/props/text: {\"shorten_text\":{\"by\":6,\"to_at_most\":12}}  script:107:39\n  remedy for edge 8 (timing:sh04_kanit):\n       nodes/sh04_kanit/timing: {\"fixed_at_least\":{\"beats\":7,\"div\":1}}  script:87:19\n       nodes/sh04_kanit/timing: {\"fixed_at_least\":{\"ms\":3900}}  script:87:19\n  remedy for edge 10 (constraint:sh04_sonra):\n       constraints/sh04_sonra/min_gap: {\"at_most\":{\"ms\":100}}  script:111:5\n       constraints/sh04_sonra: \"remove\"  script:111:5\n  remedy for edge 11 (constraint:sh04_esitlik):\n       constraints/sh04_esitlik/min_gap: {\"at_most\":{\"ms\":100}}  script:112:5\n       constraints/sh04_esitlik: \"remove\"  script:112:5"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "the working script is not accepted yet; apply first"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "the working script is not accepted yet; apply first"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "    timing: fixed(beats(6)),\n    arrange: \"parallel\",\n  });\n  s4.layer(",
+          "replace": "    timing: fixed(beats(7)),\n    arrange: \"parallel\",\n  });\n  s4.layer("
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullan\ncı: \"Gerisi aynı kalır.\" kartı bir vuruş (600 ms) daha geç girsin; kart eşitlik yandıktan en az 1300 ms sonra başlar.",
+          "id": "kart_ayni_bir_vurus_gec",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1300
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "the submission is not readable: forbidden_char at submission/claims/6/because: a line break is allowed only in user-visible text"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "rejected: infeasible\n  infeasible at (root): a cycle of 11 constraints needs 300 ms more than it allows\n    (no script line)\nconflict: 300 ms missing over 11 edges\n  1. esitlik.start → kart_ayni.start ≥ 1300 ms\n       constraint:sh04_kart  script:116:5\n  2. kart_ayni.start → kart_ayni.enter.start ≥ 0 ms\n       motion_role:kart_ayni.enter  script:108:9\n       containment:kart_ayni.enter  script:108:9\n  3. kart_ayni.enter.start → kart_ayni.enter.end ≥ 600 ms\n       motion_duration:kart_ayni.enter  script:108:9\n  4. kart_ayni.enter.end → kart_ayni.exit.start ≥ 900 ms\n       reading:kart_ayni  script:107:39\n  5. kart_ayni.exit.start → kart_ayni.exit.end ≥ 300 ms\n       motion_duration:kart_ayni.exit  script:109:9\n  6. kart_ayni.exit.end → kart_ayni.end ≥ 0 ms\n       motion_role:kart_ayni.exit  script:109:9\n       containment:kart_ayni.exit  script:109:9\n  7. kart_ayni.end → sh04_kanit.end ≥ 0 ms\n       timing:kart_ayni  script:107:20\n       containment:kart_ayni  script:107:20\n  8. sh04_kanit.end → sh04_kanit.start ≥ -3600 ms\n       timing:sh04_kanit  script:87:19\n  9. sh04_kanit.start → kodlar_once.start ≥ 0 ms\n       constraint:sh04_once_bas  script:110:5\n       containment:kodlar_once  script:94:19\n  10. kodlar_once.start → kodlar_sonra.start ≥ 400 ms\n       constraint:sh04_sonra  script:111:5\n  11. kodlar_sonra.start → esitlik.start ≥ 400 ms\n       constraint:sh04_esitlik  script:112:5\n  remedy for edge 1 (constraint:sh04_kart):\n       constraints/sh04_kart/min_gap: {\"at_most\":{\"ms\":1000}}  script:116:5\n       constraints/sh04_kart: \"remove\"  script:116:5\n  remedy for edge 4 (reading:kart_ayni):\n       nodes/kart_ayni/props/text: {\"shorten_text\":{\"by\":6,\"to_at_most\":12}}  script:107:39\n  remedy for edge 8 (timing:sh04_kanit):\n       nodes/sh04_kanit/timing: {\"fixed_at_least\":{\"beats\":7,\"div\":1}}  script:87:19\n       nodes/sh04_kanit/timing: {\"fixed_at_least\":{\"ms\":3900}}  script:87:19\n  remedy for edge 10 (constraint:sh04_sonra):\n       constraints/sh04_sonra/min_gap: {\"at_most\":{\"ms\":100}}  script:111:5\n       constraints/sh04_sonra: \"remove\"  script:111:5\n  remedy for edge 11 (constraint:sh04_esitlik):\n       constraints/sh04_esitlik/min_gap: {\"at_most\":{\"ms\":100}}  script:112:5\n       constraints/sh04_esitlik: \"remove\"  script:112:5"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "the working script is not accepted yet; apply first"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "the working script is not accepted yet; apply first"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "    timing: fixed(beats(6)),\n    arrange: \"parallel\",\n  });\n  s4.layer(",
+          "replace": "    timing: fixed(beats(7)),\n    arrange: \"parallel\",\n  });\n  s4.layer("
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullan\\u0131c\\u0131: \"Gerisi ayn\\u0131 kal\\u0131r.\" kart\\u0131 bir vuru\\u015f (600 ms) daha ge\\u00e7 girsin; kart e\\u015fitlik yand\\u0131ktan en az 1300 ms sonra ba\\u015flar.",
+          "id": "kart_ayni_bir_vurus_gec",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1300
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "compiled: 56 operations, 95 source map entries; the working script's changed lines now read:\n  90: timing: fixed(beats(7)),"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document c8380037d84a"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kod_firca_sonrasi: \"holds\"\n  claim kart_duzelir_tutus: \"holds\"\n  claim esitlik_kodlardan_sonra: \"holds\"\n  claim esitlik_uzaklikla: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_duzelir_tek_kare: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\""
+  }
+]

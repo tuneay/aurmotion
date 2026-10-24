@@ -1,0 +1,132 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"set\",\"payload\":{\"path\":\"nodes/sh05_imza/bond_in\",\"value\":{\"kind\":\"match_cut\",\"from\":\"serit_genis\",\"to\":\"hedef_kare\",\"cause\":\"Kullanıcı istedi: kanıttan imzaya geçiş eşleşme kesmesiyle bağlanır; şeritteki düzeltilen kare kesmenin iki yanında aynı yerde ve aynı biçimde durur\"}}}",
+      "claims": [
+        {
+          "because": "",
+          "id": "x",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit_genis"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "not a record: range at claims/0/because: 0 characters; 1–500 allowed"
+  },
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"set\",\"payload\":{\"path\":\"nodes/sh05_imza/bond_in\",\"value\":{\"kind\":\"match_cut\",\"from\":\"serit_genis\",\"to\":\"hedef_kare\",\"cause\":\"Kullanıcı istedi: kanıttan imzaya geçiş eşleşme kesmesiyle bağlanır; şeritteki düzeltilen kare kesmenin iki yanında aynı yerde ve aynı biçimde durur\"}}}",
+      "claims": [
+        {
+          "because": "Kullanıcı istedi: kanıt çekiminden imza çekimine geçişin bağı eşleşme kesmesi olsun; düzeltilen kare kesmenin ilk karesinde ekranda durur",
+          "id": "kanit_imza_eslesme_kesmesi",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit_genis"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "rejected: unwritable_path\n  unwritable_path at nodes/sh05_imza/bond_in: cannot write here\n    (no script line)"
+  },
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"batch\",\"payload\":{\"ops\":[\n{\"type\":\"set\",\"payload\":{\"path\":\"nodes/hedef_kare/props/y\",\"value\":{\"px\":360}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"nodes/hedef_kare/props/size\",\"value\":{\"px\":230}}}\n]}}",
+      "claims": [
+        {
+          "because": "Kullan/c/ istedi: kan/t /ekiminden imza /ekimine ge/i/in ba// e/le/me kesmesi olsun; d/zeltilen kare kesmenin ilk karesinde /eritteki yerinde (960, 360) ve boyunda (230 px) durur",
+          "id": "kanit_imza_eslesme_kesmesi",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit_genis"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "accepted: document ec18716bc983"
+  },
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"set\",\"payload\":{\"path\":\"nodes/hedef_kare/props/y\",\"value\":{\"px\":360}}}",
+      "claims": [
+        {
+          "because": "Kullanıcı istedi: kanıt çekiminden imza çekimine geçişin bağı eşleşme kesmesi olsun; düzeltilen kare kesmenin ilk karesinde şeritteki yerinde (960, 360) ve boyunda (230 px) durur",
+          "id": "kanit_imza_eslesme_kesmesi",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit_genis"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "accepted: document ec18716bc983"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim c_kodlar_seritten_sonra: \"holds\"\n  claim c_kodlar_seritle_biter: \"holds\"\n  claim c_isaret_durustan_sonra: \"holds\"\n  claim c_kod_fircadan_sonra: \"holds\"\n  claim c_kart_fircadan_sonra: \"holds\"\n  claim c_sonra_onceden: \"holds\"\n  claim c_esitlik_sonradan: \"holds\"\n  claim c_kart_esitlikten: \"holds\"\n  claim c_imza_kareden: \"holds\"\n  claim c_imza_uc_saniye: \"holds\"\n  claim y: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_iki_vurus_sonra: \"holds\"\n  claim imza_on_vurus: \"holds\"\n  claim kart_duzelir_120px_okuma_ayni: \"holds\"\n  claim kart_ayni_120px_okuma_ayni: \"holds\"\n  claim imza_glide_700: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":5700}}}\n  claim imza_glide_700: \"unmeasured\"\n  claim kart_ayni_bit_bit_okunur: \"holds\"\n  claim kanit_satiri_imza_oturduktan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-5000}}}\n  claim kanit_satiri_imza_oturduktan_sonra: \"unmeasured\"\n  claim kanit_imza_eslesme_kesmesi: \"unmeasured\"\n  claim kanit_imza_eslesme_kesmesi: \"unmeasured\""
+  }
+]

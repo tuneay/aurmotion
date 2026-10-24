@@ -1,0 +1,65 @@
+[
+  {
+    "because": "Kart, başlığın girişi bitmeden 120 ms önce başlar; göz yeniden başlamaz. Yönetmenin planındaki ilişki birebir korunur.",
+    "id": "kart_baslik_bindirme",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "kart"
+      },
+      "b": {
+        "edge": "end",
+        "element": "baslik"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": -120
+      }
+    },
+    "shot": "sahne_1"
+  },
+  {
+    "because": "Ad, kapanış cümlesi yerine oturduktan en az 500 ms sonra gelir; yönetmenin planındaki alt sınır.",
+    "id": "imza_kapanistan_sonra",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "imza"
+      },
+      "b": {
+        "edge": "end",
+        "element": "kapanis"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 500
+      }
+    },
+    "shot": "sahne_2"
+  },
+  {
+    "because": "Kapanış cümlesi (27 karakter) okunmadan ad gelmez; 27 ÷ 17 ≈ 1,59 s okuma süresi, 1600 ms'ye yuvarlanır.",
+    "id": "kapanis_okunur",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "imza"
+      },
+      "b": {
+        "edge": "end",
+        "element": "kapanis"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 1600
+      }
+    },
+    "shot": "sahne_2"
+  }
+]

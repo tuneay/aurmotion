@@ -1,0 +1,52 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "    timing: fixed(beats(6)),\n    arrange: \"parallel\",\n  });\n  s5.layer(\"zemin\"",
+          "replace": "    timing: fixed(beats(10)),\n    arrange: \"parallel\",\n  });\n  s5.layer(\"zemin\""
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullanıcının isteği: imza çekimi bir ölçü (dört vuruş) daha uzun sürsün; 100 BPM'de 6 vuruş yerine 10 vuruş, 6000 ms.",
+          "id": "sh05_imza_on_vurus",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "zemin"
+            },
+            "b": {
+              "edge": "start",
+              "element": "zemin"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 6000
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 56 operations, 95 source map entries; the working script's changed lines now read:\n  122: timing: fixed(beats(10)),"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document 3a31a40f5a1a"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kod_firca_sonrasi: \"holds\"\n  claim kart_duzelir_tutus: \"holds\"\n  claim esitlik_kodlardan_sonra: \"holds\"\n  claim esitlik_uzaklikla: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_duzelir_tek_kare: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim sh05_imza_on_vurus: \"holds\""
+  }
+]

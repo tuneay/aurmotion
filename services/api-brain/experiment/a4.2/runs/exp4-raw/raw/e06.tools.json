@@ -1,0 +1,84 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"set\",\"payload\":{\"path\":\"nodes/imza/motions/enter/duration\",\"value\":{\"ms\":700}}}",
+      "claims": [
+        {
+          "because": "Kullanıcı \"aurmotion\" imzasının süzülme eğrisiyle (ease.glide) 700 ms'de oturmasını istedi.",
+          "id": "imza_glide_700",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 700
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "accepted: document fb986ec5ea4a"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim c_kodlar_seritten_sonra: \"holds\"\n  claim c_kodlar_seritle_biter: \"holds\"\n  claim c_isaret_durustan_sonra: \"holds\"\n  claim c_kod_fircadan_sonra: \"holds\"\n  claim c_kart_fircadan_sonra: \"holds\"\n  claim c_sonra_onceden: \"holds\"\n  claim c_esitlik_sonradan: \"holds\"\n  claim c_kart_esitlikten: \"holds\"\n  claim c_imza_kareden: \"holds\"\n  claim c_imza_uc_saniye: \"holds\"\n  claim y: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_iki_vurus_sonra: \"holds\"\n  claim imza_on_vurus: \"holds\"\n  claim kart_duzelir_120px_okuma_ayni: \"holds\"\n  claim kart_ayni_120px_okuma_ayni: \"holds\"\n  claim imza_glide_700: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":5700}}}"
+  },
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"set\",\"payload\":{\"path\":\"nodes/imza/motions/enter/duration\",\"value\":{\"ms\":700}}}",
+      "claims": [
+        {
+          "because": "Kullan\\u0131c\\u0131 \"aurmotion\" imzas\\u0131n\\u0131n s\\u00fcz\\u00fclme e\\u011frisiyle (ease.glide) 700 ms'de oturmas\\u0131n\\u0131 istedi.",
+          "id": "imza_glide_700",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza",
+              "property": "offset"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza",
+              "property": "offset"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 700
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "accepted: document fb986ec5ea4a"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim c_kodlar_seritten_sonra: \"holds\"\n  claim c_kodlar_seritle_biter: \"holds\"\n  claim c_isaret_durustan_sonra: \"holds\"\n  claim c_kod_fircadan_sonra: \"holds\"\n  claim c_kart_fircadan_sonra: \"holds\"\n  claim c_sonra_onceden: \"holds\"\n  claim c_esitlik_sonradan: \"holds\"\n  claim c_kart_esitlikten: \"holds\"\n  claim c_imza_kareden: \"holds\"\n  claim c_imza_uc_saniye: \"holds\"\n  claim y: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_iki_vurus_sonra: \"holds\"\n  claim imza_on_vurus: \"holds\"\n  claim kart_duzelir_120px_okuma_ayni: \"holds\"\n  claim kart_ayni_120px_okuma_ayni: \"holds\"\n  claim imza_glide_700: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":5700}}}\n  claim imza_glide_700: \"unmeasured\""
+  }
+]

@@ -1,0 +1,342 @@
+{
+  "genre": "feature",
+  "narrative_contract": "Kullanıcı tek bir belge yazar, aurmotion onu her biçime çıkarır ve her kareyi ölçer; dokunulmayan piksel değişmez.",
+  "route": "brief",
+  "shots": [
+    {
+      "copy": [
+        "Export to MP4",
+        "Export to MOV",
+        "Export to WebM",
+        "Export to GIF",
+        "Export to PNG"
+      ],
+      "duration": {
+        "beats": 5,
+        "div": 1
+      },
+      "focus": "s17_format",
+      "id": "s17",
+      "intent": "Tek belgenin kaç biçime çıktığını sayarak göstermek. «Export to» etiketi sabit kalır, biçim adı her vuruşta değişir ve zemin paleti kelimeyle aynı karede değişir. Beşinci kelimeden yarım vuruş sonra iris, işaretin konumundaki noktaya kapanır. Biçim listesi, render hattının gerçek çıktılarıyla yazılmadan önce doğrulanmalıdır (GRS-16). Bir vuruşluk kelime penceresi bilinçli bir seçimdir: TYP-01 uyarısı kabul edilir, sert eşik aşılmaz.",
+      "plan": {
+        "by": "director@1",
+        "critiques": [],
+        "events": [],
+        "kind": "plan",
+        "relations": [
+          {
+            "a": {
+              "edge": "start",
+              "element": "s17_format"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s17_label"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          {
+            "a": {
+              "edge": "start",
+              "element": "s17_iris"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s17_format"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 3000
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "s17_iris"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s17_iris"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 3,
+              "num": 1000
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "s17_iris"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s17_label"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 3,
+              "num": 10000
+            }
+          }
+        ],
+        "shot": "s17"
+      },
+      "product_truth": "aurmotion yazılan tek belgeden her biçimi aynı deterministik render ile çıkarır. Biçim değişir, belge ve sahneler değişmez."
+    },
+    {
+      "bond_in": "Eşleşme kesmesi: s17'de iris, işaretin duracağı noktaya kapanır. O nokta s18'in ilk karesinde aynı yerde işarete dönüşür; göz yeniden başlamaz.",
+      "copy": [
+        "Measure each frame"
+      ],
+      "duration": {
+        "beats": 3,
+        "div": 1
+      },
+      "focus": "s18_mark",
+      "id": "s18",
+      "intent": "Ölçümü cümlenin içinde fiziksel bir eylem olarak göstermek. «Measure each frame» noktanın çevresinde belirir. İşaret, «Measure» ile «each frame» arasında büyür ve kelimeleri kendi genişliği kadar iter. Cümle okunduktan sonra işaret büyümeyi sürdürür ve kadrajı örter; örtüş, s19'un başladığı ölçü başı vuruşunda tamamlanır.",
+      "plan": {
+        "by": "director@1",
+        "critiques": [],
+        "events": [],
+        "kind": "plan",
+        "relations": [
+          {
+            "a": {
+              "edge": "start",
+              "element": "s18_line"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s18_mark"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "s18_line"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s18_line"
+            },
+            "bound": "at_most",
+            "offset_ms": {
+              "den": 1,
+              "num": 400
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "s18_mark"
+            },
+            "b": {
+              "edge": "end",
+              "element": "s18_line"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1250
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "s18_mark"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s18_mark"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 2000
+            }
+          }
+        ],
+        "shot": "s18"
+      },
+      "product_truth": "aurmotion her kareyi telemetriyle ölçer (süre, eğri, okuma süresi, aynı karedeki girişler) ve yönetmenin planını bu ölçümle karşılaştırır. Bu çekimdeki itiş de ölçülen o hareketlerden biridir."
+    },
+    {
+      "bond_in": "Kalıcı renk alanı: s18'de kadrajı örten işaretin rengi, s19'un koyu alanı olarak sürer. Kesme, örtüşün tamamlandığı ölçü başı vuruşuna düşer.",
+      "copy": [
+        "Prove every untouched pixel"
+      ],
+      "duration": {
+        "beats": 5,
+        "div": 1
+      },
+      "focus": "s19_line",
+      "id": "s19",
+      "intent": "Filmin vaadi. Ölçü başında, koyu alanda tek bir cümle beş vuruş boyunca okunacak kadar durur; başka hiçbir şey kıpırdamaz. Sonra cümle kenarlarından işarete çöker: kanıt, markanın içine girer.",
+      "plan": {
+        "by": "director@1",
+        "critiques": [],
+        "events": [],
+        "kind": "plan",
+        "relations": [
+          {
+            "a": {
+              "edge": "start",
+              "element": "s19_line"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s19_mark"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "s19_line"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s19_line"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 3,
+              "num": 10000
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "s19_mark"
+            },
+            "b": {
+              "edge": "end",
+              "element": "s19_line"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          }
+        ],
+        "shot": "s19"
+      },
+      "product_truth": "aurmotion cerrahi bir düzeltmeden sonra değişen kare aralıklarını ve kapsam dışındaki her karenin hash eşitliğini kullanıcıya rapor olarak gösterir. Dokunulmayan pikselin değişmediğini vaat etmez, kanıtlar."
+    },
+    {
+      "bond_in": "Kalıcı öğe: s19'da cümle kenarlarından işarete çöker. Aynı işaret kesmeden sonra kıpırdamadan kilidin parçası olur.",
+      "copy": [
+        "aurmotion"
+      ],
+      "duration": {
+        "beats": 13,
+        "div": 2
+      },
+      "focus": "s20_name",
+      "id": "s20",
+      "intent": "Kilit ve kapanış. İşaretin yanında «aurmotion» adı yerine oturur. Kilit en az üç saniye nefes alır; sonra mürekkebe kararma vuruşta tamamlanır ve film karanlıkta biter.",
+      "plan": {
+        "by": "director@1",
+        "critiques": [],
+        "events": [],
+        "kind": "plan",
+        "relations": [
+          {
+            "a": {
+              "edge": "start",
+              "element": "s20_name"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s20_mark"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "s20_name"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s20_name"
+            },
+            "bound": "at_most",
+            "offset_ms": {
+              "den": 1,
+              "num": 600
+            }
+          },
+          {
+            "a": {
+              "edge": "start",
+              "element": "s20_ink"
+            },
+            "b": {
+              "edge": "end",
+              "element": "s20_name"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 3000
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "s20_ink"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s20_mark"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 4000
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "s20_ink"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s20_ink"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 250
+            }
+          }
+        ],
+        "shot": "s20"
+      },
+      "product_truth": "Biçimlere çıkan, ölçülen ve kanıtlanan her şey aurmotion'ın kendi işaretine çöker. Kilit, adı ajanların değiştiremediği ürünle kapanır."
+    }
+  ]
+}

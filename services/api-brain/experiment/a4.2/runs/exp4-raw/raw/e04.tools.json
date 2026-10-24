@@ -1,0 +1,20 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"set\",\"payload\":{\"path\":\"tokens/color.correction/srgb\",\"value\":\"#a02e1a\"}}",
+      "claims": []
+    },
+    "result": "accepted: document e1d08d7b513e"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim c_kodlar_seritten_sonra: \"holds\"\n  claim c_kodlar_seritle_biter: \"holds\"\n  claim c_isaret_durustan_sonra: \"holds\"\n  claim c_kod_fircadan_sonra: \"holds\"\n  claim c_kart_fircadan_sonra: \"holds\"\n  claim c_sonra_onceden: \"holds\"\n  claim c_esitlik_sonradan: \"holds\"\n  claim c_kart_esitlikten: \"holds\"\n  claim c_imza_kareden: \"holds\"\n  claim c_imza_uc_saniye: \"holds\"\n  claim y: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_iki_vurus_sonra: \"holds\"\n  claim imza_on_vurus: \"holds\""
+  }
+]

@@ -1,0 +1,1374 @@
+[
+  {
+    "tool": "compile",
+    "input": {
+      "claims": [],
+      "script": "import { beats, fill, fixed, hug, ms, px, permille, script, text, wordSwap, grainGradient, mark } from \"@atelier/sdk\";\n\nexport default script((f) => {\n  const paper = f.color(\"color.paper\", \"#f1ece2\");\n  const ink = f.color(\"color.ink\", \"#17150f\");\n  const inkSoft = f.color(\"color.ink_soft\", \"#5c564b\");\n  const red = f.color(\"color.correction\", \"#b8361f\");\n  const palPaper = f.palette(\"palette.paper\", [\"#f1ece2\", \"#ece5d7\", \"#e6ddcb\"]);\n  const palClose = f.palette(\"palette.paper_close\", [\"#ece5d7\", \"#e6ddcb\", \"#ddd2bc\"]);\n  const [smooth, calm, glide, exit, layout] = f.lib(\"spring.smooth\", \"spring.calm\", \"ease.glide\", \"ease.exit\", \"ease.layout\");\n  const font = f.asset(\"font_display\", { kind: \"font\", note: \"Fraunces\" });\n  const card = f.type(\"type.card\", { font, size_px: 132, weight: 600, tracking_milli_em: -12, line_height_milli: 1040 });\n  const code = f.type(\"type.code\", { font, size_px: 44, weight: 440, tracking_milli_em: 15, line_height_milli: 1200 });\n  const sig = f.type(\"type.signature\", { font, size_px: 200, weight: 600, tracking_milli_em: -15, line_height_milli: 1000 });\n\n  const film = f.film({\n    genre: \"brand\",\n    narrative_contract: \"x\",\n    language: \"tr\",\n    canvas: { width_px: 1920, height_px: 1080 },\n    fps: { num: 60, den: 1 },\n    background: paper,\n    tempo: { bpm_milli: 100000, origin_ms: 0, beats_per_bar: 4 },\n    timing: hug,\n    arrange: \"sequence\",\n  });\n  const s1 = film.shot(\"sh01_serit\", { intent: \"x\", product_truth: \"x\", timing: fixed(beats(4)), arrange: \"parallel\" });\n  const z1 = s1.layer(\"zemin_1\", grainGradient({ palette: palPaper, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  s1.transition({ bond: z1, via: \"cut\", overlap: ms(0), because: \"x\" });\n});\n"
+    },
+    "result": "tsc: 14 error(s)\n  script:1:39: 'px' is declared but its value is never read.\n  script:1:61: 'text' is declared but its value is never read.\n  script:1:67: 'wordSwap' is declared but its value is never read.\n  script:1:92: 'mark' is declared but its value is never read.\n  script:5:9: 'ink' is declared but its value is never read.\n  script:6:9: 'inkSoft' is declared but its value is never read.\n  script:7:9: 'red' is declared but its value is never read.\n  script:9:9: 'palClose' is declared but its value is never read.\n  script:10:9: All destructured elements are unused.\n  script:12:9: 'card' is declared but its value is never read.\n  script:13:9: 'code' is declared but its value is never read.\n  script:14:9: 'sig' is declared but its value is never read.\n  script:29:19: Type 'Layer<Record<never, never>, never>' is not assignable to type '\"camera_move\" | \"match_cut\" | \"none\" | \"persistent_element\"'.\n  script:29:29: Type 'string' is not assignable to type 'LayerRef'."
+  },
+  {
+    "tool": "compile",
+    "input": {
+      "claims": [],
+      "script": "import { beats, fill, fixed, hug, ms, px, permille, script, text, wordSwap, grainGradient, mark } from \"@atelier/sdk\";\n\nexport default script((f) => {\n  const paper = f.color(\"color.paper\", \"#f1ece2\");\n  const ink = f.color(\"color.ink\", \"#17150f\");\n  const red = f.color(\"color.correction\", \"#b8361f\");\n  const palPaper = f.palette(\"palette.paper\", [\"#f1ece2\", \"#ece5d7\", \"#e6ddcb\"]);\n  const [smooth, glide, exit] = f.lib(\"spring.smooth\", \"ease.glide\", \"ease.exit\");\n  const font = f.asset(\"font_display\", { kind: \"font\", note: \"Fraunces\" });\n  const code = f.type(\"type.code\", { font, size_px: 44, weight: 440, tracking_milli_em: 15, line_height_milli: 1200 });\n  const stripShape = f.asset(\"serit_sekli\", { kind: \"vector\", note: \"Film şeridi motifi\" });\n\n  const film = f.film({\n    genre: \"brand\",\n    narrative_contract: \"x\",\n    language: \"tr\",\n    canvas: { width_px: 1920, height_px: 1080 },\n    fps: { num: 60, den: 1 },\n    background: paper,\n    tempo: { bpm_milli: 100000, origin_ms: 0, beats_per_bar: 4 },\n    timing: hug,\n    arrange: \"sequence\",\n  });\n  const s1 = film.shot(\"sh01_serit\", { intent: \"x\", product_truth: \"x\", timing: fixed(beats(4)), arrange: \"parallel\" });\n  const z1 = s1.layer(\"zemin_1\", grainGradient({ palette: palPaper, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  const serit = s1.layer(\"serit\", mark({ shape: stripShape, color: ink, size: px(1800), scale: permille(1000), x: px(1080), y: px(400) }), { text_role: \"none\", timing: fill });\n  serit.keyframe(\"a\", { property: \"x\", value: px(1080), at: serit.start.plus(ms(0)) });\n  const fir = serit.motion(\"cover\", \"standard\", { to_size: px(220), curve: smooth, because: \"x\" });\n  const k = s1.layer(\"kodlar\", text({ text: \"a\", style: code, color: red, align: \"center\", x: px(960), y: px(600) }), { text_role: \"texture\", timing: fill });\n  const kin = k.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"x\" });\n  const kout = k.exit({ style: \"accelerate_out\", curve: exit, duration: ms(300), because: \"x\" });\n  const w = s1.layer(\"w\", wordSwap({ words: [\"a\", \"b\"], every: ms(1200), palettes: [palPaper, palPaper], bg_sync: z1, style: code, color: ink, align: \"center\", x: px(960), y: px(600) }), { text_role: \"texture\", timing: fill });\n  w.motion(\"swap_out\", \"standard\", { curve: exit, duration: ms(300), because: \"x\" });\n  const s2 = film.shot(\"sh02\", { intent: \"x\", product_truth: \"x\", timing: fixed(beats(4)), arrange: \"parallel\" });\n  s2.transition({ bond: \"persistent_element\", via: serit, overlap: ms(0), because: \"x\" });\n  f.constraint(\"c\", kin.start.offset(s1.start, ms(300)), \"x\");\n  f.constraint(\"d\", fir.start.after(kout.end, ms(0)), \"x\");\n  f.constraint(\"e\", s1.end.snap(\"beat\", ms(0)), \"x\");\n});\n"
+    },
+    "result": "compiled: 20 operations, 30 source map entries"
+  },
+  {
+    "tool": "compile",
+    "input": {
+      "claims": [
+        {
+          "because": "Kodlar şerit belirdikten sonra gelir; göz önce zamanı, sonra parmak izini okur.",
+          "id": "kodlar_seritten_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kodlar"
+            },
+            "b": {
+              "edge": "start",
+              "element": "serit"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh01_serit"
+        },
+        {
+          "because": "Kodlar şeritle birlikte akar ve şeritle birlikte biter; parmak izi karesinden ayrılmaz.",
+          "id": "kodlar_seritle_biter",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kodlar"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh01_serit"
+        },
+        {
+          "because": "Halka şerit yavaşlarken gelir; göz önce durmayı görür, sonra işareti.",
+          "id": "isaret_bekler",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "isaret"
+            },
+            "b": {
+              "edge": "start",
+              "element": "serit"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 600
+            }
+          },
+          "shot": "sh02_isaret"
+        },
+        {
+          "because": "Halka şerit durmadan önce oturur; işaret, şeridin durduğu karede tamamdır.",
+          "id": "isaret_once_biter",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "isaret"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit"
+            },
+            "bound": "at_most",
+            "offset_ms": {
+              "den": 1,
+              "num": -600
+            }
+          },
+          "shot": "sh02_isaret"
+        },
+        {
+          "because": "Kod ancak fırça bittikten sonra değişir: nedensellik vaadin kendisidir.",
+          "id": "kod_fircadan_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kod"
+            },
+            "b": {
+              "edge": "end",
+              "element": "firca"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh03_duzeltme"
+        },
+        {
+          "because": "Kart fırçadan sonra gelir; tek odak önce düzeltmededir.",
+          "id": "kart_fircadan_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_duzelir"
+            },
+            "b": {
+              "edge": "start",
+              "element": "firca"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 600
+            }
+          },
+          "shot": "sh03_duzeltme"
+        },
+        {
+          "because": "Kart okunacak kadar ekranda kalır.",
+          "id": "kart_duzelir_okunur",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_duzelir"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_duzelir"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1600
+            }
+          },
+          "shot": "sh03_duzeltme"
+        },
+        {
+          "because": "Sonraki kodlar öncekilerin altına sonradan gelir; karşılaştırma sırayla kurulur.",
+          "id": "sonra_onceden_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kodlar_sonra"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kodlar_once"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Eşitlik ancak iki satır da göründükten sonra yanar.",
+          "id": "esitlik_satirlardan_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kodlar_sonra"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "İkinci uzaklık adımı uzaklıktan türetilir: 120·(√2−1) ≈ 50 ms; eşit aralıklı değildir.",
+          "id": "esitlik_adim_2",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "esitlik_2"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 50
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Üçüncü uzaklık adımı: 120·(√3−√2) ≈ 38 ms; dalga dışa doğru hızlanır.",
+          "id": "esitlik_adim_3",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "esitlik_3"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik_2"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 38
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Kart, kanıt yandıktan sonra söylenir; önce gösterir, sonra söyler.",
+          "id": "kart_kanittan_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 600
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Kart okunacak kadar ekranda kalır.",
+          "id": "kart_ayni_okunur",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1700
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Ad, kare büyümeye başladıktan sonra o kareden doğar.",
+          "id": "imza_kareden_dogar",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh05_imza"
+        },
+        {
+          "because": "İmza en az üç saniye ekranda kalır (MRK-02).",
+          "id": "imza_uc_saniye",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 3000
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ],
+      "script": "import { beats, fill, fixed, hug, ms, px, permille, script, text, wordSwap, grainGradient, mark } from \"@atelier/sdk\";\n\nexport default script((f) => {\n  // Sanat yönetmeninin token listesi, belgedeki adlarla.\n  const paper = f.color(\"color.paper\", \"#f1ece2\");\n  const ink = f.color(\"color.ink\", \"#17150f\");\n  const inkSoft = f.color(\"color.ink_soft\", \"#5c564b\");\n  const red = f.color(\"color.correction\", \"#b8361f\");\n  const palPaper = f.palette(\"palette.paper\", [\"#f1ece2\", \"#ece5d7\", \"#e6ddcb\"]);\n  const palClose = f.palette(\"palette.paper_close\", [\"#ece5d7\", \"#e6ddcb\", \"#ddd2bc\"]);\n  const [smooth, calm, glide, exit] = f.lib(\"spring.smooth\", \"spring.calm\", \"ease.glide\", \"ease.exit\");\n  const font = f.asset(\"font_display\", {\n    kind: \"font\",\n    note: \"Fraunces, değişken font (wght 100–900, opsz 9–144, SOFT, WONK); SIL Open Font License 1.1; lisans kaydı fonts/manifest.json, aile fraunces, commit 7ccdec3. Marka kitinin tek fontu; ilk kareden önce yüklenir, yedek aileye düşmez.\",\n  });\n  const card = f.type(\"type.card\", { font, size_px: 132, weight: 600, tracking_milli_em: -12, line_height_milli: 1040 });\n  const code = f.type(\"type.code\", { font, size_px: 44, weight: 440, tracking_milli_em: 15, line_height_milli: 1200 });\n  const sig = f.type(\"type.signature\", { font, size_px: 200, weight: 600, tracking_milli_em: -15, line_height_milli: 1000 });\n\n  // Markanın kendi motifleri; çizilmez, sanat yönetmeninden vektör olarak istenir (GRS-10).\n  const stripShape = f.asset(\"serit_sekli\", { kind: \"vector\", note: \"Film şeridi motifi: yatay, delikli kenarlı, 240 px aralıklı yedi kare; mürekkep çizgi. Sanat yönetmeninden istenir.\" });\n  const frameShape = f.asset(\"kare_sekli\", { kind: \"vector\", note: \"Tek kare motifi: şeridin bir karesiyle aynı oranda dikdörtgen çerçeve. Sanat yönetmeninden istenir.\" });\n  const ringShape = f.asset(\"halka_sekli\", { kind: \"vector\", note: \"Mürekkep halka motifi: elle çizilmiş tek halka. Sanat yönetmeninden istenir.\" });\n  const brushShape = f.asset(\"firca_sekli\", { kind: \"vector\", note: \"Fırça darbesi motifi: tek kare içine sığan tek darbe. Sanat yönetmeninden istenir.\" });\n\n  const film = f.film({\n    genre: \"brand\",\n    narrative_contract:\n      \"Hareket tasarımcısı şeritteki tek bir kareyi işaret eder, aurmotion yalnızca o kareyi yeniden yazar, kapsam dışındaki her karenin kodu aynı kalır ve bu yan yana gösterilir.\",\n    language: \"tr\",\n    canvas: { width_px: 1920, height_px: 1080 },\n    fps: { num: 60, den: 1 },\n    background: paper,\n    tempo: { bpm_milli: 100000, origin_ms: 0, beats_per_bar: 4 },\n    timing: hug,\n    arrange: \"sequence\",\n  });\n\n  const E = \"\\u2003\";\n  const sp = E + E + E;\n  const rowBefore = [\"4f2a\", \"9c1e\", \"d83b\", \"b07d\", \"e5a3\", \"21fc\", \"7d90\"].join(sp);\n  const rowAfter = [\"4f2a\", \"9c1e\", \"d83b\", \"3e6a\", \"e5a3\", \"21fc\", \"7d90\"].join(sp);\n  const rowGap = [\"4f2a\", \"9c1e\", \"d83b\"].join(sp) + sp + E + E + E + E + sp + [\"e5a3\", \"21fc\", \"7d90\"].join(sp);\n\n  // ── sh01: dünya ──\n  const s1 = film.shot(\"sh01_serit\", {\n    intent: \"Dünyayı kurar: yatay akan film şeridi zamanın kendisidir, her karenin altında kısa bir mürekkep kodu durur; göz şeridin akışını izler, kodları o karenin parmak izi olarak okur.\",\n    product_truth: \"aurmotion her kareyi ölçer ve her kareye içerik adresli bir parmak izi verir: karenin altındaki kod, o karenin render hash'idir.\",\n    timing: fixed(beats(4)),\n    arrange: \"parallel\",\n  });\n  s1.layer(\"zemin_1\", grainGradient({ palette: palPaper, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  const serit = s1.layer(\"serit\", mark({ shape: stripShape, color: ink, size: px(1800), scale: permille(1000), x: px(1080), y: px(400) }), { text_role: \"none\", timing: fill });\n  serit.keyframe(\"serit_akis_bas\", { property: \"x\", value: px(1080), at: serit.start.plus(ms(0)) });\n  serit.keyframe(\"serit_akis_son\", { property: \"x\", value: px(990), at: serit.end.plus(ms(0)) });\n  const kodlar = s1.layer(\"kodlar\", text({ text: rowBefore, style: code, color: inkSoft, align: \"center\", x: px(1069), y: px(600) }), { text_role: \"texture\", timing: fill });\n  const kodlarIn = kodlar.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Kodlar şeridin altına sessiz doku olarak yerleşir; her kare parmak izini taşır\" });\n  kodlar.keyframe(\"kodlar_akis_bas\", { property: \"x\", value: px(1069), at: kodlar.start.plus(ms(0)) });\n  kodlar.keyframe(\"kodlar_akis_son\", { property: \"x\", value: px(990), at: kodlar.end.plus(ms(0)) });\n  f.constraint(\"kodlar_gecikir\", kodlarIn.start.offset(s1.start, ms(300)), \"Göz önce şeridi, 300 ms sonra kodları görür\");\n\n  // ── sh02: işaret ──\n  const s2 = film.shot(\"sh02_isaret\", {\n    intent: \"Kullanıcının eylemi: tasarımcı şeritteki tek bir kareyi işaret eder; mürekkep bir halka yalnızca o kareyi çevreler, komşular dokunulmadan kalır.\",\n    product_truth: \"aurmotion'da düzeltmenin kapsamı tek bir kareye kadar daraltılabilir: kullanıcı neyi değiştireceğini bir noktayı işaret ederek söyler.\",\n    timing: fixed(beats(4)),\n    arrange: \"parallel\",\n  });\n  s2.transition({ bond: \"persistent_element\", via: serit, overlap: ms(0), because: \"Şerit aynı konumda kesmeden geçer ve yavaşlayarak durur; göz yeniden başlamaz\" });\n  s2.layer(\"zemin_2\", grainGradient({ palette: palPaper, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  const serit2 = s2.layer(\"serit_2\", mark({ shape: stripShape, color: ink, size: px(1800), scale: permille(1000), x: px(990), y: px(400) }), { text_role: \"none\", timing: fill });\n  serit2.keyframe(\"serit_yavas_1\", { property: \"x\", value: px(990), at: serit2.start.plus(ms(0)) });\n  serit2.keyframe(\"serit_yavas_2\", { property: \"x\", value: px(975), at: serit2.start.plus(ms(500)) });\n  serit2.keyframe(\"serit_yavas_3\", { property: \"x\", value: px(965), at: serit2.start.plus(ms(1100)) });\n  serit2.keyframe(\"serit_durur\", { property: \"x\", value: px(960), at: serit2.start.plus(ms(1800)) });\n  const kodlar2 = s2.layer(\"kodlar_2\", text({ text: rowBefore, style: code, color: inkSoft, align: \"center\", x: px(990), y: px(600) }), { text_role: \"texture\", timing: fill });\n  kodlar2.keyframe(\"kodlar_yavas_1\", { property: \"x\", value: px(990), at: kodlar2.start.plus(ms(0)) });\n  kodlar2.keyframe(\"kodlar_yavas_2\", { property: \"x\", value: px(975), at: kodlar2.start.plus(ms(500)) });\n  kodlar2.keyframe(\"kodlar_yavas_3\", { property: \"x\", value: px(965), at: kodlar2.start.plus(ms(1100)) });\n  kodlar2.keyframe(\"kodlar_durur\", { property: \"x\", value: px(960), at: kodlar2.start.plus(ms(1800)) });\n  const isaret = s2.layer(\"isaret\", mark({ shape: ringShape, color: red, size: px(1), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  const isaretIn = isaret.motion(\"cover\", \"standard\", { to_size: px(300), curve: calm, because: \"Kullanıcının işareti: mürekkep halka yalnızca hedef kareyi çevreleyecek kadar açılır, komşulara değmez\" });\n  f.constraint(\"isaret_vurusta\", isaretIn.start.offset(s2.start, beats(1)), \"Halka ikinci vuruşta, şerit yavaşlarken gelir\");\n\n  // ── sh03: düzeltme ──\n  const s3 = film.shot(\"sh03_duzeltme\", {\n    intent: \"Ürünün değişikliği: tek bir fırça darbesi yalnızca hedef kareyi yeniden yazar; fırça bittiğinde o karenin kodu, ve yalnızca o kod, yeni bir koda döner.\",\n    product_truth: \"aurmotion bir düzeltmede yalnızca kapsamdaki kareyi yeniden render eder; hash'i değişen tek kare odur.\",\n    timing: fixed(beats(4)),\n    arrange: \"parallel\",\n  });\n  s3.transition({ bond: \"persistent_element\", via: isaret, overlap: ms(0), because: \"İşaretlenen kare aynı yerde kalır; hedef kare halkanın yerini alır ve göz aynı noktada kalır\" });\n  const z3 = s3.layer(\"zemin_3\", grainGradient({ palette: palPaper, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  s3.layer(\"serit_3\", mark({ shape: stripShape, color: ink, size: px(1800), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  s3.layer(\"hedef_kare\", mark({ shape: frameShape, color: ink, size: px(220), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  s3.layer(\"kodlar_komsu\", text({ text: rowGap, style: code, color: inkSoft, align: \"center\", x: px(960), y: px(600) }), { text_role: \"texture\", timing: fill });\n  const firca = s3.layer(\"firca\", mark({ shape: brushShape, color: red, size: px(1), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  const fircaIn = firca.motion(\"cover\", \"standard\", { to_size: px(200), curve: smooth, because: \"Tek fırça darbesi yalnızca hedef karenin içinde yayılır; düzeltmenin kaynağı\" });\n  const hedefKod = s3.layer(\"hedef_kod\", wordSwap({ words: [\"b07d\", \"3e6a\"], every: beats(2), palettes: [palPaper, palPaper], bg_sync: z3, style: code, color: ink, align: \"center\", x: px(960), y: px(600) }), { text_role: \"texture\", timing: fill });\n  const kodOut = hedefKod.motion(\"swap_out\", \"standard\", { curve: exit, duration: ms(300), because: \"Eski kod hızlanarak çıkar; yeni kod en hızlı karede, vuruşta yerine geçer\" });\n  hedefKod.motion(\"swap_in\", \"standard\", { curve: glide, duration: ms(480), because: \"Yeni kod yerine yumuşakça oturur; değişen tek yazı budur\" });\n  const kart1 = s3.layer(\"kart_duzelir\", text({ text: \"Bir kare düzelir.\", style: card, color: ink, align: \"center\", x: px(960), y: px(860) }), { text_role: \"read\", timing: fill });\n  const kart1In = kart1.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Kart düzeltmeyi adlandırır; fırçadan bir vuruş sonra oturur\" });\n  kart1.exit({ style: \"accelerate_out\", curve: exit, duration: ms(270), because: \"Okunan kart hızlanarak çıkar; kesme en hızlı karede\" });\n  f.constraint(\"firca_kesmede\", fircaIn.start.offset(s3.start, ms(0)), \"Fırça kesmeyle başlar; düzeltme sahnenin ilk olayıdır\");\n  f.constraint(\"kod_fircadan_sonra\", kodOut.start.after(fircaIn.end, ms(0)), \"Kod ancak fırça bitince değişir\");\n  f.constraint(\"kart_bir_vurus_sonra\", kart1In.start.offset(fircaIn.start, beats(1)), \"Kart fırçadan bir vuruş sonra gelir\");\n\n  // ── sh04: kanıt ──\n  const s4 = film.shot(\"sh04_kanit\", {\n    intent: \"Kanıt ve doruk: komşu karelerin önceki ve sonraki kodları yan yana durur; eşitlik işaretleri düzeltilen kareden dışarı doğru, uzaklığa göre birer birer yanar, harf bile oynamaz.\",\n    product_truth: \"aurmotion kapsam dışındaki her karenin hash'inin bit bit aynı kaldığını kullanıcıya yan yana gösterir: değişmeyen kodlar, hash raporunun kendisidir.\",\n    timing: fixed(beats(6)),\n    arrange: \"parallel\",\n  });\n  s4.layer(\"zemin_4\", grainGradient({ palette: palPaper, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  s4.layer(\"serit_4\", mark({ shape: stripShape, color: ink, size: px(1800), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  const hedef4 = s4.layer(\"hedef_kare_4\", mark({ shape: frameShape, color: ink, size: px(220), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  s4.transition({ bond: \"persistent_element\", via: hedef4, overlap: ms(0), because: \"Düzeltilen kare merkezde kalır; şeridin bütünü onun etrafında açılır\" });\n  const once = s4.layer(\"kodlar_once\", text({ text: rowBefore, style: code, color: inkSoft, align: \"center\", x: px(960), y: px(560) }), { text_role: \"read\", timing: fill });\n  const onceIn = once.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Önceki kodlar ilk satır olarak yerleşir; karşılaştırmanın bir yanı\" });\n  const sonra = s4.layer(\"kodlar_sonra\", text({ text: rowAfter, style: code, color: ink, align: \"center\", x: px(960), y: px(680) }), { text_role: \"read\", timing: fill });\n  const sonraIn = sonra.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Sonraki kodlar öncekilerin altına gelir; göz satırları üst üste okur\" });\n  const eq1 = s4.layer(\"esitlik\", text({ text: \"=\" + E.repeat(10) + \"=\", style: code, color: ink, align: \"center\", x: px(960), y: px(620) }), { text_role: \"read\", timing: fill });\n  const eq1In = eq1.enter({ style: \"reveal\", curve: glide, duration: ms(400), because: \"En yakın komşuların eşitliği önce yanar; kanıt düzeltilen kareden başlar\" });\n  const eq2 = s4.layer(\"esitlik_2\", text({ text: \"=\" + E.repeat(21) + \"=\", style: code, color: ink, align: \"center\", x: px(960), y: px(620) }), { text_role: \"read\", timing: fill });\n  const eq2In = eq2.enter({ style: \"reveal\", curve: glide, duration: ms(400), because: \"İkinci uzaklıktaki eşitlik, adımı uzaklığın kökünden türeyerek yanar\" });\n  const eq3 = s4.layer(\"esitlik_3\", text({ text: \"=\" + E.repeat(32) + \"=\", style: code, color: ink, align: \"center\", x: px(960), y: px(620) }), { text_role: \"read\", timing: fill });\n  const eq3In = eq3.enter({ style: \"reveal\", curve: glide, duration: ms(400), because: \"En uzak eşitlik son yanar; dalga kenara ulaşır\" });\n  const kart2 = s4.layer(\"kart_ayni\", text({ text: \"Gerisi aynı kalır.\", style: card, color: ink, align: \"center\", x: px(960), y: px(880) }), { text_role: \"read\", timing: fill });\n  const kart2In = kart2.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Kanıt yandıktan sonra kart onu adlandırır\" });\n  kart2.exit({ style: \"accelerate_out\", curve: exit, duration: ms(270), because: \"Okunan kart hızlanarak çıkar; imzaya yer açar\" });\n  f.constraint(\"once_kesmede\", onceIn.start.offset(s4.start, ms(0)), \"Önceki kodlar kesmeyle görünür\");\n  f.constraint(\"sonra_bekler\", sonraIn.start.offset(onceIn.start, ms(300)), \"Sonraki satır 300 ms sonra gelir\");\n  f.constraint(\"esitlik_bekler\", eq1In.start.offset(sonraIn.start, ms(300)), \"Eşitlik iki satır da görününce yanar\");\n  f.constraint(\"esitlik_adim_2\", eq2In.start.offset(eq1In.start, ms(50)), \"Adım uzaklıktan türer: 120·(√2−1) ≈ 50 ms\");\n  f.constraint(\"esitlik_adim_3\", eq3In.start.offset(eq2In.start, ms(38)), \"Adım uzaklıktan türer: 120·(√3−√2) ≈ 38 ms\");\n  f.constraint(\"kart_ayni_vurusta\", kart2In.start.offset(s4.start, beats(2)), \"Kart eşitlikten 600 ms sonra, üçüncü vuruşta gelir\");\n\n  // ── sh05: imza ──\n  const s5 = film.shot(\"sh05_imza\", {\n    intent: \"Kapanış: düzeltilen tek kare imzaya dönüşür; vaadin sahibi, değişen tek noktadan doğan ad olarak en az üç saniye ekranda kalır.\",\n    product_truth: \"aurmotion'ın imzası, kapsamı tek kareye daralan düzeltmenin kendisinden doğar: ad, hash'i değişen tek kareden büyür.\",\n    timing: fixed(beats(6)),\n    arrange: \"parallel\",\n  });\n  s5.layer(\"zemin_5\", grainGradient({ palette: palClose, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  const hedef5 = s5.layer(\"hedef_kare_5\", mark({ shape: frameShape, color: ink, size: px(220), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  s5.transition({ bond: \"persistent_element\", via: hedef4, overlap: ms(0), because: \"Düzeltilen kare merkezde kalır; imza o karenin biçiminden büyür\" });\n  const kareBuyur = hedef5.motion(\"cover\", \"standard\", { to_size: px(1120), curve: calm, because: \"Tek kare imzayı çevreleyecek kadar büyür; imzanın biçimi bu karedir\" });\n  const imza = s5.layer(\"imza\", text({ text: \"aurmotion\", style: sig, color: ink, align: \"center\", x: px(960), y: px(400) }), { text_role: \"read\", timing: fill });\n  const imzaIn = imza.enter({ style: \"bridge_from\", source: hedef5, curve: glide, duration: ms(600), because: \"Ad, değişen tek kareden doğar\" });\n  f.constraint(\"kare_kesmede\", kareBuyur.start.offset(s5.start, ms(0)), \"Kare kesmeyle büyümeye başlar; iz kesintisiz sürer\");\n  f.constraint(\"imza_kareden_sonra\", imzaIn.start.offset(kareBuyur.start, ms(300)), \"Ad, kare büyümeye başladıktan 300 ms sonra açılır\");\n\n  f.constraint(\"kesme_1\", s1.end.snap(\"bar\", ms(0)), \"Kesme ölçü başında\");\n  f.constraint(\"kesme_2\", s2.end.snap(\"bar\", ms(0)), \"Kesme ölçü başında\");\n  f.constraint(\"kesme_3\", s3.end.snap(\"bar\", ms(0)), \"Kesme ölçü başında\");\n});\n"
+    },
+    "result": "compiled: 66 operations, 124 source map entries"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "rejected: via_scope\n  via_scope at nodes/sh02_isaret/transition_in/via: `serit` is not a descendant of scene `sh02_isaret`\n    script:69:6\n  via_scope at nodes/sh03_duzeltme/transition_in/via: `isaret` is not a descendant of scene `sh03_duzeltme`\n    script:92:6\n  via_scope at nodes/sh05_imza/transition_in/via: `hedef_kare_4` is not a descendant of scene `sh05_imza`\n    script:149:6"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "the working script is not accepted yet; apply first"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "the working script is not accepted yet; apply first"
+  },
+  {
+    "tool": "compile",
+    "input": {
+      "claims": [
+        {
+          "because": "Kodlar şerit belirdikten sonra gelir; göz önce zamanı, sonra parmak izini okur.",
+          "id": "kodlar_seritten_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kodlar"
+            },
+            "b": {
+              "edge": "start",
+              "element": "serit"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh01_serit"
+        },
+        {
+          "because": "Kodlar şeritle birlikte akar ve şeritle birlikte biter; parmak izi karesinden ayrılmaz.",
+          "id": "kodlar_seritle_biter",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kodlar"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh01_serit"
+        },
+        {
+          "because": "Halka şerit yavaşlarken gelir; göz önce durmayı görür, sonra işareti.",
+          "id": "isaret_bekler",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "isaret"
+            },
+            "b": {
+              "edge": "start",
+              "element": "serit"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 600
+            }
+          },
+          "shot": "sh02_isaret"
+        },
+        {
+          "because": "Halka şerit durmadan önce oturur; işaret, şeridin durduğu karede tamamdır.",
+          "id": "isaret_once_biter",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "isaret"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit"
+            },
+            "bound": "at_most",
+            "offset_ms": {
+              "den": 1,
+              "num": -600
+            }
+          },
+          "shot": "sh02_isaret"
+        },
+        {
+          "because": "Kod ancak fırça bittikten sonra değişir: nedensellik vaadin kendisidir.",
+          "id": "kod_fircadan_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kod"
+            },
+            "b": {
+              "edge": "end",
+              "element": "firca"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh03_duzeltme"
+        },
+        {
+          "because": "Kart fırçadan sonra gelir; tek odak önce düzeltmededir.",
+          "id": "kart_fircadan_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_duzelir"
+            },
+            "b": {
+              "edge": "start",
+              "element": "firca"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 600
+            }
+          },
+          "shot": "sh03_duzeltme"
+        },
+        {
+          "because": "Kart okunacak kadar ekranda kalır.",
+          "id": "kart_duzelir_okunur",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_duzelir"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_duzelir"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1600
+            }
+          },
+          "shot": "sh03_duzeltme"
+        },
+        {
+          "because": "Sonraki kodlar öncekilerin altına sonradan gelir; karşılaştırma sırayla kurulur.",
+          "id": "sonra_onceden_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kodlar_sonra"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kodlar_once"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Eşitlik ancak iki satır da göründükten sonra yanar.",
+          "id": "esitlik_satirlardan_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kodlar_sonra"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "İkinci uzaklık adımı uzaklıktan türetilir: 120·(√2−1) ≈ 50 ms; eşit aralıklı değildir.",
+          "id": "esitlik_adim_2",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "esitlik_2"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 50
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Üçüncü uzaklık adımı: 120·(√3−√2) ≈ 38 ms; dalga dışa doğru hızlanır.",
+          "id": "esitlik_adim_3",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "esitlik_3"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik_2"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 38
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Kart, kanıt yandıktan sonra söylenir; önce gösterir, sonra söyler.",
+          "id": "kart_kanittan_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 600
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Kart okunacak kadar ekranda kalır.",
+          "id": "kart_ayni_okunur",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1700
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Ad, kare büyümeye başladıktan sonra o kareden doğar.",
+          "id": "imza_kareden_dogar",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh05_imza"
+        },
+        {
+          "because": "İmza en az üç saniye ekranda kalır (MRK-02).",
+          "id": "imza_uc_saniye",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 3000
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ],
+      "script": "import { beats, fill, fixed, hug, ms, px, permille, script, text, wordSwap, grainGradient, mark } from \"@atelier/sdk\";\n\nexport default script((f) => {\n  // Sanat yönetmeninin token listesi, belgedeki adlarla.\n  const paper = f.color(\"color.paper\", \"#f1ece2\");\n  const ink = f.color(\"color.ink\", \"#17150f\");\n  const inkSoft = f.color(\"color.ink_soft\", \"#5c564b\");\n  const red = f.color(\"color.correction\", \"#b8361f\");\n  const palPaper = f.palette(\"palette.paper\", [\"#f1ece2\", \"#ece5d7\", \"#e6ddcb\"]);\n  const palClose = f.palette(\"palette.paper_close\", [\"#ece5d7\", \"#e6ddcb\", \"#ddd2bc\"]);\n  const [smooth, calm, glide, exit] = f.lib(\"spring.smooth\", \"spring.calm\", \"ease.glide\", \"ease.exit\");\n  const font = f.asset(\"font_display\", {\n    kind: \"font\",\n    note: \"Fraunces, değişken font (wght 100–900, opsz 9–144, SOFT, WONK); SIL Open Font License 1.1; lisans kaydı fonts/manifest.json, aile fraunces, commit 7ccdec3. Marka kitinin tek fontu; ilk kareden önce yüklenir, yedek aileye düşmez.\",\n  });\n  const card = f.type(\"type.card\", { font, size_px: 132, weight: 600, tracking_milli_em: -12, line_height_milli: 1040 });\n  const code = f.type(\"type.code\", { font, size_px: 44, weight: 440, tracking_milli_em: 15, line_height_milli: 1200 });\n  const sig = f.type(\"type.signature\", { font, size_px: 200, weight: 600, tracking_milli_em: -15, line_height_milli: 1000 });\n\n  // Markanın kendi motifleri; çizilmez, sanat yönetmeninden vektör olarak istenir (GRS-10).\n  const stripShape = f.asset(\"serit_sekli\", { kind: \"vector\", note: \"Film şeridi motifi: yatay, delikli kenarlı, 240 px aralıklı yedi kare; mürekkep çizgi. Sanat yönetmeninden istenir.\" });\n  const frameShape = f.asset(\"kare_sekli\", { kind: \"vector\", note: \"Tek kare motifi: şeridin bir karesiyle aynı oranda dikdörtgen çerçeve. Sanat yönetmeninden istenir.\" });\n  const ringShape = f.asset(\"halka_sekli\", { kind: \"vector\", note: \"Mürekkep halka motifi: elle çizilmiş tek halka. Sanat yönetmeninden istenir.\" });\n  const brushShape = f.asset(\"firca_sekli\", { kind: \"vector\", note: \"Fırça darbesi motifi: tek kare içine sığan tek darbe. Sanat yönetmeninden istenir.\" });\n\n  const film = f.film({\n    genre: \"brand\",\n    narrative_contract:\n      \"Hareket tasarımcısı şeritteki tek bir kareyi işaret eder, aurmotion yalnızca o kareyi yeniden yazar, kapsam dışındaki her karenin kodu aynı kalır ve bu yan yana gösterilir.\",\n    language: \"tr\",\n    canvas: { width_px: 1920, height_px: 1080 },\n    fps: { num: 60, den: 1 },\n    background: paper,\n    tempo: { bpm_milli: 100000, origin_ms: 0, beats_per_bar: 4 },\n    timing: hug,\n    arrange: \"sequence\",\n  });\n\n  const E = \"\\u2003\";\n  const sp = E + E + E;\n  const rowBefore = [\"4f2a\", \"9c1e\", \"d83b\", \"b07d\", \"e5a3\", \"21fc\", \"7d90\"].join(sp);\n  const rowAfter = [\"4f2a\", \"9c1e\", \"d83b\", \"3e6a\", \"e5a3\", \"21fc\", \"7d90\"].join(sp);\n  const rowGap = [\"4f2a\", \"9c1e\", \"d83b\"].join(sp) + sp + E + E + E + E + sp + [\"e5a3\", \"21fc\", \"7d90\"].join(sp);\n\n  // ── sh01: dünya ──\n  const s1 = film.shot(\"sh01_serit\", {\n    intent: \"Dünyayı kurar: yatay akan film şeridi zamanın kendisidir, her karenin altında kısa bir mürekkep kodu durur; göz şeridin akışını izler, kodları o karenin parmak izi olarak okur.\",\n    product_truth: \"aurmotion her kareyi ölçer ve her kareye içerik adresli bir parmak izi verir: karenin altındaki kod, o karenin render hash'idir.\",\n    timing: fixed(beats(4)),\n    arrange: \"parallel\",\n  });\n  s1.layer(\"zemin_1\", grainGradient({ palette: palPaper, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  const serit = s1.layer(\"serit\", mark({ shape: stripShape, color: ink, size: px(1800), scale: permille(1000), x: px(1080), y: px(400) }), { text_role: \"none\", timing: fill });\n  serit.keyframe(\"serit_akis_bas\", { property: \"x\", value: px(1080), at: serit.start.plus(ms(0)) });\n  serit.keyframe(\"serit_akis_son\", { property: \"x\", value: px(990), at: serit.end.plus(ms(0)) });\n  const kodlar = s1.layer(\"kodlar\", text({ text: rowBefore, style: code, color: inkSoft, align: \"center\", x: px(1069), y: px(600) }), { text_role: \"texture\", timing: fill });\n  const kodlarIn = kodlar.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Kodlar şeridin altına sessiz doku olarak yerleşir; her kare parmak izini taşır\" });\n  kodlar.keyframe(\"kodlar_akis_bas\", { property: \"x\", value: px(1069), at: kodlar.start.plus(ms(0)) });\n  kodlar.keyframe(\"kodlar_akis_son\", { property: \"x\", value: px(990), at: kodlar.end.plus(ms(0)) });\n  f.constraint(\"kodlar_gecikir\", kodlarIn.start.offset(s1.start, ms(300)), \"Göz önce şeridi, 300 ms sonra kodları görür\");\n\n  // ── sh02: işaret ──\n  const s2 = film.shot(\"sh02_isaret\", {\n    intent: \"Kullanıcının eylemi: tasarımcı şeritteki tek bir kareyi işaret eder; mürekkep bir halka yalnızca o kareyi çevreler, komşular dokunulmadan kalır.\",\n    product_truth: \"aurmotion'da düzeltmenin kapsamı tek bir kareye kadar daraltılabilir: kullanıcı neyi değiştireceğini bir noktayı işaret ederek söyler.\",\n    timing: fixed(beats(4)),\n    arrange: \"parallel\",\n  });\n  s2.layer(\"zemin_2\", grainGradient({ palette: palPaper, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  const serit2 = s2.layer(\"serit\", mark({ shape: stripShape, color: ink, size: px(1800), scale: permille(1000), x: px(990), y: px(400) }), { text_role: \"none\", timing: fill });\n  s2.transition({ bond: \"persistent_element\", via: serit2, overlap: ms(0), because: \"Şerit aynı konumda kesmeden geçer ve yavaşlayarak durur; göz yeniden başlamaz\" });\n  serit2.keyframe(\"serit_yavas_1\", { property: \"x\", value: px(990), at: serit2.start.plus(ms(0)) });\n  serit2.keyframe(\"serit_yavas_2\", { property: \"x\", value: px(975), at: serit2.start.plus(ms(500)) });\n  serit2.keyframe(\"serit_yavas_3\", { property: \"x\", value: px(965), at: serit2.start.plus(ms(1100)) });\n  serit2.keyframe(\"serit_durur\", { property: \"x\", value: px(960), at: serit2.start.plus(ms(1800)) });\n  const kodlar2 = s2.layer(\"kodlar_2\", text({ text: rowBefore, style: code, color: inkSoft, align: \"center\", x: px(990), y: px(600) }), { text_role: \"texture\", timing: fill });\n  kodlar2.keyframe(\"kodlar_yavas_1\", { property: \"x\", value: px(990), at: kodlar2.start.plus(ms(0)) });\n  kodlar2.keyframe(\"kodlar_yavas_2\", { property: \"x\", value: px(975), at: kodlar2.start.plus(ms(500)) });\n  kodlar2.keyframe(\"kodlar_yavas_3\", { property: \"x\", value: px(965), at: kodlar2.start.plus(ms(1100)) });\n  kodlar2.keyframe(\"kodlar_durur\", { property: \"x\", value: px(960), at: kodlar2.start.plus(ms(1800)) });\n  const isaret = s2.layer(\"isaret\", mark({ shape: ringShape, color: red, size: px(1), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  const isaretIn = isaret.motion(\"cover\", \"standard\", { to_size: px(300), curve: calm, because: \"Kullanıcının işareti: mürekkep halka yalnızca hedef kareyi çevreleyecek kadar açılır, komşulara değmez\" });\n  f.constraint(\"isaret_vurusta\", isaretIn.start.offset(s2.start, beats(1)), \"Halka ikinci vuruşta, şerit yavaşlarken gelir\");\n\n  // ── sh03: düzeltme ──\n  const s3 = film.shot(\"sh03_duzeltme\", {\n    intent: \"Ürünün değişikliği: tek bir fırça darbesi yalnızca hedef kareyi yeniden yazar; fırça bittiğinde o karenin kodu, ve yalnızca o kod, yeni bir koda döner.\",\n    product_truth: \"aurmotion bir düzeltmede yalnızca kapsamdaki kareyi yeniden render eder; hash'i değişen tek kare odur.\",\n    timing: fixed(beats(4)),\n    arrange: \"parallel\",\n  });\n  const z3 = s3.layer(\"zemin_3\", grainGradient({ palette: palPaper, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  s3.layer(\"serit_3\", mark({ shape: stripShape, color: ink, size: px(1800), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  const hedef3 = s3.layer(\"hedef_kare\", mark({ shape: frameShape, color: ink, size: px(220), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  s3.transition({ bond: \"persistent_element\", via: hedef3, overlap: ms(0), because: \"İşaretlenen kare aynı yerde kalır; hedef kare halkanın yerini alır ve göz aynı noktada kalır\" });\n  s3.layer(\"kodlar_komsu\", text({ text: rowGap, style: code, color: inkSoft, align: \"center\", x: px(960), y: px(600) }), { text_role: \"texture\", timing: fill });\n  const firca = s3.layer(\"firca\", mark({ shape: brushShape, color: red, size: px(1), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  const fircaIn = firca.motion(\"cover\", \"standard\", { to_size: px(200), curve: smooth, because: \"Tek fırça darbesi yalnızca hedef karenin içinde yayılır; düzeltmenin kaynağı\" });\n  const hedefKod = s3.layer(\"hedef_kod\", wordSwap({ words: [\"b07d\", \"3e6a\"], every: beats(2), palettes: [palPaper, palPaper], bg_sync: z3, style: code, color: ink, align: \"center\", x: px(960), y: px(600) }), { text_role: \"texture\", timing: fill });\n  const kodOut = hedefKod.motion(\"swap_out\", \"standard\", { curve: exit, duration: ms(300), because: \"Eski kod hızlanarak çıkar; yeni kod en hızlı karede, vuruşta yerine geçer\" });\n  hedefKod.motion(\"swap_in\", \"standard\", { curve: glide, duration: ms(480), because: \"Yeni kod yerine yumuşakça oturur; değişen tek yazı budur\" });\n  const kart1 = s3.layer(\"kart_duzelir\", text({ text: \"Bir kare düzelir.\", style: card, color: ink, align: \"center\", x: px(960), y: px(860) }), { text_role: \"read\", timing: fill });\n  const kart1In = kart1.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Kart düzeltmeyi adlandırır; fırçadan bir vuruş sonra oturur\" });\n  kart1.exit({ style: \"accelerate_out\", curve: exit, duration: ms(270), because: \"Okunan kart hızlanarak çıkar; kesme en hızlı karede\" });\n  f.constraint(\"firca_kesmede\", fircaIn.start.offset(s3.start, ms(0)), \"Fırça kesmeyle başlar; düzeltme sahnenin ilk olayıdır\");\n  f.constraint(\"kod_fircadan_sonra\", kodOut.start.after(fircaIn.end, ms(0)), \"Kod ancak fırça bitince değişir\");\n  f.constraint(\"kart_bir_vurus_sonra\", kart1In.start.offset(fircaIn.start, beats(1)), \"Kart fırçadan bir vuruş sonra gelir\");\n\n  // ── sh04: kanıt ──\n  const s4 = film.shot(\"sh04_kanit\", {\n    intent: \"Kanıt ve doruk: komşu karelerin önceki ve sonraki kodları yan yana durur; eşitlik işaretleri düzeltilen kareden dışarı doğru, uzaklığa göre birer birer yanar, harf bile oynamaz.\",\n    product_truth: \"aurmotion kapsam dışındaki her karenin hash'inin bit bit aynı kaldığını kullanıcıya yan yana gösterir: değişmeyen kodlar, hash raporunun kendisidir.\",\n    timing: fixed(beats(6)),\n    arrange: \"parallel\",\n  });\n  s4.layer(\"zemin_4\", grainGradient({ palette: palPaper, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  s4.layer(\"serit_4\", mark({ shape: stripShape, color: ink, size: px(1800), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  const hedef4 = s4.layer(\"hedef_kare_4\", mark({ shape: frameShape, color: ink, size: px(220), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  s4.transition({ bond: \"persistent_element\", via: hedef4, overlap: ms(0), because: \"Düzeltilen kare merkezde kalır; şeridin bütünü onun etrafında açılır\" });\n  const once = s4.layer(\"kodlar_once\", text({ text: rowBefore, style: code, color: inkSoft, align: \"center\", x: px(960), y: px(560) }), { text_role: \"read\", timing: fill });\n  const onceIn = once.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Önceki kodlar ilk satır olarak yerleşir; karşılaştırmanın bir yanı\" });\n  const sonra = s4.layer(\"kodlar_sonra\", text({ text: rowAfter, style: code, color: ink, align: \"center\", x: px(960), y: px(680) }), { text_role: \"read\", timing: fill });\n  const sonraIn = sonra.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Sonraki kodlar öncekilerin altına gelir; göz satırları üst üste okur\" });\n  const eq1 = s4.layer(\"esitlik\", text({ text: \"=\" + E.repeat(10) + \"=\", style: code, color: ink, align: \"center\", x: px(960), y: px(620) }), { text_role: \"read\", timing: fill });\n  const eq1In = eq1.enter({ style: \"reveal\", curve: glide, duration: ms(400), because: \"En yakın komşuların eşitliği önce yanar; kanıt düzeltilen kareden başlar\" });\n  const eq2 = s4.layer(\"esitlik_2\", text({ text: \"=\" + E.repeat(21) + \"=\", style: code, color: ink, align: \"center\", x: px(960), y: px(620) }), { text_role: \"read\", timing: fill });\n  const eq2In = eq2.enter({ style: \"reveal\", curve: glide, duration: ms(400), because: \"İkinci uzaklıktaki eşitlik, adımı uzaklığın kökünden türeyerek yanar\" });\n  const eq3 = s4.layer(\"esitlik_3\", text({ text: \"=\" + E.repeat(32) + \"=\", style: code, color: ink, align: \"center\", x: px(960), y: px(620) }), { text_role: \"read\", timing: fill });\n  const eq3In = eq3.enter({ style: \"reveal\", curve: glide, duration: ms(400), because: \"En uzak eşitlik son yanar; dalga kenara ulaşır\" });\n  const kart2 = s4.layer(\"kart_ayni\", text({ text: \"Gerisi aynı kalır.\", style: card, color: ink, align: \"center\", x: px(960), y: px(880) }), { text_role: \"read\", timing: fill });\n  const kart2In = kart2.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Kanıt yandıktan sonra kart onu adlandırır\" });\n  kart2.exit({ style: \"accelerate_out\", curve: exit, duration: ms(270), because: \"Okunan kart hızlanarak çıkar; imzaya yer açar\" });\n  f.constraint(\"once_kesmede\", onceIn.start.offset(s4.start, ms(0)), \"Önceki kodlar kesmeyle görünür\");\n  f.constraint(\"sonra_bekler\", sonraIn.start.offset(onceIn.start, ms(300)), \"Sonraki satır 300 ms sonra gelir\");\n  f.constraint(\"esitlik_bekler\", eq1In.start.offset(sonraIn.start, ms(300)), \"Eşitlik iki satır da görününce yanar\");\n  f.constraint(\"esitlik_adim_2\", eq2In.start.offset(eq1In.start, ms(50)), \"Adım uzaklıktan türer: 120·(√2−1) ≈ 50 ms\");\n  f.constraint(\"esitlik_adim_3\", eq3In.start.offset(eq2In.start, ms(38)), \"Adım uzaklıktan türer: 120·(√3−√2) ≈ 38 ms\");\n  f.constraint(\"kart_ayni_vurusta\", kart2In.start.offset(s4.start, beats(2)), \"Kart eşitlikten 600 ms sonra, üçüncü vuruşta gelir\");\n\n  // ── sh05: imza ──\n  const s5 = film.shot(\"sh05_imza\", {\n    intent: \"Kapanış: düzeltilen tek kare imzaya dönüşür; vaadin sahibi, değişen tek noktadan doğan ad olarak en az üç saniye ekranda kalır.\",\n    product_truth: \"aurmotion'ın imzası, kapsamı tek kareye daralan düzeltmenin kendisinden doğar: ad, hash'i değişen tek kareden büyür.\",\n    timing: fixed(beats(6)),\n    arrange: \"parallel\",\n  });\n  s5.layer(\"zemin_5\", grainGradient({ palette: palClose, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  const hedef5 = s5.layer(\"hedef_kare\", mark({ shape: frameShape, color: ink, size: px(220), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  s5.transition({ bond: \"persistent_element\", via: hedef5, overlap: ms(0), because: \"Düzeltilen kare merkezde kalır; imza o karenin biçiminden büyür\" });\n  const kareBuyur = hedef5.motion(\"cover\", \"standard\", { to_size: px(1120), curve: calm, because: \"Tek kare imzayı çevreleyecek kadar büyür; imzanın biçimi bu karedir\" });\n  const imza = s5.layer(\"imza\", text({ text: \"aurmotion\", style: sig, color: ink, align: \"center\", x: px(960), y: px(400) }), { text_role: \"read\", timing: fill });\n  const imzaIn = imza.enter({ style: \"bridge_from\", source: hedef5, curve: glide, duration: ms(600), because: \"Ad, değişen tek kareden doğar\" });\n  f.constraint(\"kare_kesmede\", kareBuyur.start.offset(s5.start, ms(0)), \"Kare kesmeyle büyümeye başlar; iz kesintisiz sürer\");\n  f.constraint(\"imza_kareden_sonra\", imzaIn.start.offset(kareBuyur.start, ms(300)), \"Ad, kare büyümeye başladıktan 300 ms sonra açılır\");\n\n  f.constraint(\"kesme_1\", s1.end.snap(\"bar\", ms(0)), \"Kesme ölçü başında\");\n  f.constraint(\"kesme_2\", s2.end.snap(\"bar\", ms(0)), \"Kesme ölçü başında\");\n  f.constraint(\"kesme_3\", s3.end.snap(\"bar\", ms(0)), \"Kesme ölçü başında\");\n});\n"
+    },
+    "result": "the script threw at script:70:21: SdkError: nodes/serit: the node id is already used (file:///Users/tuneay/dev/Studio/.claude/worktrees/a4-2-brain-8acb41/services/api-brain/runs/exp3-sdk/sdk/scripts/script-4.ts:70:21)"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "the working script has not compiled; fix it and compile before applying"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "the working script is not accepted yet; apply first"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "the working script is not accepted yet; apply first"
+  },
+  {
+    "tool": "compile",
+    "input": {
+      "claims": [
+        {
+          "because": "Kodlar \\u015ferit belirdikten sonra gelir; g\\u00f6z \\u00f6nce zaman\\u0131, sonra parmak izini okur.",
+          "id": "kodlar_seritten_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kodlar"
+            },
+            "b": {
+              "edge": "start",
+              "element": "serit"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh01_serit"
+        },
+        {
+          "because": "Kodlar şeritle birlikte akar ve şeritle birlikte biter; parmak izi karesinden ayrılmaz.",
+          "id": "kodlar_seritle_biter",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kodlar"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh01_serit"
+        },
+        {
+          "because": "Halka şerit yavaşlarken gelir; göz önce durmayı görür, sonra işareti.",
+          "id": "isaret_bekler",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "isaret"
+            },
+            "b": {
+              "edge": "start",
+              "element": "serit_2"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 600
+            }
+          },
+          "shot": "sh02_isaret"
+        },
+        {
+          "because": "Halka şerit durmadan önce oturur; işaret, şeridin durduğu karede tamamdır.",
+          "id": "isaret_once_biter",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "isaret"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit_2"
+            },
+            "bound": "at_most",
+            "offset_ms": {
+              "den": 1,
+              "num": -600
+            }
+          },
+          "shot": "sh02_isaret"
+        },
+        {
+          "because": "Kod ancak fırça bittikten sonra değişir: nedensellik vaadin kendisidir.",
+          "id": "kod_fircadan_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kod"
+            },
+            "b": {
+              "edge": "end",
+              "element": "firca"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh03_duzeltme"
+        },
+        {
+          "because": "Kart fırçadan sonra gelir; tek odak önce düzeltmededir.",
+          "id": "kart_fircadan_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_duzelir"
+            },
+            "b": {
+              "edge": "start",
+              "element": "firca"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 600
+            }
+          },
+          "shot": "sh03_duzeltme"
+        },
+        {
+          "because": "Kart okunacak kadar ekranda kalır.",
+          "id": "kart_duzelir_okunur",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_duzelir"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_duzelir"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1600
+            }
+          },
+          "shot": "sh03_duzeltme"
+        },
+        {
+          "because": "Sonraki kodlar öncekilerin altına sonradan gelir; karşılaştırma sırayla kurulur.",
+          "id": "sonra_onceden_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kodlar_sonra"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kodlar_once"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Eşitlik ancak iki satır da göründükten sonra yanar.",
+          "id": "esitlik_satirlardan_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kodlar_sonra"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "İkinci uzaklık adımı uzaklıktan türetilir: 120·(√2−1) ≈ 50 ms; eşit aralıklı değildir.",
+          "id": "esitlik_adim_2",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "esitlik_2"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 50
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Üçüncü uzaklık adımı: 120·(√3−√2) ≈ 38 ms; dalga dışa doğru hızlanır.",
+          "id": "esitlik_adim_3",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "esitlik_3"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik_2"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 38
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Kart, kanıt yandıktan sonra söylenir; önce gösterir, sonra söyler.",
+          "id": "kart_kanittan_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 600
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Kart okunacak kadar ekranda kalır.",
+          "id": "kart_ayni_okunur",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1700
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Ad, kare büyümeye başladıktan sonra o kareden doğar.",
+          "id": "imza_kareden_dogar",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh05_imza"
+        },
+        {
+          "because": "İmza en az üç saniye ekranda kalır (MRK-02).",
+          "id": "imza_uc_saniye",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 3000
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ],
+      "script": "import { beats, fill, fixed, hug, ms, px, permille, script, text, wordSwap, grainGradient, mark } from \"@atelier/sdk\";\n\nexport default script((f) => {\n  // Sanat yönetmeninin token listesi, belgedeki adlarla.\n  const paper = f.color(\"color.paper\", \"#f1ece2\");\n  const ink = f.color(\"color.ink\", \"#17150f\");\n  const inkSoft = f.color(\"color.ink_soft\", \"#5c564b\");\n  const red = f.color(\"color.correction\", \"#b8361f\");\n  const palPaper = f.palette(\"palette.paper\", [\"#f1ece2\", \"#ece5d7\", \"#e6ddcb\"]);\n  const palClose = f.palette(\"palette.paper_close\", [\"#ece5d7\", \"#e6ddcb\", \"#ddd2bc\"]);\n  const [smooth, calm, glide, exit] = f.lib(\"spring.smooth\", \"spring.calm\", \"ease.glide\", \"ease.exit\");\n  const font = f.asset(\"font_display\", {\n    kind: \"font\",\n    note: \"Fraunces, değişken font (wght 100–900, opsz 9–144, SOFT, WONK); SIL Open Font License 1.1; lisans kaydı fonts/manifest.json, aile fraunces, commit 7ccdec3. Marka kitinin tek fontu; ilk kareden önce yüklenir, yedek aileye düşmez.\",\n  });\n  const card = f.type(\"type.card\", { font, size_px: 132, weight: 600, tracking_milli_em: -12, line_height_milli: 1040 });\n  const code = f.type(\"type.code\", { font, size_px: 44, weight: 440, tracking_milli_em: 15, line_height_milli: 1200 });\n  const sig = f.type(\"type.signature\", { font, size_px: 200, weight: 600, tracking_milli_em: -15, line_height_milli: 1000 });\n\n  // Markanın kendi motifleri; çizilmez, sanat yönetmeninden vektör olarak istenir (GRS-10).\n  const stripShape = f.asset(\"serit_sekli\", { kind: \"vector\", note: \"Film şeridi motifi: yatay, delikli kenarlı, 240 px aralıklı yedi kare; mürekkep çizgi. Sanat yönetmeninden istenir.\" });\n  const frameShape = f.asset(\"kare_sekli\", { kind: \"vector\", note: \"Tek kare motifi: şeridin bir karesiyle aynı oranda dikdörtgen çerçeve. Sanat yönetmeninden istenir.\" });\n  const ringShape = f.asset(\"halka_sekli\", { kind: \"vector\", note: \"Mürekkep halka motifi: elle çizilmiş tek halka. Sanat yönetmeninden istenir.\" });\n  const brushShape = f.asset(\"firca_sekli\", { kind: \"vector\", note: \"Fırça darbesi motifi: tek kare içine sığan tek darbe. Sanat yönetmeninden istenir.\" });\n\n  const film = f.film({\n    genre: \"brand\",\n    narrative_contract:\n      \"Hareket tasarımcısı şeritteki tek bir kareyi işaret eder, aurmotion yalnızca o kareyi yeniden yazar, kapsam dışındaki her karenin kodu aynı kalır ve bu yan yana gösterilir.\",\n    language: \"tr\",\n    canvas: { width_px: 1920, height_px: 1080 },\n    fps: { num: 60, den: 1 },\n    background: paper,\n    tempo: { bpm_milli: 100000, origin_ms: 0, beats_per_bar: 4 },\n    timing: hug,\n    arrange: \"sequence\",\n  });\n\n  const E = \"\\u2003\";\n  const sp = E + E + E;\n  const rowBefore = [\"4f2a\", \"9c1e\", \"d83b\", \"b07d\", \"e5a3\", \"21fc\", \"7d90\"].join(sp);\n  const rowAfter = [\"4f2a\", \"9c1e\", \"d83b\", \"3e6a\", \"e5a3\", \"21fc\", \"7d90\"].join(sp);\n  const rowGap = [\"4f2a\", \"9c1e\", \"d83b\"].join(sp) + sp + E + E + E + E + sp + [\"e5a3\", \"21fc\", \"7d90\"].join(sp);\n\n  // ── sh01: dünya ──\n  const s1 = film.shot(\"sh01_serit\", {\n    intent: \"Dünyayı kurar: yatay akan film şeridi zamanın kendisidir, her karenin altında kısa bir mürekkep kodu durur; göz şeridin akışını izler, kodları o karenin parmak izi olarak okur.\",\n    product_truth: \"aurmotion her kareyi ölçer ve her kareye içerik adresli bir parmak izi verir: karenin altındaki kod, o karenin render hash'idir.\",\n    timing: fixed(beats(4)),\n    arrange: \"parallel\",\n  });\n  s1.layer(\"zemin_1\", grainGradient({ palette: palPaper, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  const serit = s1.layer(\"serit\", mark({ shape: stripShape, color: ink, size: px(1800), scale: permille(1000), x: px(1080), y: px(400) }), { text_role: \"none\", timing: fill });\n  serit.keyframe(\"serit_akis_bas\", { property: \"x\", value: px(1080), at: serit.start.plus(ms(0)) });\n  serit.keyframe(\"serit_akis_son\", { property: \"x\", value: px(990), at: serit.end.plus(ms(0)) });\n  const kodlar = s1.layer(\"kodlar\", text({ text: rowBefore, style: code, color: inkSoft, align: \"center\", x: px(1069), y: px(600) }), { text_role: \"texture\", timing: fill });\n  const kodlarIn = kodlar.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Kodlar şeridin altına sessiz doku olarak yerleşir; her kare parmak izini taşır\" });\n  kodlar.keyframe(\"kodlar_akis_bas\", { property: \"x\", value: px(1069), at: kodlar.start.plus(ms(0)) });\n  kodlar.keyframe(\"kodlar_akis_son\", { property: \"x\", value: px(990), at: kodlar.end.plus(ms(0)) });\n  f.constraint(\"kodlar_gecikir\", kodlarIn.start.offset(s1.start, ms(300)), \"Göz önce şeridi, 300 ms sonra kodları görür\");\n\n  // ── sh02: işaret ──\n  const s2 = film.shot(\"sh02_isaret\", {\n    intent: \"Kullanıcının eylemi: tasarımcı şeritteki tek bir kareyi işaret eder; mürekkep bir halka yalnızca o kareyi çevreler, komşular dokunulmadan kalır.\",\n    product_truth: \"aurmotion'da düzeltmenin kapsamı tek bir kareye kadar daraltılabilir: kullanıcı neyi değiştireceğini bir noktayı işaret ederek söyler.\",\n    timing: fixed(beats(4)),\n    arrange: \"parallel\",\n  });\n  s2.layer(\"zemin_2\", grainGradient({ palette: palPaper, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  const serit2 = s2.layer(\"serit_2\", mark({ shape: stripShape, color: ink, size: px(1800), scale: permille(1000), x: px(990), y: px(400) }), { text_role: \"none\", timing: fill });\n  s2.transition({ bond: \"persistent_element\", via: serit2, overlap: ms(0), because: \"Şerit aynı konumda kesmeden geçer ve yavaşlayarak durur; göz yeniden başlamaz\" });\n  serit2.keyframe(\"serit_yavas_1\", { property: \"x\", value: px(990), at: serit2.start.plus(ms(0)) });\n  serit2.keyframe(\"serit_yavas_2\", { property: \"x\", value: px(975), at: serit2.start.plus(ms(500)) });\n  serit2.keyframe(\"serit_yavas_3\", { property: \"x\", value: px(965), at: serit2.start.plus(ms(1100)) });\n  serit2.keyframe(\"serit_durur\", { property: \"x\", value: px(960), at: serit2.start.plus(ms(1800)) });\n  const kodlar2 = s2.layer(\"kodlar_2\", text({ text: rowBefore, style: code, color: inkSoft, align: \"center\", x: px(990), y: px(600) }), { text_role: \"texture\", timing: fill });\n  kodlar2.keyframe(\"kodlar_yavas_1\", { property: \"x\", value: px(990), at: kodlar2.start.plus(ms(0)) });\n  kodlar2.keyframe(\"kodlar_yavas_2\", { property: \"x\", value: px(975), at: kodlar2.start.plus(ms(500)) });\n  kodlar2.keyframe(\"kodlar_yavas_3\", { property: \"x\", value: px(965), at: kodlar2.start.plus(ms(1100)) });\n  kodlar2.keyframe(\"kodlar_durur\", { property: \"x\", value: px(960), at: kodlar2.start.plus(ms(1800)) });\n  const isaret = s2.layer(\"isaret\", mark({ shape: ringShape, color: red, size: px(1), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  const isaretIn = isaret.motion(\"cover\", \"standard\", { to_size: px(300), curve: calm, because: \"Kullanıcının işareti: mürekkep halka yalnızca hedef kareyi çevreleyecek kadar açılır, komşulara değmez\" });\n  f.constraint(\"isaret_vurusta\", isaretIn.start.offset(s2.start, beats(1)), \"Halka ikinci vuruşta, şerit yavaşlarken gelir\");\n\n  // ── sh03: düzeltme ──\n  const s3 = film.shot(\"sh03_duzeltme\", {\n    intent: \"Ürünün değişikliği: tek bir fırça darbesi yalnızca hedef kareyi yeniden yazar; fırça bittiğinde o karenin kodu, ve yalnızca o kod, yeni bir koda döner.\",\n    product_truth: \"aurmotion bir düzeltmede yalnızca kapsamdaki kareyi yeniden render eder; hash'i değişen tek kare odur.\",\n    timing: fixed(beats(4)),\n    arrange: \"parallel\",\n  });\n  const z3 = s3.layer(\"zemin_3\", grainGradient({ palette: palPaper, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  s3.layer(\"serit_3\", mark({ shape: stripShape, color: ink, size: px(1800), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  const hedef3 = s3.layer(\"hedef_kare_3\", mark({ shape: frameShape, color: ink, size: px(220), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  s3.transition({ bond: \"persistent_element\", via: hedef3, overlap: ms(0), because: \"İşaretlenen kare aynı yerde kalır; hedef kare halkanın yerini alır ve göz aynı noktada kalır\" });\n  s3.layer(\"kodlar_komsu\", text({ text: rowGap, style: code, color: inkSoft, align: \"center\", x: px(960), y: px(600) }), { text_role: \"texture\", timing: fill });\n  const firca = s3.layer(\"firca\", mark({ shape: brushShape, color: red, size: px(1), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  const fircaIn = firca.motion(\"cover\", \"standard\", { to_size: px(200), curve: smooth, because: \"Tek fırça darbesi yalnızca hedef karenin içinde yayılır; düzeltmenin kaynağı\" });\n  const hedefKod = s3.layer(\"hedef_kod\", wordSwap({ words: [\"b07d\", \"3e6a\"], every: beats(2), palettes: [palPaper, palPaper], bg_sync: z3, style: code, color: ink, align: \"center\", x: px(960), y: px(600) }), { text_role: \"texture\", timing: fill });\n  const kodOut = hedefKod.motion(\"swap_out\", \"standard\", { curve: exit, duration: ms(300), because: \"Eski kod hızlanarak çıkar; yeni kod en hızlı karede, vuruşta yerine geçer\" });\n  hedefKod.motion(\"swap_in\", \"standard\", { curve: glide, duration: ms(480), because: \"Yeni kod yerine yumuşakça oturur; değişen tek yazı budur\" });\n  const kart1 = s3.layer(\"kart_duzelir\", text({ text: \"Bir kare düzelir.\", style: card, color: ink, align: \"center\", x: px(960), y: px(860) }), { text_role: \"read\", timing: fill });\n  const kart1In = kart1.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Kart düzeltmeyi adlandırır; fırçadan bir vuruş sonra oturur\" });\n  kart1.exit({ style: \"accelerate_out\", curve: exit, duration: ms(270), because: \"Okunan kart hızlanarak çıkar; kesme en hızlı karede\" });\n  f.constraint(\"firca_kesmede\", fircaIn.start.offset(s3.start, ms(0)), \"Fırça kesmeyle başlar; düzeltme sahnenin ilk olayıdır\");\n  f.constraint(\"kod_fircadan_sonra\", kodOut.start.after(fircaIn.end, ms(0)), \"Kod ancak fırça bitince değişir\");\n  f.constraint(\"kart_bir_vurus_sonra\", kart1In.start.offset(fircaIn.start, beats(1)), \"Kart fırçadan bir vuruş sonra gelir\");\n\n  // ── sh04: kanıt ──\n  const s4 = film.shot(\"sh04_kanit\", {\n    intent: \"Kanıt ve doruk: komşu karelerin önceki ve sonraki kodları yan yana durur; eşitlik işaretleri düzeltilen kareden dışarı doğru, uzaklığa göre birer birer yanar, harf bile oynamaz.\",\n    product_truth: \"aurmotion kapsam dışındaki her karenin hash'inin bit bit aynı kaldığını kullanıcıya yan yana gösterir: değişmeyen kodlar, hash raporunun kendisidir.\",\n    timing: fixed(beats(6)),\n    arrange: \"parallel\",\n  });\n  s4.layer(\"zemin_4\", grainGradient({ palette: palPaper, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  s4.layer(\"serit_4\", mark({ shape: stripShape, color: ink, size: px(1800), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  const hedef4 = s4.layer(\"hedef_kare_4\", mark({ shape: frameShape, color: ink, size: px(220), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  s4.transition({ bond: \"persistent_element\", via: hedef4, overlap: ms(0), because: \"Düzeltilen kare merkezde kalır; şeridin bütünü onun etrafında açılır\" });\n  const once = s4.layer(\"kodlar_once\", text({ text: rowBefore, style: code, color: inkSoft, align: \"center\", x: px(960), y: px(560) }), { text_role: \"read\", timing: fill });\n  const onceIn = once.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Önceki kodlar ilk satır olarak yerleşir; karşılaştırmanın bir yanı\" });\n  const sonra = s4.layer(\"kodlar_sonra\", text({ text: rowAfter, style: code, color: ink, align: \"center\", x: px(960), y: px(680) }), { text_role: \"read\", timing: fill });\n  const sonraIn = sonra.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Sonraki kodlar öncekilerin altına gelir; göz satırları üst üste okur\" });\n  const eq1 = s4.layer(\"esitlik\", text({ text: \"=\" + E.repeat(10) + \"=\", style: code, color: ink, align: \"center\", x: px(960), y: px(620) }), { text_role: \"read\", timing: fill });\n  const eq1In = eq1.enter({ style: \"reveal\", curve: glide, duration: ms(400), because: \"En yakın komşuların eşitliği önce yanar; kanıt düzeltilen kareden başlar\" });\n  const eq2 = s4.layer(\"esitlik_2\", text({ text: \"=\" + E.repeat(21) + \"=\", style: code, color: ink, align: \"center\", x: px(960), y: px(620) }), { text_role: \"read\", timing: fill });\n  const eq2In = eq2.enter({ style: \"reveal\", curve: glide, duration: ms(400), because: \"İkinci uzaklıktaki eşitlik, adımı uzaklığın kökünden türeyerek yanar\" });\n  const eq3 = s4.layer(\"esitlik_3\", text({ text: \"=\" + E.repeat(32) + \"=\", style: code, color: ink, align: \"center\", x: px(960), y: px(620) }), { text_role: \"read\", timing: fill });\n  const eq3In = eq3.enter({ style: \"reveal\", curve: glide, duration: ms(400), because: \"En uzak eşitlik son yanar; dalga kenara ulaşır\" });\n  const kart2 = s4.layer(\"kart_ayni\", text({ text: \"Gerisi aynı kalır.\", style: card, color: ink, align: \"center\", x: px(960), y: px(880) }), { text_role: \"read\", timing: fill });\n  const kart2In = kart2.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Kanıt yandıktan sonra kart onu adlandırır\" });\n  kart2.exit({ style: \"accelerate_out\", curve: exit, duration: ms(270), because: \"Okunan kart hızlanarak çıkar; imzaya yer açar\" });\n  f.constraint(\"once_kesmede\", onceIn.start.offset(s4.start, ms(0)), \"Önceki kodlar kesmeyle görünür\");\n  f.constraint(\"sonra_bekler\", sonraIn.start.offset(onceIn.start, ms(300)), \"Sonraki satır 300 ms sonra gelir\");\n  f.constraint(\"esitlik_bekler\", eq1In.start.offset(sonraIn.start, ms(300)), \"Eşitlik iki satır da görününce yanar\");\n  f.constraint(\"esitlik_adim_2\", eq2In.start.offset(eq1In.start, ms(50)), \"Adım uzaklıktan türer: 120·(√2−1) ≈ 50 ms\");\n  f.constraint(\"esitlik_adim_3\", eq3In.start.offset(eq2In.start, ms(38)), \"Adım uzaklıktan türer: 120·(√3−√2) ≈ 38 ms\");\n  f.constraint(\"kart_ayni_vurusta\", kart2In.start.offset(s4.start, beats(2)), \"Kart eşitlikten 600 ms sonra, üçüncü vuruşta gelir\");\n\n  // ── sh05: imza ──\n  const s5 = film.shot(\"sh05_imza\", {\n    intent: \"Kapanış: düzeltilen tek kare imzaya dönüşür; vaadin sahibi, değişen tek noktadan doğan ad olarak en az üç saniye ekranda kalır.\",\n    product_truth: \"aurmotion'ın imzası, kapsamı tek kareye daralan düzeltmenin kendisinden doğar: ad, hash'i değişen tek kareden büyür.\",\n    timing: fixed(beats(6)),\n    arrange: \"parallel\",\n  });\n  s5.layer(\"zemin_5\", grainGradient({ palette: palClose, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  const hedef5 = s5.layer(\"hedef_kare\", mark({ shape: frameShape, color: ink, size: px(220), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  s5.transition({ bond: \"persistent_element\", via: hedef5, overlap: ms(0), because: \"Düzeltilen kare merkezde kalır; imza o karenin biçiminden büyür\" });\n  const kareBuyur = hedef5.motion(\"cover\", \"standard\", { to_size: px(1120), curve: calm, because: \"Tek kare imzayı çevreleyecek kadar büyür; imzanın biçimi bu karedir\" });\n  const imza = s5.layer(\"imza\", text({ text: \"aurmotion\", style: sig, color: ink, align: \"center\", x: px(960), y: px(400) }), { text_role: \"read\", timing: fill });\n  const imzaIn = imza.enter({ style: \"bridge_from\", source: hedef5, curve: glide, duration: ms(600), because: \"Ad, değişen tek kareden doğar\" });\n  f.constraint(\"kare_kesmede\", kareBuyur.start.offset(s5.start, ms(0)), \"Kare kesmeyle büyümeye başlar; iz kesintisiz sürer\");\n  f.constraint(\"imza_kareden_sonra\", imzaIn.start.offset(kareBuyur.start, ms(300)), \"Ad, kare büyümeye başladıktan 300 ms sonra açılır\");\n\n  f.constraint(\"kesme_1\", s1.end.snap(\"bar\", ms(0)), \"Kesme ölçü başında\");\n  f.constraint(\"kesme_2\", s2.end.snap(\"bar\", ms(0)), \"Kesme ölçü başında\");\n  f.constraint(\"kesme_3\", s3.end.snap(\"bar\", ms(0)), \"Kesme ölçü başında\");\n});\n"
+    },
+    "result": "compiled: 66 operations, 124 source map entries"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document 253ce2b84217"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  3 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  sh03_duzeltme: hedef_kod.start is -2400 ms after firca.end; the plan wants at least 0 ms\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_bekler: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim isaret_once_biter: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim kod_fircadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2400}}}\n  claim kart_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_satirlardan_sonra: \"holds\"\n  claim esitlik_adim_2: \"holds\"\n  claim esitlik_adim_3: \"holds\"\n  claim kart_kanittan_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\""
+  },
+  {
+    "tool": "compile",
+    "input": {
+      "claims": [
+        {
+          "because": "Kodlar şerit belirdikten sonra gelir; göz önce zamanı, sonra parmak izini okur.",
+          "id": "kodlar_seritten_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kodlar"
+            },
+            "b": {
+              "edge": "start",
+              "element": "serit"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh01_serit"
+        },
+        {
+          "because": "Kodlar şeritle birlikte akar ve şeritle birlikte biter; parmak izi karesinden ayrılmaz.",
+          "id": "kodlar_seritle_biter",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kodlar"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh01_serit"
+        },
+        {
+          "because": "Halka şerit yavaşlarken gelir; göz önce durmayı görür, sonra işareti.",
+          "id": "isaret_bekler",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "isaret"
+            },
+            "b": {
+              "edge": "start",
+              "element": "serit_2"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 600
+            }
+          },
+          "shot": "sh02_isaret"
+        },
+        {
+          "because": "İşaret şeridin sonundan en az 600 ms önce biter; yönetmenin planı.",
+          "id": "isaret_once_biter",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "isaret"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit_2"
+            },
+            "bound": "at_most",
+            "offset_ms": {
+              "den": 1,
+              "num": -600
+            }
+          },
+          "shot": "sh02_isaret"
+        },
+        {
+          "because": "Kod ancak fırça bittikten sonra değişir: nedensellik vaadin kendisidir.",
+          "id": "kod_fircadan_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kod"
+            },
+            "b": {
+              "edge": "end",
+              "element": "firca"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh03_duzeltme"
+        },
+        {
+          "because": "Kart fırçadan sonra gelir; tek odak önce düzeltmededir.",
+          "id": "kart_fircadan_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_duzelir"
+            },
+            "b": {
+              "edge": "start",
+              "element": "firca"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 600
+            }
+          },
+          "shot": "sh03_duzeltme"
+        },
+        {
+          "because": "Kart okunacak kadar ekranda kalır.",
+          "id": "kart_duzelir_okunur",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_duzelir"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_duzelir"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1600
+            }
+          },
+          "shot": "sh03_duzeltme"
+        },
+        {
+          "because": "Sonraki kodlar öncekilerin altına sonradan gelir; karşılaştırma sırayla kurulur.",
+          "id": "sonra_onceden_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kodlar_sonra"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kodlar_once"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Eşitlik ancak iki satır da göründükten sonra yanar.",
+          "id": "esitlik_satirlardan_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kodlar_sonra"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "İkinci uzaklık adımı uzaklıktan türetilir: 120·(√2−1) ≈ 50 ms; eşit aralıklı değildir.",
+          "id": "esitlik_adim_2",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "esitlik_2"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 50
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Üçüncü uzaklık adımı: 120·(√3−√2) ≈ 38 ms; dalga dışa doğru hızlanır.",
+          "id": "esitlik_adim_3",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "esitlik_3"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik_2"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 38
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Kart, kanıt yandıktan sonra söylenir; önce gösterir, sonra söyler.",
+          "id": "kart_kanittan_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 600
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Kart okunacak kadar ekranda kalır.",
+          "id": "kart_ayni_okunur",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1700
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Ad, kare büyümeye başladıktan sonra o kareden doğar.",
+          "id": "imza_kareden_dogar",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh05_imza"
+        },
+        {
+          "because": "İmza en az üç saniye ekranda kalır (MRK-02).",
+          "id": "imza_uc_saniye",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 3000
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ],
+      "script": "import { beats, fill, fixed, hug, ms, px, permille, script, text, wordSwap, grainGradient, mark } from \"@atelier/sdk\";\n\nexport default script((f) => {\n  // Sanat yönetmeninin token listesi, belgedeki adlarla.\n  const paper = f.color(\"color.paper\", \"#f1ece2\");\n  const ink = f.color(\"color.ink\", \"#17150f\");\n  const inkSoft = f.color(\"color.ink_soft\", \"#5c564b\");\n  const red = f.color(\"color.correction\", \"#b8361f\");\n  const palPaper = f.palette(\"palette.paper\", [\"#f1ece2\", \"#ece5d7\", \"#e6ddcb\"]);\n  const palClose = f.palette(\"palette.paper_close\", [\"#ece5d7\", \"#e6ddcb\", \"#ddd2bc\"]);\n  const [smooth, calm, glide, exit] = f.lib(\"spring.smooth\", \"spring.calm\", \"ease.glide\", \"ease.exit\");\n  const font = f.asset(\"font_display\", {\n    kind: \"font\",\n    note: \"Fraunces, değişken font (wght 100–900, opsz 9–144, SOFT, WONK); SIL Open Font License 1.1; lisans kaydı fonts/manifest.json, aile fraunces, commit 7ccdec3. Marka kitinin tek fontu; ilk kareden önce yüklenir, yedek aileye düşmez.\",\n  });\n  const card = f.type(\"type.card\", { font, size_px: 132, weight: 600, tracking_milli_em: -12, line_height_milli: 1040 });\n  const code = f.type(\"type.code\", { font, size_px: 44, weight: 440, tracking_milli_em: 15, line_height_milli: 1200 });\n  const sig = f.type(\"type.signature\", { font, size_px: 200, weight: 600, tracking_milli_em: -15, line_height_milli: 1000 });\n\n  // Markanın kendi motifleri; çizilmez, sanat yönetmeninden vektör olarak istenir (GRS-10).\n  const stripShape = f.asset(\"serit_sekli\", { kind: \"vector\", note: \"Film şeridi motifi: yatay, delikli kenarlı, 240 px aralıklı yedi kare; mürekkep çizgi. Sanat yönetmeninden istenir.\" });\n  const frameShape = f.asset(\"kare_sekli\", { kind: \"vector\", note: \"Tek kare motifi: şeridin bir karesiyle aynı oranda dikdörtgen çerçeve. Sanat yönetmeninden istenir.\" });\n  const ringShape = f.asset(\"halka_sekli\", { kind: \"vector\", note: \"Mürekkep halka motifi: elle çizilmiş tek halka. Sanat yönetmeninden istenir.\" });\n  const brushShape = f.asset(\"firca_sekli\", { kind: \"vector\", note: \"Fırça darbesi motifi: tek kare içine sığan tek darbe. Sanat yönetmeninden istenir.\" });\n\n  const film = f.film({\n    genre: \"brand\",\n    narrative_contract:\n      \"Hareket tasarımcısı şeritteki tek bir kareyi işaret eder, aurmotion yalnızca o kareyi yeniden yazar, kapsam dışındaki her karenin kodu aynı kalır ve bu yan yana gösterilir.\",\n    language: \"tr\",\n    canvas: { width_px: 1920, height_px: 1080 },\n    fps: { num: 60, den: 1 },\n    background: paper,\n    tempo: { bpm_milli: 100000, origin_ms: 0, beats_per_bar: 4 },\n    timing: hug,\n    arrange: \"sequence\",\n  });\n\n  const E = \"\\u2003\";\n  const sp = E + E + E;\n  const rowBefore = [\"4f2a\", \"9c1e\", \"d83b\", \"b07d\", \"e5a3\", \"21fc\", \"7d90\"].join(sp);\n  const rowAfter = [\"4f2a\", \"9c1e\", \"d83b\", \"3e6a\", \"e5a3\", \"21fc\", \"7d90\"].join(sp);\n  const rowGap = [\"4f2a\", \"9c1e\", \"d83b\"].join(sp) + sp + E + E + E + E + sp + [\"e5a3\", \"21fc\", \"7d90\"].join(sp);\n\n  // ── sh01: dünya ──\n  const s1 = film.shot(\"sh01_serit\", {\n    intent: \"Dünyayı kurar: yatay akan film şeridi zamanın kendisidir, her karenin altında kısa bir mürekkep kodu durur; göz şeridin akışını izler, kodları o karenin parmak izi olarak okur.\",\n    product_truth: \"aurmotion her kareyi ölçer ve her kareye içerik adresli bir parmak izi verir: karenin altındaki kod, o karenin render hash'idir.\",\n    timing: fixed(beats(4)),\n    arrange: \"parallel\",\n  });\n  s1.layer(\"zemin_1\", grainGradient({ palette: palPaper, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  const serit = s1.layer(\"serit\", mark({ shape: stripShape, color: ink, size: px(1800), scale: permille(1000), x: px(1080), y: px(400) }), { text_role: \"none\", timing: fill });\n  serit.keyframe(\"serit_akis_bas\", { property: \"x\", value: px(1080), at: serit.start.plus(ms(0)) });\n  serit.keyframe(\"serit_akis_son\", { property: \"x\", value: px(990), at: serit.end.plus(ms(0)) });\n  const kodlar = s1.layer(\"kodlar\", text({ text: rowBefore, style: code, color: inkSoft, align: \"center\", x: px(1069), y: px(600) }), { text_role: \"texture\", timing: fill });\n  const kodlarIn = kodlar.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Kodlar şeridin altına sessiz doku olarak yerleşir; her kare parmak izini taşır\" });\n  kodlar.keyframe(\"kodlar_akis_bas\", { property: \"x\", value: px(1069), at: kodlar.start.plus(ms(0)) });\n  kodlar.keyframe(\"kodlar_akis_son\", { property: \"x\", value: px(990), at: kodlar.end.plus(ms(0)) });\n  f.constraint(\"kodlar_gecikir\", kodlarIn.start.offset(s1.start, ms(300)), \"Göz önce şeridi, 300 ms sonra kodları görür\");\n\n  // ── sh02: işaret ──\n  const s2 = film.shot(\"sh02_isaret\", {\n    intent: \"Kullanıcının eylemi: tasarımcı şeritteki tek bir kareyi işaret eder; mürekkep bir halka yalnızca o kareyi çevreler, komşular dokunulmadan kalır.\",\n    product_truth: \"aurmotion'da düzeltmenin kapsamı tek bir kareye kadar daraltılabilir: kullanıcı neyi değiştireceğini bir noktayı işaret ederek söyler.\",\n    timing: fixed(beats(4)),\n    arrange: \"parallel\",\n  });\n  s2.layer(\"zemin_2\", grainGradient({ palette: palPaper, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  const serit2 = s2.layer(\"serit_2\", mark({ shape: stripShape, color: ink, size: px(1800), scale: permille(1000), x: px(990), y: px(400) }), { text_role: \"none\", timing: fill });\n  s2.transition({ bond: \"persistent_element\", via: serit2, overlap: ms(0), because: \"Şerit aynı konumda kesmeden geçer ve yavaşlayarak durur; göz yeniden başlamaz\" });\n  serit2.keyframe(\"serit_yavas_1\", { property: \"x\", value: px(990), at: serit2.start.plus(ms(0)) });\n  serit2.keyframe(\"serit_yavas_2\", { property: \"x\", value: px(975), at: serit2.start.plus(ms(500)) });\n  serit2.keyframe(\"serit_yavas_3\", { property: \"x\", value: px(965), at: serit2.start.plus(ms(1100)) });\n  serit2.keyframe(\"serit_durur\", { property: \"x\", value: px(960), at: serit2.start.plus(ms(1800)) });\n  const kodlar2 = s2.layer(\"kodlar_2\", text({ text: rowBefore, style: code, color: inkSoft, align: \"center\", x: px(990), y: px(600) }), { text_role: \"texture\", timing: fill });\n  kodlar2.keyframe(\"kodlar_yavas_1\", { property: \"x\", value: px(990), at: kodlar2.start.plus(ms(0)) });\n  kodlar2.keyframe(\"kodlar_yavas_2\", { property: \"x\", value: px(975), at: kodlar2.start.plus(ms(500)) });\n  kodlar2.keyframe(\"kodlar_yavas_3\", { property: \"x\", value: px(965), at: kodlar2.start.plus(ms(1100)) });\n  kodlar2.keyframe(\"kodlar_durur\", { property: \"x\", value: px(960), at: kodlar2.start.plus(ms(1800)) });\n  const isaret = s2.layer(\"isaret\", mark({ shape: ringShape, color: red, size: px(1), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fixed(beats(2)) });\n  isaret.motion(\"cover\", \"standard\", { to_size: px(300), curve: calm, because: \"Kullanıcının işareti: mürekkep halka yalnızca hedef kareyi çevreleyecek kadar açılır, komşulara değmez\" });\n  f.constraint(\"isaret_vurusta\", isaret.start.offset(s2.start, beats(1)), \"Halka ikinci vuruşta, şerit yavaşlarken gelir; planın 600 ms'si\");\n\n  // ── sh03: düzeltme ──\n  const s3 = film.shot(\"sh03_duzeltme\", {\n    intent: \"Ürünün değişikliği: tek bir fırça darbesi yalnızca hedef kareyi yeniden yazar; fırça bittiğinde o karenin kodu, ve yalnızca o kod, yeni bir koda döner.\",\n    product_truth: \"aurmotion bir düzeltmede yalnızca kapsamdaki kareyi yeniden render eder; hash'i değişen tek kare odur.\",\n    timing: fixed(beats(4)),\n    arrange: \"parallel\",\n  });\n  const z3 = s3.layer(\"zemin_3\", grainGradient({ palette: palPaper, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  s3.layer(\"serit_3\", mark({ shape: stripShape, color: ink, size: px(1800), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  const hedef3 = s3.layer(\"hedef_kare_3\", mark({ shape: frameShape, color: ink, size: px(220), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  s3.transition({ bond: \"persistent_element\", via: hedef3, overlap: ms(0), because: \"İşaretlenen kare aynı yerde kalır; göz aynı noktada kalır\" });\n  s3.layer(\"kodlar_komsu\", text({ text: rowGap, style: code, color: inkSoft, align: \"center\", x: px(960), y: px(600) }), { text_role: \"texture\", timing: fill });\n  const firca = s3.layer(\"firca\", mark({ shape: brushShape, color: red, size: px(1), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: hug });\n  const fircaIn = firca.motion(\"cover\", \"standard\", { to_size: px(200), curve: smooth, because: \"Tek fırça darbesi yalnızca hedef karenin içinde yayılır; düzeltmenin kaynağı\" });\n  const eskiKod = s3.layer(\"eski_kod\", text({ text: \"b07d\", style: code, color: inkSoft, align: \"center\", x: px(960), y: px(600) }), { text_role: \"texture\", timing: hug });\n  const hedefKod = s3.layer(\"hedef_kod\", wordSwap({ words: [\"b07d\", \"3e6a\"], every: ms(700), palettes: [palPaper, palPaper], bg_sync: z3, style: code, color: ink, align: \"center\", x: px(960), y: px(600) }), { text_role: \"texture\", timing: fill });\n  hedefKod.motion(\"swap_out\", \"standard\", { curve: exit, duration: ms(300), because: \"Eski kod hızlanarak çıkar; yeni kod en hızlı karede, vuruşta yerine geçer\" });\n  hedefKod.motion(\"swap_in\", \"standard\", { curve: glide, duration: ms(480), because: \"Yeni kod yerine yumuşakça oturur; değişen tek yazı budur\" });\n  const kart1 = s3.layer(\"kart_duzelir\", text({ text: \"Bir kare düzelir.\", style: card, color: ink, align: \"center\", x: px(960), y: px(860) }), { text_role: \"read\", timing: fill });\n  const kart1In = kart1.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Kart düzeltmeyi adlandırır; fırçadan bir vuruş sonra oturur\" });\n  kart1.exit({ style: \"accelerate_out\", curve: exit, duration: ms(270), because: \"Okunan kart hızlanarak çıkar; kesme en hızlı karede\" });\n  f.constraint(\"firca_kesmede\", firca.start.offset(s3.start, ms(0)), \"Fırça kesmeyle başlar; düzeltme sahnenin ilk olayıdır\");\n  f.constraint(\"eski_kod_kesmede\", eskiKod.start.offset(s3.start, ms(0)), \"Eski kod kesmede yerinde durur; kod sahneler arasında kopmaz\");\n  f.constraint(\"eski_kod_fircaya_kadar\", eskiKod.end.offset(fircaIn.end, ms(0)), \"Eski kod fırça bitene kadar durur, sonra takas katmanına devreder\");\n  f.constraint(\"kod_fircadan_sonra\", hedefKod.start.offset(fircaIn.end, ms(0)), \"Kod ancak fırça bitince değişmeye başlar; takas 700 ms sonra vuruşta\");\n  f.constraint(\"kart_bir_vurus_sonra\", kart1In.start.offset(fircaIn.start, beats(1)), \"Kart fırçadan bir vuruş sonra gelir\");\n\n  // ── sh04: kanıt ──\n  const s4 = film.shot(\"sh04_kanit\", {\n    intent: \"Kanıt ve doruk: komşu karelerin önceki ve sonraki kodları yan yana durur; eşitlik işaretleri düzeltilen kareden dışarı doğru, uzaklığa göre birer birer yanar, harf bile oynamaz.\",\n    product_truth: \"aurmotion kapsam dışındaki her karenin hash'inin bit bit aynı kaldığını kullanıcıya yan yana gösterir: değişmeyen kodlar, hash raporunun kendisidir.\",\n    timing: fixed(beats(6)),\n    arrange: \"parallel\",\n  });\n  s4.layer(\"zemin_4\", grainGradient({ palette: palPaper, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  s4.layer(\"serit_4\", mark({ shape: stripShape, color: ink, size: px(1800), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  const hedef4 = s4.layer(\"hedef_kare_4\", mark({ shape: frameShape, color: ink, size: px(220), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  s4.transition({ bond: \"persistent_element\", via: hedef4, overlap: ms(0), because: \"Düzeltilen kare merkezde kalır; şeridin bütünü onun etrafında açılır\" });\n  const once = s4.layer(\"kodlar_once\", text({ text: rowBefore, style: code, color: inkSoft, align: \"center\", x: px(960), y: px(560) }), { text_role: \"read\", timing: fill });\n  const onceIn = once.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Önceki kodlar ilk satır olarak yerleşir; karşılaştırmanın bir yanı\" });\n  const sonra = s4.layer(\"kodlar_sonra\", text({ text: rowAfter, style: code, color: ink, align: \"center\", x: px(960), y: px(680) }), { text_role: \"read\", timing: fill });\n  const sonraIn = sonra.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Sonraki kodlar öncekilerin altına gelir; göz satırları üst üste okur\" });\n  const eq1 = s4.layer(\"esitlik\", text({ text: \"=\" + E.repeat(10) + \"=\", style: code, color: ink, align: \"center\", x: px(960), y: px(620) }), { text_role: \"read\", timing: fill });\n  const eq1In = eq1.enter({ style: \"reveal\", curve: glide, duration: ms(400), because: \"En yakın komşuların eşitliği önce yanar; kanıt düzeltilen kareden başlar\" });\n  const eq2 = s4.layer(\"esitlik_2\", text({ text: \"=\" + E.repeat(21) + \"=\", style: code, color: ink, align: \"center\", x: px(960), y: px(620) }), { text_role: \"read\", timing: fill });\n  const eq2In = eq2.enter({ style: \"reveal\", curve: glide, duration: ms(400), because: \"İkinci uzaklıktaki eşitlik, adımı uzaklığın kökünden türeyerek yanar\" });\n  const eq3 = s4.layer(\"esitlik_3\", text({ text: \"=\" + E.repeat(32) + \"=\", style: code, color: ink, align: \"center\", x: px(960), y: px(620) }), { text_role: \"read\", timing: fill });\n  const eq3In = eq3.enter({ style: \"reveal\", curve: glide, duration: ms(400), because: \"En uzak eşitlik son yanar; dalga kenara ulaşır\" });\n  const kart2 = s4.layer(\"kart_ayni\", text({ text: \"Gerisi aynı kalır.\", style: card, color: ink, align: \"center\", x: px(960), y: px(880) }), { text_role: \"read\", timing: fill });\n  const kart2In = kart2.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Kanıt yandıktan sonra kart onu adlandırır\" });\n  kart2.exit({ style: \"accelerate_out\", curve: exit, duration: ms(270), because: \"Okunan kart hızlanarak çıkar; imzaya yer açar\" });\n  f.constraint(\"once_kesmede\", onceIn.start.offset(s4.start, ms(0)), \"Önceki kodlar kesmeyle görünür\");\n  f.constraint(\"sonra_bekler\", sonraIn.start.offset(onceIn.start, ms(300)), \"Sonraki satır 300 ms sonra gelir\");\n  f.constraint(\"esitlik_bekler\", eq1In.start.offset(sonraIn.start, ms(300)), \"Eşitlik iki satır da görününce yanar\");\n  f.constraint(\"esitlik_adim_2\", eq2In.start.offset(eq1In.start, ms(50)), \"Adım uzaklıktan türer: 120·(√2−1) ≈ 50 ms\");\n  f.constraint(\"esitlik_adim_3\", eq3In.start.offset(eq2In.start, ms(38)), \"Adım uzaklıktan türer: 120·(√3−√2) ≈ 38 ms\");\n  f.constraint(\"kart_ayni_vurusta\", kart2In.start.offset(s4.start, beats(2)), \"Kart eşitlikten 600 ms sonra, üçüncü vuruşta gelir\");\n\n  // ── sh05: imza ──\n  const s5 = film.shot(\"sh05_imza\", {\n    intent: \"Kapanış: düzeltilen tek kare imzaya dönüşür; vaadin sahibi, değişen tek noktadan doğan ad olarak en az üç saniye ekranda kalır.\",\n    product_truth: \"aurmotion'ın imzası, kapsamı tek kareye daralan düzeltmenin kendisinden doğar: ad, hash'i değişen tek kareden büyür.\",\n    timing: fixed(beats(6)),\n    arrange: \"parallel\",\n  });\n  s5.layer(\"zemin_5\", grainGradient({ palette: palClose, grain: permille(300), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  const hedef5 = s5.layer(\"hedef_kare\", mark({ shape: frameShape, color: ink, size: px(220), scale: permille(1000), x: px(960), y: px(400) }), { text_role: \"none\", timing: fill });\n  s5.transition({ bond: \"persistent_element\", via: hedef5, overlap: ms(0), because: \"Düzeltilen kare merkezde kalır; imza o karenin biçiminden büyür\" });\n  const kareBuyur = hedef5.motion(\"cover\", \"standard\", { to_size: px(1120), curve: calm, because: \"Tek kare imzayı çevreleyecek kadar büyür; imzanın biçimi bu karedir\" });\n  const imza = s5.layer(\"imza\", text({ text: \"aurmotion\", style: sig, color: ink, align: \"center\", x: px(960), y: px(400) }), { text_role: \"read\", timing: fill });\n  const imzaIn = imza.enter({ style: \"bridge_from\", source: hedef5, curve: glide, duration: ms(600), because: \"Ad, değişen tek kareden doğar\" });\n  f.constraint(\"kare_kesmede\", kareBuyur.start.offset(s5.start, ms(0)), \"Kare kesmeyle büyümeye başlar; iz kesintisiz sürer\");\n  f.constraint(\"imza_kareden_sonra\", imzaIn.start.offset(kareBuyur.start, ms(300)), \"Ad, kare büyümeye başladıktan 300 ms sonra açılır\");\n\n  f.constraint(\"kesme_1\", s1.end.snap(\"bar\", ms(0)), \"Kesme ölçü başında\");\n  f.constraint(\"kesme_2\", s2.end.snap(\"bar\", ms(0)), \"Kesme ölçü başında\");\n  f.constraint(\"kesme_3\", s3.end.snap(\"bar\", ms(0)), \"Kesme ölçü başında\");\n});\n"
+    },
+    "result": "compiled: 69 operations, 128 source map entries"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document e2b6a4a625f2"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_bekler: \"holds\"\n  claim isaret_once_biter: \"holds\"\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_satirlardan_sonra: \"holds\"\n  claim esitlik_adim_2: \"holds\"\n  claim esitlik_adim_3: \"holds\"\n  claim kart_kanittan_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\""
+  }
+]

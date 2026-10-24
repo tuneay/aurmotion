@@ -1,0 +1,74 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"batch\",\"payload\":{\"ops\":[\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"kanit_satiri\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh05_imza\",\"order\":\"d\",\"use\":\"text@1\",\"text_role\":\"read\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"text\":{\"text\":\"Kanıtı gör\"},\"style\":{\"token\":\"type.code\"},\"color\":{\"token\":\"color.ink\"},\"align\":{\"enum\":\"center\"},\"x\":{\"px\":960},\"y\":{\"px\":660}},\"motions\":{\"enter\":{\"role\":\"enter\",\"curve\":\"ease.glide\",\"duration\":{\"ms\":600},\"props\":{\"style\":{\"enum\":\"reveal\"}},\"cause\":\"Küçük satır imza oturduktan sonra altına yerleşir; göz önce adı okur, sonra daveti\"}},\"keyframes\":{}}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"constraints/kanit_satiri_after_imza\",\"value\":{\"kind\":\"offset\",\"from\":\"imza.enter.end\",\"to\":\"kanit_satiri.enter.start\",\"delta\":{\"ms\":300},\"cause\":\"Kullanıcı satırın imza oturduktan sonra girmesini istedi; 300 ms nefes, ad tek başına yerleşir\"}}}\n]}}",
+      "claims": [
+        {
+          "because": "",
+          "id": "x",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kanit_satiri"
+            },
+            "b": {
+              "edge": "end",
+              "element": "imza",
+              "property": "opacity"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "not a record: range at claims/0/because: 0 characters; 1–500 allowed"
+  },
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"batch\",\"payload\":{\"ops\":[\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"kanit_satiri\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh05_imza\",\"order\":\"d\",\"use\":\"text@1\",\"text_role\":\"read\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"text\":{\"text\":\"Kanıtı gör\"},\"style\":{\"token\":\"type.code\"},\"color\":{\"token\":\"color.ink\"},\"align\":{\"enum\":\"center\"},\"x\":{\"px\":960},\"y\":{\"px\":660}},\"motions\":{\"enter\":{\"role\":\"enter\",\"curve\":\"ease.glide\",\"duration\":{\"ms\":600},\"props\":{\"style\":{\"enum\":\"reveal\"}},\"cause\":\"Küçük satır imza oturduktan sonra altına yerleşir; göz önce adı okur, sonra daveti\"}},\"keyframes\":{}}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"constraints/kanit_satiri_after_imza\",\"value\":{\"kind\":\"offset\",\"from\":\"imza.enter.end\",\"to\":\"kanit_satiri.enter.start\",\"delta\":{\"ms\":300},\"cause\":\"Kullanıcı satırın imza oturduktan sonra girmesini istedi; 300 ms nefes, ad tek başına yerleşir\"}}}\n]}}",
+      "claims": [
+        {
+          "because": "Kullanıcı: \"Kanıtı gör\" satırı imza oturduktan sonra girsin; ad önce tek başına yerleşir.",
+          "id": "kanit_satiri_imzadan_sonra",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kanit_satiri"
+            },
+            "b": {
+              "edge": "end",
+              "element": "imza",
+              "property": "opacity"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "accepted: document 49c69ac81897"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  3 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  sh03_duzeltme: hedef_kod.start is -2400 ms after firca.end; the plan wants at least 0 ms\n  claim kodlar_seritle_biter: \"holds\"\n  claim kodlar_seritten_sonra: \"holds\"\n  claim isaret_serit_icinde: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim kod_fircadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2400}}}\n  claim kart_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_satirlardan_sonra: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_sonra: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim imza_bir_olcu_uzun: \"holds\"\n  claim x: \"holds\"\n  claim kart_duzelir_okuma_120px: \"holds\"\n  claim kart_ayni_okuma_120px: \"holds\"\n  claim imza_glide_700: \"unmeasured\"\n  claim kart_ayni_bit_bit_okunur: \"holds\"\n  claim kanit_satiri_imzadan_sonra: \"unmeasured\""
+  }
+]

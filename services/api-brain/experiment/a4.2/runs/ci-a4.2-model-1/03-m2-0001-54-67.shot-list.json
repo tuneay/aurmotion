@@ -1,0 +1,313 @@
+{
+  "genre": "feature",
+  "narrative_contract": "Kullanıcı tek bir belge yazar; aurmotion onu her biçime çıkarır ve her kareyi ölçer; dokunulmayan piksel değişmez.",
+  "route": "brief",
+  "shots": [
+    {
+      "copy": [
+        "Export to",
+        "MP4",
+        "WebM",
+        "ProRes",
+        "GIF",
+        "PNG"
+      ],
+      "duration": {
+        "beats": 11,
+        "div": 2
+      },
+      "focus": "format_swap",
+      "id": "shot_17",
+      "intent": "Tek belge, beş çıkış: 'Export to' etiketi sabit kalır, yalnızca biçim adı ve zemin paleti her vuruşta birlikte değişir. Son addan yarım vuruş sonra iris, işaretin doğacağı noktaya kapanır. Biçim adları ürünün gerçek dışa aktarım listesiyle doğrulanmadan yazılmaz; uymayan ad listeden çıkar.",
+      "plan": {
+        "by": "director@1",
+        "critiques": [],
+        "events": [],
+        "kind": "plan",
+        "relations": [
+          {
+            "a": {
+              "edge": "start",
+              "element": "format_swap"
+            },
+            "b": {
+              "edge": "start",
+              "element": "export_label"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          {
+            "a": {
+              "edge": "start",
+              "element": "iris"
+            },
+            "b": {
+              "edge": "start",
+              "element": "format_swap"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 3,
+              "num": 10000
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "iris"
+            },
+            "b": {
+              "edge": "start",
+              "element": "iris"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 3,
+              "num": 1000
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "iris"
+            },
+            "b": {
+              "edge": "start",
+              "element": "export_label"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 3,
+              "num": 11000
+            }
+          }
+        ],
+        "shot": "shot_17"
+      },
+      "product_truth": "aurmotion'da biçimler ayrı projeler değil, aynı belgenin render çıktılarıdır: etiket ve belge yerinde durur, yalnızca çıkış biçiminin adı değişir."
+    },
+    {
+      "bond_in": "Eşleşme kesmesi: shot_17'de irisin kapandığı nokta, aynı konumda ve boyutta shot_18'in işaretidir; işaret o noktadan büyür.",
+      "copy": [
+        "Measure each frame"
+      ],
+      "duration": {
+        "beats": 5,
+        "div": 2
+      },
+      "focus": "mark",
+      "id": "shot_18",
+      "intent": "Nokta işarete dönüşür; cümle hızla oturur, bir vuruş sonra işaret cümlenin ortasında büyüyüp kelimeleri iki yana iter, son yarım vuruşta kadrajı örter. Cümle itilirken okunmaya devam eder; örtü kelimelere en son ulaşır.",
+      "plan": {
+        "by": "director@1",
+        "critiques": [],
+        "events": [],
+        "kind": "plan",
+        "relations": [
+          {
+            "a": {
+              "edge": "end",
+              "element": "measure_line"
+            },
+            "b": {
+              "edge": "start",
+              "element": "measure_line"
+            },
+            "bound": "at_most",
+            "offset_ms": {
+              "den": 1,
+              "num": 400
+            }
+          },
+          {
+            "a": {
+              "edge": "start",
+              "element": "mark"
+            },
+            "b": {
+              "edge": "start",
+              "element": "measure_line"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 3,
+              "num": 2000
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "mark"
+            },
+            "b": {
+              "edge": "start",
+              "element": "measure_line"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 3,
+              "num": 5000
+            }
+          }
+        ],
+        "shot": "shot_18"
+      },
+      "product_truth": "aurmotion her kareyi belgenin planına karşı ölçer: hareket telemetrisi her karede süreyi, eğriyi ve okuma süresini okur; işaret bu ölçünün kendisi olarak cümleye girer."
+    },
+    {
+      "bond_in": "Kalıcı renk alanı: shot_18'de kadrajı örten işaretin rengi, kesmeden geçerek shot_19'un koyu alanı olur.",
+      "copy": [
+        "Prove every untouched pixel"
+      ],
+      "duration": {
+        "beats": 5,
+        "div": 1
+      },
+      "focus": "promise",
+      "id": "shot_19",
+      "intent": "Ölçü başında, işaretin koyu alanında vaat tek başına durur ve beş vuruş boyunca okunur; dördüncü vuruşun sonunda cümle kenarlarından içe, doğmakta olan işarete çöker ve son kenarı kesmeyle kaybolur.",
+      "plan": {
+        "by": "director@1",
+        "critiques": [],
+        "events": [],
+        "kind": "plan",
+        "relations": [
+          {
+            "a": {
+              "edge": "end",
+              "element": "promise"
+            },
+            "b": {
+              "edge": "start",
+              "element": "promise"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 3,
+              "num": 10000
+            }
+          },
+          {
+            "a": {
+              "edge": "start",
+              "element": "mark"
+            },
+            "b": {
+              "edge": "start",
+              "element": "promise"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 3,
+              "num": 8000
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "mark"
+            },
+            "b": {
+              "edge": "end",
+              "element": "promise"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          }
+        ],
+        "shot": "shot_19"
+      },
+      "product_truth": "aurmotion bir düzenlemede kapsam dışındaki her karenin hash eşitliğini kullanıcıya gösterir: dokunulmayan pikselin değişmediği söylenmez, kanıtlanır."
+    },
+    {
+      "bond_in": "Kalıcı öğe: shot_19'da cümlenin çöktüğü işaret aynı konumda shot_20'ye taşınır ve kilide yerleşir.",
+      "copy": [
+        "aurmotion"
+      ],
+      "duration": {
+        "beats": 13,
+        "div": 2
+      },
+      "focus": "mark",
+      "id": "shot_20",
+      "intent": "İşaret kilit konumuna kayarken 'aurmotion' yanına oturur; kilit en az üç saniye kımıldamadan durur, bu nefestir; ardından vuruşta yarım vuruşluk bir kararma ile film mürekkebe biter.",
+      "plan": {
+        "by": "director@1",
+        "critiques": [],
+        "events": [],
+        "kind": "plan",
+        "relations": [
+          {
+            "a": {
+              "edge": "start",
+              "element": "wordmark"
+            },
+            "b": {
+              "edge": "start",
+              "element": "mark"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          {
+            "a": {
+              "edge": "start",
+              "element": "ink"
+            },
+            "b": {
+              "edge": "end",
+              "element": "wordmark"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 3000
+            }
+          },
+          {
+            "a": {
+              "edge": "start",
+              "element": "ink"
+            },
+            "b": {
+              "edge": "start",
+              "element": "mark"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 4000
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "ink"
+            },
+            "b": {
+              "edge": "start",
+              "element": "ink"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 3,
+              "num": 1000
+            }
+          }
+        ],
+        "shot": "shot_20"
+      },
+      "product_truth": "Kilit, filmin bütün sözleşmesini taşıyan işaretin vardığı yerdir: nokta, ölçü, örtü ve vaadin çöktüğü hedef aurmotion'ın kendi işaretiydi."
+    }
+  ]
+}

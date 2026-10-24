@@ -1,0 +1,3 @@
+[
+  "{\"type\":\"set\",\"payload\":{\"path\":\"constraints/kanit_imza_match_cut\",\"value\":{\"kind\":\"offset\",\"from\":\"kare_kanit.end\",\"to\":\"hedef_kare.start\",\"delta\":{\"ms\":0},\"cause\":\"Kanıttan imzaya geçişin bağı eşleşme kesmesidir: kanıttaki kare aynı biçim, aynı yer (960, 460) ve aynı ölçekle (0,9) imzanın karesine kesilir; kullanıcı bunu istedi\"}}}"
+]
