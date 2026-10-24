@@ -17,12 +17,16 @@
 pub mod bridge;
 pub mod cache;
 pub mod draw;
+pub mod edit;
 pub mod engine;
 pub mod host;
+pub mod icons;
 pub mod layout;
 pub mod present;
+pub mod proof;
 pub mod telemetry;
 pub mod time;
+pub mod tracks;
 
 #[cfg(target_os = "macos")]
 mod dialog;

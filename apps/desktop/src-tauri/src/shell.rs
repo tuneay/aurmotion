@@ -982,10 +982,11 @@ impl Shell {
                         && film.generation == cached.generation
                     {
                         let playhead = round_frame(film.follower.target());
-                        self.cache.insert(cached, playhead);
+                        let state = cached.state;
+                        self.cache.insert(cached, state, playhead);
                     }
                 }
-                Reply::Frame(Err((generation, n, e))) => {
+                Reply::Frame(Err((generation, _, n, e))) => {
                     if self
                         .film
                         .as_ref()
@@ -1004,6 +1005,7 @@ impl Shell {
                         }
                     }
                 }
+                Reply::Bounds(_) => {}
                 Reply::Thumbnail(t) => {
                     if self
                         .film
@@ -1048,9 +1050,9 @@ impl Shell {
         let (first, len) = (film.opened.frames.start, film.len());
         let ahead: Vec<i64> = (1..=prefetch(film))
             .map(|k| first + (frame - first + k).rem_euclid(len))
-            .filter(|n| !self.cache.has(*n))
+            .filter(|n| !self.cache.has(film.opened.state, *n))
             .collect();
-        let target = (!self.cache.has(frame)).then_some(frame);
+        let target = (!self.cache.has(film.opened.state, frame)).then_some(frame);
         if (target, &ahead) != (self.wanted.0, &self.wanted.1) {
             self.engine.want(target, ahead.clone());
             self.wanted = (target, ahead);
@@ -1065,7 +1067,7 @@ impl Shell {
         if film.uploaded.as_ref().is_some_and(|(n, _, _)| *n == frame) {
             return;
         }
-        let Some(cached) = self.cache.get(frame) else {
+        let Some(cached) = self.cache.get(film.opened.state, frame) else {
             return;
         };
         let started = Self::now();
@@ -1272,33 +1274,23 @@ impl Shell {
             scale,
         );
         let (chips, overlays) = place_texts(&rasters);
-        let mut batches = vec![Batch {
-            frame: None,
-            overlay: None,
-            quads: drawing.solids,
-        }];
+        let mut batches = vec![Batch::of(drawing.solids)];
         if let Some((texture, quad)) = drawing.film {
             batches.push(Batch {
+                clip: None,
                 frame: Some(texture),
                 overlay: None,
                 quads: vec![quad],
             });
         }
-        batches.push(Batch {
-            frame: None,
-            overlay: None,
-            quads: drawing.lines,
-        });
+        batches.push(Batch::of(drawing.lines));
         // Each run's chip right before the run, so a chip covers what is under it.
         for (chip, (texture, quad)) in chips.iter().zip(&overlays) {
             if let Some(chip) = chip {
-                batches.push(Batch {
-                    frame: None,
-                    overlay: None,
-                    quads: vec![*chip],
-                });
+                batches.push(Batch::of(vec![*chip]));
             }
             batches.push(Batch {
+                clip: None,
                 frame: None,
                 overlay: Some(texture),
                 quads: vec![*quad],

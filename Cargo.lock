@@ -101,6 +101,9 @@ version = "0.0.0"
 dependencies = [
  "atelier-doc",
  "atelier-engine",
+ "atelier-eval",
+ "atelier-motion",
+ "atelier-perception",
  "atelier-render",
  "atelier-solver",
  "atelier-tokens",

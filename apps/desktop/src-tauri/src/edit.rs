@@ -1,0 +1,556 @@
+//! Editing (ADR 0073): the open document is a branch of the operation log (`spec/04` §6). Every
+//! edit the panels or the canvas make is a typed `set` that runs through the accept pipeline
+//! the engine wires (`atelier_engine::apply::hooks`): validation, the primitive contracts and
+//! the solver. The log only grows: undo writes the inverse `set` (or `unset`) as a new record,
+//! redo writes the edit again, so every step is in the history. A run of edits to one path
+//! close together (a value scrubbed by dragging its label) is one history entry; its undo goes
+//! back to the value the run started from, which is the same state, byte for byte.
+
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use atelier_doc::{
+    Actor, ActorKind, Branch, Document, Hlc, Op, Outcome, Path, Proposal, Rejection, Set, Snapshot,
+    Source, StateHash, Unset, Uuid, Value, replay,
+};
+use atelier_engine::apply::hooks;
+
+/// Edits to the same path closer together than this are one run: one history entry.
+pub const RUN_GAP_S: f64 = 0.5;
+
+/// Why an edit did not land.
+#[derive(Clone, Debug, PartialEq)]
+pub enum EditError {
+    /// The path is not one of the document's writable paths.
+    Path(String),
+    /// The pipeline refused it; the state did not change.
+    Rejected(Box<Rejection>),
+    /// Nothing to undo or redo.
+    Nothing,
+    /// The value is the one the path already has: nothing written.
+    Unchanged,
+}
+
+impl EditError {
+    /// The error in words, for the status bar.
+    #[must_use]
+    pub fn words(&self) -> String {
+        match self {
+            EditError::Path(p) => format!("yazılamayan yol: {p}"),
+            EditError::Rejected(r) => {
+                let first = r.issues.first();
+                format!(
+                    "düzenleme reddedildi ({}): {}",
+                    r.code.as_str(),
+                    first.map_or_else(String::new, |i| format!("{} {}", i.path, i.detail))
+                )
+            }
+            EditError::Nothing => "geri alınacak ya da yinelenecek düzenleme yok".into(),
+            EditError::Unchanged => "değer zaten bu".into(),
+        }
+    }
+}
+
+/// What a history entry did: its paths and their values before and after.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Entry {
+    /// What the edit was, for the history and the proof: `mark: size`, `öneri: …`.
+    pub label: String,
+    /// Each path with the value it had before the entry (`None`: absent) and after.
+    pub writes: Vec<(Path, Option<Value>, Value)>,
+    /// The state before the entry.
+    pub before: StateHash,
+    /// The state after it.
+    pub after: StateHash,
+}
+
+/// What changed: the state the document went from and to, and why.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Change {
+    /// The state before the change.
+    pub before: StateHash,
+    /// The state after it.
+    pub after: StateHash,
+    /// The document after it.
+    pub document: Document,
+    /// The entry the change made, undid or redid.
+    pub entry: Entry,
+    /// What kind of change.
+    pub kind: ChangeKind,
+}
+
+/// The kinds of change.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ChangeKind {
+    /// A new entry, or a run that went on.
+    Edit,
+    /// An entry undone.
+    Undo,
+    /// An entry redone.
+    Redo,
+}
+
+/// A run in progress: its path and when its last edit came.
+#[derive(Clone, Debug, PartialEq)]
+struct Run {
+    path: Path,
+    at: f64,
+}
+
+/// The open document's branch, its history and the ids its records carry.
+pub struct Editor {
+    branch: Branch,
+    document_id: Uuid,
+    branch_id: Uuid,
+    /// Records proposed so far; the next op id is derived from it.
+    proposed: u64,
+    undo: Vec<Entry>,
+    redo: Vec<Entry>,
+    run: Option<Run>,
+}
+
+/// A UUID-shaped id derived from `parts`: lowercase 8-4-4-4-12 hex of their BLAKE3. Ids only
+/// make a record unique; nothing hashes or orders by them.
+fn derived_uuid(parts: &[&[u8]]) -> Uuid {
+    let mut hasher = blake3::Hasher::new();
+    for part in parts {
+        hasher.update(&(part.len() as u64).to_le_bytes());
+        hasher.update(part);
+    }
+    let hex = hasher.finalize().to_hex();
+    let h = hex.as_str();
+    let text = format!(
+        "{}-{}-{}-{}-{}",
+        &h[0..8],
+        &h[8..12],
+        &h[12..16],
+        &h[16..20],
+        &h[20..32]
+    );
+    Uuid::new(text).unwrap_or_else(|_| unreachable!("32 lowercase hex digits are a UUID"))
+}
+
+/// The value at `path` in `state`, if any.
+fn value_at<'a>(state: &'a Value, path: &Path) -> Option<&'a Value> {
+    path.segments().try_fold(state, |v, segment| v.get(segment))
+}
+
+impl Editor {
+    /// The branch of `doc`: its canonical bytes as the snapshot at `seq` 0.
+    ///
+    /// # Errors
+    ///
+    /// The document's canonical bytes do not read back as a document.
+    pub fn open(doc: &Document) -> Result<Editor, String> {
+        let canonical = atelier_doc::canonical_bytes(doc).map_err(|e| format!("{e:?}"))?;
+        let hash = StateHash::of(&canonical);
+        let snapshot = Snapshot {
+            seq: 0,
+            canonical,
+            hash,
+        };
+        let branch = replay(Some(&snapshot), &[], hooks()).map_err(|e| format!("{e:?}"))?;
+        let document_id = derived_uuid(&[b"document", &hash.0]);
+        let branch_id = derived_uuid(&[b"branch", document_id.as_str().as_bytes()]);
+        Ok(Editor {
+            branch,
+            document_id,
+            branch_id,
+            proposed: 0,
+            undo: Vec::new(),
+            redo: Vec::new(),
+            run: None,
+        })
+    }
+
+    /// The current state's hash.
+    #[must_use]
+    pub fn state_hash(&self) -> StateHash {
+        self.branch
+            .state()
+            .map_or(StateHash([0; 32]), atelier_doc::State::hash)
+    }
+
+    /// The log's last `seq`: how many records the branch has.
+    #[must_use]
+    pub fn seq(&self) -> i64 {
+        self.branch.seq()
+    }
+
+    /// Whether there is an entry to undo.
+    #[must_use]
+    pub fn can_undo(&self) -> bool {
+        !self.undo.is_empty()
+    }
+
+    /// Whether there is an entry to redo.
+    #[must_use]
+    pub fn can_redo(&self) -> bool {
+        !self.redo.is_empty()
+    }
+
+    /// The entries that can be undone, oldest first.
+    #[must_use]
+    pub fn history(&self) -> &[Entry] {
+        &self.undo
+    }
+
+    /// Ends the current run: the next edit starts a new entry even on the same path.
+    pub fn end_run(&mut self) {
+        self.run = None;
+    }
+
+    fn proposal(&mut self, op: Op, schema: i64) -> Proposal {
+        self.proposed += 1;
+        let op_id = derived_uuid(&[
+            b"op",
+            self.branch_id.as_str().as_bytes(),
+            &self.proposed.to_le_bytes(),
+        ]);
+        // The clock only orders offline records (`spec/04` §1); no state or frame reads it.
+        let ms = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(0));
+        Proposal {
+            op_id,
+            document_id: self.document_id.clone(),
+            branch_id: self.branch_id.clone(),
+            parent_seq: self.branch.seq(),
+            actor: Actor {
+                kind: ActorKind::User,
+                id: Source::new("local").unwrap_or_else(|_| unreachable!("a valid source")),
+            },
+            hlc: Hlc {
+                ms: ms.clamp(0, (1 << 48) - 1),
+                counter: i64::try_from(self.proposed % 65_536).unwrap_or(0),
+            },
+            schema_ver: schema,
+            op,
+        }
+    }
+
+    /// Submits `writes` as one record: a `set` or `unset` each, a batch if more than one.
+    fn submit(
+        &mut self,
+        writes: &[(Path, Option<Value>)],
+    ) -> Result<(StateHash, StateHash, Document), EditError> {
+        let before = self.state_hash();
+        let schema = self
+            .branch
+            .state()
+            .and_then(|s| s.value().get("schema"))
+            .and_then(Value::as_int)
+            .unwrap_or(atelier_doc::SCHEMA);
+        let mut ops: Vec<Op> = writes
+            .iter()
+            .map(|(path, value)| match value {
+                Some(v) => Op::Set(Set {
+                    path: path.clone(),
+                    value: v.clone(),
+                }),
+                None => Op::Unset(Unset { path: path.clone() }),
+            })
+            .collect();
+        let op = if ops.len() == 1 {
+            ops.remove(0)
+        } else {
+            Op::Batch(atelier_doc::Batch { ops })
+        };
+        let proposal = self.proposal(op, schema);
+        match self.branch.submit(proposal, hooks()) {
+            Outcome::Accepted(_) => {}
+            Outcome::Rejected(rejection) => return Err(EditError::Rejected(Box::new(rejection))),
+        }
+        let state = self
+            .branch
+            .state()
+            .ok_or_else(|| EditError::Path("the branch has no state".into()))?;
+        let document = state
+            .document()
+            .map_err(|e| EditError::Path(format!("{e:?}")))?;
+        Ok((before, state.hash(), document))
+    }
+
+    /// Writes `value` at `path` (`spec/04` §3) as the user, `now` seconds on any monotonic
+    /// clock: a new history entry, or the current run's if the last edit was to the same path
+    /// less than [`RUN_GAP_S`] ago.
+    ///
+    /// # Errors
+    ///
+    /// The path does not parse, or the pipeline refused the write; nothing changed.
+    pub fn set(
+        &mut self,
+        label: &str,
+        path: &str,
+        value: Value,
+        now: f64,
+    ) -> Result<Change, EditError> {
+        let path = Path::new(path).map_err(|_| EditError::Path(path.to_owned()))?;
+        self.write(label, vec![(path, value)], now, true)
+    }
+
+    /// Several writes as one record and one entry, never part of a run: a suggestion's fix.
+    ///
+    /// # Errors
+    ///
+    /// A path does not parse, or the pipeline refused the batch; nothing changed.
+    pub fn set_all(
+        &mut self,
+        label: &str,
+        writes: Vec<(String, Value)>,
+        now: f64,
+    ) -> Result<Change, EditError> {
+        let writes = writes
+            .into_iter()
+            .map(|(p, v)| {
+                Path::new(&p)
+                    .map(|p| (p, v))
+                    .map_err(|_| EditError::Path(p))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        self.end_run();
+        let change = self.write(label, writes, now, false);
+        self.end_run();
+        change
+    }
+
+    fn write(
+        &mut self,
+        label: &str,
+        writes: Vec<(Path, Value)>,
+        now: f64,
+        may_run: bool,
+    ) -> Result<Change, EditError> {
+        let state = self
+            .branch
+            .state()
+            .ok_or_else(|| EditError::Path("the branch has no state".into()))?;
+        let unchanged = writes
+            .iter()
+            .all(|(path, value)| value_at(state.value(), path) == Some(value));
+        if unchanged {
+            // A value scrubbed back onto itself writes nothing.
+            return Err(EditError::Unchanged);
+        }
+        let olds: Vec<Option<Value>> = writes
+            .iter()
+            .map(|(path, _)| value_at(state.value(), path).cloned())
+            .collect();
+        let continues = may_run
+            && writes.len() == 1
+            && self
+                .run
+                .as_ref()
+                .is_some_and(|r| r.path == writes[0].0 && now - r.at < RUN_GAP_S)
+            && !self.undo.is_empty();
+        let submitted: Vec<(Path, Option<Value>)> = writes
+            .iter()
+            .map(|(p, v)| (p.clone(), Some(v.clone())))
+            .collect();
+        let (before, after, document) = self.submit(&submitted)?;
+        self.redo.clear();
+        let entry = if continues {
+            let last = self
+                .undo
+                .last_mut()
+                .unwrap_or_else(|| unreachable!("a run has an entry"));
+            last.writes[0].2 = writes[0].1.clone();
+            last.after = after;
+            last.clone()
+        } else {
+            let entry = Entry {
+                label: label.to_owned(),
+                writes: writes
+                    .into_iter()
+                    .zip(olds)
+                    .map(|((path, value), old)| (path, old, value))
+                    .collect(),
+                before,
+                after,
+            };
+            self.undo.push(entry.clone());
+            entry
+        };
+        self.run = (may_run && entry.writes.len() == 1).then(|| Run {
+            path: entry.writes[0].0.clone(),
+            at: now,
+        });
+        Ok(Change {
+            before: if continues { entry.before } else { before },
+            after,
+            document,
+            entry,
+            kind: ChangeKind::Edit,
+        })
+    }
+
+    /// Undoes the last entry: its inverse as a new record.
+    ///
+    /// # Errors
+    ///
+    /// Nothing to undo, or the pipeline refused the inverse (a later state the old value no
+    /// longer fits); nothing changed.
+    pub fn undo(&mut self) -> Result<Change, EditError> {
+        self.end_run();
+        let entry = self.undo.last().cloned().ok_or(EditError::Nothing)?;
+        let inverse: Vec<(Path, Option<Value>)> = entry
+            .writes
+            .iter()
+            .rev()
+            .map(|(path, old, _)| (path.clone(), old.clone()))
+            .collect();
+        let (before, after, document) = self.submit(&inverse)?;
+        self.undo.pop();
+        self.redo.push(entry.clone());
+        Ok(Change {
+            before,
+            after,
+            document,
+            entry,
+            kind: ChangeKind::Undo,
+        })
+    }
+
+    /// Redoes the last undone entry: the entry's writes again, as a new record.
+    ///
+    /// # Errors
+    ///
+    /// Nothing to redo, or the pipeline refused it; nothing changed.
+    pub fn redo(&mut self) -> Result<Change, EditError> {
+        self.end_run();
+        let entry = self.redo.last().cloned().ok_or(EditError::Nothing)?;
+        let writes: Vec<(Path, Option<Value>)> = entry
+            .writes
+            .iter()
+            .map(|(path, _, value)| (path.clone(), Some(value.clone())))
+            .collect();
+        let (before, after, document) = self.submit(&writes)?;
+        self.redo.pop();
+        self.undo.push(entry.clone());
+        Ok(Change {
+            before,
+            after,
+            document,
+            entry,
+            kind: ChangeKind::Redo,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use atelier_doc::{Node, PropValue};
+
+    const FIRST: &[u8] =
+        include_bytes!("../../../../crates/atelier-engine/tests/frames/first-frame.json");
+
+    fn size(doc: &Document) -> PropValue {
+        match &doc.nodes["mark"] {
+            Node::Layer(l) => l.props["size"].clone(),
+            _ => unreachable!(),
+        }
+    }
+
+    fn px(v: i64) -> Value {
+        atelier_doc::to_value(&PropValue::Px(v)).unwrap()
+    }
+
+    #[test]
+    fn an_edit_is_a_record_and_its_undo_returns_to_the_same_state() {
+        let doc = atelier_doc::parse_document(FIRST).unwrap();
+        let mut editor = Editor::open(&doc).unwrap();
+        let start = editor.state_hash();
+        assert_eq!(editor.seq(), 0);
+        let change = editor
+            .set("mark: size", "nodes/mark/props/size", px(300), 0.0)
+            .unwrap();
+        assert_eq!(change.before, start);
+        assert_ne!(change.after, start);
+        assert_eq!(size(&change.document), PropValue::Px(300));
+        assert_eq!(editor.seq(), 1);
+        let undone = editor.undo().unwrap();
+        assert_eq!(undone.kind, ChangeKind::Undo);
+        // The log grew; the state is the first one again, byte for byte.
+        assert_eq!(editor.seq(), 2);
+        assert_eq!(undone.after, start);
+        assert_eq!(size(&undone.document), PropValue::Px(240));
+        let redone = editor.redo().unwrap();
+        assert_eq!(redone.after, change.after);
+        assert_eq!(editor.seq(), 3);
+        assert!(!editor.can_redo());
+        assert_eq!(editor.redo(), Err(EditError::Nothing));
+    }
+
+    #[test]
+    fn a_scrub_is_one_entry_and_a_pause_starts_another() {
+        let doc = atelier_doc::parse_document(FIRST).unwrap();
+        let mut editor = Editor::open(&doc).unwrap();
+        let start = editor.state_hash();
+        for (i, v) in [242, 244, 246, 248].into_iter().enumerate() {
+            let at = 0.1 * f64::from(u8::try_from(i).unwrap());
+            let change = editor
+                .set("mark: size", "nodes/mark/props/size", px(v), at)
+                .unwrap();
+            assert_eq!(
+                change.before, start,
+                "the run's proof compares with its start"
+            );
+        }
+        assert_eq!(editor.history().len(), 1);
+        assert_eq!(editor.seq(), 4, "every step is a record");
+        // Half a second later the same path is a new entry.
+        editor
+            .set("mark: size", "nodes/mark/props/size", px(250), 1.0)
+            .unwrap();
+        assert_eq!(editor.history().len(), 2);
+        editor.undo().unwrap();
+        let back = editor.undo().unwrap();
+        assert_eq!(back.after, start);
+        assert_eq!(size(&back.document), PropValue::Px(240));
+    }
+
+    #[test]
+    fn a_refused_edit_changes_nothing_and_says_why() {
+        let doc = atelier_doc::parse_document(FIRST).unwrap();
+        let mut editor = Editor::open(&doc).unwrap();
+        let start = editor.state_hash();
+        // `size` is at least 1 px (mark@1's contract).
+        let err = editor
+            .set("mark: size", "nodes/mark/props/size", px(0), 0.0)
+            .unwrap_err();
+        assert!(matches!(err, EditError::Rejected(_)), "{err:?}");
+        assert!(err.words().contains("prop_schema"), "{}", err.words());
+        assert_eq!(editor.state_hash(), start);
+        assert_eq!(editor.seq(), 0);
+        assert!(!editor.can_undo());
+        assert!(matches!(
+            editor.set("x", "nodes/Mark", px(1), 0.0),
+            Err(EditError::Path(_))
+        ));
+        // Writing the value a path already has writes nothing.
+        assert_eq!(
+            editor.set("mark: size", "nodes/mark/props/size", px(240), 0.0),
+            Err(EditError::Unchanged)
+        );
+    }
+
+    #[test]
+    fn a_batch_is_one_entry_and_undoes_in_reverse() {
+        let doc = atelier_doc::parse_document(FIRST).unwrap();
+        let mut editor = Editor::open(&doc).unwrap();
+        let start = editor.state_hash();
+        let change = editor
+            .set_all(
+                "öneri",
+                vec![
+                    ("nodes/mark/props/x".into(), px(600)),
+                    ("nodes/mark/props/y".into(), px(300)),
+                ],
+                0.0,
+            )
+            .unwrap();
+        assert_eq!(change.entry.writes.len(), 2);
+        assert_eq!(editor.seq(), 1);
+        assert_eq!(editor.undo().unwrap().after, start);
+    }
+}
