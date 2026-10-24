@@ -71,12 +71,14 @@ services/render-worker   Rust başsız render işçisi (atelier-engine)
 services/api-brain       TypeScript yapay zekâ beyni
 packages/types           Rust'tan üretilen TypeScript tipleri
 packages/tokens          Arayüz token'larının tek kaynağı (tokens.json) ve üreticisi (ADR 0026)
+apps/site                Tanıtım sitesi: statik Next.js ve Motion (ADR 0038, P11)
 docs/  docs/adr/         Türkçe belgeler ve karar kayıtları
 docs/oturumlar/          Oturum promptları (yol haritası §5)
 spec/                    Niyet belgesi şartnamesi ve örnek belgeler (A1.1)
 references/              Referans kütüphanesi (videolar depo dışında, ADR 0014)
 fonts/                   Font manifesti, doğrulama kayıtları, kartlar (dosyalar depo dışında, ADR 0020)
 scripts/check.sh         CI'ın çalıştırdığı kontrollerin aynısı
+vendor/                  Yamalı üçüncü taraf kaynaklar, workspace dışında (vello_shaders: ADR 0039)
 ```
 
 Kod klasörlerinin hepsi şu an derlenen iskeletlerdir. Henüz olmayan klasörler, adımları gelince açılır:

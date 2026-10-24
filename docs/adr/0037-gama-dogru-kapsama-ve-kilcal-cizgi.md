@@ -55,7 +55,7 @@ Metin render'ı geleneksel olarak kapsamayı sRGB kod değerlerinde karıştır�
 ## Sonuçlar
 
 - **Ölçüldü** (Apple M5 Pro, Metal, 2026-10-24; Fraunces, 56 ve 72 px, 1280 × 720):
-  - Kâğıt üstüne mürekkep: 31 936,914 px². Tersi: 31 936,914 px².
+  - Kâğıt üstüne mürekkep: 31 936,918 px². Tersi: 31 936,918 px² (ADR 0039 yamasıyla; yamadan önce ikisi de 31 936,914).
   - sRGB karışımı koyu metni %6,85 daha ağır, açık metni %6,80 daha hafif gösterirdi.
   - Bizim metnimiz bu yüzden tarayıcıda dizilmiş aynı metinden yaklaşık %7 daha az mürekkepli görünür. Doğru olan budur; iki kutup aynı ağırlıktadır.
 - **Kılcal çizgi** (test föyleri, 1920 × 1080, wght 400, opsz otomatik):

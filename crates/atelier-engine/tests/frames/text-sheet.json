@@ -1,0 +1,309 @@
+{
+  "schema": 1,
+  "nodes": {
+    "film": {
+      "kind": "film",
+      "genre": "brand",
+      "narrative_contract": "Kullanıcı bir föy dizdirir, motor her glifi aynı sırayla toplar, kare her seferinde aynı bitlerle çıkar.",
+      "language": "tr",
+      "canvas": {
+        "width_px": 1920,
+        "height_px": 1080
+      },
+      "fps": {
+        "num": 30,
+        "den": 1
+      },
+      "background": "color.paper",
+      "timing": {
+        "mode": "hug"
+      },
+      "arrange": "parallel"
+    },
+    "title": {
+      "kind": "layer",
+      "parent": "film",
+      "order": "a",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": {
+        "mode": "fixed",
+        "duration": {
+          "ms": 30000
+        }
+      },
+      "props": {
+        "text": {
+          "text": "Ağaçların gölgesi"
+        },
+        "style": {
+          "token": "type.title"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 120
+        },
+        "y": {
+          "px": 225
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "pangram": {
+      "kind": "layer",
+      "parent": "film",
+      "order": "b",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": {
+        "mode": "fixed",
+        "duration": {
+          "ms": 30000
+        }
+      },
+      "props": {
+        "text": {
+          "text": "Pijamalı hasta yağız şoföre çabucak güvendi."
+        },
+        "style": {
+          "token": "type.pangram"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 120
+        },
+        "y": {
+          "px": 385
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "caps": {
+      "kind": "layer",
+      "parent": "film",
+      "order": "c",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": {
+        "mode": "fixed",
+        "duration": {
+          "ms": 30000
+        }
+      },
+      "props": {
+        "text": {
+          "text": "PİJAMALI HASTA YAĞIZ ŞOFÖRE ÇABUCAK GÜVENDİ."
+        },
+        "style": {
+          "token": "type.caps"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 120
+        },
+        "y": {
+          "px": 465
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "body": {
+      "kind": "layer",
+      "parent": "film",
+      "order": "d",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": {
+        "mode": "fixed",
+        "duration": {
+          "ms": 30000
+        }
+      },
+      "props": {
+        "text": {
+          "text": "Fiyatı, firması ve ofisi değişse de kâğıt hâlâ aynı yerde durur.\nIğdır’dan Ödemiş’e, Çanakkale’den Şırnak’a uzanan yolculuk.\nfi fı fİ fl ff · ğ Ğ ş Ş ı İ ç Ç ö Ö ü Ü â î û"
+        },
+        "style": {
+          "token": "type.body"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 120
+        },
+        "y": {
+          "px": 595
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "figures": {
+      "kind": "layer",
+      "parent": "film",
+      "order": "e",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": {
+        "mode": "fixed",
+        "duration": {
+          "ms": 30000
+        }
+      },
+      "props": {
+        "text": {
+          "text": "0123456789 · %45 · 1.250,00 ₺"
+        },
+        "style": {
+          "token": "type.figures"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 120
+        },
+        "y": {
+          "px": 730
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "tight": {
+      "kind": "layer",
+      "parent": "film",
+      "order": "f",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": {
+        "mode": "fixed",
+        "duration": {
+          "ms": 30000
+        }
+      },
+      "props": {
+        "text": {
+          "text": "İĞNE ŞİŞ ÇÖĞÜŞ\nÜÇ GÜZEL İĞDE"
+        },
+        "style": {
+          "token": "type.tight"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 120
+        },
+        "y": {
+          "px": 860
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    }
+  },
+  "constraints": {},
+  "tokens": {
+    "color.paper": {
+      "kind": "color",
+      "srgb": "#f2efe8",
+      "source": "document"
+    },
+    "color.ink": {
+      "kind": "color",
+      "srgb": "#141311",
+      "source": "document"
+    },
+    "type.title": {
+      "kind": "type",
+      "font": "serif",
+      "size_px": 140,
+      "weight": 400,
+      "tracking_milli_em": 0,
+      "line_height_milli": 1000,
+      "source": "document"
+    },
+    "type.pangram": {
+      "kind": "type",
+      "font": "serif",
+      "size_px": 56,
+      "weight": 400,
+      "tracking_milli_em": 0,
+      "line_height_milli": 1000,
+      "source": "document"
+    },
+    "type.caps": {
+      "kind": "type",
+      "font": "serif",
+      "size_px": 44,
+      "weight": 400,
+      "tracking_milli_em": 0,
+      "line_height_milli": 1000,
+      "source": "document"
+    },
+    "type.body": {
+      "kind": "type",
+      "font": "serif",
+      "size_px": 30,
+      "weight": 400,
+      "tracking_milli_em": 0,
+      "line_height_milli": 1400,
+      "source": "document"
+    },
+    "type.figures": {
+      "kind": "type",
+      "font": "serif",
+      "size_px": 44,
+      "weight": 400,
+      "tracking_milli_em": 0,
+      "line_height_milli": 1000,
+      "source": "document"
+    },
+    "type.tight": {
+      "kind": "type",
+      "font": "serif",
+      "size_px": 80,
+      "weight": 400,
+      "tracking_milli_em": 0,
+      "line_height_milli": 1000,
+      "source": "document"
+    }
+  },
+  "assets": {
+    "serif": {
+      "kind": "font",
+      "hash": "20a7176f5b5732683073e8b2d54adcbcc845659ce4104b5133552fe6cf73d20c",
+      "note": "Fraunces 1.003, fonts/fraunces; dosya depo dışında (ADR 0020)"
+    }
+  },
+  "locks": {}
+}

@@ -104,7 +104,7 @@ Ağaca yeni giren tek crate `harfrust`'tır. `core_maths` isteğe bağlıdır ve
 - **Ölçüldü** (Apple M5 Pro, Metal, 2026-10-24):
   - **Türkçe `locl`:** `locl` TRK taşıyan 14 ailede Türkçe "fi" ligatürü kapanır, İngilizcede açık kalır. Newsreader ile IBM Plex Sans'ta `locl` TRK yok, ligatür Türkçede de kalır (`fonts/INDEX.md`'deki f+i riski). Test föyleri bunu notuyla gösterir.
   - **Belirlenimcilik:** Metinli kare üç bağımsız render'da bit bit aynı: doğrusal f32 kare, kodlanmış kare ve PNG.
-  - **Alt piksel:** x 1/20 px adımlarla kaydırıldığında her glifin mürekkep merkezi olması gereken yerin en çok 0,035 px yakınında; glifler üzerinden ortalama sapma 0,003 px'in altında. Tam 1 px kayma kesin.
+  - **Alt piksel:** x 1/20 px adımlarla kaydırıldığında her glifin mürekkep merkezi olması gereken yerin en çok 0,035 px yakınında; glifler üzerinden ortalama sapma en çok 0,0031 px. Tam 1 px kayma kesin. ADR 0039'un yamasından önce ve sonra aynı.
     - Kalan hata Vello'nun örtüşen konturlardaki kapsamasından gelir: kapsama ötelemeye tam değişmez değildir. Kenar kapısı A2.5'te.
   - **Glif kapsamı:** On altı ailenin föyü Türkçe pangramı her iki harf büyüklüğünde eksiksiz dizer. Bodoni Moda, Geist, Geist Mono, Hanken Grotesk ve JetBrains Mono'da ₺ yok (`fonts/INDEX.md` ile aynı).
 - **Kazanç:**

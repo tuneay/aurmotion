@@ -6,6 +6,7 @@ use atelier_engine::render_frame;
 use atelier_render::{Assets, Frame, Op, RenderRecord, Renderer, compile, decode};
 
 const DOC: &[u8] = include_bytes!("text-frame.json");
+const SHEET: &[u8] = include_bytes!("text-sheet.json");
 const FONT: &str = "fraunces/Fraunces[SOFT,WONK,opsz,wght].ttf";
 
 /// Frame 30 at 30 fps: the line's x keyframes run 640 → 641 px over 4 s, so it sits 0.25 px
@@ -112,6 +113,29 @@ fn a_text_frame_is_bit_identical_across_three_renders() {
     std::fs::write(dir.join("text-frame.render.json"), record).unwrap();
 }
 
+/// A full-size sheet of Fraunces, as the type sheets set it: some 700 glyphs, many tiles
+/// shared by several contour segments. Vello writes a tile's segments in the order threads
+/// reach an atomic counter and sums their coverage in that order; in f32 that sum depended
+/// on the order, and a few pixels changed a coverage level from run to run (ADR 0039). The
+/// patched fine shader sums in fixed point, so the order no longer matters.
+#[test]
+fn a_full_sheet_of_text_is_bit_identical_across_five_renders() {
+    let doc = parse_document(SHEET).unwrap();
+    let first = render(&doc, 0).0;
+    for _ in 1..5 {
+        let again = render(&doc, 0).0;
+        let differ = bits(&again.linear)
+            .iter()
+            .zip(bits(&first.linear))
+            .filter(|(a, b)| **a != *b)
+            .count();
+        assert_eq!(
+            differ, 0,
+            "{differ} channel values differ between two renders"
+        );
+    }
+}
+
 /// Ink per pixel, 0–1, from the green channel of the linear frame: (L − ground) / (ink −
 /// ground). Linear blending makes it the pixel's coverage.
 fn ink(frame: &Frame, ground: f32, ink: f32) -> Vec<f64> {
@@ -141,7 +165,7 @@ fn columns(doc: &Document, frame: i64) -> Vec<f64> {
 /// Glyphs are told apart by the blank columns between them, at both ends of the move.
 ///
 /// Measured on Metal (2026-10-24): over x + k/20 px, k = 0…20, each glyph's centroid lands
-/// within 0.035 px of where it should, the mean over glyphs within 0.003 px; the whole move
+/// within 0.035 px of where it should, the mean over glyphs within 0.0032 px; the whole move
 /// (1 px) is exact. Vello's coverage of overlapping contours is not exactly translation
 /// invariant (ADR 0037); A2.5's edge gate takes it from here.
 #[test]
@@ -252,3 +276,4 @@ fn coverage_conserves_light_in_both_polarities() {
     let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
     std::fs::write(dir.join("text-frame.gamma.txt"), report).unwrap();
 }
+
