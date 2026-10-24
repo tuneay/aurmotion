@@ -37,3 +37,4 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0021](0021-ses-cozme-ve-kendi-dsp.md) | Ses çözme symphonia ile; loudness, gerçek tepe ve tempo kendi DSP'mizle | Kabul edildi |
 | [0022](0022-niyet-belgesi-ayristiricisi.md) | Niyet belgesi ayrıştırıcısı: kendi katı JSON okuyucumuz, serde yalnızca tipleme; Unicode 16.0.0 tabloları sabit | Kabul edildi |
 | [0027](0027-zaman-cozucusu.md) | Zaman çözücüsü: artımlı en uzun yol, çelişki raporu tipi `atelier-doc`'ta, öneriler yazılabilir yollarda | Kabul edildi |
+| [0028](0028-primitif-sozlesmesi-ve-hareket-kutuphanesi.md) | Primitif sözleşmesi ve hareket kütüphanesi veri dosyaları `atelier-motion`'da; linter `atelier-perception`'da | Önerildi |

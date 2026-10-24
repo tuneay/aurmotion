@@ -61,7 +61,7 @@ Kararları yeniden tartışma; uygula. Bir karar yanlış görünüyorsa ya da i
 ## 3. Depo haritası
 
 ```
-crates/atelier-{doc,solver,render,text,audio,media,perception,engine}   Rust motor
+crates/atelier-{doc,solver,motion,render,text,audio,media,perception,engine}   Rust motor
 services/sync            Rust senkron sunucusu (atelier-doc)
 services/render-worker   Rust başsız render işçisi (atelier-engine)
 services/api-brain       TypeScript yapay zekâ beyni
