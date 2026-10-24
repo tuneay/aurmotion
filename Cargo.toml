@@ -13,6 +13,7 @@ publish = false
 [workspace.dependencies]
 atelier-audio = { path = "crates/atelier-audio" }
 atelier-code = { path = "crates/atelier-code" }
+atelier-core = { path = "crates/atelier-core" }
 atelier-doc = { path = "crates/atelier-doc" }
 atelier-engine = { path = "crates/atelier-engine" }
 atelier-eval = { path = "crates/atelier-eval" }
