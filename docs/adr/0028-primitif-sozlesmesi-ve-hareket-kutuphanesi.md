@@ -1,6 +1,6 @@
 # 0028. Primitif sözleşmesi ve hareket kütüphanesi: veri dosyaları `atelier-motion`'da, linter `atelier-perception`'da
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`spec/02-belge-modeli.md`](../../spec/02-belge-modeli.md) §5, §7, §10, §11; [`spec/03-kisit-dili.md`](../../spec/03-kisit-dili.md) §2 (R10, R11), §4, §7.5; `docs/mimari.md` §3.2–§3.3; `docs/cekirdek-mimari.md` §4, §8.1; `crates/atelier-motion/CLAUDE.md`
 
