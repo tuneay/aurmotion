@@ -32,6 +32,11 @@ const WIDTH = 1600;
 const LEFT = 220;
 const ROW = 26;
 const ms = (r: Rational | undefined): number => (r === undefined ? 0 : r.num / r.den);
+/** `text` cut to about `width` pixels of 12 px type (6.5 px a character), with an ellipsis. */
+const fit = (text: string, width: number): string => {
+  const room = Math.max(0, Math.floor(width / 6.5));
+  return text.length <= room ? text : `${text.slice(0, Math.max(0, room - 1))}…`;
+};
 const esc = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -62,7 +67,7 @@ export function animatic(
     rows.push(
       `<rect x="${x(s0)}" y="${y}" width="${x(s1) - x(s0)}" height="${ROW - 6}" fill="var(--shot)"/>`,
       `<text x="12" y="${y + 15}" class="shot">${esc(shot)}</text>`,
-      `<text x="${x(s0) + 6}" y="${y + 15}" class="intent">${esc(doc.nodes[shot]?.intent ?? "")}</text>`,
+      `<text x="${x(s0) + 6}" y="${y + 15}" class="intent">${esc(fit(doc.nodes[shot]?.intent ?? "", x(s1) - x(s0) - 12))}</text>`,
     );
     y += ROW;
     for (const layer of children(shot)) {
