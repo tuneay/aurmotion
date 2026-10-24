@@ -8,3 +8,7 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+atelier-doc.workspace = true
+atelier-motion.workspace = true

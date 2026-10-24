@@ -244,6 +244,78 @@ fn cut_early() -> Document {
     doc
 }
 
+/// M2's word swap in a fixed 3000 ms: five words at one beat (90 BPM) need 3333.33 ms.
+fn swaps_squeezed() -> Document {
+    let mut doc = example("03-m2-0001-54-67");
+    let Some(Node::Layer(words)) = doc.nodes.get_mut("s17_words") else {
+        unreachable!()
+    };
+    words.timing = atelier_doc::Timing::Fixed(atelier_doc::Fixed {
+        duration: Time::ms(3000),
+    });
+    doc
+}
+
+/// M2's first swap held back: it may not end before 1000 ms, but it ends at one beat.
+fn swap_held() -> Document {
+    let mut doc = example("03-m2-0001-54-67");
+    doc.constraints.insert(
+        Id::new("first_swap_late").unwrap(),
+        Constraint::Order(atelier_doc::OrderConstraint {
+            from: atelier_doc::Anchor::new("s17_words.start").unwrap(),
+            to: atelier_doc::Anchor::new("s17_words.swap_out.end").unwrap(),
+            min_gap: Time::ms(1000),
+            cause: atelier_doc::Description::new("İlk takas bir saniye beklesin").unwrap(),
+        }),
+    );
+    doc
+}
+
+/// R11's remedy is the primitive's relaxation (ADR 0028): `every`, moved until the cycle
+/// loses its excess, measured over every edge `every` bounds.
+#[test]
+fn primitive_rules_relax_through_their_parameter() {
+    let e = solve(&swaps_squeezed()).unwrap_err();
+    let c = e.conflict.unwrap();
+    assert_eq!(c.excess_ms, r(1000, 3));
+    let words = c
+        .remedies
+        .iter()
+        .find(|m| m.source == "primitive:s17_words:words")
+        .unwrap();
+    // 5 · every' ≤ 3000: every ≤ 600 ms; no whole beat fits, and 600 ≥ 6 × 50 ms ("ProRes").
+    assert_eq!(
+        words.options,
+        [fix(
+            "nodes/s17_words/props/every",
+            Change::AtMost(Time::ms(600))
+        )]
+    );
+
+    let e = solve(&swap_held()).unwrap_err();
+    let c = e.conflict.unwrap();
+    assert_eq!(c.excess_ms, r(1000, 3));
+    let held = c
+        .remedies
+        .iter()
+        .find(|m| m.source == "primitive:s17_words:swap_out")
+        .unwrap();
+    // The edge is the equality's backward half: every must grow to 1000 ms, two whole beats.
+    assert_eq!(
+        held.options,
+        [
+            fix(
+                "nodes/s17_words/props/every",
+                Change::AtLeast(Time::beats(2, 1))
+            ),
+            fix(
+                "nodes/s17_words/props/every",
+                Change::AtLeast(Time::ms(1000))
+            ),
+        ]
+    );
+}
+
 /// A pin before the downbeat blocks the snap that would cut there.
 #[test]
 fn snap_blocked_names_the_snap_and_the_pin() {
@@ -367,13 +439,26 @@ fn keyframe_checks() {
 /// reported cycle is gone: the document solves, or reports another cycle.
 #[test]
 fn every_remedy_is_writable_and_breaks_its_cycle() {
-    for doc in [example("04-celiski"), pinned_at(1300), cut_early()] {
+    // The documents and how many options their reports carry at least.
+    for (doc, least) in [
+        (example("04-celiski"), 3),
+        (pinned_at(1300), 3),
+        (cut_early(), 3),
+        (swaps_squeezed(), 2),
+        (swap_held(), 2),
+    ] {
         let conflict = solve(&doc).unwrap_err().conflict.unwrap();
         let mut born = Branch::new();
         assert_eq!(
             born.submit(proposal(1, birth(&doc)), unsolved()),
             Outcome::Accepted(1)
         );
+        let path = |c: &Conflict| {
+            c.cycle
+                .iter()
+                .map(|e| (e.from.clone(), e.to.clone()))
+                .collect::<Vec<_>>()
+        };
         let mut seen = 0;
         for remedy in &conflict.remedies {
             for option in &remedy.options {
@@ -385,11 +470,12 @@ fn every_remedy_is_writable_and_breaks_its_cycle() {
                     let other = e
                         .conflict
                         .unwrap_or_else(|| panic!("{option:?}: {:?}", e.issues));
-                    assert_ne!(other.cycle, conflict.cycle, "{option:?}");
+                    // The same anchors may not close a positive cycle again.
+                    assert_ne!(path(&other), path(&conflict), "{option:?}");
                 }
                 seen += 1;
             }
         }
-        assert!(seen >= 3);
+        assert!(seen >= least, "{seen} options");
     }
 }

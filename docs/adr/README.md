@@ -41,4 +41,5 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0025](0025-arayuz-gorsel-dili.md) | Arayüz görsel dili: tek nötr düzlem, dört renk anlamı, büyük harf yok, kendi hareket token'larımız | Kabul edildi |
 | [0026](0026-tasarim-tokenlari-tek-kaynak.md) | Tasarım token'ları: tek kaynak `packages/tokens/tokens.json`; TypeScript, CSS ve Rust üretilir | Kabul edildi |
 | [0027](0027-zaman-cozucusu.md) | Zaman çözücüsü: artımlı en uzun yol, çelişki raporu tipi `atelier-doc`'ta, öneriler yazılabilir yollarda | Kabul edildi |
+| [0028](0028-primitif-sozlesmesi-ve-hareket-kutuphanesi.md) | Primitif sözleşmesi ve hareket kütüphanesi veri dosyaları `atelier-motion`'da; linter `atelier-perception`'da | Önerildi |
 | [0029](0029-kodlu-primitifler-birinci-sinif.md) | Kodlu primitifler birinci sınıf: Claude her filme özel kod yazar, motorun sözleşmeleri içinde; P5 ve A4.3 | Kabul edildi |

@@ -12,9 +12,18 @@
 | [`04-celiski.json`](04-celiski.json) | `02`'nin tek satırlık değişikliği; çelişki döngüsü raporu ve öneriler |
 | [`05-elle-sabitleme.json`](05-elle-sabitleme.json) | `pin` ile elle sabitlenmiş an, ona bağlanan bir çıkış ve çapaya binen elle sabitlenmiş anahtar kareler |
 
-## Taslak primitif sözleşmeleri
+## Primitif sözleşmeleri
 
-Primitif biçimi A1.4'ün işi. Örnekler şu **taslak** sözleşmeleri varsayar ([02](../02-belge-modeli.md) §10). Beklenen çözümler bu varsayımlara göredir; A1.4 bunları değiştirirse çözümler de güncellenir.
+Örnekler başta aşağıdaki **taslak** sözleşmeleri varsaydı ([02](../02-belge-modeli.md) §10). A1.4 bunları yayımladı: bağlayıcı olan, [`crates/atelier-motion/primitives/`](../../crates/atelier-motion/primitives/) altındaki sözleşme dosyalarıdır (ADR [0028](../../docs/adr/0028-primitif-sozlesmesi-ve-hareket-kutuphanesi.md)). Beklenen çözümlerin hiçbiri değişmedi; her örnek sözleşme denetiminden geçer.
+
+Yayımlanan sözleşmenin taslağa eklediği kurallar (örneklerin hepsi zaten uyuyor):
+- `word_swap@1`: en az 2 kelime; `palettes` kelimeler kadar; `bg_sync` bir `grain_gradient@1` katmanı.
+- `mark@1`'in `push.target`'ı bir `text@1` katmanı; `size`, `scale` ve `to_size` ≥ 1, `split_after_word` ≥ 1.
+- Canlandırılabilir parametreler: `mark@1`'de `scale`, `x`, `y`; `text@1` ve `word_swap@1`'de `x`, `y`.
+- `text_role`: metin primitifleri `read` ya da `texture`, ötekiler yalnızca `none` alır.
+- `text@1`, `word_swap@1` ve `mark@1` tanımlı (`defined`); `grain_gradient@1`, `iris@1` ve `solid@1` değerlendirmeleri gelene kadar taslak (`draft`, A3.3).
+
+Taslak tablo:
 
 | Primitif | Hareket yuvaları (rol): yuva parametreleri | Örtük kısıtlar ve okuma | Parametreler |
 |---|---|---|---|
@@ -158,7 +167,7 @@ Kelime takası, referansın kendisi gibi uyarı eşiğinin altında, sert eşiğ
 | İşaret | `logo_mark` varlığının hash'i yok; render kapısı bağlanana kadar kapalı | A6.1 (logo yönü). M2'den önce geçici bir işaret gerekiyorsa kullanıcı kararı |
 | Font | `font_display` varlığının hash'i yok | P2 |
 | Müzik | Lisanslı, vuruş ızgarası çıkarılmış bir parça | A5.3; tempo haritası ona göre yeniden yazılır |
-| Primitifler | Taslak sözleşmeler | A1.4, A3.3 |
+| Primitifler | Sözleşmeler yayımlandı (A1.4); değerlendirme ve tasarımcı imzası | A3.3 |
 
 ## 04 · Çelişki
 

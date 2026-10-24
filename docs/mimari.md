@@ -202,9 +202,9 @@ Serbest kod yazmak yerine Claude **tipli bir sahne belgesi** üretir; gerektiği
   |---|---|---|---|
   | `@ease.glide` | `cubic-bezier(0, 0.25, 0, 0.95)` | ~600 ms (360–780) | Giriş, satır süzülmesi, oturma. Başlangıçta dikey teğet: hareket ilk karede başlar, uzun yumuşak kuyrukla oturur |
   | `@ease.exit` | Üstel ease-in, τ ≈ 125 ms | Kesmeye kadar | Momentum takasında çıkış; hiç yavaşlamaz, kesme en hızlı karede |
-  | `@ease.layout` | `cubic-bezier(0.92, 0.03, 0.06, 0.98)` | ~630 ms | Satır eklenmesi, kutu büyümesi; yeni içerik eğrinin ortasında eklenir |
+  | `@ease.layout` | `cubic-bezier(0.92, 0.03, 0.06, 0.98)` | ~630 ms (586–700) | Satır eklenmesi, kutu büyümesi; yeni içerik eğrinin ortasında eklenir |
 
-  Diğer bezier yedekleri: Apple sistem eğrileri (giriş `(0, 0, 0.58, 1)`, çıkış `(0.42, 0, 1, 1)`, yerinde `(0.42, 0, 0.58, 1)`). Lineer yalnızca bilinçli seçimle (ör. T72'deki maske önleri).
+  Diğer bezier yedekleri: Apple sistem eğrileri (giriş `(0, 0, 0.58, 1)`, çıkış `(0.42, 0, 1, 1)`, yerinde `(0.42, 0, 0.58, 1)`), 100–500 ms; token adları `@ease.system_enter`, `@ease.system_exit`, `@ease.system_standard`. Lineer yalnızca bilinçli seçimle (ör. T72'deki maske önleri).
 - **Süreler kareye oturtulur:** 30 fps'te 100 ms = 3 kare, 300 ms = 9, 500 ms = 15; 60 fps'te 300 ms = 18 kare. Arayüz hareketi 100–500 ms bandında; **çıkış ≤ giriş**.
 - **Kademe:** 1 kare ile 150 ms arası ve içerikten türetilir (okuma hızı, öğe önemi). Her dizide aynı ofset ve içerikten bağımsız ritim uyarıdır (`HRK-03`, `HRK-04`).
 - **Kamera kuralları:** Pan hızı ≤ kadraj genişliğinin %14,3'ü/sn (24–30 fps'te stroboskop sınırı). İtme %1–5, takip %3–10. Kesmede kamera durmaz. Sarsıntı yok. Ya kamera ya ürün döner, ikisi birden değil.

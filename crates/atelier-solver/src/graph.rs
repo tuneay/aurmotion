@@ -9,7 +9,7 @@ use atelier_doc::{
     Arrange, Code, Constraint, Document, Id, Issue, Node, Role, Snap, Tempo, Time, Timing, Token,
 };
 
-use crate::contract;
+use crate::primitive;
 
 /// The vertex every value is measured from: R1, `film.start = 0`. It is the source of the
 /// longest paths, so R1 needs no edge.
@@ -356,7 +356,7 @@ impl<'a> Model<'a> {
                     Role::Standard => {}
                 }
             }
-            contract::rules(self, id, layer)?;
+            primitive::rules(self, id, layer)?;
         }
         Ok(())
     }

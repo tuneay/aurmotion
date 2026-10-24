@@ -3,24 +3,15 @@
 use std::collections::BTreeMap;
 
 use atelier_doc::{
-    Actor, ActorKind, Batch, Change, Document, Fix, Fps, Hlc, Hooks, Id, InsertNode, Issue, Op,
-    Path, PrimitiveContracts, Proposal, Rational, Set, Solvability, Source, Unset, Unsolvable,
-    Uuid, Value, to_value,
+    Actor, ActorKind, Batch, Change, Document, Fix, Fps, Hlc, Hooks, Id, InsertNode, Op, Path,
+    Proposal, Rational, Set, Solvability, Source, Unset, Unsolvable, Uuid, Value, to_value,
 };
+use atelier_motion::Contracts;
 use atelier_solver::{Solution, Solver};
-
-/// The primitive contracts are A1.4's; here they accept everything.
-struct NoContracts;
-
-impl PrimitiveContracts for NoContracts {
-    fn check(&self, _doc: &Document) -> Vec<Issue> {
-        Vec::new()
-    }
-}
 
 pub(crate) fn hooks() -> Hooks<'static> {
     Hooks {
-        primitives: &NoContracts,
+        primitives: &Contracts,
         solver: &Solver,
     }
 }
@@ -82,7 +73,7 @@ impl Solvability for Unsolved {
 /// Hooks that accept every primitive and every state.
 pub(crate) fn unsolved() -> Hooks<'static> {
     Hooks {
-        primitives: &NoContracts,
+        primitives: &Contracts,
         solver: &Unsolved,
     }
 }
@@ -143,6 +134,10 @@ pub(crate) fn remedy_op(doc: &Document, fix: &Fix) -> Op {
             path: Path::new(path).unwrap(),
         }),
         Change::Set(value) => set(path, value.clone()),
+        // A time change at a prop path is the prop's `time` value (ADR 0028).
+        Change::AtMost(t) | Change::AtLeast(t) if path.contains("/props/") => {
+            set(path, object(vec![("time", to_value(t).unwrap())]))
+        }
         Change::AtMost(t) | Change::AtLeast(t) => set(path, to_value(t).unwrap()),
         Change::FixedAtMost(t) | Change::FixedAtLeast(t) => set(
             path,

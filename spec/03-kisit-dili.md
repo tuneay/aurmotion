@@ -101,7 +101,7 @@ Bir katmanın `text_role` değeri `read` ise, primitifin bildirdiği her **okuma
 
 - **n:** Metnin NFC biçimindeki Unicode skaler değer sayısı. Boşluk ve satır sonu dahildir.
   - Grafem kümesi değil skaler değer sayılır, çünkü grafem sayımı Unicode sürümüne bağlı bir tabloya ihtiyaç duyar. Türkçe ve İngilizce metinde NFC'de ikisi aynı sayıyı verir. Emoji zaten yasak (TYP-18).
-- **Pencere:** Pencereyi primitif bildirir. `text@1` taslağında pencere, `enter` varsa onun bitişinden, yoksa düğümün başından; `exit` varsa onun başlangıcına, yoksa düğümün bitişine kadardır. "Metin tam girip %90 opaklığa ulaştıktan sonraki tutuş" tanımı (TYP-01) buna karşılık gelir.
+- **Pencere:** Pencereyi primitif bildirir. `text@1` sözleşmesinde pencere, `enter` varsa onun bitişinden, yoksa düğümün başından; `exit` varsa onun başlangıcına, yoksa düğümün bitişine kadardır. "Metin tam girip %90 opaklığa ulaştıktan sonraki tutuş" tanımı (TYP-01) buna karşılık gelir.
 - **Neden çözücü uyarı eşiğini zorlamıyor:**
   - 0001'in kendi kelime takası (her kelime 0,667 sn) uyarı eşiğinin altında, hata eşiğinin üstünde.
   - A çıtalı bir emsali çözülemez ilan eden bir dil yanlış olurdu.
@@ -236,7 +236,7 @@ Bir kenar ancak listelenen **bütün** kaynakları gevşetilebiliyorsa gevşetil
 | `sequence` | Geçiş örtüşmesini değiştir. Örtüşme ≥ 0 kalmalı |
 | `motion_duration` | Token aralığı izin veriyorsa süreyi değiştir. Yayda süre T'dir; gereken T'yi söyle, başka bir token seçilir |
 | `reading` | Metni en az ⌈excess / 50 ms⌉ karakter kısalt ya da pencereyi uzat |
-| `primitive` | Primitifin bildirdiği gevşetme (A1.4) |
+| `primitive` | Primitifin bildirdiği gevşetme: sınırın zaman parametresi, döngüdeki bütün kenarlarına etkisiyle birlikte en az `excess` kadar (ADR 0028) |
 | `containment`, `span`, `motion_role`, `root` | Yapısal; öneri yok |
 
 Bir döngüyü kırmak başka bir döngüyü açığa çıkarabilir. Öneri uygulanınca çözüm baştan yapılır.

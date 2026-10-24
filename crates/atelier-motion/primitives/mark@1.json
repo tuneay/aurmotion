@@ -1,0 +1,41 @@
+{
+  "id": "mark@1",
+  "stage": "defined",
+  "about": "The brand's mark as a shape that acts in the scene: it pushes words apart, covers the frame, lands as the lock-up.",
+  "when": "The mark carries meaning in the story: an object that enters a sentence (T15), a cover into the next scene, the final lock-up.",
+  "not_when": "Decoration, or a mark the brand kit does not supply: a missing mark is asked for, never drawn (GRS-10).",
+  "techniques": ["T15", "T01"],
+  "text_roles": ["none"],
+  "props": {
+    "shape": { "asset": { "kinds": ["vector", "image"] } },
+    "color": { "token": { "kinds": ["color"] } },
+    "size": { "px": { "min": 1 } },
+    "scale": { "milli": { "min": 1 } },
+    "x": { "px": {} },
+    "y": { "px": {} }
+  },
+  "animatable": ["scale", "x", "y"],
+  "ambient": {},
+  "slots": {
+    "push": {
+      "roles": ["standard"],
+      "does": "The mark grows inside the target sentence after word split_after_word to to_size and pushes the words on either side apart by its width (T15).",
+      "props": {
+        "target": { "node": { "uses": ["text@1"] } },
+        "split_after_word": { "int": { "min": 1 } },
+        "to_size": { "px": { "min": 1 } }
+      },
+      "animates": { "size": "scale" }
+    },
+    "cover": {
+      "roles": ["standard"],
+      "does": "The mark grows to to_size until it covers the frame: the bond into the next scene.",
+      "props": { "to_size": { "px": { "min": 1 } } },
+      "animates": { "size": "scale" }
+    }
+  },
+  "reading": "none",
+  "rules": {},
+  "randomness": "none",
+  "behavior": "data"
+}

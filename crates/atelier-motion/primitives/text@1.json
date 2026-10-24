@@ -1,0 +1,71 @@
+{
+  "id": "text@1",
+  "stage": "defined",
+  "about": "One line or block of set type at a position: the sentence a scene says.",
+  "when": "A sentence the viewer reads: a title, a card, a closing line. Prefer one focus per beat and at most five words per card.",
+  "not_when": "Texture text (streaming answers, status lines, code) that must not take focus: use text_role texture, never read. A word that changes on the beat: use word_swap@1.",
+  "techniques": ["T01", "T17", "T69"],
+  "text_roles": ["read", "texture"],
+  "props": {
+    "text": { "text": {} },
+    "style": { "token": { "kinds": ["type"] } },
+    "color": { "token": { "kinds": ["color"] } },
+    "align": {
+      "enum": {
+        "start": { "props": {}, "animates": {} },
+        "center": { "props": {}, "animates": {} },
+        "end": { "props": {}, "animates": {} }
+      }
+    },
+    "x": { "px": {} },
+    "y": { "px": {} }
+  },
+  "animatable": ["x", "y"],
+  "ambient": {},
+  "slots": {
+    "enter": {
+      "roles": ["enter"],
+      "does": "Brings the text in at the node's start. reveal: the Apple WWDC24 family; glyph opacity eases in, blur falls from glyph height / 16 to 0, the offset rises from the descender to 0 on the motion's curve. bridge_from: the text grows out of the source layer's shape (T01).",
+      "props": {
+        "style": {
+          "enum": {
+            "reveal": {
+              "props": {},
+              "animates": { "opacity": "opacity", "blur": "blur", "offset": "translate" }
+            },
+            "bridge_from": {
+              "props": { "source": { "node": {} } },
+              "animates": { "mask": "mask", "offset": "translate", "scale": "scale" }
+            }
+          }
+        }
+      },
+      "animates": {}
+    },
+    "exit": {
+      "roles": ["exit"],
+      "does": "Takes the text out by the node's end. accelerate_out: the T69 exit; the text speeds up on the curve and never slows, scale 1 to 0.99, and the cut falls on its fastest frame. collapse_edges: the text is masked from its edges into the target layer (T17).",
+      "props": {
+        "style": {
+          "enum": {
+            "accelerate_out": {
+              "props": {},
+              "animates": { "offset": "translate", "scale": "scale" }
+            },
+            "collapse_edges": {
+              "props": { "into": { "node": {} } },
+              "animates": { "mask": "mask", "scale": "scale" }
+            }
+          }
+        }
+      },
+      "animates": {}
+    }
+  },
+  "reading": {
+    "span": { "text": "text", "from": ["enter.end", "start"], "to": ["exit.start", "end"] }
+  },
+  "rules": {},
+  "randomness": "none",
+  "behavior": "data"
+}

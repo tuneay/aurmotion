@@ -28,7 +28,7 @@ Niyet belgesi: tipler, ayrıştırma, kanonik kodlama, operasyonlar, kabul hatt�
 - **Ret sırası:** Ayrıştırma ilk hatada durur. Yapısal hatalar toplanır ve yol, sonra kod sırasıyla sıralanır; ret kodu ilk hatanınkidir (spec/04 §4).
 - **Unicode sürümü sabittir.** `unicode-normalization` ve `unicode-properties` güncellenirse `text::tests::unicode_tables_are_16_0_0` kırılır. Yükseltme yeni şema sürümüdür.
 - **Hattın iki adımı bu crate'te değil:**
-  - Primitif sözleşmesi (`PrimitiveContracts`): A1.4. `unknown_primitive`, `unknown_slot`, `prop_schema` ve `reading_window` burada.
+  - Primitif sözleşmesi (`PrimitiveContracts`): `atelier_motion::Contracts` (ADR 0028). `unknown_primitive`, `unknown_slot`, `prop_schema` ve `reading_window` orada. Sözleşme dosyaları `from_value` ile, belgeyle aynı tipleme kurallarıyla okunur.
   - Çözülebilirlik (`Solvability`): `atelier_solver::Solver`. `Unsolvable` döner: ret kodları ve, döngüde, çelişki raporu.
   
   Bu crate'in testleri ikisini de "her şeyi kabul et" diye bağlar (`tests/spec/common.rs`). Çözücüyle uçtan uca testler `atelier-solver`'dadır.

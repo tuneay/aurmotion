@@ -13,6 +13,7 @@ atelier-audio = { path = "crates/atelier-audio" }
 atelier-doc = { path = "crates/atelier-doc" }
 atelier-engine = { path = "crates/atelier-engine" }
 atelier-media = { path = "crates/atelier-media" }
+atelier-motion = { path = "crates/atelier-motion" }
 atelier-perception = { path = "crates/atelier-perception" }
 atelier-render = { path = "crates/atelier-render" }
 atelier-solver = { path = "crates/atelier-solver" }
