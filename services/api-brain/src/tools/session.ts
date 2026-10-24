@@ -18,7 +18,13 @@ import { measuredFromTimeline } from "./measure.ts";
 
 /** What `compile` gives. */
 export type CompileReturn =
-  | { readonly kind: "compiled"; readonly ops: number; readonly entries: number }
+  | {
+      readonly kind: "compiled";
+      readonly ops: number;
+      readonly entries: number;
+      /** For a revision: the working script's changed lines, as they now read. */
+      readonly lines?: readonly string[];
+    }
   | { readonly kind: "invalid"; readonly detail: string }
   | {
       readonly kind: "diagnostics";
@@ -105,10 +111,7 @@ export class FilmSession {
   /** Return 1: the submission read by its type, `tsc`, then the script in the sandbox. */
   compile(submission: Submission): CompileReturn {
     this.attempts.compile += 1;
-    this.working = submission.script;
-    this.compiled = undefined;
-    this.file = undefined;
-    this.accepted = undefined;
+    // An unreadable submission was never submitted: the working copy stays what it was.
     const checked = this.core.check({ submission });
     if (!("ok" in checked)) {
       return {
@@ -116,6 +119,10 @@ export class FilmSession {
         detail: "gate" in checked ? checked.gate : checked.invalid.map(issueText).join("; "),
       };
     }
+    this.working = submission.script;
+    this.compiled = undefined;
+    this.file = undefined;
+    this.accepted = undefined;
     const path = join(this.dir, `script-${this.attempts.compile}.ts`);
     writeFileSync(path, submission.script);
     const diagnostics = typecheck(path);
@@ -168,13 +175,14 @@ export class FilmSession {
         this.attempts.compile += 1;
         return {
           kind: "invalid",
-          detail: `edit ${i + 1}: \`find\` must occur exactly once in the script; it occurs ${count(script, edit.find)} times`,
+          detail: `edit ${i + 1}: \`find\` must occur exactly once in the working script, which already has your earlier revisions of this edit; it occurs ${count(script, edit.find)} times`,
         };
       }
       script = script.slice(0, at) + edit.replace + script.slice(at + edit.find.length);
     }
     const kept = this.baseline?.claims ?? [];
-    return this.compile({ script, claims: [...kept, ...claims] });
+    const result = this.compile({ script, claims: [...kept, ...claims] });
+    return result.kind === "compiled" ? { ...result, lines: changedLines(base, script) } : result;
   }
 
   /** Return 2: the last batch through the accept pipeline as a birth, in the engine core. */
@@ -271,6 +279,19 @@ export function readPlans(
   return { kind: "timing", critiques, text, claims: results };
 }
 
+/** The lines of `after` that differ from `before` at the same number, at most ten, numbered. */
+function changedLines(before: string, after: string): string[] {
+  const a = before.split("\n");
+  const b = after.split("\n");
+  const out: string[] = [];
+  for (let i = 0; i < b.length && out.length < 10; i += 1) {
+    if (a[i] !== b[i]) {
+      out.push(`${i + 1}: ${(b[i] ?? "").trim()}`);
+    }
+  }
+  return out;
+}
+
 function count(text: string, find: string): number {
   return find === "" ? 0 : text.split(find).length - 1;
 }
@@ -293,7 +314,12 @@ export const say = {
   compile(r: CompileReturn): string {
     switch (r.kind) {
       case "compiled":
-        return `compiled: ${r.ops} operations, ${r.entries} source map entries`;
+        return r.lines === undefined || r.lines.length === 0
+          ? `compiled: ${r.ops} operations, ${r.entries} source map entries`
+          : [
+              `compiled: ${r.ops} operations, ${r.entries} source map entries; the working script's changed lines now read:`,
+              ...r.lines.map((l) => `  ${l}`),
+            ].join("\n");
       case "invalid":
         return `the submission is not readable: ${r.detail}`;
       case "diagnostics":

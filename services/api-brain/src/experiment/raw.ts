@@ -37,6 +37,18 @@ export class RawSession {
   /** Submits `text` (one operation's JSON) after the log. */
   applyOps(text: string, claims: readonly Claim[]): ApplyReturn {
     this.attempts.compile += 1;
+    // The claims are held as in the SDK arm: read with their Rust type before anything is applied.
+    for (const [i, claim] of claims.entries()) {
+      const checked = this.core.check({ claim });
+      if ("invalid" in checked) {
+        return {
+          kind: "invalid",
+          detail: checked.invalid
+            .map((x) => `${x.code} at claims/${i}/${x.path.replace(/^claim\/?/, "")}: ${x.detail}`)
+            .join("; "),
+        };
+      }
+    }
     let op: Op;
     try {
       op = JSON.parse(text) as Op;

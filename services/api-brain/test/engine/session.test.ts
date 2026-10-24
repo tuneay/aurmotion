@@ -87,3 +87,53 @@ test("tsc's diagnostics come back with their lines and nothing is applied", () =
   assert.equal(r.diagnostics[0]?.line, 6);
   assert.equal(s.apply().kind, "nothing");
 });
+
+test("an unreadable revision leaves the working script as it was", () => {
+  const s = session();
+  assert.equal(s.compile({ script: read("02-kart-basliktan-sonra"), claims: [] }).kind, "compiled");
+  assert.equal(s.apply().kind, "accepted");
+  const edit = [{ find: '"Film kendini yeniden çözer"', replace: '"Film yeniden kurulur"' }];
+  const badClaim = {
+    id: "c",
+    shot: "s2",
+    origin: "correction" as const,
+    because: "",
+    relation: {
+      a: { element: "closing", edge: "start" as const },
+      b: { element: "card", edge: "end" as const },
+      bound: "at_least" as const,
+      offset_ms: { num: 0, den: 1 },
+    },
+  };
+  // The empty reason breaks the claim's grammar: nothing was submitted.
+  assert.equal(s.revise(edit, [badClaim]).kind, "invalid");
+  // The same edit with a readable claim still finds its text, and the changed line is shown.
+  const ok = s.revise(edit, [{ ...badClaim, because: "Kullanıcı istedi" }]);
+  assert.ok(ok.kind === "compiled", JSON.stringify(ok));
+  assert.ok(ok.lines?.some((l) => l.includes("Film yeniden kurulur")));
+});
+
+test("the raw arm holds its claims as the SDK arm does", async () => {
+  const { RawSession } = await import("../../src/experiment/raw.ts");
+  const raw = new RawSession(core, envelopeFor("c".repeat(64), "editor@1"));
+  const op = readFileSync(
+    new URL("../../packages/sdk/examples/out/02-kart-basliktan-sonra.batch.json", brain),
+    "utf8",
+  );
+  const claim = {
+    id: "c",
+    shot: "s2",
+    origin: "script" as const,
+    because: "",
+    relation: {
+      a: { element: "closing", edge: "start" as const },
+      b: { element: "card", edge: "end" as const },
+      bound: "at_least" as const,
+      offset_ms: { num: 0, den: 1 },
+    },
+  };
+  const refused = raw.applyOps(op, [claim]);
+  assert.equal(refused.kind, "invalid");
+  assert.equal(raw.log.length, 0, "nothing applied");
+  assert.equal(raw.applyOps(op, [{ ...claim, because: "Kapanış karttan sonra" }]).kind, "accepted");
+});
