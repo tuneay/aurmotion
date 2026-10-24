@@ -81,4 +81,3 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0065](0065-direktif-bicimi-ve-surumleme.md) | Direktif biçimi, dili ve sürümleme: ön maddeli Markdown, İngilizce talimat (film kendi dilinde), `rol@sürüm` kimliği rol dosyasının sürümü, alt katmanlara taze pinler, sayılar kaynaklı, anayasa FELSEFE'den testle türetilir | Kabul edildi |
 | [0066](0066-ajan-semalari-direktif-ci-ve-kalibrasyon.md) | Ajan çıktı şemaları `atelier-perception`'dan üretilir (hareket şartnamesi tek tip, `diff`, rotalar, iddialar, yargıç görünümü); direktif CI'ı ve hakem kalibrasyon düzeneği `directives/` paketinde; tarif kütüphanesi `packages/recipes`; koşturma A4.4 | Kabul edildi |
 | 0067–0068 | Paralel oturuma ayrıldı: A2.6. Oturum kendi satırlarını `main`'e birleşirken ekler | Ayrıldı |
-| 0065–0068 | Paralel oturumlara ayrıldı: A4.1 (0065–0066), A2.6 (0067–0068). Her oturum kendi satırını `main`'e birleşirken ekler | Ayrıldı |
