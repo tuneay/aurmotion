@@ -115,6 +115,7 @@ export class Core {
     }
   }
 
+  /** `input` is sent as is when it is a string (JSON text: a canonical document), else as JSON. */
   private call<T>(name: string, input: unknown): T {
     const text = typeof input === "string" ? input : JSON.stringify(input);
     const out = JSON.parse(this.callText(name, text)) as Record<string, unknown>;
@@ -167,8 +168,13 @@ export class Core {
     return this.call("claim", { claim, measured });
   }
 
-  /** The BLAKE3 of a value's canonical bytes, in hex: a brief's content hash, a batch's id. */
+  /** The BLAKE3 of a value's canonical bytes, in hex: a brief's content hash, a batch's id. A
+   * string is a value too, never JSON text to parse. */
   hash(value: unknown): string {
-    return this.call<{ hash: string }>("hash", value).hash;
+    const out = this.call<{ hash?: string }>("hash", JSON.stringify(value));
+    if (out.hash === undefined) {
+      throw new Error(`atelier-core hash: ${JSON.stringify(out)}`);
+    }
+    return out.hash;
   }
 }

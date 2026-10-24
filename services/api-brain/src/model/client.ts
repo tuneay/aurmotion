@@ -3,6 +3,7 @@
 // never passes through this code. Agents talk to the `Messages` interface, so the unit tests run
 // them against a scripted fake without a network.
 
+import { appendFileSync } from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
 
 /** Every role runs on Opus 5.5 (`docs/mimari.md` §4; the founder: "motion konusunda o model
@@ -74,11 +75,17 @@ export interface Call {
   readonly usd: number;
 }
 
-/** Every model call of a run, with its cost at list price. */
+/** Every model call of a run, with its cost at list price. With a sink, each call is appended to
+ * it as one JSON line the moment it returns, so a run that stops halfway still has its count. */
 export class Ledger {
   readonly calls: Call[] = [];
   /** `count_tokens` requests: free, but counted so the report says how many. */
   counts = 0;
+  private readonly sink: string | undefined;
+
+  constructor(sink?: string) {
+    this.sink = sink;
+  }
 
   record(
     role: Role,
@@ -114,6 +121,9 @@ export class Ledger {
       usd,
     };
     this.calls.push(call);
+    if (this.sink !== undefined) {
+      appendFileSync(this.sink, `${JSON.stringify(call)}\n`);
+    }
     return call;
   }
 

@@ -10,7 +10,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { loadSet } from "@atelier/directives/ci";
 import { Core } from "../src/engine/core.ts";
-import { anthropicMessages, Model } from "../src/model/client.ts";
+import { anthropicMessages, Ledger, Model } from "../src/model/client.ts";
 import { makeFilm } from "../src/pipeline.ts";
 import { requireKey } from "./env.ts";
 
@@ -29,7 +29,8 @@ const input = JSON.parse(readFileSync(briefPath, "utf8")) as {
 const dir = resolve(outDir);
 mkdirSync(dir, { recursive: true });
 const set = await loadSet(new URL("../../../directives/", import.meta.url));
-const model = new Model(anthropicMessages());
+// Every call is appended to calls.jsonl as it returns, so a stopped run keeps its count.
+const model = new Model(anthropicMessages(), new Ledger(resolve(dir, "calls.jsonl")));
 const provenance = await makeFilm({
   model,
   core: Core.load(),

@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { BRIEFS, checkSet, evaluate, loadSet, type Report, ratchet } from "@atelier/directives/ci";
 import { type Authored, coreApplier, modelAuthor, sandboxCompiler } from "../src/ci-author.ts";
 import { Core } from "../src/engine/core.ts";
-import { anthropicMessages, EFFORT, MODEL, Model } from "../src/model/client.ts";
+import { anthropicMessages, EFFORT, Ledger, MODEL, Model } from "../src/model/client.ts";
 import { actorOf } from "../src/model/prompt.ts";
 import { envelopeFor } from "../src/pipeline.ts";
 import { requireKey } from "./env.ts";
@@ -34,9 +34,10 @@ if (problems.length > 0) {
   process.exit(1);
 }
 const core = Core.load();
-const model = new Model(anthropicMessages());
 const scripts = fileURLToPath(new URL(`../runs/ci-${label}/`, import.meta.url));
 mkdirSync(scripts, { recursive: true });
+// Every call is appended to calls.jsonl as it returns, so a stopped run keeps its count.
+const model = new Model(anthropicMessages(), new Ledger(`${scripts}calls.jsonl`));
 const authored: Authored[] = [];
 const designer = actorOf(set, "motion-designer");
 const report = await evaluate(

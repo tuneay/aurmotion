@@ -103,3 +103,30 @@ test("the blind reader sees the swapped sentence and the other product, nothing 
     assert.equal(request.output_config?.format?.type, "json_schema");
   }
 });
+
+test("a field the brain fills, refused, stops the agent instead of asking the model again", async () => {
+  const { ask } = await import("../../src/agents/structured.ts");
+  const api = scripted([message([text(JSON.stringify({ routes: [] }))])]);
+  const core = {
+    hash: () => "0".repeat(64),
+    check: () => ({
+      invalid: [{ code: "missing_field", path: "routes", detail: "`brief` is required" }],
+    }),
+  } as unknown as Parameters<typeof ask>[0]["core"];
+  await assert.rejects(
+    ask({
+      model: new Model(api),
+      core,
+      role: "director",
+      purpose: "routes",
+      system: [],
+      messages: [{ role: "user", content: "x" }],
+      variant: "routes",
+      root: "Routes",
+      omit: ["brief"],
+      fill: (raw) => raw,
+    }),
+    /the brain filled/,
+  );
+  assert.equal(api.requests.length, 1, "no second call");
+});

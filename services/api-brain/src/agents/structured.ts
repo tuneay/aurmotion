@@ -54,6 +54,20 @@ export async function ask<K extends Variant>(options: {
         const ok = checked.ok as unknown as Record<K, Extract<AgentOutput, Record<K, unknown>>[K]>;
         return { value: ok[options.variant], rounds: round };
       }
+      if ("invalid" in checked) {
+        // A field the brain fills is the brain's mistake; the model is not asked to fix it.
+        const omitted = options.omit ?? [];
+        const own = checked.invalid.find(
+          (i) =>
+            omitted.includes(i.path.split("/")[1] ?? "") ||
+            (i.path === options.variant && omitted.some((f) => i.detail.includes(`\`${f}\``))),
+        );
+        if (own !== undefined) {
+          throw new Error(
+            `${options.role} (${options.purpose}): the brain filled \`${own.path}\` wrongly: ${own.detail}`,
+          );
+        }
+      }
       reason =
         "gate" in checked
           ? checked.gate
@@ -61,7 +75,10 @@ export async function ask<K extends Variant>(options: {
               .map((i) => `${i.code} at ${i.path || "(root)"}: ${i.detail}`)
               .join("; ");
     } catch (e) {
-      reason = `the answer is not JSON: ${e instanceof Error ? e.message : String(e)}`;
+      if (!(e instanceof SyntaxError)) {
+        throw e;
+      }
+      reason = `the answer is not JSON: ${e.message}`;
     }
     messages.push({
       role: "user",

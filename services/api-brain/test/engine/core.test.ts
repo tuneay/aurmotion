@@ -81,3 +81,10 @@ test("agent outputs are read with their Rust type and gate", () => {
     "an empty reason breaks the Description grammar the schema cannot say",
   );
 });
+
+test("a string hashes as a value, not as JSON text", () => {
+  const a = core.hash("Dokunulmayan piksel değişmez");
+  assert.match(a, /^[0-9a-f]{64}$/);
+  assert.notEqual(a, core.hash("Dokunulmayan piksel değişir"));
+  assert.equal(core.hash({ b: 1, a: "ş" }), core.hash({ a: "ş", b: 1 }));
+});
