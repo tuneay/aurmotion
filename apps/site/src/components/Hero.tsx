@@ -82,7 +82,10 @@ export function Hero() {
         initial={false}
         animate={{ opacity: working ? 1 : AFTERGLOW, scaleY: working ? 1 : 0.92 }}
         transition={working ? t.think : t.calm}
-      />
+      >
+        <div className={styles.light} />
+        <div className={styles.grain} />
+      </motion.div>
       <div className={styles.scenes}>
         {SCENES.map(({ Scene, place }, i) => (
           <Scene

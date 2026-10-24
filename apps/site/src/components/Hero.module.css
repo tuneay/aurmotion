@@ -7,7 +7,8 @@
   overflow: hidden;
 }
 
-/* Northern lights over the headline: Kutup's two stops as soft curtains of light (ADR 0023). */
+/* Northern lights over the headline: Kutup's two stops as soft curtains of light (ADR 0023). The
+   sky dims and brightens as one; its light is blurred, its grain is not. */
 .sky {
   position: absolute;
   top: -28%;
@@ -17,6 +18,11 @@
   translate: -50% 0;
   transform-origin: 50% 0;
   pointer-events: none;
+}
+
+.light {
+  position: absolute;
+  inset: 0;
   background:
     radial-gradient(
       42% 52% at 50% 18%,
@@ -34,6 +40,19 @@
       transparent 72%
     );
   filter: blur(40px);
+}
+
+/* Film grain on the light, so the gradient is not flat and plastic (GRS-02, GRS-03). Grey noise
+   around mid-grey, blended soft-light: it lifts and sinks the light without tinting it. The noise
+   is static and seeded, the same pixels on every visit, and shows only where the light is. */
+.grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.6 0 0 0 -0.3 1.6 0 0 0 -0.3 1.6 0 0 0 -0.3 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  mix-blend-mode: soft-light;
+  opacity: 0.55;
+  mask-image: radial-gradient(46% 56% at 50% 22%, black, transparent 78%);
 }
 
 .copy {
