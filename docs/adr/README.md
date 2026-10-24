@@ -53,3 +53,5 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0037](0037-gama-dogru-kapsama-ve-kilcal-cizgi.md) | Gama-doğru kapsama: doğrusal ışıkta karışım, kapsamaya hile yok; kılcal çizgi konturdan, em cinsinden ölçülür | Kabul edildi |
 | [0038](0038-tanitim-sitesi.md) | Tanıtım sitesi `apps/site`: statik Next.js ve Motion; yaylar token'lardan, yazı işletim sisteminden, uydurma ekran ve sayı yok | Kabul edildi |
 | [0039](0039-vello-kapsama-toplami-sabit-noktada.md) | Vello'nun kapsama toplamı sabit noktada: `vello_shaders` 0.11.0 yamalı olarak `vendor/`'da; karo parçalarının sırası bitleri değiştirmez | Kabul edildi |
+| [0042](0042-bilesen-kutuphanesi-packages-ui.md) | Bileşen kütüphanesi `packages/ui`: React Aria Components, düz CSS ve token değişkenleri, yaylar CSS `linear()` ile | Önerildi |
+| [0043](0043-tuval-ustu-ogeler-motor-ve-alt-pencere.md) | Tuval ve zaman çizelgesi üstündeki öğeler: içeriğe bağlı olanı motor çizer, taşanı alt pencere taşır; NSPopover yok | Önerildi |
