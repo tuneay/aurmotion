@@ -1,6 +1,6 @@
 # 0059. Kabul hattının kablolaması motorda: `atelier_engine::apply`, `atelier-doc-apply` ikilisi ve SDK yuvarlak yolculuğunun iki yarımlı CI zinciri
 
-- **Durum:** Önerildi (2026-10-24)
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [0051](0051-film-yazim-sdk.md) §9 (yuvarlak yolculuk testi), [0058](0058-film-yazim-sdk-bicimi.md); [`spec/04`](../../spec/04-operasyonlar.md) §1–§2, §4; [0027](0027-zaman-cozucusu.md), [0028](0028-primitif-sozlesmesi-ve-hareket-kutuphanesi.md); `crates/atelier-engine/src/apply.rs`, `crates/atelier-engine/tests/sdk/`, `packages/sdk/examples/out/`
 

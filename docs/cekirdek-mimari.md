@@ -238,4 +238,4 @@ Bu sorular v0.1'de açıktı. Ölçüt "en yüksek kalite standardı" olarak bel
 7. **MCP / ajan erişimi: S3.** İlk aşamada yok. Komut API'si zaten tek ve tipli olduğu için ileride dışarı açmak kolaydır.
 8. **Claude'un yazdığı kod: SDK → belge** ([ADR 0051](adr/0051-film-yazim-sdk.md), 2026-10-24).
    - **Gerekçe:** Operasyon dizisi makine arayüzüdür, Claude'un biçimi değildir; serbest kod Claude'un biçimidir ama belgesizdir. `packages/types` üstüne ince, üretilmiş bir TypeScript SDK'sı ikisini birleştirir: Claude kod yazar, motor belge alır. Betik köken olarak saklanır; belge tek gerçek kalır; kullanıcının doğrudan düzenlemesi ve yapay zekânın betiği aynı günlüğe yazar.
-   - **Yeniden açma koşulu:** A4.0'ın ilk deneyinde SDK, ham operasyona göre çıktı token'ını 3 kat altına indirmezse ya da deneme sayısını düşürmezse.
+   - **Yeniden açma koşulu:** A4.0'ın ilk deneyi ölçtü ve 3× tutmadı; eşik ölçüme göre düzeltildi ([ADR 0062](adr/0062-sdk-esigi-olcume-gore-duzeltildi.md), 2026-10-24): hacim cırcırla korunur, asıl ölçüt A4.2'nin düzeltme döngüsü deneyidir; SDK orada deneme sayısını düşürmez ya da yama doğruluğunu bozarsa karar yeniden açılır.

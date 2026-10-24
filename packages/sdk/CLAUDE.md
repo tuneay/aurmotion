@@ -1,6 +1,6 @@
 # atelier-sdk (`@atelier/sdk`)
 
-Film yazım SDK'sı (A4.0): Claude filmi bu paketle TypeScript olarak yazar; betik bir `Draft` kurar, ev sahibi onu tek doğuş `batch`'ine ve kaynak haritasına derler, motorun kabul hattı yargılar. Kararlar: [ADR 0051](../../docs/adr/0051-film-yazim-sdk.md) (SDK → belge), [ADR 0058](../../docs/adr/0058-film-yazim-sdk-bicimi.md) (biçim), [ADR 0059](../../docs/adr/0059-kabul-hatti-kablolamasi-ve-sdk-yuvarlak-yolculugu.md) (yuvarlak yolculuk). İlk deney: [`docs/a4.0-sdk-deney-raporu.md`](../../docs/a4.0-sdk-deney-raporu.md).
+Film yazım SDK'sı (A4.0): Claude filmi bu paketle TypeScript olarak yazar; betik bir `Draft` kurar, ev sahibi onu tek doğuş `batch`'ine ve kaynak haritasına derler, motorun kabul hattı yargılar. Kararlar: [ADR 0051](../../docs/adr/0051-film-yazim-sdk.md) (SDK → belge), [ADR 0058](../../docs/adr/0058-film-yazim-sdk-bicimi.md) (biçim), [ADR 0059](../../docs/adr/0059-kabul-hatti-kablolamasi-ve-sdk-yuvarlak-yolculugu.md) (yuvarlak yolculuk), [ADR 0062](../../docs/adr/0062-sdk-esigi-olcume-gore-duzeltildi.md) (eşik ve cırcır). İlk deney: [`docs/a4.0-sdk-deney-raporu.md`](../../docs/a4.0-sdk-deney-raporu.md).
 
 ## Yapı
 
@@ -16,7 +16,7 @@ Film yazım SDK'sı (A4.0): Claude filmi bu paketle TypeScript olarak yazar; bet
 | `src/node.ts` | Node ev sahibi: `runScript`, `v8Host`, `proposal` |
 | `examples/` | Beş örnek belgenin betikleri; `out/` commit'li batch'ler ve 04'ün reddi |
 | `scripts/` | `build` (batch'leri yazar), `apply` (ikiliden geçirir ve açıklar), `engine` (cargo köprüsü) |
-| `experiment/` | İlk deney: elle yazılmış ham batch'ler (`raw/`), `check`, `measure` |
+| `experiment/` | İlk deney: elle yazılmış ham batch'ler (`raw/`), `check` (bir deneme), `density` (ölçüm kitaplığı), `measure` (tablo) |
 
 ## Kurallar
 
@@ -43,4 +43,5 @@ node packages/sdk/experiment/measure.ts         # deney tablosu
 - `contracts`: tür tabloları sözleşme dosyalarıyla birebir.
 - `examples`: her betik commit'li batch'ini verir (bayatsa `pnpm --filter @atelier/sdk build`); 04'ün commit'li reddi betik satırlarına düşer.
 - `types`: `tsc`'nin reddettiği on altı durum.
+- `density`: ADR 0062'nin cırcırı; beş örnekte SDK betikleri ham batch'lere karşı ilk ölçüm kadar yoğun kalır (tabanlar okunur 2,2× bayt / 1,9× token, sıkışık 1,2× / 1,5×). Oran yükselirse taban yükseltilir.
 - Rust yarısı `crates/atelier-engine/tests/sdk`: commit'li batch'ler altın baytları verir; 04'ün reddi commit'li olanla bayt bayt aynı.

@@ -1,6 +1,6 @@
 # 0051. Film yazım SDK'sı: Claude filmi TypeScript ile yazar, kod operasyona derlenir, belge tek gerçek kalır
 
-- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı). Yeniden açma koşulu A4.0'ın ilk deneyinden sonra [0062](0062-sdk-esigi-olcume-gore-duzeltildi.md) ile düzeltildi (2026-10-24)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`oneriler/2026-10-mimari-sicrama.md`](../oneriler/2026-10-mimari-sicrama.md) §2, §4 Ö1, §5; [`mimari.md`](../mimari.md) §2, §4; [`cekirdek-mimari.md`](../cekirdek-mimari.md) §6, §12.8; ADR [0002](0002-niyet-belgesi.md), [0003](0003-semaya-bagli-operasyon-gunlugu.md), [0008](0008-beyin-bulutta-eller-masaustunde.md), [0016](0016-rust-tiplerinden-typescript-ve-json-schema.md), [0027](0027-zaman-cozucusu.md), [0029](0029-kodlu-primitifler-birinci-sinif.md); [0045](0045-js-motoru-quickjs-ve-kum-havuzu.md) (QuickJS kum havuzu), [0046](0046-mantik-modulu-api-ve-yazim-aninda-derleme.md) (mantık modülü API'si, yazım anında derleme)
 

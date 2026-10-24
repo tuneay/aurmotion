@@ -1,6 +1,6 @@
 # 0058. Film yazım SDK'sının biçimi: `@atelier/sdk`, belgenin sözcükleriyle ince kurucular, yol → satır kaynak haritası
 
-- **Durum:** Önerildi (2026-10-24)
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [0051](0051-film-yazim-sdk.md) (SDK → belge kararı); [`packages/sdk/CLAUDE.md`](../../packages/sdk/CLAUDE.md); deney [`a4.0-sdk-deney-raporu.md`](../a4.0-sdk-deney-raporu.md); [`spec/02`](../../spec/02-belge-modeli.md), [`spec/03`](../../spec/03-kisit-dili.md) §3, §7.2, [`spec/04`](../../spec/04-operasyonlar.md) §2–§3; [0016](0016-rust-tiplerinden-typescript-ve-json-schema.md), [0028](0028-primitif-sozlesmesi-ve-hareket-kutuphanesi.md), [0046](0046-mantik-modulu-api-ve-yazim-aninda-derleme.md)
 
@@ -30,4 +30,4 @@
 
 - **Kazanç:** Beş örnek belge birer betikten, gerçek kabul hattıyla altın baytlarla bit bit üretiliyor; 04'ün 8 kenarlı raporu üç öneriyle birlikte betik satırlarına iniyor. On altı yanlış `tsc`'de duruyor. SDK lehçesi yok: bir betiği okuyan, şartnameyi okur.
 - **Bedel:** Primitif tipleri elle yazılı; sapma testi var, üretim yok. `because` tek çeviri. Yoğunluk sınırlı: deney raporundaki oran 3×'in altında.
-- **Yeniden açma koşulu:** Bu ADR SDK'nın **biçimini** sabitler, varlığını değil; varlık 0051'indir ve ilk deney 0051'in yeniden açma koşulunu tetikledi (rapor §5). Kurucunun kararı: oran kabul edilir ve 0051'in eşiği yeni bir ADR'yle düzeltilir, ya da 0051 yeniden açılır. Primitif sözleşmesi TypeScript'e üretilince 6. madde değişir.
+- **Yeniden açma koşulu:** Bu ADR SDK'nın **biçimini** sabitler, varlığını değil; varlık 0051'indir. İlk deney 0051'in eşiğini tutmadı (rapor §5); kurucu eşiği ölçüme göre düzeltti ([0062](0062-sdk-esigi-olcume-gore-duzeltildi.md)). Primitif sözleşmesi TypeScript'e üretilince 6. madde değişir.
