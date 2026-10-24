@@ -17,8 +17,10 @@ const UNTOUCHED = LEAD.split(" ").length;
  * The director's edit, staged on the headline (tasarim-sistemi.md §3.3). The line is read; one
  * band of Kutup light reads the old word; the old word exhales (its tracking opens as it blurs
  * away) while the new one breathes in (its tracking closes as it comes into focus), and the space
- * between them glides to the new width. The new word holds its light for `motion.glow`, then the
- * light turns into proof. Whole words, so the font keeps its own kerning.
+ * between them glides to the new width. Both words ride the same spring from the same moment, so
+ * their opacities always add up to one: the line never empties mid-change. The new word holds its
+ * light for `motion.glow`, then the light turns into proof. Whole words, so the font keeps its own
+ * kerning.
  */
 export const PHASES = ["read", "think", "morph", "proof"] as const;
 export type Phase = (typeof PHASES)[number];
@@ -33,8 +35,6 @@ const SCHEDULE: Record<Exclude<Phase, "read">, number> = (() => {
 /** How far the tracking opens while a word is out of focus, and how much it blurs, in em. */
 const OPEN_EM = 0.08;
 const BLUR_EM = 0.1;
-/** The new word starts while the old one is a fifth of the way out, so the two overlap. */
-const OVERLAP_S = springs.smooth.response / 5;
 
 interface Metrics {
   /** The headline's tracking, in em, at the size it is set. */
@@ -157,7 +157,7 @@ export function HeroHeadline({ onPhase }: HeroHeadlineProps) {
                 className={`${styles.word} ${styles.new}`}
                 initial={false}
                 animate={metrics ? (changed ? focused : unfocused) : {}}
-                transition={{ ...t.smooth, delay: changed ? OVERLAP_S : 0 }}
+                transition={t.smooth}
               >
                 {NEW}
                 <motion.span
