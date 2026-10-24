@@ -23,6 +23,8 @@
   5. Yeşilse ana klasörde `git merge --ff-only <deneme commit'i>`; sonra `git worktree remove --force` ve `git branch -d`.
 - **Tablo çakışmaları** (`docs/adr/README.md`, `docs/yol-haritasi.md` §6) için `scripts/coord/merge_table_rows.py`. İki taraf aynı satırı değiştirmiş ve ikisi de "⏳" ise ilk tarafı seçer; böyle bir satır elle çözülür (A2 satırında yaşandı: dalın sürümü alındı). "Ayrıldı" satırları birleşince elle kaldırılır ve dizin numara sırasına sokulur. Kodda kullanılmaz; kod çakışması gözle çözülür (eklemeli iki taraf birlikte tutulur).
 - **Bağlantı denetimi:** `python3 -I scripts/coord/check_md_links.py <dosyalar>`.
+- **Anlam çakışması:** Paralel oturumlar aynı `struct`'a alan eklerse git çakışma göstermez, birleşim derlenmez (`RenderRecord`: A2.5b `overlaps`, A3.1 `antialiasing` ve `shaders`, A2.6'nın `cache.rs` test kaydı). Deneme kontrolü bunun için şart; düzeltme bir satırsa koordinatör yapar ve commit mesajına yazar.
+- **Zincir kırılırsa indirme olmasın:** `rsync` font kopyası her deneme zincirinin ilk adımıdır; `check.sh rust` fontu bulamazsa `fetch.py` indirir (bir kez oldu, kurucuya bildirildi).
 - **zsh tuzakları:**
   - `path` ve `fpath` değişken adı olarak kullanılmaz; PATH'i ezer.
   - `$DEĞİŞKEN` kelimelere bölünmez. Yollar açıkça yazılır ya da `${(f)DEĞİŞKEN}` kullanılır.
@@ -37,7 +39,7 @@
 **`main`:** `scripts/check.sh all` yeşil; 320 Rust testi, `packages/ui` 55, `packages/sdk` 22, `directives` 28, `apps/desktop` 3 test.
 
 **Bitenler:**
-- A0; A1.1–A1.4; A2.1–A2.5b (render, metin, H.264 ve ProRes, kalite kapıları, Vello kapı kararı ADR 0060–0061, örtüşen konturlar ve CRF nöbeti ADR 0063–0064); 🏁 **M1 kapandı** (2026-10-24: `first-frame` ve `text-sheet` 4K ProRes, deterministik, dokuz kapı, hash raporu); **A2.6** uygulama görüntüleyicisi (`apps/desktop`: Tauri 2 kabuğu, tek yüzey, köprü Rust'ta, sunum yolu ve bit eşitliği; ADR 0067–0068; ⏸ demo kurucu onaylı); A6.1–A6.5 (tasarım sistemi, bileşenler, yedi onaylı ekran ve his prototipleri).
+- A0; A1.1–A1.4; A2.1–A2.5b (render, metin, H.264 ve ProRes, kalite kapıları, Vello kapı kararı ADR 0060–0061, örtüşen konturlar ve CRF nöbeti ADR 0063–0064); 🏁 **M1 kapandı** (2026-10-24: `first-frame` ve `text-sheet` 4K ProRes, deterministik, dokuz kapı, hash raporu); **A2.6** uygulama görüntüleyicisi (`apps/desktop`: Tauri 2 kabuğu, tek yüzey, köprü Rust'ta, sunum yolu ve bit eşitliği; ADR 0067–0068; ⏸ demo kurucu onaylı); **A3.1** dither, 2×2 süper örnekleme, hareket bulanıklığı, gren ve shader düğümü (ADR 0069–0071; final 4×4 kurucu kararı, 3.1b); A6.1–A6.5 (tasarım sistemi, bileşenler, yedi onaylı ekran ve his prototipleri).
 - P1, P2 (19 font ailesi), P3, P4 (0008 Claude Cowork), P5 (kodlu primitif çalışma zamanı), P6 (görünüm ölçümü, ADR 0048–0049).
 - Mimari sıçrama: ADR 0051–0054. **A4.0** film yazım SDK'sı: ADR 0058–0059 ve 0062 (0051'in 3× eşiği ölçüme göre düzeltildi; kullanıcı A yolunu seçti). **A4.1** direktifler v1: `directives/` paketi, İngilizce direktifler, ajan şemaları `atelier-perception`'dan üretilir, direktif CI'ı ve kalibrasyon düzeneği (ADR 0065–0066).
 
@@ -46,20 +48,20 @@
 Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar ADR 0064'te; karar gelene kadar 422 HQ); iki Vello gölgelendirici yamasının yukarı bildirimi (dış hizmete veri gönderir, yapılmadı).
 
 **Sıradaki işler, sırayla:**
-1. **A7.1** · Masaüstü v1, yerli zaman çizelgesi ve tuval etkileşimi: çalışıyor (`local_8155b3c0-3acf-4e45-a777-026aeea7d087`, Opus), prompt `docs/oturumlar/a7-masaustu-uygulamasi.md`, ADR 0072–0073.
-2. **A3.1** · Dither, süper örnekleme, hareket bulanıklığı, gren, shader düğümü: çalışıyor (`local_50a63609-3523-4b00-950f-9cacffa5323d`, Opus), ADR 0069–0071. Render'ın bitlerini değiştirir: birleşmede altın kareler ve A2.6'nın `presented` testi yeni `main`'de yeniden ölçülür.
-3. **A4.2** · Beyin servisi: çalışıyor (2026-10-24, Opus), prompt `docs/oturumlar/a4.2-beyin-servisi.md`, ADR 0074–0076. Kurucu kararları verildi: A3.2'yi beklemez; Claude API anahtarını kurucu ortam değişkeniyle sağlar (depoya girmez); `@anthropic-ai/sdk` ve wasm32 hedefi onaylı; ajanların modeli Opus 5.5.
-4. **A3.2** · Algı modülü: promptu A3.1 yazar; A3.1'den sonra.
+1. **A7.1** · Masaüstü v1: çalışıyor (`local_8155b3c0-3acf-4e45-a777-026aeea7d087`, Opus), ADR 0072–0073; girdisi `docs/a7-masaustu-kullanim-bulgulari.md` (23 bulgu, kurucu onaylı).
+2. **A3.1b** · Final 4×4 ve kenarlı gradyan: prompt `docs/oturumlar/a3.1b-final-4x4-ve-kenarli-gradyan.md`, ADR 0077–0078; kurucu 4×4'ü seçti. Render'ın bitlerini değiştirir.
+3. **A4.2** · Beyin servisi: çalışıyor (`local_4e2ccae5-3573-4888-b795-733f1570fe22`, Opus), ADR 0074–0076; API anahtarı kurucudan, deney sürüyor.
+4. **A3.2** · Algı modülü: prompt hazır (`docs/oturumlar/a3.2-algi-modulu.md`, A3.1 yazdı); kurucuya önerilecek, A3.1b ile paralel yürüyebilir (dosyalar kesişmez: `atelier-perception`).
 
-**Paralel yürüyebilecekler:** **A4.2** beyin servisi (prompt hazır, `a4.2-beyin-servisi.md`; başlamadan kurucu kararları: A3.2 telemetrinin sırası, Claude API erişimi ve `@anthropic-ai/sdk`, wasm32 hedefi; ajanların modeli kurucu tercihiyle Opus 5.5); P9 (prompt hazır); P7 (P6 bitti, A3.1 bekliyor); P10. Çalışanlar: A3.1, A7.1 ve A4.2, kendi çalışma kopyalarında (Opus).
+**Paralel yürüyebilecekler:** **A4.2** beyin servisi (prompt hazır, `a4.2-beyin-servisi.md`; başlamadan kurucu kararları: A3.2 telemetrinin sırası, Claude API erişimi ve `@anthropic-ai/sdk`, wasm32 hedefi; ajanların modeli kurucu tercihiyle Opus 5.5); P9 (prompt hazır); P7 (P6 bitti, A3.1 bekliyor); P10. Çalışanlar: A7.1 ve A4.2 (ve açılınca A3.1b), kendi çalışma kopyalarında (Opus).
 
 **Oturumlar (2026-10-24):** A2.5 `local_c5b0aa23-f917-4998-a691-e94024ca589f`, A4.0 `local_249984b2-aca2-468a-ab04-617d5632eaf4`, A6.5 `local_99d39a9d-7981-4910-829b-6664035ca94b`. A6.5'in galeri sunucusu (3200) açık kalmış olabilir.
 
 ## 4. ADR numaraları
 
-- **`main`'de:** 0001–0043 ve 0045–0068. **0044 kullanılmadı** (dizinde notu var).
+- **`main`'de:** 0001–0043 ve 0045–0071. **0044 kullanılmadı** (dizinde notu var).
 - **Dalda bekleyen:** yok.
-- **Ayrılmış** (dizinde satırı var): A3.1 0069–0071, A7.1 0072–0073, A4.2 0074–0076. **Sıradaki boş numara:** 0077. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
+- **Ayrılmış** (dizinde satırı var): A7.1 0072–0073, A4.2 0074–0076, A3.1b 0077–0078. **Sıradaki boş numara:** 0079. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
 
 ## 5. Temizlik
 
