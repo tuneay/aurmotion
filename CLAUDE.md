@@ -19,6 +19,7 @@ Ne okuyacağını görev belirler. Her şeyi okumak zaman ve token yakar: bölü
 |---|---|
 | Niyet belgesi, çözücü, operasyon günlüğü (A1) | `cekirdek-mimari.md` §2–§4, §8.1 · `veri-mimarisi.md` §3 · ADR 0002, 0003 |
 | Hareket token'ları, primitifler, imza hareket (A1.4, A3.3, P9) | `mimari.md` §3.2–§3.3 · `cekirdek-mimari.md` §8.1 · FELSEFE |
+| Varlık ustalaştırma: yükleneni bileşene çevirmek (P10) | `mimari.md` §3.9 · `tipografi-stratejisi.md` §4 · ADR XXXX |
 | Kodlu primitifler ve çalışma zamanı (P5, A4.3) | `cekirdek-mimari.md` §4 · `../spec/02-belge-modeli.md` §10 · ADR 0002, 0029 |
 | Render, renk, kalite kapıları (A2, A3.1) | `render-mimarisi.md`, ilgili bölüm · ADR 0004, 0005 |
 | Işık, malzeme, 3D, görünüm ölçümü (P6–P8) | `render-mimarisi.md` §2, §3, §8–§8.1 · ADR 0004, 0029 |

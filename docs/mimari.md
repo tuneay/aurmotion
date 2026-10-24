@@ -223,7 +223,7 @@ Serbest kod yazmak yerine Claude **tipli bir sahne belgesi** üretir; gerektiği
   - **Motif rolü** ve **"Lottie-güvenli" bayrağı** (Lottie'ye aktarılabilecek alt küme)
   - Görsel regresyon testi
 - **Özel bileşenler:** Claude yeni bir şeye ihtiyaç duyarsa kodu kum havuzunda yazar. İyi çıkarsa insan onayıyla kütüphaneye terfi eder.
-- **Arayüzü yeniden inşa hattı:** Ekran görüntüsü veya Figma → animasyona hazır vektör bileşenler. Figma kareleri 3× çekilir. **Eksik bir ekran uydurulmaz, kullanıcıdan istenir** (`GRS-10`).
+- **Arayüzü yeniden inşa hattı:** Ekran görüntüsü veya Figma → animasyona hazır vektör bileşenler. Figma kareleri 3× çekilir. **Eksik bir ekran uydurulmaz, kullanıcıdan istenir** (`GRS-10`). Bütün yüklenen varlıklar için genel hat: §3.9.
 - **Renderer:** Kendi Rust + wgpu motorumuz; ara renderer yok, motor başsız başlar ve kalite kanıtı da onunla yapılır (`docs/cekirdek-mimari.md` §10, §12). Render boru hattı, kalite profilleri, çıktılar ve kalite kapıları: `docs/render-mimarisi.md`. Araştırmanın bulduğu Remotion lisans koşulları bu kararı destekliyor:
   - Lisans, yapay zekâ ile kod üretip render eden bir servise izin veriyor ("Automators": render başına 0,01 $, aylık en az 100 $).
   - Ama **kullanıcının kendi Remotion kodunu yüklemesini yasaklıyor**.
@@ -324,6 +324,42 @@ Kullanıcının bir noktayı değiştirmek istediği an, platformun güven anıd
    - Eleştirmenlerin doğru sıralama yaptığını doğrulamak
    - Prompt veya model değişikliklerinde gerileme olup olmadığını yakalamak
 6. **Tercih verisi:** Her A/B seçimi, kabul edilen veya reddedilen yama ve tasarımcı yorumu kaydedilir. Yeterli hacimde, **kendi altyapımızda** küçük bir estetik/ödül modeli eğitmek için temel olur.
+
+---
+
+### 3.9 Varlık ustalaştırma: yükleneni en iyi haline getirmek
+
+Kullanıcının yüklediği hiçbir şey sahneye ham girmez ([ADR XXXX](adr/XXXX-varlik-ustalastirma.md)). Claude her varlığı en iyi, canlandırılabilir haline getirir; sonuç kaynağıyla karşılaştırılarak kanıtlanır. Emsallerin hepsinde arayüz yeniden çizilmiş; bu hat en büyük ayrıştırıcılarımızdan biri.
+
+| Yüklenen | Ustalaştırılmış hali | Kazanç |
+|---|---|---|
+| Arayüz görüntüsü (PNG, JPG, PDF) | Katmanlı bileşen: düzen ağacı, gerçek metin (ürünün kendi fontuyla), vektör ikonlar, ayrı görseller, marka token'larına eşlenmiş renkler | Her eleman ayrı canlanır; metin yazılır, sayı sayar; 4K'da keskin |
+| Figma bağlantısı | Doğrudan içe aktarma: otomatik yerleşim → kısıt, bileşen ve varyant → durum; kareler 3× | Tasarımcının yapısı korunur |
+| Raster logo | Vektör ve motif parçaları; vektör kaynak yoksa istenir, izleme kullanıcı onayıyla | İmza geçişi ve logo morfu mümkün olur (P9) |
+| Ekran kaydı | Durum dizisi: ekranlar, etkileşimler, imleç yolu, geçişler | Gerçek akış, temiz ve 4K olarak yeniden kurulur |
+| Ürün ya da insan fotoğrafı | Konusu ayrılmış, derinliği bilinen katman; tek LUT ile renk birliği | Parallax, yeniden ışıklandırma (P7) |
+| Marka rehberi (PDF) | Token'lar, kurallar, "yapılmaz" listesi | Marka kiti kurulumu hızlanır |
+| Veri (CSV, tablo) | Veriye bağlı grafik bileşeni | Sayılar veriyle birebir (`GRS-16`) |
+| Seslendirme | Kelime zaman damgalı transkript, loudness | Kesmeler ve vurgular kelimeye oturur |
+
+**Kurallar:**
+- **Sadakat kapısı:** Durağan halinde ustalaştırılan varlık kaynağıyla karşılaştırılır.
+  - Metin birebir aynıdır; renkler marka eşiği içindedir.
+  - Düzen ve görsel fark eşiğin altında kalmalıdır.
+  - Geçemeyen varlık ham kullanılır ve bu kullanıcıya söylenir.
+- **Uydurma yok:** Eksik bir ekran, durum ya da veri icat edilmez; kullanıcıdan istenir (`GRS-10`). Kaynakta olmayan bir durum türetilecekse kullanıcı onaylar ve öyle işaretlenir.
+- **Kanıt:** Kullanıcı ustalaştırılan ve özgün varlığı yan yana görür.
+- **Köken:** Ham dosya içerik adresli saklanır. Sonuç kaynağına, modele ve sürüme bağlıdır (`veri-mimarisi.md` §5.1).
+- **Bir kez ustalaştır:** Sonuç markanın kütüphanesine girer ve sonraki filmlerde hazırdır. Ürün değişince yeniden ustalaştırılır.
+- **Determinizm:** Yapay zekâ ustalaştırmada çalışır, render'da çalışmaz. Render, sürümlü ve hash'li sonucu kullanır.
+- **Kod:** Bileşenin kendine özgü davranışı için Claude kodlu primitif yazabilir ([ADR 0029](adr/0029-kodlu-primitifler-birinci-sinif.md)).
+- **Lisans:** Tanınan font, ikon ve görseller lisans kaydına girer (`TYP-10`).
+
+**Aşamalar:**
+- **v1 (P10):** arayüz görüntüsü, Figma ve raster logo.
+- **Sonra:** ekran kaydı, fotoğraf (P7'den sonra), marka rehberi, veri, seslendirme.
+
+Bileşenin niyet belgesindeki biçimi, P10'da şartname değişikliği ve ADR ile kararlaşır.
 
 ---
 

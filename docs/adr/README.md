@@ -43,3 +43,4 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0027](0027-zaman-cozucusu.md) | Zaman çözücüsü: artımlı en uzun yol, çelişki raporu tipi `atelier-doc`'ta, öneriler yazılabilir yollarda | Kabul edildi |
 | [0028](0028-primitif-sozlesmesi-ve-hareket-kutuphanesi.md) | Primitif sözleşmesi ve hareket kütüphanesi veri dosyaları `atelier-motion`'da; linter `atelier-perception`'da | Kabul edildi |
 | [0029](0029-kodlu-primitifler-birinci-sinif.md) | Kodlu primitifler birinci sınıf: Claude her filme özel kod yazar, motorun sözleşmeleri içinde; P5 ve A4.3 | Kabul edildi |
+| [XXXX](XXXX-varlik-ustalastirma.md) | Varlık ustalaştırma: yüklenen her şey canlandırılabilir bileşene dönüşür; sadakat kapısı, köken, uydurma yok (P10) | Kabul edildi |

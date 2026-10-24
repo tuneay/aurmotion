@@ -75,6 +75,8 @@ Bir marka bir kez kurulur; sonraki her film ondan başlar.
 | **B6 · İncele ve düzenle** | Bütün film. Akış C'ye geçer | Bütünleşik eleştirmen tüm filmi izler; L4 raporu (marka testi, logo kapalı tanıma) | Düzenlemeye göre |
 | **B7 · Dışa aktar** | Akış H | Final render | Render'a göre |
 
+**Yüklenen varlıklar ham girmez.** Ekran görüntüsü, Figma, logo ya da fotoğraf, B1'de ustalaştırılır: katmanlı ve canlandırılabilir hale gelir. Kullanıcı özgün ve ustalaştırılmış hali yan yana görür. Kaynakla uyuşmayan sonuç kullanılmaz; eksik ekran uydurulmaz, istenir ([`mimari.md`](mimari.md) §3.9).
+
 **Otomatik pilotta** B2 ve B3 sistem tarafından seçilir. Kullanıcı yalnızca animatiği onaylar; istediği an yönetmen koltuğuna geçebilir.
 
 ---
