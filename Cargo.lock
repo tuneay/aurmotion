@@ -103,6 +103,7 @@ dependencies = [
  "atelier-motion",
  "atelier-perception",
  "atelier-solver",
+ "blake3",
  "serde",
 ]
 

@@ -297,3 +297,15 @@ fn the_spec_diff_and_claims_run_on_specs() {
     );
     assert_eq!(get(&out, &["result"]).as_str(), Some("unmeasured"));
 }
+
+#[test]
+fn a_value_hashes_by_its_canonical_bytes() {
+    // Key order and spacing do not change a value's canonical bytes, so not its hash.
+    let a = run("hash", r#"{"b": 1, "a": "ş"}"#);
+    assert_eq!(a, run("hash", r#"{"a":"ş","b":1}"#));
+    let canonical = encode(&parse(r#"{"a":"ş","b":1}"#.as_bytes()).unwrap());
+    assert_eq!(
+        get(&a, &["hash"]).as_str(),
+        Some(blake3::hash(&canonical).to_hex().as_str())
+    );
+}

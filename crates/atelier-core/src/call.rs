@@ -42,10 +42,14 @@ pub fn call(name: &str, input: &[u8]) -> Vec<u8> {
             Ok(doc) => crate::timeline::timeline(&doc),
             Err(issues) => invalid(issues),
         },
-        "agent" | "diff" | "claim" => match parse(input) {
+        "agent" | "diff" | "claim" | "hash" => match parse(input) {
             Ok(value) if name == "agent" => crate::agent::check(&value),
             Ok(value) if name == "diff" => crate::agent::diff(&value),
-            Ok(value) => crate::agent::claim(&value),
+            Ok(value) if name == "claim" => crate::agent::claim(&value),
+            Ok(value) => Ok(object(
+                "hash",
+                Value::String(blake3::hash(&encode(&value)).to_hex().to_string()),
+            )),
             Err(issue) => invalid(Issues::one(issue)),
         },
         other => Ok(object("unknown", Value::String(other.to_owned()))),
