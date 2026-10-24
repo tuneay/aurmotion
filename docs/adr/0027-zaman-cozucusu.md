@@ -1,6 +1,6 @@
 # 0027. Zaman çözücüsü: artımlı en uzun yol, rapor tipi `atelier-doc`'ta, öneriler yazılabilir yollarda
 
-- **Durum:** Önerildi (A1.3, kullanıcı onayı bekliyor)
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`spec/03-kisit-dili.md`](../../spec/03-kisit-dili.md) §5–§7, [`spec/01-kanonik-kodlama.md`](../../spec/01-kanonik-kodlama.md) §6.3–§6.5; [0018](0018-kisit-dili-fark-kisitlari.md); `crates/atelier-solver/CLAUDE.md`
 
