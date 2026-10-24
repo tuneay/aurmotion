@@ -1,0 +1,120 @@
+{
+  "id": "manrope",
+  "name": "Manrope",
+  "role": "sans",
+  "source": {
+    "repo": "https://github.com/google/fonts",
+    "commit": "b31870aff700ab7a1d74fa0c6887d95beb9e0037"
+  },
+  "licenses": [
+    {
+      "file": "OFL.txt",
+      "sha256": "58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b",
+      "ofl_1_1_body": true,
+      "copyright": [
+        "Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)"
+      ],
+      "reserved_font_names": []
+    }
+  ],
+  "fonts": [
+    {
+      "file": "Manrope[wght].ttf",
+      "sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6",
+      "size": 164700,
+      "family": "Manrope",
+      "style": "ExtraLight",
+      "version": "Version 4.505",
+      "vendor": "SHMI",
+      "license_name_id_13": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org",
+      "glyphs": 742,
+      "metrics": {
+        "units_per_em": 2000,
+        "hhea_ascender": 2132,
+        "hhea_descender": -600,
+        "hhea_line_gap": 0,
+        "typo_ascender": 2132,
+        "typo_descender": -600,
+        "typo_line_gap": 0,
+        "win_ascent": 2132,
+        "win_descent": 600,
+        "use_typo_metrics": true,
+        "x_height": 1080,
+        "cap_height": 1440
+      },
+      "axes": [
+        {
+          "tag": "wght",
+          "name": "Weight",
+          "min": 200.0,
+          "default": 200.0,
+          "max": 800.0
+        }
+      ],
+      "named_instances": [
+        "ExtraLight",
+        "Light",
+        "Regular",
+        "Medium",
+        "SemiBold",
+        "Bold",
+        "ExtraBold"
+      ],
+      "coverage": {
+        "turkish": {
+          "covered": 18,
+          "total": 18,
+          "missing": []
+        },
+        "turkish_lira": true,
+        "turkish_locl": true,
+        "fi_ligature": true,
+        "basic_latin": {
+          "covered": 95,
+          "total": 95,
+          "missing": []
+        },
+        "latin_1_letters": {
+          "covered": 62,
+          "total": 62,
+          "missing": []
+        },
+        "latin_extended_a": {
+          "covered": 115,
+          "total": 128,
+          "missing": [
+            "U+0114",
+            "U+0115",
+            "U+012C",
+            "U+012D",
+            "U+0132",
+            "U+0133",
+            "U+0138",
+            "U+013F",
+            "U+0140",
+            "U+0149",
+            "U+014E",
+            "U+014F",
+            "U+017F"
+          ]
+        },
+        "greek_basic": {
+          "covered": 56,
+          "total": 56,
+          "missing": []
+        },
+        "cyrillic_basic": {
+          "covered": 66,
+          "total": 66,
+          "missing": []
+        }
+      }
+    }
+  ],
+  "checks": {
+    "license_ofl_1_1": true,
+    "license_in_font_names_ofl": true,
+    "turkish_complete": true,
+    "latin_extended_a_complete": false
+  }
+}

@@ -17,6 +17,9 @@ _`fonts/_tools/verify.py` tarafından üretilir; elle düzenlenmez._ Kurallar: [
 | [Hanken Grotesk](hanken-grotesk/card.md) | sans | Version 3.014 | wght · 2 dosya | evet | — | evet | 127/128 | **hayır** | evet | yok |
 | [Schibsted Grotesk](schibsted-grotesk/card.md) | sans | Version 1.100 | wght · 2 dosya | evet | — | evet | 127/128 | evet | evet | yok |
 | [Bricolage Grotesque](bricolage-grotesque/card.md) | sans | Version 1.001 | opsz, wdth, wght · 1 dosya | evet | — | evet | 103/128 | evet | evet | yok |
+| [Manrope](manrope/card.md) | sans | Version 4.505 | wght · 1 dosya | evet | — | evet | 115/128 | evet | evet | yok |
+| [DM Sans](dm-sans/card.md) | sans | Version 4.004 | opsz, wght · 2 dosya | evet | — | evet | 113/128 | evet | evet | yok |
+| [Plus Jakarta Sans](plus-jakarta-sans/card.md) | sans | Version 2.071 | wght · 2 dosya | evet | — | evet | 126/128 | evet | evet | yok |
 | [IBM Plex Mono](ibm-plex-mono/card.md) | mono | Version 1.000 | wght · 2 dosya | evet | Plex | evet | 128/128 | evet | **hayır** | yok |
 | [JetBrains Mono](jetbrains-mono/card.md) | mono | Version 2.305 | wght · 2 dosya | evet | — | evet | 128/128 | **hayır** | evet | yok |
 | [Geist Mono](geist-mono/card.md) | mono | Version 1.700 | wght · 2 dosya | evet | — | evet | 115/128 | **hayır** | evet | yok |

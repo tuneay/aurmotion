@@ -46,6 +46,20 @@ Her aile bir **kişiliğe** hizmet eder. Hiçbiri tek başına "varsayılan" de�
 ### Premium ortaklık adayları (S2+, platform lisansı gerekir)
 GT Super (Grilli Type), Tiempos ve Signifier (Klim), Canela (Commercial Type), Reckless (Displaay), PP Editorial New (Pangram Pangram), Ogg (Sharp Type). Hepsi ticari; fiyat ve kullanım koşulları dökümhaneyle görüşülmeli.
 
+### Lisans bekleyen sans aileler (kurucunun listesi, 2026-10-24)
+
+Bu aileler ancak platform lisansı alınınca kütüphaneye girer. O zamana kadar yalnızca katman B olarak kullanılabilirler: müşteri kendi lisansıyla getirir, lisans kaydı tutulur.
+
+| Aile | Sahibi | Neden bekliyor |
+|---|---|---|
+| **Söhne** | Klim Type Foundry | Ticari. Müşteri videolarını render eden bir platform için uygulama ya da platform lisansı gerekir (katman C) |
+| **Neue Haas Grotesk** | Monotype | Ticari; katman C |
+| **Helvetica Now** | Monotype | Ticari; katman C |
+| **Satoshi** | Indian Type Foundry (Fontshare) | Ücretsiz ama OFL değil: ITF Free Font License. 2.0 sürümünün (17 Ağustos 2026) 02. maddesi fontun bir SaaS platformunda ya da tasarım aracında üçüncü kişilere, "seçilebilir font" olarak bile sunulmasını yasaklıyor ([lisans](https://www.fontshare.com/licenses/itf-ffl)). Kullanım için ITF'ten özel lisans gerekir |
+| **General Sans** | Indian Type Foundry (Fontshare) | Satoshi ile aynı lisans ve aynı neden |
+
+Fontshare ailelerini aurmotion'ın kendi işlerinde kullanmak serbesttir: kendi sitemiz, kendi tanıtım filmimiz. Kural yalnızca müşteri filmleri içindir.
+
 ---
 
 ## 4. Eşlik eden sans ve mono (OFL)
@@ -54,7 +68,7 @@ Serif başlıkların yanında arayüz metni, etiketler ve teknik doku için.
 
 | Rol | Aileler | Not |
 |---|---|---|
-| Sans | Geist, IBM Plex Sans, Hanken Grotesk, Schibsted Grotesk, Bricolage Grotesque | Inter yalnızca marka kitinde varsa |
+| Sans | Geist, IBM Plex Sans, Hanken Grotesk, Schibsted Grotesk, Bricolage Grotesque, Manrope, DM Sans, Plus Jakarta Sans | Inter yalnızca marka kitinde varsa. Son üçü 2026-10-24'te kurucunun isteğiyle eklendi (doğrulama: [`fonts/INDEX.md`](../fonts/INDEX.md)); girişim sitelerinde çok yaygın oldukları için portföy sınırı uygulanır (§6) |
 | Mono | IBM Plex Mono, JetBrains Mono, Geist Mono | Durum şeritleri (T02), kod, ölçü etiketleri |
 
 **Ürün arayüzü kendi fontunu korur:** Arayüz yeniden inşa edilirken ürünün gerçek fontu kullanılır (lisansı müşteriden). Kütüphane fontları anlatı katmanı içindir.

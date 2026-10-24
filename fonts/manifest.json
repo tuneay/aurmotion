@@ -308,6 +308,73 @@
       ]
     },
     {
+      "id": "manrope",
+      "name": "Manrope",
+      "role": "sans",
+      "repo": "google/fonts",
+      "commit": "b31870aff700ab7a1d74fa0c6887d95beb9e0037",
+      "files": [
+        {
+          "path": "ofl/manrope/OFL.txt",
+          "size": 4387,
+          "sha256": "58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b"
+        },
+        {
+          "path": "ofl/manrope/Manrope[wght].ttf",
+          "size": 164700,
+          "sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6"
+        }
+      ]
+    },
+    {
+      "id": "dm-sans",
+      "name": "DM Sans",
+      "role": "sans",
+      "repo": "googlefonts/dm-fonts",
+      "commit": "4412393b7d2de9fe7a92064c2dce9b5af5d7fd26",
+      "files": [
+        {
+          "path": "Sans/OFL.txt",
+          "size": 4482,
+          "sha256": "9af36190332437f5ecd09974de43c1f7c77a310a996cdd8ceb25628b458840e1"
+        },
+        {
+          "path": "Sans/fonts/variable/DMSans[opsz,wght].ttf",
+          "size": 252888,
+          "sha256": "a023f465d2f26d8f56c6e3cac6aece08b7a66eb75b4d75eeef9df838c53c81f6"
+        },
+        {
+          "path": "Sans/fonts/variable/DMSans-Italic[opsz,wght].ttf",
+          "size": 287732,
+          "sha256": "822cdecad823054be9f09811a8bf888b62c8b4aefaf54a41986bcd8e814aaf62"
+        }
+      ]
+    },
+    {
+      "id": "plus-jakarta-sans",
+      "name": "Plus Jakarta Sans",
+      "role": "sans",
+      "repo": "tokotype/PlusJakartaSans",
+      "commit": "18d1cd2f7ea10481919d2f05c1f7064b7307fc26",
+      "files": [
+        {
+          "path": "OFL.txt",
+          "size": 4402,
+          "sha256": "995c7199cab65954f545996326755daee7b63cc6b42b06c13da1f9502ab08a99"
+        },
+        {
+          "path": "fonts/variable/PlusJakartaSans[wght].ttf",
+          "size": 176288,
+          "sha256": "89b3fb38aa0d275d7a731d0d817a4f1622b316b4d7fbdedcf02ee9099ff68bc8"
+        },
+        {
+          "path": "fonts/variable/PlusJakartaSans-Italic[wght].ttf",
+          "size": 183188,
+          "sha256": "9529eb888668b6a3c6dd75b6341a2fc5263fb6c9e788822e6117c29dd9e8b115"
+        }
+      ]
+    },
+    {
       "id": "ibm-plex-mono",
       "name": "IBM Plex Mono",
       "role": "mono",
