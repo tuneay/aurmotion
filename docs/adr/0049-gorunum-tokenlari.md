@@ -1,6 +1,6 @@
 # 0049. Görünüm token'ları önerisi: gren, vurgu, beyaz ve arka plan bulanıklığı, emsallerden ölçülmüş
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
 - **Tarih:** 2026-10-24
 - **Kaynak:** `references/product-explainer/0001-elevenlabs-agents-architect/look-measurements.json`, `references/launch-film/0007-openai-introducing-gpt5/look-measurements.json`, B emsal `references/feature-launch/0006-elevenlabs-image-video/look-measurements.json` (yöntem [0048](0048-gorunum-olcumu-yontemi.md)); [`render-mimarisi.md`](../render-mimarisi.md) §8, §8.1; `crates/atelier-motion/primitives/grain_gradient@1.json`
 

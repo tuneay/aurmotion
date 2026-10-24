@@ -1,6 +1,6 @@
 # 0050. Kare hash'i karenin 16 bit kodlarından; hash raporu bir render'ın bütün kare hash'leri ve determinizm sabitleri; Metal'in sürücüsü işletim sisteminin derlemesi
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`spec/05`](../../spec/05-hash-ve-surumleme.md) §2 ("Kare hash'i"); [`render-mimarisi.md`](../render-mimarisi.md) §0 (kural 7), §12 ("Determinizm"); [`cekirdek-mimari.md`](../cekirdek-mimari.md) §7 ("Dürüst not"), §8.1; [0005](0005-ara-renderer-yok.md), [0032](0032-png-cikti-ve-render-kaydi.md), [0040](0040-video-kodlama-ffmpeg-sureci.md); `crates/atelier-render/src/frame_hash.rs`, `crates/atelier-engine/src/report.rs`
 

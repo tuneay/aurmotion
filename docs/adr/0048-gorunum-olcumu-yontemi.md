@@ -1,6 +1,6 @@
 # 0048. Görünüm ölçümü: motorun çıktı dönüşümünün tersiyle doğrusal ışık, codec ayrımı ve kanıt düzeyleri
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
 - **Tarih:** 2026-10-24
 - **Kaynak:** `references/_tools/measure_look.py`; `references/<format>/<id>/look-measurements.json` (0001, 0007, 0006); [`render-mimarisi.md`](../render-mimarisi.md) §3, §8, §8.1
 

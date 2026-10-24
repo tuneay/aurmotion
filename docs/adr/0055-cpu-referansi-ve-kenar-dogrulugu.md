@@ -1,6 +1,6 @@
 # 0055. CPU referans render'ı kendi analitik kapsamamız, f64; kenar doğruluğu doğrusal ışıkta ölçülür; eşik 8 bit kapsamanın sınırı; Vello eğrilerde geçmiyor; CRF 10 kalır
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`render-mimarisi.md`](../render-mimarisi.md) §0, §4, §12 ("Kenar doğruluğu"); [`cekirdek-mimari.md`](../cekirdek-mimari.md) §7 ("Dürüst not"); [0031](0031-render-grafigi-ve-dogrusal-kompozitor.md), [0039](0039-vello-kapsama-toplami-sabit-noktada.md), [0040](0040-video-kodlama-ffmpeg-sureci.md); `crates/atelier-engine/src/reference.rs`, `crates/atelier-engine/src/gate/edge.rs`, `crates/atelier-engine/tests/frames/golden.rs`
 
