@@ -1,0 +1,71 @@
+{
+  "look": {
+    "assets": [
+      {
+        "asset": {
+          "kind": "font",
+          "note": "Fraunces, OFL; lisans kaydı fonts/manifest.json"
+        },
+        "id": "font_display"
+      }
+    ],
+    "curves": [
+      "spring.smooth",
+      "spring.snappy",
+      "ease.glide",
+      "ease.exit"
+    ],
+    "identity": {
+      "breath_ms": {
+        "max_ms": 600,
+        "min_ms": 200
+      },
+      "color": "Kâğıt ve mürekkep; renk yalnızca anlam taşıdığında",
+      "cut_density": "Kapanışa doğru artar; açılış tek çekimde nefes alır",
+      "motifs": [
+        "Satır: kartın satırı bir sonraki çekimin cümlesine dönüşür; geçişlerde öne çıkar"
+      ],
+      "personality": "Sakin ve kesin: her hareket bir kuralın sonucu gibi yerleşir",
+      "shot_ms": {
+        "max_ms": 4000,
+        "min_ms": 2000
+      },
+      "signature_transition": "Eşleşme kesmesi: bir satır aynı yerde yeni cümleye dönüşür",
+      "sound": "Kuru tıklamalar vuruşta; kapanıştan önce nefes",
+      "typography": "Tek yüz, iki boy; başlık 600 ağırlıkta, gövde yok"
+    },
+    "tokens": [
+      {
+        "because": "Sıcak kâğıt zemin; saf beyaz değil",
+        "name": "color.paper",
+        "token": {
+          "kind": "color",
+          "source": "document",
+          "srgb": "#f2efe8"
+        }
+      },
+      {
+        "because": "Mürekkep saf siyah değil (GRS-07)",
+        "name": "color.ink",
+        "token": {
+          "kind": "color",
+          "source": "document",
+          "srgb": "#141311"
+        }
+      },
+      {
+        "because": "Başlık hiyerarşisi: 600 ağırlık, sıkı satır aralığı",
+        "name": "type.display",
+        "token": {
+          "font": "font_display",
+          "kind": "type",
+          "line_height_milli": 1070,
+          "size_px": 72,
+          "source": "document",
+          "tracking_milli_em": 0,
+          "weight": 600
+        }
+      }
+    ]
+  }
+}

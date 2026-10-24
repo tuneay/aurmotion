@@ -18,6 +18,68 @@
       "required": ["reference", "at_ms"],
       "type": "object"
     },
+    "Asset": {
+      "additionalProperties": false,
+      "description": "An asset slot (`spec/02` §8).",
+      "properties": {
+        "hash": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ContentHash"
+            }
+          ],
+          "description": "The content's BLAKE3 hash; absent while the asset is asked for but not provided."
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/AssetKind"
+            }
+          ],
+          "description": "What it is."
+        },
+        "note": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "What it is and where it came from."
+        }
+      },
+      "required": ["kind", "note"],
+      "type": "object"
+    },
+    "AssetKind": {
+      "description": "An asset kind.",
+      "oneOf": [
+        {
+          "const": "font",
+          "description": "A font.",
+          "type": "string"
+        },
+        {
+          "const": "image",
+          "description": "An image.",
+          "type": "string"
+        },
+        {
+          "const": "video",
+          "description": "A video.",
+          "type": "string"
+        },
+        {
+          "const": "audio",
+          "description": "Audio.",
+          "type": "string"
+        },
+        {
+          "const": "vector",
+          "description": "A vector drawing.",
+          "type": "string"
+        }
+      ]
+    },
     "Beats": {
       "additionalProperties": false,
       "description": "A musical duration: `beats/div` beats.",
@@ -801,10 +863,114 @@
       "required": ["path", "change"],
       "type": "object"
     },
+    "Genre": {
+      "description": "Feature films show the real interface; brand films show its metaphor.",
+      "oneOf": [
+        {
+          "const": "feature",
+          "description": "A feature film.",
+          "type": "string"
+        },
+        {
+          "const": "brand",
+          "description": "A brand film.",
+          "type": "string"
+        }
+      ]
+    },
     "Id": {
       "description": "A node, constraint, motion, keyframe, asset, lock or property name; an enum value.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "type": "string"
+    },
+    "Identity": {
+      "additionalProperties": false,
+      "description": "A brand's motion identity: every field a range or a behaviour rule, never a single value,\nso two films of the brand can differ and still be hers (`roles/art-director.md`).",
+      "properties": {
+        "breath_ms": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Span"
+            }
+          ],
+          "description": "The range of the breath before a section change (`SES-10`)."
+        },
+        "color": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "How colour behaves."
+        },
+        "cut_density": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "How cut density behaves over the film."
+        },
+        "motifs": {
+          "description": "The motifs, each with when it leads, supports or vanishes (`MRK-03`).",
+          "items": {
+            "$ref": "#/$defs/Description"
+          },
+          "type": "array"
+        },
+        "personality": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "The motion personality in one line, derived from the logo, the product and the voice."
+        },
+        "shot_ms": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Span"
+            }
+          ],
+          "description": "The range of shot lengths."
+        },
+        "signature_transition": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "The signature transition, derived from the brand's own material."
+        },
+        "sound": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "How the brand sounds; carried to the sound designer (A5)."
+        },
+        "typography": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "How type behaves."
+        }
+      },
+      "required": [
+        "personality",
+        "shot_ms",
+        "breath_ms",
+        "cut_density",
+        "motifs",
+        "signature_transition",
+        "typography",
+        "color",
+        "sound"
+      ],
+      "type": "object"
     },
     "JsonValue": {
       "anyOf": [
@@ -900,6 +1066,99 @@
           "type": "string"
         }
       ]
+    },
+    "Look": {
+      "additionalProperties": false,
+      "description": "The art director's look (`roles/art-director.md`, Output 1–2): the tokens every script\ndeclares, the library curves the brand moves on, the assets the tokens need and the brand's\nmotion identity as ranges and behaviours.",
+      "properties": {
+        "assets": {
+          "description": "The assets the tokens use, by id: fonts with their licence, the logo.",
+          "items": {
+            "$ref": "#/$defs/LookAsset"
+          },
+          "type": "array"
+        },
+        "curves": {
+          "description": "The library curves this brand uses, by name (`spring.smooth`); a script copies them with\n`f.lib` (ADR 0058 §2).",
+          "items": {
+            "$ref": "#/$defs/TokenId"
+          },
+          "type": "array"
+        },
+        "identity": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Identity"
+            }
+          ],
+          "description": "How this brand moves (`docs/cozumler.md` Y13.2)."
+        },
+        "tokens": {
+          "description": "Colours, palettes and type styles by the document's names (`color.paper`), each with\nthe reason it is this brand's. Never a curve: curves come from the library.",
+          "items": {
+            "$ref": "#/$defs/LookToken"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["tokens", "curves", "assets", "identity"],
+      "type": "object"
+    },
+    "LookAsset": {
+      "additionalProperties": false,
+      "description": "One asset of a [`Look`].",
+      "properties": {
+        "asset": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Asset"
+            }
+          ],
+          "description": "Its kind and note; no hash until the file is provided."
+        },
+        "id": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The document's id for it."
+        }
+      },
+      "required": ["id", "asset"],
+      "type": "object"
+    },
+    "LookToken": {
+      "additionalProperties": false,
+      "description": "One token of a [`Look`].",
+      "properties": {
+        "because": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "Why it is this brand's, in the film's language."
+        },
+        "name": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/TokenId"
+            }
+          ],
+          "description": "The document's name for it."
+        },
+        "token": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Token"
+            }
+          ],
+          "description": "The token, source `document` until the brand package carries it."
+        }
+      },
+      "required": ["name", "token", "because"],
+      "type": "object"
     },
     "Measure": {
       "additionalProperties": false,
@@ -1361,10 +1620,138 @@
       "required": ["by", "to_at_most"],
       "type": "object"
     },
+    "ShotList": {
+      "additionalProperties": false,
+      "description": "The director's shot list for the chosen route (`roles/director.md`, Output 2–3): the film's\ncontract and genre, and per shot what it says, what it proves, what the eye follows, how\nlong it lasts, its copy, how it is bonded to the shot before and its plan. The motion\ndesigner copies the words verbatim and names its layers by the plan's elements.",
+      "properties": {
+        "genre": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Genre"
+            }
+          ],
+          "description": "A feature film shows the real interface; a brand film shows a metaphor."
+        },
+        "narrative_contract": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "\"The user does X, the product changes Y, Z happens\", in the film's language."
+        },
+        "route": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The chosen route."
+        },
+        "shots": {
+          "description": "The shots, in order.",
+          "items": {
+            "$ref": "#/$defs/ShotPlan"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["route", "narrative_contract", "genre", "shots"],
+      "type": "object"
+    },
+    "ShotPlan": {
+      "additionalProperties": false,
+      "description": "One shot of a [`ShotList`].",
+      "properties": {
+        "bond_in": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "How the shot is joined to the one before: a persistent element, a match cut or a\ncamera move (`SRK-01`); absent for the first shot only."
+        },
+        "copy": {
+          "description": "The copy, one entry per card: at most five words each (`TYP-14`).",
+          "items": {
+            "$ref": "#/$defs/Description"
+          },
+          "type": "array"
+        },
+        "duration": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Time"
+            }
+          ],
+          "description": "How long, normally in beats."
+        },
+        "focus": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The layer the eye follows (FELSEFE, principle 4)."
+        },
+        "id": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The shot's node id in the document."
+        },
+        "intent": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "What the shot is for, in the film's language."
+        },
+        "plan": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/MotionSpec"
+            }
+          ],
+          "description": "The relations and events the shot must show; the analyzer measures against it."
+        },
+        "product_truth": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "What only this product does here; it must not survive the product swap (ADR 0054 §2)."
+        }
+      },
+      "required": ["id", "intent", "product_truth", "focus", "duration", "copy", "plan"],
+      "type": "object"
+    },
     "Source": {
       "description": "Where a token came from (`atelier.motion@1`, `document`); also an actor id.",
       "pattern": "^[a-z0-9_.:@/-]{1,128}$",
       "type": "string"
+    },
+    "Span": {
+      "additionalProperties": false,
+      "description": "A closed range of milliseconds.",
+      "properties": {
+        "max_ms": {
+          "description": "The longest; at least `min_ms`.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "min_ms": {
+          "description": "The shortest.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["min_ms", "max_ms"],
+      "type": "object"
     },
     "SpecKind": {
       "description": "Which role filled a [`MotionSpec`].",
@@ -1385,6 +1772,30 @@
           "type": "string"
         }
       ]
+    },
+    "Srgb": {
+      "description": "An sRGB color: `#rrggbb`, lowercase.",
+      "pattern": "^#[0-9a-f]{6}$",
+      "type": "string"
+    },
+    "Submission": {
+      "additionalProperties": false,
+      "description": "The motion designer's output (`roles/motion-designer.md`, Output): the script and the claims\nbeside it. The script is TypeScript text; the brain compiles it (ADR 0051 §3).",
+      "properties": {
+        "claims": {
+          "description": "The relations the film must keep, each with its reason (ADR 0051 §6).",
+          "items": {
+            "$ref": "#/$defs/Claim"
+          },
+          "type": "array"
+        },
+        "script": {
+          "description": "The script: `export default script((f) => { … })`.",
+          "type": "string"
+        }
+      },
+      "required": ["script", "claims"],
+      "type": "object"
     },
     "Suggestion": {
       "additionalProperties": false,
@@ -1408,6 +1819,26 @@
         }
       },
       "required": ["text"],
+      "type": "object"
+    },
+    "SwapAnswer": {
+      "additionalProperties": false,
+      "description": "The blind answer of the product-swap gate (ADR 0054 §2): with another product's name in\nthe sentence, is it still true? Yes rejects the shot.",
+      "properties": {
+        "because": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "Why, in one line."
+        },
+        "still_true": {
+          "description": "Whether the sentence is still true of the other product.",
+          "type": "boolean"
+        }
+      },
+      "required": ["still_true", "because"],
       "type": "object"
     },
     "Tier": {
@@ -1450,6 +1881,281 @@
         }
       ],
       "description": "A time or time difference (`spec/01` §6.2): milliseconds or beats, never both."
+    },
+    "Token": {
+      "description": "A token's value, copied into the document (`spec/02` §7).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "A spring: Apple's perceptual model.",
+          "properties": {
+            "bounce_milli": {
+              "description": "b, 0–999 thousandths.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "duration_ms": {
+              "description": "T, 1–5000 ms.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "kind": {
+              "const": "spring",
+              "type": "string"
+            },
+            "source": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                }
+              ],
+              "description": "Where it was copied from."
+            }
+          },
+          "required": ["kind", "duration_ms", "bounce_milli", "source"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A cubic bezier and its allowed duration range.",
+          "properties": {
+            "kind": {
+              "const": "bezier",
+              "type": "string"
+            },
+            "max_ms": {
+              "description": "Longest allowed duration; ≤ 10 000.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "min_ms": {
+              "description": "Shortest allowed duration; 1 ≤ min ≤ max.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "source": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                }
+              ],
+              "description": "Where it was copied from."
+            },
+            "x1_milli": {
+              "description": "0–1000.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "x2_milli": {
+              "description": "0–1000.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "y1_milli": {
+              "description": "−1000–2000.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "y2_milli": {
+              "description": "−1000–2000.",
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "x1_milli",
+            "y1_milli",
+            "x2_milli",
+            "y2_milli",
+            "min_ms",
+            "max_ms",
+            "source"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Exponential acceleration; never slows down.",
+          "properties": {
+            "kind": {
+              "const": "exp_in",
+              "type": "string"
+            },
+            "max_ms": {
+              "description": "Longest allowed duration.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "min_ms": {
+              "description": "Shortest allowed duration.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "source": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                }
+              ],
+              "description": "Where it was copied from."
+            },
+            "tau_ms": {
+              "description": "τ, 1–5000 ms.",
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["kind", "tau_ms", "min_ms", "max_ms", "source"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Linear, by deliberate choice only.",
+          "properties": {
+            "kind": {
+              "const": "linear",
+              "type": "string"
+            },
+            "max_ms": {
+              "description": "Longest allowed duration.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "min_ms": {
+              "description": "Shortest allowed duration.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "source": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                }
+              ],
+              "description": "Where it was copied from."
+            }
+          },
+          "required": ["kind", "min_ms", "max_ms", "source"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "One color.",
+          "properties": {
+            "kind": {
+              "const": "color",
+              "type": "string"
+            },
+            "source": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                }
+              ],
+              "description": "Where it was copied from."
+            },
+            "srgb": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Srgb"
+                }
+              ],
+              "description": "The color."
+            }
+          },
+          "required": ["kind", "srgb", "source"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An ordered set of colors.",
+          "properties": {
+            "kind": {
+              "const": "palette",
+              "type": "string"
+            },
+            "source": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                }
+              ],
+              "description": "Where it was copied from."
+            },
+            "srgb": {
+              "description": "1–16 colors, in order.",
+              "items": {
+                "$ref": "#/$defs/Srgb"
+              },
+              "type": "array"
+            }
+          },
+          "required": ["kind", "srgb", "source"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A type style.",
+          "properties": {
+            "font": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                }
+              ],
+              "description": "A `font` asset."
+            },
+            "kind": {
+              "const": "type",
+              "type": "string"
+            },
+            "line_height_milli": {
+              "description": "Thousandths, 500–3000.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "size_px": {
+              "description": "1–2000.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "source": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                }
+              ],
+              "description": "Where it was copied from."
+            },
+            "tracking_milli_em": {
+              "description": "Thousandths of an em, −200–200.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "weight": {
+              "description": "The `wght` axis value, 1–1000.",
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "font",
+            "size_px",
+            "weight",
+            "tracking_milli_em",
+            "line_height_milli",
+            "source"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "TokenId": {
+      "description": "`Id` parts joined by dots: `spring.smooth`.",
+      "pattern": "^(?=.{1,64}$)[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$",
+      "type": "string"
     },
     "Typicality": {
       "description": "The director's typicality estimate for a route (ADR 0054 §1).",
@@ -1614,6 +2320,50 @@
         }
       },
       "required": ["calibration_pair"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "description": "The director's shot list.",
+      "properties": {
+        "shot_list": {
+          "$ref": "#/$defs/ShotList"
+        }
+      },
+      "required": ["shot_list"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "description": "The art director's look.",
+      "properties": {
+        "look": {
+          "$ref": "#/$defs/Look"
+        }
+      },
+      "required": ["look"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "description": "The product-swap gate's blind answer.",
+      "properties": {
+        "swap_answer": {
+          "$ref": "#/$defs/SwapAnswer"
+        }
+      },
+      "required": ["swap_answer"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "description": "The motion designer's script and claims.",
+      "properties": {
+        "submission": {
+          "$ref": "#/$defs/Submission"
+        }
+      },
+      "required": ["submission"],
       "type": "object"
     }
   ],

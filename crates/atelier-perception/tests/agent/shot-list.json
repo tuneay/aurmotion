@@ -1,0 +1,70 @@
+{
+  "shot_list": {
+    "genre": "feature",
+    "narrative_contract": "Kullanıcı bir kural yazar, aurmotion anahtar kareleri çözer, film her değişiklikte kendini yeniden kurar.",
+    "route": "rules",
+    "shots": [
+      {
+        "copy": [
+          "Zamanı kurallar belirler",
+          "Anahtar kareler çözücüden gelir"
+        ],
+        "duration": {
+          "beats": 8,
+          "div": 1
+        },
+        "focus": "title",
+        "id": "s1",
+        "intent": "Zamanlamanın kurallardan geldiğini göster",
+        "plan": {
+          "by": "director@1",
+          "critiques": [],
+          "events": [],
+          "kind": "plan",
+          "relations": [
+            {
+              "a": {
+                "edge": "start",
+                "element": "card"
+              },
+              "b": {
+                "edge": "end",
+                "element": "title",
+                "property": "opacity"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 1,
+                "num": -120
+              }
+            }
+          ],
+          "shot": "s1"
+        },
+        "product_truth": "aurmotion belgesi anahtar kare değil kısıt saklar"
+      },
+      {
+        "bond_in": "Kartın satırı kapanış cümlesine aynı yerde dönüşür (eşleşme kesmesi)",
+        "copy": [
+          "Film kendini yeniden çözer"
+        ],
+        "duration": {
+          "beats": 8,
+          "div": 1
+        },
+        "focus": "closing",
+        "id": "s2",
+        "intent": "Değişikliğin dalga etkisinin çözücüyle geldiğini söyle",
+        "plan": {
+          "by": "director@1",
+          "critiques": [],
+          "events": [],
+          "kind": "plan",
+          "relations": [],
+          "shot": "s2"
+        },
+        "product_truth": "aurmotion bir kısıt değişince filmi yeniden çözer"
+      }
+    ]
+  }
+}
