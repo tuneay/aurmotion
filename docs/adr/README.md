@@ -76,3 +76,4 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0060](0060-vello-kalir-egriler-cpu-da-duzlesir.md) | Vello kalır: eğriler CPU'da 0,001 px içinde düzleşir, `fine` gölgelendiricisinin dikey kenarı onarılır; Skia ölçülmez; işaret, çokgen ve kayan metin kapıları geçer | Kabul edildi |
 | [0061](0061-ortusen-konturlar-cpu-da-birlesir.md) | Örtüşen konturlar: Vello işaretli alanı toplar, örtüşmeyi çift sayar; birleşim CPU'da, ayrı glif başına ve önbellekli; bağımlılık kurucu kararı | Kabul edildi |
 | [0062](0062-sdk-esigi-olcume-gore-duzeltildi.md) | SDK'nın eşiği ölçüme göre düzeltildi: SDK birincil kalır; hacim cırcırla korunur (okunur ≥ 2,2× bayt / 1,9× token, sıkışık ≥ 1,2× / 1,5×, testli); asıl ölçüt A4.2'nin düzeltme döngüsü deneyi; gerçek tokenizer A4.2'de | Kabul edildi |
+| 0063–0066 | Paralel oturumlara ayrıldı: A2.5b (0063–0064), A4.1 (0065–0066). Her oturum kendi satırını `main`'e birleşirken ekler | Ayrıldı |
