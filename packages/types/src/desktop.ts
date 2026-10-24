@@ -58,6 +58,108 @@ export type Command =
       kind: "end";
     }
   | {
+      kind: "select";
+      /**
+       * The layer.
+       */
+      layer?: string;
+    }
+  | {
+      kind: "set_prop";
+      /**
+       * The layer.
+       */
+      layer: string;
+      /**
+       * The parameter.
+       */
+      prop: string;
+      /**
+       * The value, as the document writes it.
+       */
+      value: PropValue;
+    }
+  | {
+      kind: "set_duration";
+      /**
+       * Milliseconds.
+       */
+      ms: number;
+      /**
+       * The node.
+       */
+      node: string;
+    }
+  | {
+      /**
+       * The token.
+       */
+      curve: string;
+      kind: "set_curve";
+      /**
+       * The layer.
+       */
+      layer: string;
+      /**
+       * The motion slot.
+       */
+      slot: string;
+    }
+  | {
+      kind: "focus_surface";
+    }
+  | {
+      kind: "title_double_click";
+    }
+  | {
+      kind: "undo";
+    }
+  | {
+      kind: "redo";
+    }
+  | {
+      kind: "open_palette";
+    }
+  | {
+      /**
+       * The ground.
+       */
+      ground: string;
+      kind: "set_ground";
+    }
+  | {
+      kind: "set_tool";
+      /**
+       * The tool.
+       */
+      tool: string;
+    }
+  | {
+      kind: "set_role_tints";
+      /**
+       * On.
+       */
+      on: boolean;
+    }
+  | {
+      /**
+       * Steps; 0 fits.
+       */
+      by: number;
+      kind: "zoom";
+    }
+  | {
+      kind: "latency";
+      /**
+       * Input to the paint after the answer, milliseconds.
+       */
+      ms: number;
+      /**
+       * What the input was.
+       */
+      what: string;
+    }
+  | {
       /**
        * The panel's height in CSS pixels.
        */
@@ -143,14 +245,104 @@ export type Time = Ms | Beats;
  * via the `definition` "TokenId".
  */
 export type TokenId = string;
+/**
+ * The proof of the last change (FELSEFE, ilke 7): computed from the engine's frame hashes.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "ProofView".
+ */
+export type ProofView =
+  | {
+      state: "none";
+    }
+  | {
+      /**
+       * Frames hashed.
+       */
+      done: number;
+      /**
+       * What the change was.
+       */
+      label: string;
+      state: "computing";
+      /**
+       * Frames needed: every frame of both states.
+       */
+      total: number;
+    }
+  | {
+      /**
+       * Frames whose hash changed.
+       */
+      changed: number;
+      /**
+       * `edit`, `undo` or `redo`.
+       */
+      kind: string;
+      /**
+       * What the change was.
+       */
+      label: string;
+      /**
+       * Changed frames outside the change's scope: the proof failed if any.
+       */
+      mismatched: number;
+      state: "ready";
+      /**
+       * Frames in both states with the same hash.
+       */
+      unchanged: number;
+    };
 
 /**
  * The bridge's root, for the schema only: every type the panels and the shell share.
  */
 export interface DesktopBridge {
   command: Command;
+  focus: Focus;
   layout: Layout;
   projection: Projection;
+}
+/**
+ * Milliseconds.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "Ms".
+ */
+export interface Ms {
+  /**
+   * Milliseconds.
+   */
+  ms: number;
+}
+/**
+ * A musical duration: `beats/div` beats.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "Beats".
+ */
+export interface Beats {
+  /**
+   * Numerator, |n| ≤ 10 000.
+   */
+  beats: number;
+  /**
+   * Denominator: 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48 or 64.
+   */
+  div: number;
+}
+/**
+ * The keyboard leaves the surface for the panels (Tab or ⇧Tab on the surface): the panel
+ * focuses the control after the surface's place in its order, or the one before it.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "Focus".
+ */
+export interface Focus {
+  /**
+   * Backwards (⇧Tab): the control before.
+   */
+  back: boolean;
 }
 /**
  * What the shell tells the panel about the window (ADR 0019, rule 2): the web view is as
@@ -191,13 +383,25 @@ export interface Projection {
    */
   cached: CacheView;
   /**
+   * The canvas's view state: ground, tool, zoom, role tints.
+   */
+  canvas: CanvasState;
+  /**
    * The open document, if any.
    */
   document?: DocumentView;
   /**
+   * The selection, the history and the proof of the last change.
+   */
+  edit: EditView;
+  /**
    * What last went wrong, for the status bar; cleared by the next command that succeeds.
    */
-  error?: string;
+  error?: ProblemView;
+  /**
+   * The linters' findings and the director's open suggestions, for the status bar.
+   */
+  findings: FindingView[];
   /**
    * The playhead and whether the film plays.
    */
@@ -222,6 +426,34 @@ export interface CacheView {
    * Frames rendered and kept.
    */
   frames: number;
+}
+/**
+ * The canvas's view state.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "CanvasState".
+ */
+export interface CanvasState {
+  /**
+   * Whether the scale is the one that fits.
+   */
+  fit: boolean;
+  /**
+   * `checker`, `black`, `white` or `gray`.
+   */
+  ground: string;
+  /**
+   * Role tints on.
+   */
+  role_tints: boolean;
+  /**
+   * `select` or `hand`.
+   */
+  tool: string;
+  /**
+   * The scale the sheet is shown at: `"%100"`.
+   */
+  zoom: string;
 }
 /**
  * The open document as the panels show it.
@@ -258,6 +490,10 @@ export interface DocumentView {
    * The document's state hash (`spec/05` §1).
    */
   state_hash: string;
+  /**
+   * The document's tokens: what a token parameter or a motion's curve can be.
+   */
+  tokens: TokenView[];
 }
 /**
  * An asset slot and whether its file came with the document.
@@ -395,6 +631,12 @@ export interface LayerView {
    */
   motions: MotionView[];
   /**
+   * Each parameter's schema from the primitive's contract: what the inspector may write.
+   */
+  params: {
+    [k: string]: ParamView | undefined;
+  };
+  /**
    * The parent node.
    */
   parent: string;
@@ -409,9 +651,17 @@ export interface LayerView {
     [k: string]: PropValue | undefined;
   };
   /**
+   * `text`, `shape`, `media` or `audio`: the panels' icon and the role tint.
+   */
+  role: string;
+  /**
    * `read`, `texture` or `none`.
    */
   text_role: string;
+  /**
+   * The time size.
+   */
+  timing: TimingView;
 }
 /**
  * A motion intent of a layer.
@@ -429,6 +679,14 @@ export interface MotionView {
    */
   curve: string;
   /**
+   * Its duration in milliseconds as written; a spring's is its T.
+   */
+  duration_ms?: number;
+  /**
+   * Its end frame.
+   */
+  end_frame: number;
+  /**
    * `enter`, `exit` or another role.
    */
   role: string;
@@ -436,34 +694,51 @@ export interface MotionView {
    * The primitive's motion slot.
    */
   slot: string;
+  /**
+   * The motion's first frame.
+   */
+  start_frame: number;
 }
 /**
- * Milliseconds.
+ * A parameter's schema (`spec/02` §10.1), as the inspector reads it.
  *
  * This interface was referenced by `DesktopBridge`'s JSON-Schema
- * via the `definition` "Ms".
+ * via the `definition` "ParamView".
  */
-export interface Ms {
+export interface ParamView {
   /**
-   * Milliseconds.
+   * `text`, `int`, `bool`, `enum`, `px`, `milli`, `mdeg`, `time`, `token`, `asset`, `node` or
+   * `list`.
    */
-  ms: number;
+  kind: string;
+  /**
+   * The greatest value, if bounded.
+   */
+  max?: number;
+  /**
+   * The least value, if bounded.
+   */
+  min?: number;
+  /**
+   * An enum's symbols; a token's choices: the document's tokens of the kinds it takes.
+   */
+  options: string[];
 }
 /**
- * A musical duration: `beats/div` beats.
+ * A node's time size (`spec/02` §2).
  *
  * This interface was referenced by `DesktopBridge`'s JSON-Schema
- * via the `definition` "Beats".
+ * via the `definition` "TimingView".
  */
-export interface Beats {
+export interface TimingView {
   /**
-   * Numerator, |n| ≤ 10 000.
+   * A fixed duration in milliseconds; absent for a beat duration or another mode.
    */
-  beats: number;
+  duration_ms?: number;
   /**
-   * Denominator: 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48 or 64.
+   * `hug`, `fill` or `fixed`.
    */
-  div: number;
+  mode: string;
 }
 /**
  * A scene row of the sidebar.
@@ -497,6 +772,100 @@ export interface SceneView {
    * rendered.
    */
   thumbnail?: string;
+}
+/**
+ * A token of the document.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "TokenView".
+ */
+export interface TokenView {
+  /**
+   * Its id.
+   */
+  id: string;
+  /**
+   * `spring`, `bezier`, `exp_in`, `linear`, `color`, `palette` or `type`.
+   */
+  kind: string;
+}
+/**
+ * The selection, the history and the proof (ADR 0073).
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "EditView".
+ */
+export interface EditView {
+  /**
+   * Whether an entry can be redone.
+   */
+  can_redo: boolean;
+  /**
+   * Whether an entry can be undone.
+   */
+  can_undo: boolean;
+  /**
+   * History entries that can be undone.
+   */
+  entries: number;
+  /**
+   * The proof of the last change.
+   */
+  proof: ProofView;
+  /**
+   * The selected layer.
+   */
+  selected?: string;
+  /**
+   * Records in the branch's log.
+   */
+  seq: number;
+}
+/**
+ * A problem as the status bar says it (findings G2): a sentence of what happened and what to
+ * do, without the engine's types; the full text behind it for the tooltip, the copy and the
+ * log.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "ProblemView".
+ */
+export interface ProblemView {
+  /**
+   * The full text: paths, codes, the engine's own words.
+   */
+  detail: string;
+  /**
+   * What happened and what to do, in Turkish.
+   */
+  text: string;
+}
+/**
+ * A finding or an open suggestion.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "FindingView".
+ */
+export interface FindingView {
+  /**
+   * The frame it points at.
+   */
+  frame: number;
+  /**
+   * `info`, `warning` or `error`.
+   */
+  level: string;
+  /**
+   * The rule code.
+   */
+  rule: string;
+  /**
+   * `director` or `lint`.
+   */
+  source: string;
+  /**
+   * What it says.
+   */
+  text: string;
 }
 /**
  * The playhead.

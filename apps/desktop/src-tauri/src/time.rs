@@ -2,8 +2,8 @@
 //! beat grid. Frames are the solver's (`spec/01` §6.4); nothing here re-quantizes time.
 
 use atelier_doc::{Fps, Tempo};
-use atelier_solver::{Solution, TICKS_PER_BEAT};
-use atelier_tokens::Spring;
+use atelier_solver::{Solution, TICKS_PER_BEAT, cubic_bezier};
+use atelier_tokens::{Motion, Spring};
 
 /// `n` as a float; frame numbers stay far below 2⁵³.
 #[must_use]
@@ -173,6 +173,70 @@ pub fn spring_state(spring: Spring, x0: f64, v0: f64, t: f64) -> (f64, f64) {
         decay * swing,
         decay * (-zeta * omega * swing + damped * (coef * cos - x0 * sin)),
     )
+}
+
+/// The band a spring settles in: `packages/tokens/src/spring.ts`'s `SETTLE_EPSILON`.
+const SETTLE_EPSILON: f64 = 0.001;
+
+/// A spring released from 0 toward 1, `t` seconds later.
+#[must_use]
+pub fn spring_progress(spring: Spring, t: f64) -> f64 {
+    1.0 - spring_state(spring, 1.0, 0.0, t).0
+}
+
+/// When a spring stays within [`SETTLE_EPSILON`] of its target, in milliseconds: the duration a
+/// UI motion takes, as `springSettleMs` measures it (`tasarim-sistemi.md` §3.1).
+#[must_use]
+pub fn settle_ms(spring: Spring) -> f64 {
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "a UI spring's settle time in milliseconds is a few thousand at most"
+    )]
+    let limit = (f64::from(spring.response) * 20.0 * 1000.0).ceil() as i64;
+    for ms in (1..=limit).rev() {
+        if (1.0 - spring_progress(spring, float(ms) / 1000.0)).abs() >= SETTLE_EPSILON {
+            return float(ms + 1);
+        }
+    }
+    1.0
+}
+
+/// How long a motion token takes, in milliseconds: a spring until it settles, a bezier or a
+/// hold its own duration, an instant nothing.
+#[must_use]
+pub fn motion_ms(motion: Motion) -> f64 {
+    match motion {
+        Motion::Instant => 0.0,
+        Motion::Spring(s) => settle_ms(s),
+        Motion::Bezier { ms, .. } | Motion::Hold { ms } => f64::from(ms),
+    }
+}
+
+/// A motion token's progress `t_ms` after it starts, 0–1 (a spring may overshoot): the curve
+/// itself, so the surface moves as the panels' CSS does.
+#[must_use]
+pub fn ease(motion: Motion, t_ms: f64) -> f64 {
+    match motion {
+        Motion::Instant => 1.0,
+        Motion::Spring(s) => {
+            if t_ms >= settle_ms(s) {
+                1.0
+            } else {
+                spring_progress(s, t_ms / 1000.0)
+            }
+        }
+        Motion::Bezier { curve, ms } => {
+            let [x1, y1, x2, y2] = curve.map(f64::from);
+            cubic_bezier(x1, y1, x2, y2, t_ms / f64::from(ms.max(1)))
+        }
+        Motion::Hold { ms } => {
+            if t_ms >= f64::from(ms) {
+                1.0
+            } else {
+                0.0
+            }
+        }
+    }
 }
 
 /// Below this distance and speed (in frames) the follower snaps to its target: the same rest
@@ -388,6 +452,30 @@ mod tests {
         f.to(0.0, true, 4.0);
         assert_eq!(f.at(4.0), 0.0);
         assert!(!f.moving());
+    }
+
+    #[test]
+    fn ui_motions_last_as_the_design_system_measures_them() {
+        use atelier_tokens::motion;
+        // tasarim-sistemi.md §3.1: quick 368 ms, exit 221 ms, move 697 ms, drag 210 ms.
+        assert_eq!(motion_ms(motion::QUICK), 368.0);
+        assert_eq!(motion_ms(motion::EXIT), 221.0);
+        assert_eq!(motion_ms(motion::MOVE), 697.0);
+        assert_eq!(motion_ms(motion::DRAG), 210.0);
+        assert_eq!(motion_ms(motion::THINK), 700.0);
+        assert_eq!(motion_ms(motion::GLOW), 1200.0);
+        assert_eq!(motion_ms(motion::INSTANT), 0.0);
+        assert_eq!(ease(motion::EXIT, 0.0), 0.0);
+        assert_eq!(ease(motion::EXIT, 221.0), 1.0);
+        let half = ease(motion::THINK, 350.0);
+        assert!(half > 0.5 && half < 1.0, "glide is quick then slow: {half}");
+        assert_eq!(ease(motion::GLOW, 1199.0), 0.0);
+        assert_eq!(ease(motion::GLOW, 1200.0), 1.0);
+        // The move spring overshoots on its way (b 0.15).
+        let peak = (0..697)
+            .map(|ms| ease(motion::MOVE, float(ms)))
+            .fold(0.0, f64::max);
+        assert!(peak > 1.0, "{peak}");
     }
 
     #[test]

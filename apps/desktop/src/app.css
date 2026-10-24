@@ -173,6 +173,31 @@ p {
 .d-scenes {
   overflow-x: hidden;
 }
+.d-inspector-head {
+  min-height: var(--size-statusbar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding: 0 0 0 var(--space-s);
+}
+.d-layer-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.d-layer-name b {
+  font: var(--type-body-strong);
+  letter-spacing: var(--type-body-strong-tracking);
+}
+.d-token {
+  font: var(--type-value);
+}
+.d-inspector > .ui-segmented,
+.d-inspector > span > .ui-segmented {
+  align-self: stretch;
+}
 .d-hash {
   font: var(--type-value);
 }

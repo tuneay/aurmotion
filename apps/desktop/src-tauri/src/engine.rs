@@ -1,21 +1,22 @@
-//! The engine on its own thread: it owns the renderer and the open document, renders the frames
-//! the shell wants (the target first, then the frames ahead of it, then thumbnails) and hands
-//! each back as the cached frame the canvas uploads. Every frame is `atelier_engine::render_frame`'s;
-//! nothing else draws the film (ADR 0068). The device is shared with the main thread, which
-//! presents on it.
+//! The engine on its own thread: it owns the renderer and the open document's states, renders
+//! the frames the shell wants (the layer bounds of the frame on the sheet first, then the target
+//! frame, the frames ahead of it, every frame of the states a proof compares, then thumbnails)
+//! and hands each back as the cached frame the canvas uploads. Every frame is
+//! `atelier_engine::render_frame`'s; nothing else draws the film (ADR 0068). The device is shared
+//! with the main thread, which presents on it.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Condvar, Mutex, mpsc};
 use std::thread::{self, JoinHandle};
 use std::time::Instant;
 
-use atelier_doc::{Document, Fps, Node, parse_document};
+use atelier_doc::{Document, Fps, Node, StateHash, parse_document};
 use atelier_engine::render_frame;
-use atelier_render::{Assets, Frame, Gpu, Renderer};
+use atelier_render::{Assets, Frame, Gpu, Op, PathEl, Renderer, compile};
 
-use crate::bridge::DocumentView;
+use crate::bridge::{DocumentView, ProblemView};
 use crate::cache::Cached;
 use crate::time::beat_frames;
 
@@ -34,6 +35,12 @@ pub struct OpenRequest {
 pub struct Opened {
     /// Which open this is; frames carry it.
     pub generation: u64,
+    /// The document as parsed: the editor's first state.
+    pub doc: Arc<Document>,
+    /// Its state hash (`spec/05` §1).
+    pub state: StateHash,
+    /// The asset hashes supplied or found.
+    pub supplied: BTreeSet<String>,
     /// The projection's view of it.
     pub view: DocumentView,
     /// The film's frames.
@@ -64,13 +71,40 @@ pub struct Thumbnail {
     pub data_url: String,
 }
 
+/// Where a layer's ink is on a frame, in the film's pixels: what the canvas selects and outlines.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LayerBounds {
+    /// The layer.
+    pub id: String,
+    /// `[left, top, right, bottom]`: the drawn coverage's bounds, or the whole frame for a fill.
+    pub rect: [f64; 4],
+}
+
+/// The layers of a frame, bottom first (paint order).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Bounds {
+    /// Which open.
+    pub generation: u64,
+    /// Which state.
+    pub state: StateHash,
+    /// Which frame.
+    pub frame: i64,
+    /// Each visible layer, bottom first.
+    pub layers: Vec<LayerBounds>,
+}
+
+/// Why a frame failed: the generation, the state, the frame and the engine's words.
+pub type FrameError = (u64, StateHash, i64, String);
+
 /// What the engine thread sends back.
 #[derive(Debug)]
 pub enum Reply {
     /// A document opened, or why not.
-    Opened(Result<Box<Opened>, String>),
-    /// A frame rendered, or which frame of which generation failed and why.
-    Frame(Result<Cached, (u64, i64, String)>),
+    Opened(Result<Box<Opened>, ProblemView>),
+    /// A frame rendered, or which frame of which state failed and why.
+    Frame(Result<Cached, FrameError>),
+    /// The layer bounds of a frame.
+    Bounds(Bounds),
     /// A scene's thumbnail.
     Thumbnail(Thumbnail),
 }
@@ -78,8 +112,15 @@ pub enum Reply {
 #[derive(Default)]
 struct Queue {
     open: Option<OpenRequest>,
+    /// The states the shell may ask frames of: the current one and those a proof compares.
+    states: BTreeMap<StateHash, Arc<Document>>,
+    /// The current state.
+    current: Option<StateHash>,
+    bounds: Option<(StateHash, i64)>,
     target: Option<i64>,
     ahead: Vec<i64>,
+    /// Frames of each state a proof needs.
+    proof: Vec<(StateHash, i64)>,
     thumbnails: Vec<(String, i64)>,
     generation: u64,
     closed: bool,
@@ -87,8 +128,9 @@ struct Queue {
 
 enum Job {
     Open(OpenRequest, u64),
-    Frame(u64, i64),
-    Thumbnail(u64, String, i64),
+    Bounds(u64, StateHash, Arc<Document>, i64),
+    Frame(u64, StateHash, Arc<Document>, i64),
+    Thumbnail(u64, Arc<Document>, String, i64),
 }
 
 /// The engine thread's handle on the main thread.
@@ -107,7 +149,6 @@ pub struct Engine {
 
 struct Open {
     generation: u64,
-    doc: Document,
     assets: Assets,
 }
 
@@ -163,20 +204,56 @@ impl Engine {
         let mut q = lock(queue);
         q.generation += 1;
         q.open = Some(request);
+        q.states.clear();
+        q.current = None;
+        q.bounds = None;
         q.target = None;
         q.ahead.clear();
+        q.proof.clear();
         q.thumbnails.clear();
         wake.notify_one();
         q.generation
     }
 
-    /// The frames the shell wants: `target` first, then `ahead` in order. Replaces the last
-    /// request; a frame being rendered finishes.
+    /// The document's states the shell works with: `current` is the one the sheet shows, the
+    /// others are kept for a proof. Every other state is forgotten.
+    pub fn states(
+        &self,
+        current: (StateHash, Arc<Document>),
+        others: Vec<(StateHash, Arc<Document>)>,
+    ) {
+        let (queue, wake) = &*self.shared;
+        let mut q = lock(queue);
+        q.current = Some(current.0);
+        q.states = std::iter::once(current).chain(others).collect();
+        let states = q.states.clone();
+        q.proof.retain(|(s, _)| states.contains_key(s));
+        wake.notify_one();
+    }
+
+    /// The frames of the current state the shell wants: `target` first, then `ahead` in order.
+    /// Replaces the last request; a frame being rendered finishes.
     pub fn want(&self, target: Option<i64>, ahead: Vec<i64>) {
         let (queue, wake) = &*self.shared;
         let mut q = lock(queue);
         q.target = target;
         q.ahead = ahead;
+        wake.notify_one();
+    }
+
+    /// The layer bounds of `frame` of `state`, before any frame.
+    pub fn want_bounds(&self, state: StateHash, frame: i64) {
+        let (queue, wake) = &*self.shared;
+        let mut q = lock(queue);
+        q.bounds = Some((state, frame));
+        wake.notify_one();
+    }
+
+    /// Frames a proof needs, after the wanted ones: `(state, frame)`. Replaces the last request.
+    pub fn want_proof(&self, frames: Vec<(StateHash, i64)>) {
+        let (queue, wake) = &*self.shared;
+        let mut q = lock(queue);
+        q.proof = frames;
         wake.notify_one();
     }
 
@@ -232,16 +309,35 @@ fn next_job(shared: &(Mutex<Queue>, Condvar)) -> Option<Job> {
         if let Some(open) = q.open.take() {
             return Some(Job::Open(open, q.generation));
         }
-        if let Some(n) = q.target.take() {
-            return Some(Job::Frame(q.generation, n));
+        let generation = q.generation;
+        if let Some((state, n)) = q.bounds.take()
+            && let Some(doc) = q.states.get(&state)
+        {
+            return Some(Job::Bounds(generation, state, Arc::clone(doc), n));
         }
-        if !q.ahead.is_empty() {
-            let n = q.ahead.remove(0);
-            return Some(Job::Frame(q.generation, n));
+        let current = q
+            .current
+            .and_then(|c| q.states.get(&c).map(|d| (c, Arc::clone(d))));
+        if let Some((state, doc)) = &current {
+            if let Some(n) = q.target.take() {
+                return Some(Job::Frame(generation, *state, Arc::clone(doc), n));
+            }
+            if !q.ahead.is_empty() {
+                let n = q.ahead.remove(0);
+                return Some(Job::Frame(generation, *state, Arc::clone(doc), n));
+            }
         }
-        if !q.thumbnails.is_empty() {
+        while !q.proof.is_empty() {
+            let (state, n) = q.proof.remove(0);
+            if let Some(doc) = q.states.get(&state) {
+                return Some(Job::Frame(generation, state, Arc::clone(doc), n));
+            }
+        }
+        if let Some((_, doc)) = current
+            && !q.thumbnails.is_empty()
+        {
             let (id, n) = q.thumbnails.remove(0);
-            return Some(Job::Thumbnail(q.generation, id, n));
+            return Some(Job::Thumbnail(generation, doc, id, n));
         }
         q = wake
             .wait(q)
@@ -272,14 +368,29 @@ fn run(shared: &(Mutex<Queue>, Condvar), replies: &mpsc::Sender<Reply>, renderer
                     }
                 }
             }
-            Job::Frame(generation, n) => match open.as_ref().filter(|o| o.generation == generation)
-            {
-                Some(o) => Reply::Frame(render(o, n, renderer)),
-                None => continue,
-            },
-            Job::Thumbnail(generation, id, n) => {
+            Job::Bounds(generation, state, doc, n) => {
                 match open.as_ref().filter(|o| o.generation == generation) {
-                    Some(o) => match render_frame(&o.doc, n, &o.assets, renderer) {
+                    Some(o) => match layer_bounds(&doc, n, &o.assets) {
+                        Some(layers) => Reply::Bounds(Bounds {
+                            generation,
+                            state,
+                            frame: n,
+                            layers,
+                        }),
+                        None => continue,
+                    },
+                    None => continue,
+                }
+            }
+            Job::Frame(generation, state, doc, n) => {
+                match open.as_ref().filter(|o| o.generation == generation) {
+                    Some(o) => Reply::Frame(render(o, state, &doc, n, renderer)),
+                    None => continue,
+                }
+            }
+            Job::Thumbnail(generation, doc, id, n) => {
+                match open.as_ref().filter(|o| o.generation == generation) {
+                    Some(o) => match render_frame(&doc, n, &o.assets, renderer) {
                         Ok(made) => Reply::Thumbnail(Thumbnail {
                             generation,
                             id,
@@ -297,13 +408,84 @@ fn run(shared: &(Mutex<Queue>, Condvar), replies: &mpsc::Sender<Reply>, renderer
     }
 }
 
-fn render(open: &Open, n: i64, renderer: &mut Renderer) -> Result<Cached, (u64, i64, String)> {
+/// The bounds of every layer of `doc` at frame `n`, bottom first: the render graph's own
+/// coverage (the paths the rasterizer draws, flattened and united), so the outline is where the
+/// ink is. `None` when the frame does not evaluate or compile; its render says why.
+#[must_use]
+pub fn layer_bounds(doc: &Document, frame: i64, assets: &Assets) -> Option<Vec<LayerBounds>> {
+    let solution = atelier_solver::solve(doc).ok()?;
+    let scene = atelier_eval::evaluate(doc, &solution, frame).ok()?;
+    let graph = compile(&scene, assets).ok()?;
+    let canvas = [0.0, 0.0, f64::from(graph.width), f64::from(graph.height)];
+    let mut vectors: BTreeMap<String, [f64; 4]> = BTreeMap::new();
+    let mut out = Vec::new();
+    for node in &graph.nodes {
+        let id = node.id.as_str();
+        match &node.op {
+            Op::Vector { drawn, .. } => {
+                let mut ink = [
+                    f64::INFINITY,
+                    f64::INFINITY,
+                    f64::NEG_INFINITY,
+                    f64::NEG_INFINITY,
+                ];
+                // `drawn` is flattened: lines only; a curve's controls would still bound it.
+                let mut grow = |[x, y]: [f64; 2]| {
+                    ink = [ink[0].min(x), ink[1].min(y), ink[2].max(x), ink[3].max(y)];
+                };
+                for p in drawn.iter().flat_map(|f| &f.path) {
+                    match *p {
+                        PathEl::MoveTo(point) | PathEl::LineTo(point) => grow(point),
+                        PathEl::QuadTo(control, end) => {
+                            grow(control);
+                            grow(end);
+                        }
+                        PathEl::CubicTo(first, second, end) => {
+                            grow(first);
+                            grow(second);
+                            grow(end);
+                        }
+                        PathEl::Close => {}
+                    }
+                }
+                if ink[0] <= ink[2] {
+                    vectors.insert(id.trim_end_matches("/vector").to_owned(), ink);
+                }
+            }
+            Op::Composite { coverage, .. } => {
+                let Some(layer) = id.strip_suffix("/composite") else {
+                    continue;
+                };
+                let rect = match coverage {
+                    None => Some(canvas),
+                    Some(v) => vectors.get(v.as_str().trim_end_matches("/vector")).copied(),
+                };
+                if let Some(rect) = rect {
+                    out.push(LayerBounds {
+                        id: layer.to_owned(),
+                        rect,
+                    });
+                }
+            }
+        }
+    }
+    Some(out)
+}
+
+fn render(
+    open: &Open,
+    state: StateHash,
+    doc: &Document,
+    n: i64,
+    renderer: &mut Renderer,
+) -> Result<Cached, FrameError> {
     let started = Instant::now();
-    let made = render_frame(&open.doc, n, &open.assets, renderer)
-        .map_err(|e| (open.generation, n, e.to_string()))?;
+    let made = render_frame(doc, n, &open.assets, renderer)
+        .map_err(|e| (open.generation, state, n, e.to_string()))?;
     let render_ms = started.elapsed().as_secs_f64() * 1e3;
     Ok(Cached {
         generation: open.generation,
+        state,
         n,
         width: made.frame.width,
         height: made.frame.height,
@@ -314,16 +496,48 @@ fn render(open: &Open, n: i64, renderer: &mut Renderer) -> Result<Cached, (u64, 
     })
 }
 
+/// A file's name for a sentence: the last part of its path.
+fn file_name(path: &Path) -> String {
+    path.file_name().map_or_else(
+        || path.display().to_string(),
+        |n| n.to_string_lossy().into_owned(),
+    )
+}
+
+/// What the engine could not do that the document does not explain: said plainly, the
+/// engine's words behind it.
+fn internal(e: impl std::fmt::Display) -> ProblemView {
+    ProblemView::new(
+        "Belge açılamadı: motorun iç hatası. Ayrıntıyı kopyalayıp bildir.",
+        e.to_string(),
+    )
+}
+
 /// Reads, parses and solves the document and matches its asset files (the render worker's
 /// rule, `services/render-worker`): a file is an asset only if its BLAKE3 is one the document
 /// names; an unmatched file is refused by name.
-fn open_document(request: &OpenRequest, generation: u64) -> Result<(Open, Opened), String> {
+fn open_document(request: &OpenRequest, generation: u64) -> Result<(Open, Opened), ProblemView> {
     let read = |path: &Path| {
-        std::fs::read(path).map_err(|e| format!("{}: okunamadı: {e}", path.display()))
+        std::fs::read(path).map_err(|e| {
+            ProblemView::new(
+                format!(
+                    "{} açılamadı: dosya okunamıyor. Yerini ve iznini denetle.",
+                    file_name(path)
+                ),
+                format!("{}: {e}", path.display()),
+            )
+        })
     };
     let bytes = read(&request.path)?;
-    let doc = parse_document(&bytes)
-        .map_err(|e| format!("{}: belge okunamadı: {e:?}", request.path.display()))?;
+    let doc = parse_document(&bytes).map_err(|e| {
+        ProblemView::new(
+            format!(
+                "{} bir niyet belgesi olarak okunamadı. Başka bir belge aç ya da belgeyi şemaya göre doğrula.",
+                file_name(&request.path)
+            ),
+            format!("{}: {e:?}", request.path.display()),
+        )
+    })?;
     let declared: BTreeSet<String> = doc
         .assets
         .values()
@@ -331,7 +545,7 @@ fn open_document(request: &OpenRequest, generation: u64) -> Result<(Open, Opened
         .collect();
     let mut assets = Assets::new();
     let mut supplied = BTreeSet::new();
-    let mut refused = Vec::new();
+    let mut refused: Vec<&Path> = Vec::new();
     for path in &request.assets {
         let bytes = read(path)?;
         let hash = blake3::hash(&bytes).to_hex().to_string();
@@ -339,13 +553,21 @@ fn open_document(request: &OpenRequest, generation: u64) -> Result<(Open, Opened
             assets.insert(bytes);
             supplied.insert(hash);
         } else {
-            refused.push(path.display().to_string());
+            refused.push(path);
         }
     }
     if !refused.is_empty() {
-        return Err(format!(
-            "belgede bu hash'li bir varlık yok: {}",
-            refused.join(", ")
+        let names: Vec<String> = refused.iter().map(|p| file_name(p)).collect();
+        let paths: Vec<String> = refused.iter().map(|p| p.display().to_string()).collect();
+        return Err(ProblemView::new(
+            format!(
+                "Seçilen dosya bu belgenin varlığı değil: {}. Belgenin istediği dosyaları seç.",
+                names.join(", ")
+            ),
+            format!(
+                "BLAKE3'ü belgedeki hiçbir varlığın hash'i olmayan dosyalar: {}",
+                paths.join(", ")
+            ),
         ));
     }
     // What was not given is looked for by hash: beside the document, and under a `fonts`
@@ -360,21 +582,34 @@ fn open_document(request: &OpenRequest, generation: u64) -> Result<(Open, Opened
             found.push(path);
         }
     }
-    let solution =
-        atelier_solver::solve(&doc).map_err(|e| format!("çözülemedi: {:?}", e.issues))?;
-    let view = DocumentView::of(&doc, &solution, &request.path, &supplied)?;
+    let solution = atelier_solver::solve(&doc).map_err(|e| {
+        ProblemView::new(
+            format!(
+                "Belgenin zamanı çözülemedi: {} kısıt birbiriyle çelişiyor. Ayrıntıyı kopyala.",
+                e.issues.len()
+            ),
+            format!("{:?}", e.issues),
+        )
+    })?;
+    let view = DocumentView::of(&doc, &solution, &request.path, &supplied).map_err(internal)?;
     let Some(Node::Film(film)) = doc.nodes.get("film") else {
-        return Err("belgede film düğümü yok".into());
+        return Err(ProblemView::said(
+            "Belgede film yok: niyet belgesinin bir film düğümü olmalı.",
+        ));
     };
     let fps = film.fps;
     let frames = view.film.first_frame..view.film.end_frame;
     let beats = beat_frames(film.tempo, &solution, frames.start, frames.end, fps);
     let (width, height) = (
-        u32::try_from(film.canvas.width_px).map_err(|e| e.to_string())?,
-        u32::try_from(film.canvas.height_px).map_err(|e| e.to_string())?,
+        u32::try_from(film.canvas.width_px).map_err(internal)?,
+        u32::try_from(film.canvas.height_px).map_err(internal)?,
     );
+    let canonical = atelier_doc::canonical_bytes(&doc).map_err(|e| internal(format!("{e:?}")))?;
     let opened = Opened {
         generation,
+        state: StateHash::of(&canonical),
+        doc: Arc::new(doc),
+        supplied,
         view,
         frames: frames.clone(),
         fps,
@@ -384,14 +619,7 @@ fn open_document(request: &OpenRequest, generation: u64) -> Result<(Open, Opened
         found,
         open_ms: 0.0,
     };
-    Ok((
-        Open {
-            generation,
-            doc,
-            assets,
-        },
-        opened,
-    ))
+    Ok((Open { generation, assets }, opened))
 }
 
 /// Files larger than this are not hashed while looking for assets.

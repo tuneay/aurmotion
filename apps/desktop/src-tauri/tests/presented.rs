@@ -116,6 +116,7 @@ fn every_frame_the_canvas_loads_and_shows_is_the_engines() {
                 (w, h),
                 wgpu::Color::TRANSPARENT,
                 &[Batch {
+                    clip: None,
                     frame: Some(&texture),
                     overlay: None,
                     quads: vec![quad],

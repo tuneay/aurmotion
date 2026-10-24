@@ -285,6 +285,8 @@ Harf aralıkları Apple'ın boyuta göre izleme tablosundan gelir. 20 pikselin �
 
 - **Kontrast:** Metin 4,5:1, işaret ve halka 3:1. Token testleriyle her iki temada ölçülür.
 - **Klavye:** Her eylem klavyeyle yapılabilir. Komut paleti ⌘K, kapatma esc, gezinme ↑↓, seçme ↵. Odak halkası her zaman görünür (`ring`). Bileşenler React Aria Components üzerine kurulur (A6.4).
+  - Tuval ve zaman çizelgesi Tab sırasında bir duraktır (sahnelerden sonra, özelliklerden önce); oradayken yüzey kendi halkasını çizer, Tab ve ⇧Tab panele döner, esc her yerden tuvale döner (A7.1, [ADR 0072](adr/0072-yerli-zaman-cizelgesi-tuval-ve-alt-pencereler.md)).
+  - Taşıma tuşları (←, →, Home, End) bir metin alanı ya da onları kendisi kullanan bir denetim (kaydırıcı, bölümlü denetim, menü) odakta değilse her yerde oynatmanındır; ␣ odaktaki düğmeyi basar, odak yoksa oynatır.
 - **Azaltılmış hareket:** §3.2.
 - **Renk körlüğü:** Renk tek başına bilgi taşımaz (§5.2).
 
@@ -376,7 +378,9 @@ Karar: [ADR 0042](adr/0042-bilesen-kutuphanesi-packages-ui.md). Kod: [`packages/
 
 Karar: [ADR 0043](adr/0043-tuval-ustu-ogeler-motor-ve-alt-pencere.md). Bu öğeler HTML değildir (0019 kural 4). Belirtim çizimleri galerinin son bölümündedir. Uygulama A7'nindir; değerler `atelier-tokens`'tan, ikonlar `icons.json`'dan gelir.
 
-**A2.6 (2026-10-24):** Görüntüleyici bu tablonun tuval yaprağını, zaman kodunu, cetveli ve etiketlerini, vuruş ızgarasını ve oynatma kafasını etiketiyle motorun yüzeyinde çiziyor; metin CoreText'le sistem fontundan ([ADR 0068](adr/0068-sunum-yolu-ve-bit-esitligi-sozlesmesi.md)). Yaprakta kare 1:1 ya da tam sayı ölçekle gösterilir, ara ölçek yoktur. Kalan öğeler A7.1'indir.
+**A2.6 (2026-10-24):** Görüntüleyici bu tablonun tuval yaprağını, zaman kodunu, cetveli ve etiketlerini, vuruş ızgarasını ve oynatma kafasını etiketiyle motorun yüzeyinde çiziyor; metin CoreText'le sistem fontundan ([ADR 0068](adr/0068-sunum-yolu-ve-bit-esitligi-sozlesmesi.md)). Yaprakta kare 1:1 ya da tam sayı ölçekle gösterilir, ara ölçek yoktur.
+
+**A7.1 (2026-10-25):** Tablonun her öğesi yerli: motor çizer (sunum hattına gradyan, gölge, çizgi parçası, karo, dama ve halka türleri eklendi; Kutup gradyanı panellerin CSS'i gibi Oklab'da karışır), ipucu, öneri kartı, tuval üstü komut paleti ve zemin menüsü token'larla çizilen `NSPanel`'dir; ikonlar `icons.json`'dan CoreGraphics'le ([ADR 0072](adr/0072-yerli-zaman-cizelgesi-tuval-ve-alt-pencereler.md)). Araç hapı şimdilik seç ve el, yakınlaştırma ve zemin taşır; metin, şekil ve kalem doğrudan düzenlemeyle (A7.3) gelir. Öneri kartında "Dal olarak dene" öneri dallarıyla (A7.4) gelir. Motorun denetimleri NSAccessibility öğesidir. Yaprak sürekli ölçekte sığar: tam sayı büyütme filmin kodlarıdır, başka her ölçek doğrusal ışıkta alan ortalamasıdır; %100 bir film pikseli bir noktadır, "piksel piksel" ayrı bir komuttur (kullanım bulguları K1, K2). Ölçümler [`a7.1-zaman-cizelgesi-ve-tuval-raporu.md`](a7.1-zaman-cizelgesi-ve-tuval-raporu.md).
 
 **Çizim yolu:**
 
@@ -392,7 +396,7 @@ Karar: [ADR 0043](adr/0043-tuval-ustu-ogeler-motor-ve-alt-pencere.md). Bu öğel
 | Seçim | Motor | Nesnenin sınırından `space.xs` dışarıda; içte 1 px `selection-line`, dışta 1 px `selection-halo`. Renk yok |
 | Tutamaklar | Motor | Dört köşede `size.handle` (8 px) kare; dolgu `selection-line`, kenar 1 px `selection-halo`; köşe yuvarlatması yok |
 | Boyut etiketi | Motor | Seçimin altında, `space.s` aşağıda, ortada. `playhead` yazısı, `selection-text`; zemin `selection-line`, kenar `selection-halo`, `radius.xs`, iç boşluk `space.2xs` / `space.xs`. Değer piksel cinsinden, "384 × 480" |
-| Araç hapı | Motor | Yaprağın altında, ortada, alttan `space.l`. Zemin `raised`, `radius.xl`, `shadow.popover`, iç boşluk `space.xs`, araç arası `space.2xs`. Araç düğmesi `size.tool` (32), `radius.m`; üstüne gelince `hover`, seçili araç `selected` ve `text`, diğerleri `text-secondary`. Ayraç 1 × 16 px `line`. Yakınlaştırma `label` yazısında ("%62"). Zemin seçici 16 px, `radius.xs`, `edge` kenar |
+| Araç hapı | Motor | Yaprağın altında, ortada, alttan `space.l`. Zemin `raised`, `radius.xl`, `shadow.popover`, iç boşluk `space.xs`, araç arası `space.2xs`. Araç düğmesi `size.tool` (32), `radius.m`; üstüne gelince `hover`, seçili araç `selected` ve `text`, diğerleri `text-secondary`. Ayraç 1 × 16 px `line`. Yakınlaştırma `label` yazısında ("%62"): %100 bir film pikseli bir noktadır, sığdır sürekli bir orandır. Zemin seçici 16 px, `radius.xs`, `edge` kenar |
 | Tuval üstü komut paleti | Alt pencere | §11'deki `CommandPalette`'in ölçüleri ve davranışı; ana pencerenin tamamını `scrim` örter. Sorgu `NSTextField`'dır: IME, dikte, yazım denetimi yerli |
 | İpuçları | Alt pencere | `Tip`'in görünüşü; `motion.hint` bekler, `motion.fade` ile açılır; imlecin altında `space.xs` |
 

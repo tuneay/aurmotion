@@ -66,6 +66,34 @@
       "required": ["frames", "bytes"],
       "type": "object"
     },
+    "CanvasState": {
+      "additionalProperties": false,
+      "description": "The canvas's view state.",
+      "properties": {
+        "fit": {
+          "description": "Whether the scale is the one that fits.",
+          "type": "boolean"
+        },
+        "ground": {
+          "description": "`checker`, `black`, `white` or `gray`.",
+          "type": "string"
+        },
+        "role_tints": {
+          "description": "Role tints on.",
+          "type": "boolean"
+        },
+        "tool": {
+          "description": "`select` or `hand`.",
+          "type": "string"
+        },
+        "zoom": {
+          "description": "The scale the sheet is shown at: `\"%100\"`.",
+          "type": "string"
+        }
+      },
+      "required": ["ground", "tool", "zoom", "fit", "role_tints"],
+      "type": "object"
+    },
     "Command": {
       "description": "What the panels ask of the shell, through the `command` invoke.",
       "oneOf": [
@@ -224,6 +252,241 @@
         },
         {
           "additionalProperties": false,
+          "description": "Select a layer, or none.",
+          "properties": {
+            "kind": {
+              "const": "select",
+              "type": "string"
+            },
+            "layer": {
+              "description": "The layer.",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Write a parameter of a layer (`nodes/<layer>/props/<prop>`).",
+          "properties": {
+            "kind": {
+              "const": "set_prop",
+              "type": "string"
+            },
+            "layer": {
+              "description": "The layer.",
+              "type": "string"
+            },
+            "prop": {
+              "description": "The parameter.",
+              "type": "string"
+            },
+            "value": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/PropValue"
+                }
+              ],
+              "description": "The value, as the document writes it."
+            }
+          },
+          "required": ["kind", "layer", "prop", "value"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Make a node's timing fixed at `ms` (`nodes/<node>/timing`).",
+          "properties": {
+            "kind": {
+              "const": "set_duration",
+              "type": "string"
+            },
+            "ms": {
+              "description": "Milliseconds.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "node": {
+              "description": "The node.",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "node", "ms"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Change a motion's curve token (`nodes/<layer>/motions/<slot>/curve`).",
+          "properties": {
+            "curve": {
+              "description": "The token.",
+              "type": "string"
+            },
+            "kind": {
+              "const": "set_curve",
+              "type": "string"
+            },
+            "layer": {
+              "description": "The layer.",
+              "type": "string"
+            },
+            "slot": {
+              "description": "The motion slot.",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "layer", "slot", "curve"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Give the keyboard to the surface: Tab reached its place in the panels' order, or esc.",
+          "properties": {
+            "kind": {
+              "const": "focus_surface",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A double click on the title bar: the window does what the system setting says.",
+          "properties": {
+            "kind": {
+              "const": "title_double_click",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Undo the last history entry: its inverse as a new record.",
+          "properties": {
+            "kind": {
+              "const": "undo",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Redo the last undone entry.",
+          "properties": {
+            "kind": {
+              "const": "redo",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Open the command palette over the window (a native child window, ADR 0043).",
+          "properties": {
+            "kind": {
+              "const": "open_palette",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The canvas ground: `checker`, `black`, `white` or `gray`.",
+          "properties": {
+            "ground": {
+              "description": "The ground.",
+              "type": "string"
+            },
+            "kind": {
+              "const": "set_ground",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "ground"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The canvas tool: `select` or `hand`.",
+          "properties": {
+            "kind": {
+              "const": "set_tool",
+              "type": "string"
+            },
+            "tool": {
+              "description": "The tool.",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "tool"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Role tints on or off.",
+          "properties": {
+            "kind": {
+              "const": "set_role_tints",
+              "type": "string"
+            },
+            "on": {
+              "description": "On.",
+              "type": "boolean"
+            }
+          },
+          "required": ["kind", "on"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Zoom the sheet by whole-number steps (positive larger), or back to the scale that fits.",
+          "properties": {
+            "by": {
+              "description": "Steps; 0 fits.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "kind": {
+              "const": "zoom",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "by"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The panel's latency probe: an input's timestamp and when the panel painted its answer,\nboth on the page's clock (`performance.now()`), for the report (§14.4).",
+          "properties": {
+            "kind": {
+              "const": "latency",
+              "type": "string"
+            },
+            "ms": {
+              "description": "Input to the paint after the answer, milliseconds.",
+              "format": "double",
+              "type": "number"
+            },
+            "what": {
+              "description": "What the input was.",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "what", "ms"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
           "description": "The panel's own measurement for the report: its first animation frame at a size.",
           "properties": {
             "height": {
@@ -294,9 +557,55 @@
         "state_hash": {
           "description": "The document's state hash (`spec/05` §1).",
           "type": "string"
+        },
+        "tokens": {
+          "description": "The document's tokens: what a token parameter or a motion's curve can be.",
+          "items": {
+            "$ref": "#/$defs/TokenView"
+          },
+          "type": "array"
         }
       },
-      "required": ["path", "name", "state_hash", "film", "scenes", "layers", "assets"],
+      "required": ["path", "name", "state_hash", "film", "scenes", "layers", "assets", "tokens"],
+      "type": "object"
+    },
+    "EditView": {
+      "additionalProperties": false,
+      "description": "The selection, the history and the proof (ADR 0073).",
+      "properties": {
+        "can_redo": {
+          "description": "Whether an entry can be redone.",
+          "type": "boolean"
+        },
+        "can_undo": {
+          "description": "Whether an entry can be undone.",
+          "type": "boolean"
+        },
+        "entries": {
+          "description": "History entries that can be undone.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "proof": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ProofView"
+            }
+          ],
+          "description": "The proof of the last change."
+        },
+        "selected": {
+          "description": "The selected layer.",
+          "type": "string"
+        },
+        "seq": {
+          "description": "Records in the branch's log.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["can_undo", "can_redo", "entries", "seq", "proof"],
       "type": "object"
     },
     "FilmView": {
@@ -369,6 +678,47 @@
       ],
       "type": "object"
     },
+    "FindingView": {
+      "additionalProperties": false,
+      "description": "A finding or an open suggestion.",
+      "properties": {
+        "frame": {
+          "description": "The frame it points at.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "level": {
+          "description": "`info`, `warning` or `error`.",
+          "type": "string"
+        },
+        "rule": {
+          "description": "The rule code.",
+          "type": "string"
+        },
+        "source": {
+          "description": "`director` or `lint`.",
+          "type": "string"
+        },
+        "text": {
+          "description": "What it says.",
+          "type": "string"
+        }
+      },
+      "required": ["source", "rule", "level", "text", "frame"],
+      "type": "object"
+    },
+    "Focus": {
+      "additionalProperties": false,
+      "description": "The keyboard leaves the surface for the panels (Tab or ⇧Tab on the surface): the panel\nfocuses the control after the surface's place in its order, or the one before it.",
+      "properties": {
+        "back": {
+          "description": "Backwards (⇧Tab): the control before.",
+          "type": "boolean"
+        }
+      },
+      "required": ["back"],
+      "type": "object"
+    },
     "FontView": {
       "additionalProperties": false,
       "description": "A font the frame uses.",
@@ -433,6 +783,13 @@
           },
           "type": "array"
         },
+        "params": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ParamView"
+          },
+          "description": "Each parameter's schema from the primitive's contract: what the inspector may write.",
+          "type": "object"
+        },
         "parent": {
           "description": "The parent node.",
           "type": "string"
@@ -448,19 +805,34 @@
           "description": "The primitive's parameters, as the document writes them.",
           "type": "object"
         },
+        "role": {
+          "description": "`text`, `shape`, `media` or `audio`: the panels' icon and the role tint.",
+          "type": "string"
+        },
         "text_role": {
           "description": "`read`, `texture` or `none`.",
           "type": "string"
+        },
+        "timing": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/TimingView"
+            }
+          ],
+          "description": "The time size."
         }
       },
       "required": [
         "id",
         "primitive",
+        "role",
         "parent",
         "text_role",
         "first_frame",
         "end_frame",
         "props",
+        "params",
+        "timing",
         "motions"
       ],
       "type": "object"
@@ -505,6 +877,16 @@
           "description": "The curve token.",
           "type": "string"
         },
+        "duration_ms": {
+          "description": "Its duration in milliseconds as written; a spring's is its T.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "end_frame": {
+          "description": "Its end frame.",
+          "format": "int64",
+          "type": "integer"
+        },
         "role": {
           "description": "`enter`, `exit` or another role.",
           "type": "string"
@@ -512,9 +894,14 @@
         "slot": {
           "description": "The primitive's motion slot.",
           "type": "string"
+        },
+        "start_frame": {
+          "description": "The motion's first frame.",
+          "format": "int64",
+          "type": "integer"
         }
       },
-      "required": ["slot", "role", "curve", "cause"],
+      "required": ["slot", "role", "curve", "cause", "start_frame", "end_frame"],
       "type": "object"
     },
     "Ms": {
@@ -528,6 +915,35 @@
         }
       },
       "required": ["ms"],
+      "type": "object"
+    },
+    "ParamView": {
+      "additionalProperties": false,
+      "description": "A parameter's schema (`spec/02` §10.1), as the inspector reads it.",
+      "properties": {
+        "kind": {
+          "description": "`text`, `int`, `bool`, `enum`, `px`, `milli`, `mdeg`, `time`, `token`, `asset`, `node` or\n`list`.",
+          "type": "string"
+        },
+        "max": {
+          "description": "The greatest value, if bounded.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "min": {
+          "description": "The least value, if bounded.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "options": {
+          "description": "An enum's symbols; a token's choices: the document's tokens of the kinds it takes.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["kind", "options"],
       "type": "object"
     },
     "PlaybackView": {
@@ -555,6 +971,22 @@
       "required": ["playing", "frame", "timecode", "clock"],
       "type": "object"
     },
+    "ProblemView": {
+      "additionalProperties": false,
+      "description": "A problem as the status bar says it (findings G2): a sentence of what happened and what to\ndo, without the engine's types; the full text behind it for the tooltip, the copy and the\nlog.",
+      "properties": {
+        "detail": {
+          "description": "The full text: paths, codes, the engine's own words.",
+          "type": "string"
+        },
+        "text": {
+          "description": "What happened and what to do, in Turkish.",
+          "type": "string"
+        }
+      },
+      "required": ["text", "detail"],
+      "type": "object"
+    },
     "Projection": {
       "additionalProperties": false,
       "description": "Everything the panels see. Emitted whole; the panels keep no copy of the document.",
@@ -567,6 +999,14 @@
           ],
           "description": "Scenes whose frames are being rendered: how many are cached of how many."
         },
+        "canvas": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CanvasState"
+            }
+          ],
+          "description": "The canvas's view state: ground, tool, zoom, role tints."
+        },
         "document": {
           "allOf": [
             {
@@ -575,9 +1015,28 @@
           ],
           "description": "The open document, if any."
         },
+        "edit": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EditView"
+            }
+          ],
+          "description": "The selection, the history and the proof of the last change."
+        },
         "error": {
-          "description": "What last went wrong, for the status bar; cleared by the next command that succeeds.",
-          "type": "string"
+          "allOf": [
+            {
+              "$ref": "#/$defs/ProblemView"
+            }
+          ],
+          "description": "What last went wrong, for the status bar; cleared by the next command that succeeds."
+        },
+        "findings": {
+          "description": "The linters' findings and the director's open suggestions, for the status bar.",
+          "items": {
+            "$ref": "#/$defs/FindingView"
+          },
+          "type": "array"
         },
         "playback": {
           "allOf": [
@@ -596,8 +1055,91 @@
           "description": "The frame on the canvas, with its proof."
         }
       },
-      "required": ["playback", "cached"],
+      "required": ["playback", "cached", "edit", "canvas", "findings"],
       "type": "object"
+    },
+    "ProofView": {
+      "description": "The proof of the last change (FELSEFE, ilke 7): computed from the engine's frame hashes.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "No change yet.",
+          "properties": {
+            "state": {
+              "const": "none",
+              "type": "string"
+            }
+          },
+          "required": ["state"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The frames of both states are being rendered and hashed.",
+          "properties": {
+            "done": {
+              "description": "Frames hashed.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "label": {
+              "description": "What the change was.",
+              "type": "string"
+            },
+            "state": {
+              "const": "computing",
+              "type": "string"
+            },
+            "total": {
+              "description": "Frames needed: every frame of both states.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": ["state", "label", "done", "total"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The proof.",
+          "properties": {
+            "changed": {
+              "description": "Frames whose hash changed.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "kind": {
+              "description": "`edit`, `undo` or `redo`.",
+              "type": "string"
+            },
+            "label": {
+              "description": "What the change was.",
+              "type": "string"
+            },
+            "mismatched": {
+              "description": "Changed frames outside the change's scope: the proof failed if any.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "state": {
+              "const": "ready",
+              "type": "string"
+            },
+            "unchanged": {
+              "description": "Frames in both states with the same hash.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": ["state", "label", "kind", "changed", "unchanged", "mismatched"],
+          "type": "object"
+        }
+      ]
     },
     "PropValue": {
       "description": "A self-describing value: one key, the key names the type (`spec/02` §4).",
@@ -930,10 +1472,43 @@
       ],
       "description": "A time or time difference (`spec/01` §6.2): milliseconds or beats, never both."
     },
+    "TimingView": {
+      "additionalProperties": false,
+      "description": "A node's time size (`spec/02` §2).",
+      "properties": {
+        "duration_ms": {
+          "description": "A fixed duration in milliseconds; absent for a beat duration or another mode.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "mode": {
+          "description": "`hug`, `fill` or `fixed`.",
+          "type": "string"
+        }
+      },
+      "required": ["mode"],
+      "type": "object"
+    },
     "TokenId": {
       "description": "`Id` parts joined by dots: `spring.smooth`.",
       "pattern": "^(?=.{1,64}$)[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$",
       "type": "string"
+    },
+    "TokenView": {
+      "additionalProperties": false,
+      "description": "A token of the document.",
+      "properties": {
+        "id": {
+          "description": "Its id.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "`spring`, `bezier`, `exp_in`, `linear`, `color`, `palette` or `type`.",
+          "type": "string"
+        }
+      },
+      "required": ["id", "kind"],
+      "type": "object"
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -942,6 +1517,9 @@
     "command": {
       "$ref": "#/$defs/Command"
     },
+    "focus": {
+      "$ref": "#/$defs/Focus"
+    },
     "layout": {
       "$ref": "#/$defs/Layout"
     },
@@ -949,7 +1527,7 @@
       "$ref": "#/$defs/Projection"
     }
   },
-  "required": ["projection", "command", "layout"],
+  "required": ["projection", "command", "layout", "focus"],
   "title": "DesktopBridge",
   "type": "object"
 }

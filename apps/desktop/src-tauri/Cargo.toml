@@ -20,6 +20,9 @@ path = "src/bin/atelier-desktop-schema.rs"
 [dependencies]
 atelier-doc.workspace = true
 atelier-engine.workspace = true
+atelier-eval.workspace = true
+atelier-motion.workspace = true
+atelier-perception.workspace = true
 atelier-render.workspace = true
 atelier-solver.workspace = true
 atelier-tokens.workspace = true
@@ -47,3 +50,8 @@ tauri-build.workspace = true
 
 [lints]
 workspace = true
+
+# The snapshots draw AppKit views: their test runs its own main, on the main thread.
+[[test]]
+name = "snapshot"
+harness = false

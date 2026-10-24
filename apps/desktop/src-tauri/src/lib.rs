@@ -17,17 +17,30 @@
 pub mod bridge;
 pub mod cache;
 pub mod draw;
+pub mod edit;
 pub mod engine;
 pub mod host;
+pub mod icons;
 pub mod layout;
 pub mod present;
+pub mod proof;
+pub mod session;
 pub mod telemetry;
 pub mod time;
+pub mod tracks;
 
+#[cfg(target_os = "macos")]
+mod chrome;
+#[cfg(target_os = "macos")]
+mod compose;
 #[cfg(target_os = "macos")]
 mod dialog;
 #[cfg(target_os = "macos")]
+mod glyph;
+#[cfg(target_os = "macos")]
 pub mod shell;
+#[cfg(target_os = "macos")]
+pub mod snapshot;
 #[cfg(target_os = "macos")]
 mod text;
 #[cfg(target_os = "macos")]

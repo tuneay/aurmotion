@@ -1,5 +1,5 @@
 //! Where things sit in the window, in points and device pixels: the panels' columns
-//! (`tasarim-sistemi.md` §9), the canvas sheet at a whole-number scale, and the timeline's
+//! (`tasarim-sistemi.md` §9), the canvas sheet at a continuous scale, and the timeline's
 //! geometry (§12.2). Every length is a token of `atelier-tokens`; nothing here is a design
 //! choice of its own.
 
@@ -160,18 +160,166 @@ impl Regions {
     }
 }
 
-/// How the frame maps onto the sheet: a whole number of pixels a texel, or a whole number of
-/// texels a pixel (ADR 0068). Never a fraction.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// How the frame maps onto the sheet, in device pixels a film pixel (ADR 0068 §2 as ADR 0072
+/// changes it). A whole number up keeps the codes: each texel's codes fill `n × n` pixels, so
+/// one to one is the frame exactly (ADR 0068 §3). Every other scale, a whole number down
+/// included, averages the texels under each pixel by the area they cover, in linear light.
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Scale {
     /// Each texel is `n × n` pixels; 1 is one to one.
     Up(u32),
-    /// Each pixel is the average of `n × n` texels.
+    /// Each pixel averages `n × n` texels.
     Down(u32),
+    /// `k` pixels a texel, any other ratio: each pixel averages the texels its footprint covers.
+    Ratio(f64),
+}
+
+impl Scale {
+    /// The zoom steps, film pixels a point as `(num, den)`, smallest first: one eighth to eight.
+    pub const STEPS: [(u32, u32); 11] = [
+        (1, 8),
+        (1, 4),
+        (1, 3),
+        (1, 2),
+        (2, 3),
+        (1, 1),
+        (3, 2),
+        (2, 1),
+        (3, 1),
+        (4, 1),
+        (8, 1),
+    ];
+
+    /// `num / den` pixels a texel: a whole number either way when it is one.
+    #[must_use]
+    pub fn of_ratio(num: u32, den: u32) -> Scale {
+        let g = gcd(num.max(1), den.max(1));
+        let (num, den) = (num.max(1) / g, den.max(1) / g);
+        match (num, den) {
+            (n, 1) => Scale::Up(n),
+            (1, n) => Scale::Down(n),
+            (n, d) => Scale::Ratio(f64::from(n) / f64::from(d)),
+        }
+    }
+
+    /// `k` pixels a texel (the scale that fits): a whole number either way only when it is one
+    /// exactly.
+    #[must_use]
+    pub fn of(k: f64) -> Scale {
+        let whole = |v: f64| v >= 1.0 && v.fract() == 0.0 && v <= f64::from(u32::MAX);
+        if whole(k) {
+            #[expect(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                reason = "a whole number in u32's range, checked above"
+            )]
+            return Scale::Up(k as u32);
+        }
+        if k > 0.0 && whole(1.0 / k) && (1.0 / (1.0 / k)).to_bits() == k.to_bits() {
+            #[expect(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                reason = "a whole number in u32's range, checked above"
+            )]
+            return Scale::Down((1.0 / k) as u32);
+        }
+        Scale::Ratio(k)
+    }
+
+    /// One film pixel a point (the user's 100 %, findings K2) on a display of `backing` device
+    /// pixels a point: 2:1 on a Retina display, a whole number, so the codes are kept.
+    #[must_use]
+    pub fn hundred(backing: f64) -> Scale {
+        Scale::of_ratio(points_to_pixels(backing), 1)
+    }
+
+    /// Device pixels a film pixel.
+    #[must_use]
+    pub fn pixels(self) -> f64 {
+        match self {
+            Scale::Up(n) => f64::from(n),
+            Scale::Down(n) => 1.0 / f64::from(n.max(1)),
+            Scale::Ratio(k) => k,
+        }
+    }
+
+    /// The user's zoom: film pixels a point as a percentage, on a display of `backing` device
+    /// pixels a point. `Up(2)` on a Retina display is 100.
+    #[must_use]
+    pub fn percent(self, backing: f64) -> f64 {
+        100.0 * self.pixels() / backing.max(1.0)
+    }
+
+    /// The step `by` steps larger (positive) or smaller from this scale, on a display of
+    /// `backing` device pixels a point, clamped to the steps. A scale between two steps (the one
+    /// that fits) takes the next step in that direction first.
+    #[must_use]
+    pub fn step(self, by: i64, backing: f64) -> Scale {
+        let here = self.percent(backing) / 100.0;
+        let value = |(n, d): (u32, u32)| f64::from(n) / f64::from(d);
+        let last = i64::try_from(Scale::STEPS.len() - 1).unwrap_or(0);
+        let at = if by > 0 {
+            let above = Scale::STEPS
+                .iter()
+                .position(|&s| value(s) > here * (1.0 + 1e-9))
+                .map_or(last + 1, |i| i64::try_from(i).unwrap_or(last));
+            above + by - 1
+        } else {
+            let below = Scale::STEPS
+                .iter()
+                .rposition(|&s| value(s) < here * (1.0 - 1e-9))
+                .map_or(-1, |i| i64::try_from(i).unwrap_or(0));
+            below + by + 1
+        };
+        let (n, d) = Scale::STEPS[usize::try_from(at.clamp(0, last)).unwrap_or(0)];
+        let backing = points_to_pixels(backing);
+        Scale::of_ratio(n * backing, d)
+    }
+
+    /// The sheet's size in device pixels for a `frame_w × frame_h` frame: whole numbers
+    /// exactly, a downscaled box rounded up, any other ratio rounded to the nearest pixel.
+    #[must_use]
+    pub fn extent(self, frame_w: u32, frame_h: u32) -> (i64, i64) {
+        let (fw, fh) = (i64::from(frame_w), i64::from(frame_h));
+        match self {
+            Scale::Up(n) => (fw * i64::from(n), fh * i64::from(n)),
+            Scale::Down(n) => (
+                ceil_div(fw, i64::from(n.max(1))),
+                ceil_div(fh, i64::from(n.max(1))),
+            ),
+            Scale::Ratio(k) => (
+                to_px((float(fw) * k).round()).max(1),
+                to_px((float(fh) * k).round()).max(1),
+            ),
+        }
+    }
+}
+
+/// A display's device pixels a point, a whole number on macOS (1 or 2).
+fn points_to_pixels(backing: f64) -> u32 {
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a display's scale, 1 to 3"
+    )]
+    let n = backing.round().clamp(1.0, 8.0) as u32;
+    n
+}
+
+fn gcd(a: u32, b: u32) -> u32 {
+    if b == 0 { a } else { gcd(b, a % b) }
+}
+
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "a sheet's size in pixels, far below 2^53"
+)]
+fn float(v: i64) -> f64 {
+    v as f64
 }
 
 /// The sheet: where the film's frame sits on the canvas, in device pixels, and at what scale.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Sheet {
     /// The frame's pixels.
     pub film: PxRect,
@@ -180,8 +328,9 @@ pub struct Sheet {
 }
 
 /// The sheet of a `frame_w × frame_h` frame on a canvas region `canvas` (pixels), inset by
-/// `space.xl` and the sheet's `size.hairline` edge, centered, at the largest whole-number
-/// scale that fits. `None` when not even one texel a pixel fits.
+/// `space.xl` and the sheet's `size.hairline` edge, centered, at the largest scale that fits:
+/// continuous, so the sheet follows the window as it is resized (findings S1). `None` when
+/// there is no room.
 #[must_use]
 pub fn sheet(canvas: PxRect, scale: f64, frame_w: u32, frame_h: u32) -> Option<Sheet> {
     if frame_w == 0 || frame_h == 0 {
@@ -193,16 +342,9 @@ pub fn sheet(canvas: PxRect, scale: f64, frame_w: u32, frame_h: u32) -> Option<S
     if avail_w < 1 || avail_h < 1 {
         return None;
     }
-    let (fw, fh) = (i64::from(frame_w), i64::from(frame_h));
-    let up = (avail_w / fw).min(avail_h / fh);
-    let (w, h, scale) = if up >= 1 {
-        let up = u32::try_from(up).ok()?;
-        (fw * i64::from(up), fh * i64::from(up), Scale::Up(up))
-    } else {
-        let down = ceil_div(fw, avail_w).max(ceil_div(fh, avail_h));
-        let n = u32::try_from(down).ok()?;
-        (ceil_div(fw, down), ceil_div(fh, down), Scale::Down(n))
-    };
+    let k = (float(avail_w) / f64::from(frame_w)).min(float(avail_h) / f64::from(frame_h));
+    let fit = Scale::of(k);
+    let (w, h) = fit.extent(frame_w, frame_h);
     Some(Sheet {
         film: PxRect {
             x: canvas.x + (canvas.w - w) / 2,
@@ -210,7 +352,36 @@ pub fn sheet(canvas: PxRect, scale: f64, frame_w: u32, frame_h: u32) -> Option<S
             w,
             h,
         },
-        scale,
+        scale: fit,
+    })
+}
+
+/// The sheet at a chosen scale, centered on the canvas and moved by `pan` pixels: it may be
+/// larger than the canvas, which clips it. Without a scale, the scale that fits ([`sheet`]).
+#[must_use]
+pub fn sheet_at(
+    canvas: PxRect,
+    scale: f64,
+    frame_w: u32,
+    frame_h: u32,
+    zoom: Option<Scale>,
+    pan: [i64; 2],
+) -> Option<Sheet> {
+    let Some(zoom) = zoom else {
+        return sheet(canvas, scale, frame_w, frame_h);
+    };
+    if frame_w == 0 || frame_h == 0 || canvas.w < 1 || canvas.h < 1 {
+        return None;
+    }
+    let (w, h) = zoom.extent(frame_w, frame_h);
+    Some(Sheet {
+        film: PxRect {
+            x: canvas.x + (canvas.w - w) / 2 + pan[0],
+            y: canvas.y + (canvas.h - h) / 2 + pan[1],
+            w,
+            h,
+        },
+        scale: zoom,
     })
 }
 
@@ -385,37 +556,42 @@ mod tests {
     }
 
     #[test]
-    fn the_sheet_fits_at_a_whole_number_scale_or_not_at_all() {
+    fn the_sheet_fits_at_a_continuous_scale_and_keeps_whole_numbers() {
         let canvas = PxRect {
             x: 464,
             y: 88,
             w: 1400,
             h: 924,
         };
-        // 1280 × 720 fits once at 2×: inset 2 · (24 + 1) · 2 = 100 px.
+        // Inset 2 · (24 + 1) · 2 = 100 px: 1300 × 824 px of room. 1280 × 720 fills the width.
         let s = sheet(canvas, 2.0, 1280, 720).unwrap();
-        assert_eq!(s.scale, Scale::Up(1));
+        assert_eq!(s.scale, Scale::Ratio(1300.0 / 1280.0));
         assert_eq!(
             s.film,
             PxRect {
-                x: 464 + 60,
-                y: 88 + 102,
-                w: 1280,
-                h: 720
+                x: 464 + 50,
+                y: 88 + 96,
+                w: 1300,
+                h: 731
             }
         );
-        // A small frame scales up by whole numbers only.
-        let s = sheet(canvas, 2.0, 320, 180).unwrap();
-        assert_eq!(s.scale, Scale::Up(4));
-        assert_eq!((s.film.w, s.film.h), (1280, 720));
-        // 4K does not fit: every pixel averages 3 × 3 texels (1280 × 720).
-        let s = sheet(canvas, 2.0, 3840, 2160).unwrap();
-        assert_eq!(s.scale, Scale::Down(3));
-        assert_eq!((s.film.w, s.film.h), (1280, 720));
-        // An odd size rounds its downscaled box up; the shader averages only the texels there.
-        let s = sheet(canvas, 2.0, 2561, 1441).unwrap();
+        // A small frame and 4K scale to the same box, no step between.
+        for (w, h) in [(320, 180), (3840, 2160)] {
+            let s = sheet(canvas, 2.0, w, h).unwrap();
+            assert!(matches!(s.scale, Scale::Ratio(_)));
+            assert_eq!((s.film.w, s.film.h), (1300, 731));
+        }
+        // A fit that is a whole number either way keeps today's paths.
+        let s = sheet(canvas, 2.0, 650, 412).unwrap();
+        assert_eq!(s.scale, Scale::Up(2));
+        assert_eq!((s.film.w, s.film.h), (1300, 824));
+        let s = sheet(canvas, 2.0, 2600, 1648).unwrap();
         assert_eq!(s.scale, Scale::Down(2));
-        assert_eq!((s.film.w, s.film.h), (1281, 721));
+        assert_eq!((s.film.w, s.film.h), (1300, 824));
+        // One pixel narrower, one step smaller, and the sheet is one pixel smaller: no jump.
+        let narrower = PxRect { w: 1398, ..canvas };
+        let s = sheet(narrower, 2.0, 1280, 720).unwrap();
+        assert_eq!((s.film.w, s.film.h), (1298, 730));
         assert_eq!(
             sheet(
                 PxRect {
@@ -431,6 +607,51 @@ mod tests {
             None
         );
         assert_eq!(sheet(canvas, 2.0, 0, 16), None);
+    }
+
+    #[test]
+    fn a_hundred_is_a_film_pixel_a_point_and_steps_land_on_whole_numbers() {
+        assert_eq!(Scale::hundred(2.0), Scale::Up(2));
+        assert_eq!(Scale::hundred(1.0), Scale::Up(1));
+        assert_eq!(Scale::Up(2).percent(2.0), 100.0);
+        assert_eq!(Scale::Up(1).percent(2.0), 50.0);
+        assert!((Scale::Down(3).percent(1.0) - 100.0 / 3.0).abs() < 1e-12);
+        assert_eq!(Scale::of(2.0), Scale::Up(2));
+        assert_eq!(Scale::of(0.5), Scale::Down(2));
+        assert_eq!(Scale::of(1.0 / 3.0), Scale::Down(3));
+        assert_eq!(Scale::of(0.7), Scale::Ratio(0.7));
+        assert_eq!(Scale::of_ratio(4, 2), Scale::Up(2));
+        assert_eq!(Scale::of_ratio(2, 6), Scale::Down(3));
+        assert_eq!(Scale::Ratio(1.5).extent(3, 2), (5, 3));
+        // Retina: 100 % → 150 % is 3:1; 100 % → 66⅔ % is 4:3, filtered.
+        assert_eq!(Scale::Up(2).step(1, 2.0), Scale::Up(3));
+        assert_eq!(Scale::Up(2).step(-1, 2.0), Scale::Ratio(4.0 / 3.0));
+        assert_eq!(Scale::Up(1).step(-1, 2.0), Scale::Ratio(2.0 / 3.0));
+        assert_eq!(Scale::Up(16).step(1, 2.0), Scale::Up(16));
+        assert_eq!(Scale::Down(8).step(-3, 1.0), Scale::Down(8));
+        // From the scale that fits, 89 %, a step lands on the next step that way.
+        assert_eq!(Scale::Ratio(1.78).step(1, 2.0), Scale::Up(2));
+        assert_eq!(Scale::Ratio(1.78).step(-1, 2.0), Scale::Ratio(4.0 / 3.0));
+        let canvas = PxRect {
+            x: 464,
+            y: 88,
+            w: 1400,
+            h: 924,
+        };
+        let s = sheet_at(canvas, 2.0, 1280, 720, Some(Scale::Up(2)), [10, -4]).unwrap();
+        assert_eq!(
+            s.film,
+            PxRect {
+                x: 464 + (1400 - 2560) / 2 + 10,
+                y: 88 + (924 - 1440) / 2 - 4,
+                w: 2560,
+                h: 1440
+            }
+        );
+        assert_eq!(
+            sheet_at(canvas, 2.0, 1280, 720, None, [0, 0]),
+            sheet(canvas, 2.0, 1280, 720)
+        );
     }
 
     #[test]

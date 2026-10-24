@@ -1,10 +1,12 @@
 // The panels' side of the bridge (ADR 0067): they subscribe to the projection and the layout
 // the shell emits, and act only through typed commands. The types are generated from the Rust
 // ones in apps/desktop/src-tauri (ADR 0016); nothing here is typed by hand.
-import type { Command, Layout, Projection } from "@atelier/types/desktop";
+import type { Command, Focus, Layout, Projection } from "@atelier/types/desktop";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useEffect, useState } from "react";
+import { limiter } from "./keys";
+import { sent } from "./latency";
 
 /** The event carrying the projection; the same string as `bridge::PROJECTION_EVENT`. */
 const PROJECTION = "projection";
@@ -12,18 +14,45 @@ const PROJECTION = "projection";
 const LAYOUT = "layout";
 /** The command invoke; the same string as `bridge::COMMAND`. */
 const COMMAND = "command";
+/** The event giving the keyboard back to the panel; the same string as `bridge::FOCUS_EVENT`. */
+const FOCUS = "focus";
+
+/** Ten reports a second at most. */
+const reporting = limiter(10, 1000);
+
+/**
+ * Sends the panel's error to the shell's telemetry log, so a blank panel has a reason on
+ * record. Never through `send` and never rethrown: a report that cannot be delivered is
+ * dropped, so a failing bridge cannot feed its own error back in a loop.
+ */
+function report(what: string): void {
+  if (!reporting(performance.now())) return;
+  const command: Command = { kind: "report", what: what.slice(0, 500), width: 0, height: 0 };
+  invoke(COMMAND, { command }).catch(() => undefined);
+}
 
 /** Sends a command to the shell. The projection that follows is the answer. */
 export function send(command: Command): void {
-  void invoke(COMMAND, { command });
+  sent(command);
+  invoke(COMMAND, { command }).catch((e: unknown) => report(`${command.kind}: ${String(e)}`));
 }
 
-/** The panel's errors go to the shell's telemetry log, so a blank panel has a reason on record. */
+/** The panel's errors go to the shell's telemetry log. */
 export function reportErrors(): void {
-  const report = (what: string) =>
-    send({ kind: "report", what: what.slice(0, 500), width: 0, height: 0 });
   window.addEventListener("error", (e) => report(`error: ${e.message}`));
   window.addEventListener("unhandledrejection", (e) => report(`rejection: ${String(e.reason)}`));
+}
+
+/** Calls `f` each time the keyboard leaves the surface for the panel; returns the unsubscribe. */
+export function onFocusBack(f: (back: boolean) => void): () => void {
+  let active = true;
+  const off = listen<Focus>(FOCUS, (e) => {
+    if (active) f(e.payload.back);
+  });
+  return () => {
+    active = false;
+    void off.then((unlisten) => unlisten());
+  };
 }
 
 /** The shell's projection as React state; the empty projection until the first event. */
@@ -81,4 +110,7 @@ export function useLayout(): Layout {
 const EMPTY: Projection = {
   playback: { playing: false, frame: 0, timecode: "00:00:00", clock: "0:00,0" },
   cached: { frames: 0, bytes: 0 },
+  edit: { can_undo: false, can_redo: false, entries: 0, seq: 0, proof: { state: "none" } },
+  canvas: { ground: "black", tool: "select", zoom: "%100", fit: true, role_tints: true },
+  findings: [],
 };

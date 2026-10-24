@@ -31,3 +31,9 @@ test("app.css never uppercases text", () => {
   assert.doesNotMatch(css, /text-transform\s*:\s*(uppercase|capitalize)/);
   assert.doesNotMatch(css, /font-variant(-caps)?\s*:\s*[^;]*(small-caps|all-caps)/);
 });
+
+test("the title bar moves the window from every part that is not a control", () => {
+  const app = readFileSync(new URL("../src/app.tsx", import.meta.url), "utf8");
+  const bar = app.match(/<header className="d-titlebar"[^>]*>/)?.[0] ?? "";
+  assert.match(bar, /data-tauri-drag-region="deep"/);
+});
