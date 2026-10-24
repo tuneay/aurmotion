@@ -1,6 +1,6 @@
 # 0066. Ajan çıktı şemaları `atelier-perception`'dan üretilir; direktif CI'ı ve hakem kalibrasyon düzeneği `directives/` paketinde, koşturma A4.4'te
 
-- **Durum:** Önerildi (A4.1 oturumu, 2026-10-24); kurucu onayı bekliyor
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`direktif-mimarisi.md`](../direktif-mimarisi.md) §2, §4; [`mimari.md`](../mimari.md) §3.5 (hareket şartnamesi tek dil), §4; [`cozumler.md`](../cozumler.md) Y1.3, Y7; ADR [0016](0016-rust-tiplerinden-typescript-ve-json-schema.md), [0051](0051-film-yazim-sdk.md) §5–§6, [0053](0053-hakem-protokolu.md), [0054](0054-iraksama-kapisi.md) §1, [0059](0059-kabul-hatti-kablolamasi-ve-sdk-yuvarlak-yolculugu.md); `crates/atelier-perception/src/agent.rs`, `directives/README.md`, `directives/calibration/README.md`
 

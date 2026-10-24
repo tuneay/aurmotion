@@ -1,6 +1,6 @@
 # 0065. Direktif biçimi, dili ve sürümleme: ön maddeli Markdown, İngilizce talimat, `rol@sürüm` kimliği ve taze pinler
 
-- **Durum:** Önerildi (A4.1 oturumu, 2026-10-24); dil kararı kurucunun (2026-10-24: İngilizce), kalan maddeler onay bekliyor
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı; dil kararı aynı gün: İngilizce)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`direktif-mimarisi.md`](../direktif-mimarisi.md) §1–§4; `FELSEFE.md`; [`spec/04`](../../spec/04-operasyonlar.md) §1 (`actor`), [`spec/01`](../../spec/01-kanonik-kodlama.md) §3.2 (`Source`); ADR [0012](0012-kod-adi-ve-dil-kurallari.md), [0051](0051-film-yazim-sdk.md) §5, [0058](0058-film-yazim-sdk-bicimi.md), [0062](0062-sdk-esigi-olcume-gore-duzeltildi.md); `directives/README.md`
 
