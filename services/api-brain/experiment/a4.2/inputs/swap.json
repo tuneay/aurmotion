@@ -1,0 +1,69 @@
+[
+  [
+    {
+      "shot": "sh01_serit",
+      "truth": "aurmotion her kareyi ölçer ve her kareye içerik adresli bir parmak izi verir: karenin altındaki kod, o karenin render hash'idir.",
+      "other": {
+        "name": "Harbor CRM",
+        "what": "a customer relationship manager for small sales teams"
+      },
+      "swapped": "Harbor CRM her kareyi ölçer ve her kareye içerik adresli bir parmak izi verir: karenin altındaki kod, o karenin render hash'idir.",
+      "answer": {
+        "because": "Bir CRM'in her kareyi ölçüp içerik adresli render hash'i vermesi böyle bir ürünün yaptığı bir şey değil; bu cümle Harbor CRM için doğru değil.",
+        "still_true": false
+      }
+    },
+    {
+      "shot": "sh02_isaret",
+      "truth": "aurmotion'da düzeltmenin kapsamı tek bir kareye kadar daraltılabilir: kullanıcı neyi değiştireceğini bir noktayı işaret ederek söyler.",
+      "other": {
+        "name": "Quillmark",
+        "what": "an AI writing assistant for emails and documents"
+      },
+      "swapped": "Quillmark'da düzeltmenin kapsamı tek bir kareye kadar daraltılabilir: kullanıcı neyi değiştireceğini bir noktayı işaret ederek söyler.",
+      "answer": {
+        "because": "Bir e-posta ve belge yazma asistanı metinle çalışır; düzeltmeyi tek bir kareye daraltmak ve bir noktayı işaret ederek değişikliği belirtmek video veya görsel düzenleme araçlarına özgüdür.",
+        "still_true": false
+      }
+    },
+    {
+      "shot": "sh03_duzeltme",
+      "truth": "aurmotion bir düzeltmede yalnızca kapsamdaki kareyi yeniden render eder; hash'i değişen tek kare odur.",
+      "other": {
+        "name": "Northwind Notes",
+        "what": "a note-taking app with shared notebooks"
+      },
+      "swapped": "Northwind Notes bir düzeltmede yalnızca kapsamdaki kareyi yeniden render eder; hash'i değişen tek kare odur.",
+      "answer": {
+        "because": "Bu cümle bir not alma uygulamasını değil, kare (frame) render eden ve hash karşılaştıran bir video/render aracını tanımlıyor; Northwind Notes için geçerli olduğu söylenemez.",
+        "still_true": false
+      }
+    },
+    {
+      "shot": "sh04_kanit",
+      "truth": "aurmotion kapsam dışındaki her karenin hash'inin bit bit aynı kaldığını kullanıcıya yan yana gösterir: değişmeyen kodlar, hash raporunun kendisidir.",
+      "other": {
+        "name": "Harbor CRM",
+        "what": "a customer relationship manager for small sales teams"
+      },
+      "swapped": "Harbor CRM kapsam dışındaki her karenin hash'inin bit bit aynı kaldığını kullanıcıya yan yana gösterir: değişmeyen kodlar, hash raporunun kendisidir.",
+      "answer": {
+        "because": "Bir CRM, kapsam dışı karelerin hash'lerinin bit bit aynı kaldığını yan yana gösteren bir rapor sunmaz; bu, görüntü/video doğrulama aracına özgü bir özelliktir.",
+        "still_true": false
+      }
+    },
+    {
+      "shot": "sh05_imza",
+      "truth": "aurmotion'ın imzası, kapsamı tek kareye daralan düzeltmenin kendisinden doğar: ad, hash'i değişen tek kareden büyür.",
+      "other": {
+        "name": "Northwind Notes",
+        "what": "a note-taking app with shared notebooks"
+      },
+      "swapped": "Northwind Notes'ın imzası, kapsamı tek kareye daralan düzeltmenin kendisinden doğar: ad, hash'i değişen tek kareden büyür.",
+      "answer": {
+        "because": "Tek kareye daralan düzeltme ve hash'i değişen kare, karelerle çalışan bir görsel/video aracına özgüdür; paylaşılan defterli bir not uygulamasının yaptığı şeylerle örtüşmüyor.",
+        "still_true": false
+      }
+    }
+  ]
+]

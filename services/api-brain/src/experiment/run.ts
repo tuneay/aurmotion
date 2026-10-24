@@ -24,7 +24,7 @@ import type { Model } from "../model/client.ts";
 import { opening, section, system } from "../model/prompt.ts";
 import { strictSchema } from "../model/schema.ts";
 import { FilmSession, say } from "../tools/session.ts";
-import { changedPaths, type Edit, outside, type View } from "./edits.ts";
+import { changedPaths, type Edit, outside, scopeOf, type View } from "./edits.ts";
 import { RawSession } from "./raw.ts";
 import { rawReference, sdkReference } from "./reference.ts";
 
@@ -413,7 +413,7 @@ async function measure(
       const after = view(core, canonical);
       correct = r.edit.check(r.before, after);
       const changed = changedPaths(r.before.doc, after.doc);
-      const out = outside(changed, r.edit.scope);
+      const out = outside(changed, scopeOf(r.edit, r.before, after));
       scope = { ok: out.length === 0, changed, outside: out };
     }
   }
