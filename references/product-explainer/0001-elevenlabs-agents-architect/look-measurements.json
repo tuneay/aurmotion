@@ -407,32 +407,132 @@
       "half_width_px_1080p": 1.783,
       "half_width_per_height": 0.001651
     },
-    "grain_times_s": [
-      5.5,
-      7.5,
-      8.5,
-      9.5,
-      10.5,
-      30.5,
-      31.5,
-      32.5,
-      34.5,
-      35.5,
-      36.5,
-      37.5,
-      38.5,
-      39.5,
-      40.5,
-      41.5,
-      42.5,
-      43.5,
-      44.5,
-      54.5,
-      56.5,
-      59.5,
-      63.5,
-      64.5,
-      65.5
+    "grain_by_time": [
+      {
+        "t_s": 5.5,
+        "n": 1,
+        "sigma_code_median": 0.2563
+      },
+      {
+        "t_s": 7.5,
+        "n": 3,
+        "sigma_code_median": 0.4812
+      },
+      {
+        "t_s": 8.5,
+        "n": 1,
+        "sigma_code_median": 1.203
+      },
+      {
+        "t_s": 9.5,
+        "n": 5,
+        "sigma_code_median": 0.8942
+      },
+      {
+        "t_s": 10.5,
+        "n": 2,
+        "sigma_code_median": 0.8769
+      },
+      {
+        "t_s": 30.5,
+        "n": 2,
+        "sigma_code_median": 0.4962
+      },
+      {
+        "t_s": 31.5,
+        "n": 1,
+        "sigma_code_median": 0.9812
+      },
+      {
+        "t_s": 32.5,
+        "n": 1,
+        "sigma_code_median": 0.3285
+      },
+      {
+        "t_s": 34.5,
+        "n": 2,
+        "sigma_code_median": 0.1554
+      },
+      {
+        "t_s": 35.5,
+        "n": 4,
+        "sigma_code_median": 0.7403
+      },
+      {
+        "t_s": 36.5,
+        "n": 3,
+        "sigma_code_median": 0.4878
+      },
+      {
+        "t_s": 37.5,
+        "n": 5,
+        "sigma_code_median": 0.4756
+      },
+      {
+        "t_s": 38.5,
+        "n": 5,
+        "sigma_code_median": 0.6053
+      },
+      {
+        "t_s": 39.5,
+        "n": 3,
+        "sigma_code_median": 0.9884
+      },
+      {
+        "t_s": 40.5,
+        "n": 4,
+        "sigma_code_median": 1.025
+      },
+      {
+        "t_s": 41.5,
+        "n": 2,
+        "sigma_code_median": 0.8641
+      },
+      {
+        "t_s": 42.5,
+        "n": 2,
+        "sigma_code_median": 0.7673
+      },
+      {
+        "t_s": 43.5,
+        "n": 3,
+        "sigma_code_median": 0.8901
+      },
+      {
+        "t_s": 44.5,
+        "n": 2,
+        "sigma_code_median": 0.892
+      },
+      {
+        "t_s": 54.5,
+        "n": 5,
+        "sigma_code_median": 0.8392
+      },
+      {
+        "t_s": 56.5,
+        "n": 4,
+        "sigma_code_median": 0.6823
+      },
+      {
+        "t_s": 59.5,
+        "n": 1,
+        "sigma_code_median": 0.8037
+      },
+      {
+        "t_s": 63.5,
+        "n": 2,
+        "sigma_code_median": 0.2157
+      },
+      {
+        "t_s": 64.5,
+        "n": 3,
+        "sigma_code_median": 0.1634
+      },
+      {
+        "t_s": 65.5,
+        "n": 2,
+        "sigma_code_median": 0.2371
+      }
     ],
     "all": {
       "n": 68,
@@ -729,6 +829,15 @@
           "rho_t_out": 0.8658,
           "run_index_out": 0.3161,
           "grain_class_share_out": 0.963
+        },
+        {
+          "sigma_in_code": 8.0,
+          "sigma_out_code": 2.044,
+          "survival": 0.2555,
+          "acf1_out": 0.6445,
+          "rho_t_out": 0.8051,
+          "run_index_out": 0.1247,
+          "grain_class_share_out": 1.0
         }
       ],
       "method": "Sentetik: 384×216, gradyanlı üçgen rampa (filmin beyaza değmeyen gradyanlı yamalarının, varsa gren sınıfındakilerin, medyan seviyesi ve eğimi), her karede yeni beyaz Gauss gren, CAL_SEED tohumu. libx264 preset medium, threads=1, filmin fps'i, B kare sayısı, anahtar kare aralığı ve bit/piksel değeriyle 2 sn. İkinci saniyeden 3 kare çifti, aynı yama analizi.",

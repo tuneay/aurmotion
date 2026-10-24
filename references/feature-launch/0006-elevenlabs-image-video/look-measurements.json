@@ -1,0 +1,938 @@
+{
+  "id": "0006",
+  "schema_version": "1.0",
+  "source": {
+    "file": "source.mp4",
+    "sha256": "690d43a929cb83ab0e020bd9e213be361803cd9c84e5e09255df30453967c5bd",
+    "codec": "h264 Main",
+    "width": 3840,
+    "height": 2160,
+    "fps": 30.0,
+    "frames": 1443,
+    "duration_s": 48.18,
+    "bit_rate": 6508101,
+    "bits_per_pixel": 0.02615,
+    "pix_fmt": "yuv420p",
+    "color": {
+      "range": "tv",
+      "space": "bt709",
+      "transfer": "bt709",
+      "primaries": "bt709"
+    },
+    "gop": {
+      "I": 6,
+      "P": 1437,
+      "B": 0,
+      "keyframe_interval": 250,
+      "max_consecutive_b": 0
+    }
+  },
+  "pipeline": {
+    "tool": "references/_tools/measure_look.py",
+    "ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+    "colour": "Sınırlı aralık Y'CbCr, BT.709 matrisi → R'G'B'; BT.1886 EOTF (γ = 2,4, Lw = 1, Lb = 0) → görüntü-doğrusal ışık. Motorun varsayılan çıktı dönüşümünün tersi (render-mimarisi §3).",
+    "luminance": "L = 0,2126 R + 0,7152 G + 0,0722 B, doğrusal",
+    "overview": "480×270, ffmpeg area ölçekleme, Y'CbCr 4:4:4",
+    "full_resolution": "Ham 4:2:0 düzlemler, ölçeklemesiz (H.264 çözümü bit bit tanımlı)",
+    "evidence_levels": {
+      "ölçüm": "Doğrudan veriden; betik aynı girdide aynı sayıyı verir",
+      "ölçüm, alt sınır": "Kaynaktaki değer en az bu kadar (codec yalnızca azaltabilir)",
+      "ölçüm, üst sınır": "Kaynaktaki değer en fazla bu kadar",
+      "çıkarım": "Ölçümlerden akıl yürütme ya da sentetik kalibrasyon modeli"
+    }
+  },
+  "luminance": {
+    "method": "Genel bakış karelerinin (480×270, area) her pikselinde doğrusal ışıkta göreli parlaklık L (Rec.709 katsayıları). Yüzdelikler ve kümülatif dağılım tüm örnek karelerin piksellerinden.",
+    "frames": "n = 15 + 30k, k = 0..47 (48 kare, her saniyenin ortası; 30.000 fps)",
+    "evidence": "ölçüm",
+    "n_pixels": 6220800,
+    "percentiles_linear": {
+      "p01": 0.001892,
+      "p05": 0.03132,
+      "p25": 0.7386,
+      "p50": 0.7851,
+      "p75": 0.7851,
+      "p95": 0.9675,
+      "p99": 0.9891
+    },
+    "mean_linear": 0.6704,
+    "contrast_curve": [
+      {
+        "stops": 0,
+        "L": 1.0,
+        "share_at_or_below": 1.0
+      },
+      {
+        "stops": -1,
+        "L": 0.5,
+        "share_at_or_below": 0.1917
+      },
+      {
+        "stops": -2,
+        "L": 0.25,
+        "share_at_or_below": 0.1593
+      },
+      {
+        "stops": -3,
+        "L": 0.125,
+        "share_at_or_below": 0.1228
+      },
+      {
+        "stops": -4,
+        "L": 0.0625,
+        "share_at_or_below": 0.08534
+      },
+      {
+        "stops": -5,
+        "L": 0.03125,
+        "share_at_or_below": 0.04995
+      },
+      {
+        "stops": -6,
+        "L": 0.01562,
+        "share_at_or_below": 0.02883
+      },
+      {
+        "stops": -7,
+        "L": 0.007812,
+        "share_at_or_below": 0.021
+      },
+      {
+        "stops": -8,
+        "L": 0.003906,
+        "share_at_or_below": 0.01481
+      },
+      {
+        "stops": -9,
+        "L": 0.001953,
+        "share_at_or_below": 0.01017
+      },
+      {
+        "stops": -10,
+        "L": 0.0009766,
+        "share_at_or_below": 0.006484
+      },
+      {
+        "stops": -11,
+        "L": 0.0004883,
+        "share_at_or_below": 0.004213
+      },
+      {
+        "stops": -12,
+        "L": 0.0002441,
+        "share_at_or_below": 0.003053
+      }
+    ],
+    "contrast_curve_note": "Pikseller beyazın kaç durak altında: L ≤ 2^durak olan piksel payı. Ton eğrisinin kendisi değil, filmin parlaklık dağılımı; sahne ışığını bilmeden ton eğrisi geri çıkarılamaz.",
+    "share_at_black": 0.002419,
+    "share_at_white": 0.00263,
+    "per_frame": {
+      "median_L": {
+        "n": 48,
+        "median": 0.7851,
+        "p10": 0.6239,
+        "p90": 0.9074
+      },
+      "range_stops_p1_p99": {
+        "n": 48,
+        "median": 7.828,
+        "p10": 0.7185,
+        "p90": 13.65
+      },
+      "rms_contrast": {
+        "n": 48,
+        "median": 0.3359,
+        "p10": 0.09182,
+        "p90": 0.7098
+      },
+      "dark_frames_share": 0.0,
+      "light_frames_share": 0.9375
+    }
+  },
+  "highlights": {
+    "method": "Genel bakış karelerinde en büyük R'G'B' kanalı (V'). V' ≥ 0,998 kırpılmış sayılır. Renkli pikseller (doğrusal doygunluk ≥ 0,05) V' seviyesine göre: filmik yuvarlanmada doygunluk beyaza yaklaşırken düşer, kanal kırpmasında kırpılmış piksellerde yüksek kalır. Rampalar: beyaza tırmanan yumuşak geçişlerin biçimi.",
+    "frames": "n = 15 + 30k, k = 0..47 (48 kare, her saniyenin ortası; 30.000 fps)",
+    "evidence": "ölçüm (paylar, rampa sayıları ve oranları); çıkarım (yuvarlanma yorumu)",
+    "share_clipped": 0.00263,
+    "share_superwhite": 0.0002836,
+    "clipped_saturated_share_of_clipped": 0.01008,
+    "colored_by_level": [
+      {
+        "vmax_prime": [
+          0.8,
+          0.85
+        ],
+        "colored_share": 0.01087,
+        "mean_saturation": 0.5841
+      },
+      {
+        "vmax_prime": [
+          0.85,
+          0.9
+        ],
+        "colored_share": 0.02792,
+        "mean_saturation": 0.3836
+      },
+      {
+        "vmax_prime": [
+          0.9,
+          0.95
+        ],
+        "colored_share": 0.03226,
+        "mean_saturation": 0.2648
+      },
+      {
+        "vmax_prime": [
+          0.95,
+          0.998
+        ],
+        "colored_share": 0.01927,
+        "mean_saturation": 0.1252
+      },
+      {
+        "vmax_prime": [
+          0.998,
+          null
+        ],
+        "colored_share": 0.0001722,
+        "mean_saturation": 0.1959
+      }
+    ],
+    "graded_patches": {
+      "n": 271,
+      "peak_linear": {
+        "n": 271,
+        "median": 0.1518,
+        "p10": 0.005317,
+        "p90": 0.7911
+      },
+      "touching_clip": 1,
+      "note": "Gren analizindeki gradyanlı yamaların (64×64, yüzey aralığı ≥ 2 kod) en parlak yüzey noktası, doğrusal. Beyaza değen: yüzey tepesi luma 234,5 kodun üstünde. Yamalar seviyeye göre dengeli seçildiği için dağılım filmin değil yamaların dağılımıdır; değen sayısı ise doğrudan sayımdır."
+    },
+    "ramps": {
+      "n": 195,
+      "reach_clip": 0,
+      "stop_below_clip": 195,
+      "peak_linear_below_clip": {
+        "n": 195,
+        "median": 0.8917,
+        "p10": 0.8547,
+        "p90": 0.9869
+      },
+      "shoulder_ratio_reaching_097": {
+        "n": 33,
+        "median": 1.529,
+        "p10": 0.6741,
+        "p90": 6.911
+      },
+      "shoulder_ratio_reaching_clip": {
+        "n": 0
+      },
+      "span_px": {
+        "n": 195,
+        "median": 33.44,
+        "p10": 23.79,
+        "p90": 61.8
+      },
+      "clip_ramp_times_s": [],
+      "ramp_times_s": [
+        10.5,
+        13.5,
+        16.5,
+        20.5,
+        21.5,
+        22.5,
+        23.5,
+        24.5,
+        25.5,
+        26.5,
+        27.5,
+        28.5,
+        29.5,
+        31.5,
+        32.5,
+        33.5
+      ],
+      "note": "Rampa: 5×5 kutu ortalamalı genel bakışta, satır ve sütun boyunca doğrusal en büyük kanalın 0,35'in altından 0,85'in üstüne kesintisiz yükseldiği yer; en az 8 genel bakış pikseli (yükseklikte %3) uzun ve hiçbir adımı piksel başına 0,05'ten dik değil, yani kenar değil ışık geçişi. Omuz oranı = eğim(0,85→0,97) / eğim(0,35→0,60). Doğrusal rampa ve sert kırpma ≈ 1, filmik yuvarlanma < 1. Gradyanın tasarım biçimi de oranı etkiler (ör. Gauss ışık lekesi tepeye yaklaşırken doğal olarak yavaşlar)."
+    }
+  },
+  "neutrals": {
+    "method": "Nötr: doğrusal doygunluk 1 − min/max < 0,06. Grup ortalaması doğrusal RGB → XYZ (Rec.709, D65) → CIE 1960 uv; ilişkili renk sıcaklığı Planck eğrisine en yakın nokta (Krystek 1985 yaklaşımı), Duv işaretli uzaklık (+ yeşile, − macentaya). Baskın nötrler, piksellerin en az %0,5'ini tutan tek Y'CbCr değerleri (düz zeminler).",
+    "frames": "n = 15 + 30k, k = 0..47 (48 kare, her saniyenin ortası; 30.000 fps)",
+    "evidence": "ölçüm",
+    "reference_d65": {
+      "cct_k": 6507,
+      "duv": 0.00327
+    },
+    "groups": [
+      {
+        "name": "beyaz",
+        "vmax_prime": [
+          0.9,
+          null
+        ],
+        "share": 0.7271,
+        "mean_hex": "#EBEAEA",
+        "cct_k": 6487,
+        "duv": 0.00287
+      },
+      {
+        "name": "açık",
+        "vmax_prime": [
+          0.5,
+          0.9
+        ],
+        "share": 0.03958,
+        "mean_hex": "#CFCECE",
+        "cct_k": 6490,
+        "duv": 0.00292
+      },
+      {
+        "name": "orta",
+        "vmax_prime": [
+          0.2,
+          0.5
+        ],
+        "share": 0.01439,
+        "mean_hex": "#5B5B5B",
+        "cct_k": 6506,
+        "duv": 0.00319
+      },
+      {
+        "name": "koyu",
+        "vmax_prime": [
+          0.04,
+          0.2
+        ],
+        "share": 0.003882,
+        "mean_hex": "#212121",
+        "cct_k": 6507,
+        "duv": 0.00327
+      }
+    ],
+    "dominant": [
+      {
+        "hex": "#E7E7E7",
+        "ycbcr": [
+          214,
+          128,
+          128
+        ],
+        "share": 0.4375,
+        "cct_k": 6507,
+        "duv": 0.00327
+      },
+      {
+        "hex": "#E8E6E7",
+        "ycbcr": [
+          214,
+          128,
+          129
+        ],
+        "share": 0.08117,
+        "cct_k": 6438,
+        "duv": 0.0023
+      },
+      {
+        "hex": "#FEFEFE",
+        "ycbcr": [
+          234,
+          128,
+          128
+        ],
+        "share": 0.02892,
+        "cct_k": 6507,
+        "duv": 0.00327
+      },
+      {
+        "hex": "#E8E6E9",
+        "ycbcr": [
+          214,
+          129,
+          129
+        ],
+        "share": 0.02191,
+        "cct_k": 6535,
+        "duv": 0.00168
+      },
+      {
+        "hex": "#E7E5E5",
+        "ycbcr": [
+          213,
+          128,
+          129
+        ],
+        "share": 0.01447,
+        "cct_k": 6438,
+        "duv": 0.0023
+      }
+    ]
+  },
+  "grain": {
+    "method": "Örnek karelerde 64×64 yerli piksellik, 16'ya hizalı yamalar. Aday: genel bakışta ikinci derece yüzeyin açıkladığı bloklar (artık rms ≤ 0,75, en büyük ≤ 3 kod); seviyeye ve gradyanlı/düz ayrımına göre kare başına en çok 12 yama. Tam çözünürlükte ikinci derece yüzey çıkarılır; artık 8×8 blok ortalamalarında yapı taşıyorsa yama atılır. Sınıflar: temiz (σ < 0,15 kod), yapılı (ACF 4 pikselde ≥ 0,5: kuantalama merdiveni, ince çizgi, yumuşak doku), beyaz yakını (ince doku, ama ortalama luma ≥ 230, yasal beyazın 5 kod altı: soluk arayüz izleri ve hareketli metnin codec kalıntısı grenden ayrılamaz), kenar yakını (ince doku, ama bir yama uzaklığında güçlü kenar var: genel bakışta komşu pikseller arasında ≥ 16 kod; codec halkalanması gren gibi görünür, ayrılamaz), gren (geri kalan). σ 8 bit sınırlı aralık luma kodu; göreli doğrusal σ = σ·dL/dY / L. Boy: x ve y ACF ortalamasının 0,5'e düştüğü gecikme (yarı genişlik). Zamansal: aynı yamanın bir sonraki karedeki artığıyla ilintisi, yalnızca içerik durağansa (yüzey farkı ≤ 1 kod).",
+    "frames": "n = 15 + 30k, k = 0..47 (48 kare, her saniyenin ortası; 30.000 fps); zamansal çiftler n, n+1; I kare sondaları: her I karenin bir öncesi ve kendisi (5 çift)",
+    "evidence": "ölçüm, alt sınır (σ: codec gren ekleyemez, yalnızca siler); ölçüm, üst sınır (boy: codec alçak geçiren gibi davranır, greni iri gösterir)",
+    "patches": {
+      "selected": 576,
+      "structure_rejected": 0,
+      "clean": 239,
+      "structured": 236,
+      "near_white": 1,
+      "near_edge": 68,
+      "grain": 32
+    },
+    "near_edge": {
+      "n": 68,
+      "sigma_code": {
+        "n": 68,
+        "median": 0.9535,
+        "p10": 0.4873,
+        "p90": 1.424
+      },
+      "sigma_relative_linear": {
+        "n": 68,
+        "median": 0.02276,
+        "p10": 0.01135,
+        "p90": 0.04059
+      },
+      "chroma_to_luma": {
+        "n": 68,
+        "median": 0.4045,
+        "p10": 0.0,
+        "p90": 0.761
+      },
+      "acf_h": [
+        0.7907,
+        0.5821,
+        0.4035,
+        0.2707
+      ],
+      "acf_v": [
+        0.7911,
+        0.5923,
+        0.4262,
+        0.2919
+      ],
+      "half_width_px": 2.538,
+      "half_width_px_1080p": 1.269,
+      "half_width_per_height": 0.001175
+    },
+    "grain_by_time": [
+      {
+        "t_s": 9.5,
+        "n": 3,
+        "sigma_code_median": 1.047
+      },
+      {
+        "t_s": 10.5,
+        "n": 1,
+        "sigma_code_median": 0.9531
+      },
+      {
+        "t_s": 11.5,
+        "n": 2,
+        "sigma_code_median": 1.295
+      },
+      {
+        "t_s": 17.5,
+        "n": 2,
+        "sigma_code_median": 0.2069
+      },
+      {
+        "t_s": 20.5,
+        "n": 1,
+        "sigma_code_median": 1.467
+      },
+      {
+        "t_s": 22.5,
+        "n": 1,
+        "sigma_code_median": 0.7681
+      },
+      {
+        "t_s": 23.5,
+        "n": 2,
+        "sigma_code_median": 0.8789
+      },
+      {
+        "t_s": 25.5,
+        "n": 1,
+        "sigma_code_median": 0.6838
+      },
+      {
+        "t_s": 26.5,
+        "n": 2,
+        "sigma_code_median": 1.639
+      },
+      {
+        "t_s": 28.5,
+        "n": 3,
+        "sigma_code_median": 1.487
+      },
+      {
+        "t_s": 29.5,
+        "n": 2,
+        "sigma_code_median": 0.9996
+      },
+      {
+        "t_s": 30.5,
+        "n": 1,
+        "sigma_code_median": 0.3318
+      },
+      {
+        "t_s": 36.5,
+        "n": 1,
+        "sigma_code_median": 1.282
+      },
+      {
+        "t_s": 37.5,
+        "n": 1,
+        "sigma_code_median": 0.8522
+      },
+      {
+        "t_s": 39.5,
+        "n": 1,
+        "sigma_code_median": 1.656
+      },
+      {
+        "t_s": 41.5,
+        "n": 6,
+        "sigma_code_median": 1.378
+      },
+      {
+        "t_s": 42.5,
+        "n": 1,
+        "sigma_code_median": 0.1549
+      },
+      {
+        "t_s": 43.5,
+        "n": 1,
+        "sigma_code_median": 0.1797
+      }
+    ],
+    "all": {
+      "n": 32,
+      "sigma_code": {
+        "n": 32,
+        "median": 1.046,
+        "p10": 0.2646,
+        "p90": 1.691
+      },
+      "sigma_relative_linear": {
+        "n": 32,
+        "median": 0.02211,
+        "p10": 0.003925,
+        "p90": 0.04128
+      },
+      "chroma_to_luma": {
+        "n": 32,
+        "median": 0.4324,
+        "p10": 0.0,
+        "p90": 2.12
+      },
+      "acf_h": [
+        0.7689,
+        0.5544,
+        0.3704,
+        0.2281
+      ],
+      "acf_v": [
+        0.7695,
+        0.5506,
+        0.3337,
+        0.1871
+      ],
+      "half_width_px": 2.308,
+      "half_width_px_1080p": 1.154,
+      "half_width_per_height": 0.001068
+    },
+    "graded": {
+      "n": 24,
+      "sigma_code": {
+        "n": 24,
+        "median": 1.068,
+        "p10": 0.5808,
+        "p90": 1.641
+      },
+      "sigma_relative_linear": {
+        "n": 24,
+        "median": 0.02343,
+        "p10": 0.01313,
+        "p90": 0.03955
+      },
+      "chroma_to_luma": {
+        "n": 24,
+        "median": 0.4017,
+        "p10": 0.0,
+        "p90": 0.6616
+      },
+      "acf_h": [
+        0.7876,
+        0.5873,
+        0.4069,
+        0.2763
+      ],
+      "acf_v": [
+        0.7695,
+        0.5538,
+        0.3445,
+        0.2007
+      ],
+      "half_width_px": 2.377,
+      "half_width_px_1080p": 1.189,
+      "half_width_per_height": 0.001101
+    },
+    "flat": {
+      "n": 8,
+      "sigma_code": {
+        "n": 8,
+        "median": 0.6522,
+        "p10": 0.1562,
+        "p90": 1.76
+      },
+      "sigma_relative_linear": {
+        "n": 8,
+        "median": 0.009807,
+        "p10": 0.001893,
+        "p90": 0.042
+      },
+      "chroma_to_luma": {
+        "n": 8,
+        "median": 1.384,
+        "p10": 0.156,
+        "p90": 3.493
+      },
+      "acf_h": [
+        0.7204,
+        0.4321,
+        0.2254,
+        0.0939
+      ],
+      "acf_v": [
+        0.7451,
+        0.4374,
+        0.2261,
+        0.1199
+      ],
+      "half_width_px": 1.793,
+      "half_width_px_1080p": 0.8964,
+      "half_width_per_height": 0.00083
+    },
+    "luminance_dependence": {
+      "by_level": [
+        {
+          "stops": [
+            -8,
+            -7
+          ],
+          "n": 1,
+          "sigma_code": 0.3318
+        },
+        {
+          "stops": [
+            -6,
+            -5
+          ],
+          "n": 1,
+          "sigma_code": 0.597
+        },
+        {
+          "stops": [
+            -5,
+            -4
+          ],
+          "n": 2,
+          "sigma_code": 0.8327
+        },
+        {
+          "stops": [
+            -4,
+            -3
+          ],
+          "n": 3,
+          "sigma_code": 1.77
+        },
+        {
+          "stops": [
+            -3,
+            -2
+          ],
+          "n": 8,
+          "sigma_code": 1.426
+        },
+        {
+          "stops": [
+            -2,
+            -1
+          ],
+          "n": 11,
+          "sigma_code": 1.143
+        },
+        {
+          "stops": [
+            -1,
+            0
+          ],
+          "n": 5,
+          "sigma_code": 0.1797
+        }
+      ],
+      "power_law_exponent": 0.6095,
+      "note": "Doğrusal ışıkta σ_lin ∝ L^k uydurması (gren sınıfı yamalar). k ≈ 0: doğrusal ışıkta sabit katkı; k ≈ 0,5: foton gürültüsü gibi; k ≈ 1: parlaklıkla orantılı (gama uzayında sabit gren buna yakın davranır, BT.1886'da dL/dV' ∝ L^0,58)."
+    },
+    "temporal": {
+      "by_frame_pair": {
+        "PP": {
+          "n": 21,
+          "median": 1.0,
+          "p10": 0.8751,
+          "p90": 1.0
+        }
+      },
+      "into_i_frame": {
+        "n": 1,
+        "median": 0.4452,
+        "p10": 0.4452,
+        "p90": 0.4452
+      },
+      "sigma_before_i_code": {
+        "n": 1,
+        "median": 0.5225,
+        "p10": 0.5225,
+        "p90": 0.5225
+      },
+      "sigma_on_i_code": {
+        "n": 1,
+        "median": 0.521,
+        "p10": 0.521,
+        "p90": 0.521
+      },
+      "i_frame_times_s": [
+        25.0
+      ],
+      "note": "P ve B kareler öncekinden öngörülür; düşük bit hızında grenin bir kısmı kopyalanır, bu yüzden P/B çiftlerinde ilinti codec kaynaklıdır. I kare kaynaktan yeniden kodlanır: I kareye geçişte ilinti düşükse kaynakta gren her karede yenileniyordur; yüksekse kaynakta gren durağandır. I karedeki σ ile hemen önceki karedeki σ yan yana: kodlayıcının I kareye verdiği nicemleme P/B karelerinkinden farklı olabilir, bu yüzden I kare kendiliğinden kaynağa daha yakın sayılmaz."
+    },
+    "codec_signature": {
+      "block_grid_ratio_8": {
+        "n": 32,
+        "median": 1.34,
+        "p10": 0.928,
+        "p90": 2.529
+      },
+      "block_grid_ratio_4": {
+        "n": 32,
+        "median": 1.271,
+        "p10": 1.015,
+        "p90": 1.711
+      },
+      "flat_white_sigma_code": {
+        "n": 0
+      },
+      "note": "Blok ızgarası oranı: 8 (ve 4) piksellik dönüşüm sınırlarında artık adımlarının ortalaması / diğer yerlerdeki ortalama. ≈ 1: artık blok yapısı taşımıyor, codec artefaktı değil. Düz beyaz yamalarda σ: codec'in kendiliğinden doku üretip üretmediğinin denetimi."
+    },
+    "codec_calibration": {
+      "bits_per_pixel": 0.02615,
+      "bitrate": 65081,
+      "bframes": 0,
+      "keyint": 250,
+      "level_code": 124.0,
+      "slope_code_per_px": 0.1329,
+      "rows": [
+        {
+          "sigma_in_code": 0.0,
+          "sigma_out_code": 0.5809,
+          "survival": null,
+          "acf1_out": 0.8772,
+          "rho_t_out": 1.0,
+          "run_index_out": 0.9394,
+          "grain_class_share_out": 0.0
+        },
+        {
+          "sigma_in_code": 0.5,
+          "sigma_out_code": 0.59,
+          "survival": 1.18,
+          "acf1_out": 0.8234,
+          "rho_t_out": 0.9021,
+          "run_index_out": 0.7534,
+          "grain_class_share_out": 0.0
+        },
+        {
+          "sigma_in_code": 1.0,
+          "sigma_out_code": 0.5617,
+          "survival": 0.5617,
+          "acf1_out": 0.7217,
+          "rho_t_out": 0.7953,
+          "run_index_out": 0.5975,
+          "grain_class_share_out": 0.4074
+        },
+        {
+          "sigma_in_code": 2.0,
+          "sigma_out_code": 0.5235,
+          "survival": 0.2617,
+          "acf1_out": 0.6689,
+          "rho_t_out": 0.7424,
+          "run_index_out": 0.5962,
+          "grain_class_share_out": 0.7593
+        },
+        {
+          "sigma_in_code": 4.0,
+          "sigma_out_code": 0.7643,
+          "survival": 0.1911,
+          "acf1_out": 0.6918,
+          "rho_t_out": 0.9306,
+          "run_index_out": 0.5353,
+          "grain_class_share_out": 0.9815
+        },
+        {
+          "sigma_in_code": 8.0,
+          "sigma_out_code": 1.491,
+          "survival": 0.1864,
+          "acf1_out": 0.6258,
+          "rho_t_out": 0.8386,
+          "run_index_out": 0.3555,
+          "grain_class_share_out": 1.0
+        }
+      ],
+      "method": "Sentetik: 384×216, gradyanlı üçgen rampa (filmin beyaza değmeyen gradyanlı yamalarının, varsa gren sınıfındakilerin, medyan seviyesi ve eğimi), her karede yeni beyaz Gauss gren, CAL_SEED tohumu. libx264 preset medium, threads=1, filmin fps'i, B kare sayısı, anahtar kare aralığı ve bit/piksel değeriyle 2 sn. İkinci saniyeden 3 kare çifti, aynı yama analizi.",
+      "evidence": "çıkarım (kodlayıcı aynı değil; filmin bitleri tüm kareye yayılır, sentetik klip tam ekran gradyan olduğu için en kötü durumu verir)",
+      "source_bracket": {
+        "measured_graded_sigma_code": 1.068,
+        "codec_floor_code": 0.5809,
+        "source_sigma_code_min": 0.8958,
+        "source_sigma_code_max": 5.67,
+        "note": "Kaynak gren şiddeti için aralık. Alt: ölçülen σ'dan codec tabanı (grensiz girdinin çıktısı: kuantalama merdiveni ve codec kalıntısı) karesel olarak çıkarılır. Üst: kalibrasyonun tersi; ölçülen değer tabanın altındaysa denenen ilk gren seviyesi (daha güçlü bir gren ölçülenden yüksek çıkardı). Üst yoksa ölçülen değer kalibrasyon aralığının dışında."
+      }
+    }
+  },
+  "banding": {
+    "method": "Eğimi 1/64 kod/piksel ile 1/4 kod/piksel arasındaki yamalar (bir kod adımı en az 4 piksel geniş). Gradyan yönünde aynı kodun art arda koşu uzunluğu ölçülür; koşu indeksi = ortalama koşu / beklenen adım genişliği. Gürültüsüz kuantalanmış rampada indeks ≈ 1 (bant), gren ya da dither varsa 1'in çok altında. Bant: indeks ≥ 0,5. Adımın görünürlüğü L* farkıyla (bir luma kodu).",
+    "frames": "n = 15 + 30k, k = 0..47 (48 kare, her saniyenin ortası; 30.000 fps)",
+    "evidence": "ölçüm; codec düşük bit hızında gren silip bant üretebilir, ayrım codec_calibration'daki run_index_out ile",
+    "patches": 255,
+    "banded_share": 0.6078,
+    "step_width_px": {
+      "n": 255,
+      "median": 18.8,
+      "p10": 5.816,
+      "p90": 47.61
+    },
+    "run_index": {
+      "n": 255,
+      "median": 0.5621,
+      "p10": 0.2647,
+      "p90": 0.8764
+    },
+    "banded_lstar_step": {
+      "n": 155,
+      "median": 0.4274,
+      "p10": 0.292,
+      "p90": 0.4913
+    },
+    "by_class": {
+      "structured": {
+        "n": 181,
+        "banded_share": 0.7238
+      },
+      "near_edge": {
+        "n": 56,
+        "banded_share": 0.3571
+      },
+      "grain": {
+        "n": 18,
+        "banded_share": 0.2222
+      }
+    },
+    "examples": [
+      {
+        "t_s": 46.5,
+        "frame": 1395,
+        "x": 512,
+        "y": 128,
+        "luma_code": 213.6,
+        "step_width_px": 63.25,
+        "run_index": 0.5681,
+        "lstar_step": 0.433
+      },
+      {
+        "t_s": 27.5,
+        "frame": 825,
+        "x": 1216,
+        "y": 256,
+        "luma_code": 67.75,
+        "step_width_px": 62.05,
+        "run_index": 0.5158,
+        "lstar_step": 0.413
+      },
+      {
+        "t_s": 12.5,
+        "frame": 375,
+        "x": 0,
+        "y": 1984,
+        "luma_code": 165.8,
+        "step_width_px": 55.11,
+        "run_index": 0.5717,
+        "lstar_step": 0.447
+      },
+      {
+        "t_s": 12.5,
+        "frame": 375,
+        "x": 64,
+        "y": 0,
+        "luma_code": 90.29,
+        "step_width_px": 47.49,
+        "run_index": 0.599,
+        "lstar_step": 0.499
+      },
+      {
+        "t_s": 38.5,
+        "frame": 1155,
+        "x": 0,
+        "y": 256,
+        "luma_code": 202.3,
+        "step_width_px": 53.78,
+        "run_index": 0.595,
+        "lstar_step": 0.438
+      }
+    ]
+  },
+  "edges": {
+    "method": "Örnek karelerde her 8. satır ve sütun (1080p ölçeğinde) boyunca temiz basamak kenarları: iki yanında 4 piksellik düzlük (oynama ≤ 4 kod), yükseklik ≥ 24 kod, aşma yok. Profil doğrusal ışığa çevrilir (nötr varsayımı), %10–90 ve %25–75 genişlikleri ara değerlemeyle. Genişlikler 1080p pikseli.",
+    "frames": "n = 15 + 30k, k = 0..47 (48 kare, her saniyenin ortası; 30.000 fps)",
+    "evidence": "ölçüm (genişlik); çıkarım (bulanıklık türü)",
+    "n_edges": 19880,
+    "w1090_px": {
+      "n": 19880,
+      "median": 0.8161,
+      "p10": 0.423,
+      "p90": 13.43
+    },
+    "classes": {
+      "crisp_lt_1_5": 0.657,
+      "soft_1_5_4": 0.1236,
+      "blurred_4_16": 0.1355,
+      "wide_ge_16": 0.08385
+    },
+    "blurred": {
+      "n": 4360,
+      "w1090_px": {
+        "n": 4360,
+        "median": 12.11,
+        "p10": 5.706,
+        "p90": 25.07
+      },
+      "gaussian_sigma_px": 4.724,
+      "disc_radius_px": 8.812,
+      "shape_ratio": {
+        "n": 4360,
+        "median": 4.203,
+        "p10": 1.098,
+        "p90": 27.67
+      },
+      "shape_reference": {
+        "gaussian": 1.9,
+        "disc_bokeh": 1.701,
+        "box_motion": 1.6
+      },
+      "note": "Şekil oranı = %10–90 / %25–75 genişlik. Gauss bulanıklık 1,90, disk (bokeh) 1,70, kutu (hareket bulanıklığı) 1,60. Bu bit hızında ve 8 bitte oran gürültülü; tür ayrımı çıkarımdır. Ayrı nokta ışık kaynakları (bokeh diskleri) aranmadı."
+    }
+  }
+}

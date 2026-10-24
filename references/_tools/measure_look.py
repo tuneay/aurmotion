@@ -66,7 +66,7 @@ SHAPE_BOX = 1.600
 DISC_W1090_PER_RADIUS = 1.374
 GAUSS_W1090_PER_SIGMA = 2.563
 CAL_W, CAL_H = 384, 216
-CAL_SIGMAS = (0.0, 0.5, 1.0, 2.0, 4.0)
+CAL_SIGMAS = (0.0, 0.5, 1.0, 2.0, 4.0, 8.0)
 CAL_SEED = 20261024
 
 
@@ -1082,7 +1082,11 @@ def grain_report(m, cal):
         "evidence": "ölçüm, alt sınır (σ: codec gren ekleyemez, yalnızca siler); ölçüm, üst sınır (boy: codec alçak geçiren gibi davranır, greni iri gösterir)",
         "patches": {"selected": len(ps) + m["rejected"], "structure_rejected": m["rejected"], "clean": cls["clean"], "structured": cls["structured"], "near_white": cls["near_white"], "near_edge": cls["near_edge"], "grain": cls["grain"]},
         "near_edge": stats([p for p in ps if p["class"] == "near_edge"]),
-        "grain_times_s": sorted({sig(p["n"] / m["fps"]) for p in grain}),
+        "grain_by_time": [
+            {"t_s": sig(n / m["fps"]), "n": len(sel), "sigma_code_median": sig(quantile(sorted(p["sigma"] for p in sel), 0.5))}
+            for n in sorted({p["n"] for p in grain})
+            for sel in [[p for p in grain if p["n"] == n]]
+        ],
         "all": stats(grain),
         "graded": stats(graded),
         "flat": stats(flat),
