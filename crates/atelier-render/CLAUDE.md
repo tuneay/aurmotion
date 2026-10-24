@@ -1,6 +1,6 @@
 # atelier-render
 
-Render grafiği, 2D vektör soyutlaması ve doğrusal float wgpu kompozitörü (A2.1). Bağlayıcı tanım [`docs/render-mimarisi.md`](../../docs/render-mimarisi.md). Kararlar: [ADR 0004](../../docs/adr/0004-vello-ve-renderer-soyutlamasi.md), [ADR 0031](../../docs/adr/0031-render-grafigi-ve-dogrusal-kompozitor.md), [ADR 0032](../../docs/adr/0032-png-cikti-ve-render-kaydi.md), [ADR 0033](../../docs/adr/0033-ci-gpu-testleri-yazilimsal-vulkan.md); metin [ADR 0036](../../docs/adr/0036-metin-sekillendirme-ve-text-1.md), [ADR 0037](../../docs/adr/0037-gama-dogru-kapsama-ve-kilcal-cizgi.md).
+Render grafiği, 2D vektör soyutlaması ve doğrusal float wgpu kompozitörü (A2.1). Bağlayıcı tanım [`docs/render-mimarisi.md`](../../docs/render-mimarisi.md). Kararlar: [ADR 0004](../../docs/adr/0004-vello-ve-renderer-soyutlamasi.md), [ADR 0031](../../docs/adr/0031-render-grafigi-ve-dogrusal-kompozitor.md), [ADR 0032](../../docs/adr/0032-png-cikti-ve-render-kaydi.md), [ADR 0033](../../docs/adr/0033-ci-gpu-testleri-yazilimsal-vulkan.md), kare hash'i [ADR 0050](../../docs/adr/0050-kare-hashi-ve-hash-raporu.md); metin [ADR 0036](../../docs/adr/0036-metin-sekillendirme-ve-text-1.md), [ADR 0037](../../docs/adr/0037-gama-dogru-kapsama-ve-kilcal-cizgi.md).
 
 ## Yapı
 
@@ -13,6 +13,7 @@ Render grafiği, 2D vektör soyutlaması ve doğrusal float wgpu kompozitörü (
 | `composite.wgsl`, `encode.wgsl` | Gölgelendiriciler |
 | `color` | sRGB kod değeri → doğrusal f32 tablosu |
 | `gpu` | Başsız cihaz; yalnızca Metal, Vulkan, DX12 |
+| `frame_hash` | `Frame::hash` (`spec/05` §2), `FrameHash`, `FRAME_HASH_CONTEXT`; `os_build` (Metal'in sürücüsü işletim sistemidir) |
 | `lib` | `Renderer`, `Frame` (16 bit niceleme, PNG), `RenderRecord`, hata kodları |
 
 Akış: `atelier_eval::evaluate` → `compile` → `Renderer::render` → `Frame::png`; kayıt `Renderer::record(&graph)`. Uçtan uca çağrı `atelier_engine::render_frame`'dir; kareyi kaydıyla döner.
@@ -27,15 +28,16 @@ Akış: `atelier_eval::evaluate` → `compile` → `Renderer::render` → `Frame
 - **Düğüm kimliği değerleri değil, katmanı ve işi adlandırır** (`<katman>/vector`). Değişen her değer önbellek anahtarına girer. Yeni bir alan anahtara eklenmezse önbellek bayat kare verir; `keys_hold_while_nothing_changes_and_move_when_a_value_does` bunu sınar.
 - **Desteklenmeyen girdi adıyla reddedilir, sessizce düşürülmez:** SVG'de çizgi, maske, kırpma, filtre, opaklık; bilinmeyen varlık; dizilemeyen metin (`RenderCode::Text`, mesajında `atelier-text`'in kodu).
 - **Metin, şekil gibi kapsamadır.** Glif konturları bir vektör düğümüne dolgu olur; renk kompozitörde. Kapsamaya gama, kontrast ya da kalınlaştırma eklenmez (ADR 0037).
-- **Render kaydı karenin fontlarını taşır:** her dosyanın BLAKE3'ü ve eksen değerleri, şekillendiricinin sürümü. Kodlu katmanların değerlerini veren JS motoru da `code` alanındadır (ADR 0045).
+- **Render kaydı karenin fontlarını taşır:** her dosyanın BLAKE3'ü ve eksen değerleri, şekillendiricinin sürümü. Kodlu katmanların değerlerini veren JS motoru da `code` alanındadır (ADR 0045). İşletim sisteminin derlemesi de kayıttadır (`os_build`): Metal sürücü sürümü vermez.
 - **Kodlu primitifin yolları** (`Content::Vector`, ADR 0046) şekil gibi bir vektör düğümüdür; renk kompozitörde.
+- **Kare hash'i kodlardandır** (`Frame::rgb16`), doğrusal ya da kodlanmış f32 tampondan değil: boyut, sonra kodlar, küçük uçlu. Girdiyi değiştiren her değişiklik yeni bir bağlam dizgesidir (`v2`) ve ADR ister.
 - **Vello'nun `fine` gölgelendiricisi yamalı** (`vendor/vello_shaders`, ADR 0039): kapsama alanı sabit noktada toplanır, karodaki parça sırası sonucu değiştirmez. Vello yükseltmesi yamayı yeniden uygular; `a_full_sheet_of_text_is_bit_identical_across_five_renders` düştüğünü yakalar.
 - **Sürümler iki yerde:** `VELLO_VERSION`, `WGPU_VERSION` ve kök `Cargo.toml`. Bir test ikisini karşılaştırır; yükseltme ikisini birlikte değiştirir ve determinizm kaydını yeniler.
 
 ## Testler
 
-- **Birim:** renk tablosu formüle karşı; SVG silueti ve retleri; niceleme; sürüm sabitleri.
-- **Uçtan uca**, `crates/atelier-engine/tests/frames/`:
+- **Birim:** renk tablosu formüle karşı; SVG silueti ve retleri; niceleme; sürüm sabitleri; kare hash'inin girdisi; işletim sistemi derlemesi.
+- **Uçtan uca**, `crates/atelier-engine/tests/frames/` (motorun kapıları ve altın kareleri için `crates/atelier-engine/CLAUDE.md`):
   - Belge `first-frame.json` ve varlık `sparkle.svg`. Varlığı değiştirirsen belgedeki hash'i de değiştir; test ikisini karşılaştırır.
   - `graph`: GPU'suz. Yalnızca gereken düğümler, kararlı anahtarlar, işaretin yeri.
   - `render`: GPU'lu. Üç bağımsız render'ın bit eşitliği; piksellerin anlamı (doğrusal ışıkta source-over); token renginin 16 bit koda dönüşü; PNG başlığı. Son kare ve kayıt `target/tmp/`'ye yazılır.

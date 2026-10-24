@@ -67,3 +67,7 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0054](0054-iraksama-kapisi.md) | Iraksama kapısı: tipiklik tahminli rotalar, ürün takası sert kapı, portföy benzersizlik bekçisi, ikinci derece varsayılan sayacı | Kabul edildi |
 | [0048](0048-gorunum-olcumu-yontemi.md) | Görünüm ölçümü: motorun çıktı dönüşümünün tersiyle doğrusal ışık; codec ayrımı (sınır anlamı, sınıflama, I kare sondası, sentetik kalibrasyon); kanıt düzeyleri | Önerildi |
 | [0049](0049-gorunum-tokenlari.md) | Görünüm token'ları önerisi `atelier.look@1`: gren, vurgu, beyaz, arka plan bulanıklığı; T04 testi | Önerildi |
+| [0050](0050-kare-hashi-ve-hash-raporu.md) | Kare hash'i karenin 16 bit kodlarından; hash raporu bir render'ın bütün kare hash'leri ve determinizm sabitleri; Metal'in sürücüsü işletim sisteminin derlemesi | Önerildi |
+| [0055](0055-cpu-referansi-ve-kenar-dogrulugu.md) | CPU referans render'ı kendi analitik kapsamamız, f64; kenar doğruluğu doğrusal ışıkta, eşik 8 bit kapsamanın sınırı; Vello eğrilerde geçmiyor; CRF 10 kalır | Önerildi |
+| [0056](0056-altin-kareler.md) | Altın kareler: yedi kare, arka uç başına hash olarak; yenileme bilinçli bir işlem | Önerildi |
+| [0057](0057-kalite-kapilari-ilk-set.md) | Kalite kapılarının ilk seti `atelier-engine`'in `gate` modülünde; çözme ve renk ölçümü `atelier-media`'da | Önerildi |

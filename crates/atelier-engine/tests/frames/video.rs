@@ -82,8 +82,9 @@ fn the_first_film_decodes_whole_in_both_codecs() {
         }
 
         // The record: the frames, the codec as the output, the encoder and its settings.
-        assert_eq!(made.frames, [0, 60]);
-        assert_eq!(made.render.output, codec.name());
+        assert_eq!(made.report.frames, [0, 60]);
+        assert_eq!(made.report.hashes.len(), 60);
+        assert_eq!(made.report.render.output, codec.name());
         assert_eq!(made.video.frames, 60);
         let json = made.to_json().unwrap();
         assert!(json.contains("\"encoder\""), "{json}");
