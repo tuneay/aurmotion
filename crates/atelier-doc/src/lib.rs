@@ -11,6 +11,7 @@
 //! Architecture: `docs/cekirdek-mimari.md` §2–§3, `docs/veri-mimarisi.md` §3.
 
 mod accept;
+mod conflict;
 mod de;
 mod error;
 mod hash;
@@ -26,8 +27,11 @@ pub mod time;
 mod validate;
 
 pub use accept::{
-    Branch, Hooks, Outcome, PrimitiveContracts, ReplayError, Snapshot, Solvability, State, accept,
-    replay,
+    Branch, Hooks, Outcome, PrimitiveContracts, ReplayError, Snapshot, Solvability, State,
+    Unsolvable, accept, replay,
+};
+pub use conflict::{
+    Change, Conflict, ConflictCode, CycleEdge, Fix, Rational, Remedy, Shorten, SnapAttempt,
 };
 pub use error::{Code, Issue, Issues, Rejection};
 pub use hash::{STATE_HASH_CONTEXT, StateHash};

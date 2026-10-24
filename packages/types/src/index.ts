@@ -640,6 +640,44 @@ export type JsonValue =
       [k: string]: JsonValue | undefined;
     };
 /**
+ * The kinds of change a remedy proposes.
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "Change".
+ */
+export type Change =
+  | "remove"
+  | {
+      set: JsonValue;
+    }
+  | {
+      at_most: Time;
+    }
+  | {
+      at_least: Time;
+    }
+  | {
+      fixed_at_most: Time;
+    }
+  | {
+      fixed_at_least: Time;
+    }
+  | {
+      at_most_ms: number;
+    }
+  | {
+      at_least_ms: number;
+    }
+  | {
+      spring_at_most: number;
+    }
+  | {
+      spring_at_least: number;
+    }
+  | {
+      shorten_text: Shorten;
+    };
+/**
  * Every rejection code of the specification. The serialized name is the spec's name.
  *
  * This interface was referenced by `Document`'s JSON-Schema
@@ -691,6 +729,13 @@ export type Code =
   | "keyframe_outside_span"
   | "keyframe_order"
   | "time_range";
+/**
+ * Why the constraints cannot all hold.
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "ConflictCode".
+ */
+export type ConflictCode = "infeasible" | "snap_blocked";
 /**
  * A record as a client sends it: the envelope without `seq` (`spec/04` §1).
  *
@@ -1575,6 +1620,148 @@ export interface MigrateSchema {
   to: number;
 }
 /**
+ * How much shorter a text must be.
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "Shorten".
+ */
+export interface Shorten {
+  /**
+   * At least this many Unicode scalar values fewer.
+   */
+  by: number;
+  /**
+   * So at most this many.
+   */
+  to_at_most: number;
+}
+/**
+ * The smallest positive cycle and what would break it (`spec/03` §7.4).
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "Conflict".
+ */
+export interface Conflict {
+  /**
+   * `infeasible` or `snap_blocked`.
+   */
+  code: ConflictCode;
+  /**
+   * The cycle, from its byte-order smallest anchor, in edge direction.
+   */
+  cycle: CycleEdge[];
+  /**
+   * The missing time: the cycle's total weight, > 0.
+   */
+  excess_ms: Rational;
+  /**
+   * Single changes that break this cycle, by edge (`spec/03` §7.5).
+   */
+  remedies: Remedy[];
+  /**
+   * The snap that could not be placed; only for `snap_blocked`.
+   */
+  snap?: SnapAttempt;
+}
+/**
+ * One edge of the cycle: `to ≥ from + bound_ms`.
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "CycleEdge".
+ */
+export interface CycleEdge {
+  /**
+   * The bound.
+   */
+  bound_ms: Rational;
+  /**
+   * The anchor the bound starts from.
+   */
+  from: string;
+  /**
+   * Every rule or constraint that gives this bound, by priority, then label bytes
+   * (`spec/03` §7.2): `constraint:<id>`, `timing:<node>`, `reading:<node>`…
+   */
+  sources: string[];
+  /**
+   * The bounded anchor.
+   */
+  to: string;
+}
+/**
+ * An exact time in milliseconds, in lowest terms; `den ≥ 1` (`spec/01` §6.3).
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "Rational".
+ */
+export interface Rational {
+  /**
+   * Denominator.
+   */
+  den: number;
+  /**
+   * Numerator.
+   */
+  num: number;
+}
+/**
+ * What would break the cycle at one edge. Any one option is enough for this cycle; solving
+ * again may show another.
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "Remedy".
+ */
+export interface Remedy {
+  /**
+   * The edge, an index into `cycle`.
+   */
+  edge: number;
+  /**
+   * Alternatives, each a single change.
+   */
+  options: Fix[];
+  /**
+   * The edge's only source.
+   */
+  source: string;
+}
+/**
+ * One change to the document.
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "Fix".
+ */
+export interface Fix {
+  /**
+   * The change.
+   */
+  change: Change;
+  /**
+   * The place it changes (`spec/04` §3).
+   */
+  path: string;
+}
+/**
+ * The snap a `snap_blocked` report is about.
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "SnapAttempt".
+ */
+export interface SnapAttempt {
+  /**
+   * The grid point it was tried at.
+   */
+  candidate_ms: Rational;
+  /**
+   * The `snap` constraint.
+   */
+  constraint: Id;
+  /**
+   * The anchor's value before snapping.
+   */
+  natural_ms: Rational;
+}
+/**
  * A hybrid logical clock reading, two fields so each stays a safe integer.
  *
  * This interface was referenced by `Document`'s JSON-Schema
@@ -1621,6 +1808,10 @@ export interface Rejection {
    * The rejection code: the first issue's code.
    */
   code: Code;
+  /**
+   * The conflict report, for `infeasible` and `snap_blocked` (`spec/03` §7.4).
+   */
+  conflict?: Conflict;
   /**
    * Every issue found, ordered by path, then code.
    */

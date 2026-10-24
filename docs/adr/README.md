@@ -36,3 +36,4 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0020](0020-font-dosyalari-depo-disinda.md) | Font dosyaları depo dışında; manifest, lisans ve kartlar depoda | Kabul edildi |
 | [0021](0021-ses-cozme-ve-kendi-dsp.md) | Ses çözme symphonia ile; loudness, gerçek tepe ve tempo kendi DSP'mizle | Kabul edildi |
 | [0022](0022-niyet-belgesi-ayristiricisi.md) | Niyet belgesi ayrıştırıcısı: kendi katı JSON okuyucumuz, serde yalnızca tipleme; Unicode 16.0.0 tabloları sabit | Kabul edildi |
+| [0027](0027-zaman-cozucusu.md) | Zaman çözücüsü: artımlı en uzun yol, çelişki raporu tipi `atelier-doc`'ta, öneriler yazılabilir yollarda | Önerildi |

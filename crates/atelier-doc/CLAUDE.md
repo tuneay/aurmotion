@@ -17,6 +17,7 @@ Niyet belgesi: tipler, ayrıştırma, kanonik kodlama, operasyonlar, kabul hatt�
 | `accept` | Kabul hattı, dal (`Branch`), anlık görüntü, yeniden oynatma | 04 §4–§6 |
 | `hash` | Durum hash'i | 05 §1 |
 | `time` | Tam sayı tikler | 01 §6.3 |
+| `conflict` | Çelişki raporunun tipleri; `Rejection` taşır, `atelier-solver` doldurur (ADR 0027) | 03 §7.4–§7.5 |
 | `schema` | JSON Schema; `packages/types` bundan üretilir | ADR 0016 |
 
 ## Kurallar
@@ -28,9 +29,9 @@ Niyet belgesi: tipler, ayrıştırma, kanonik kodlama, operasyonlar, kabul hatt�
 - **Unicode sürümü sabittir.** `unicode-normalization` ve `unicode-properties` güncellenirse `text::tests::unicode_tables_are_16_0_0` kırılır. Yükseltme yeni şema sürümüdür.
 - **Hattın iki adımı bu crate'te değil:**
   - Primitif sözleşmesi (`PrimitiveContracts`): A1.4. `unknown_primitive`, `unknown_slot`, `prop_schema` ve `reading_window` burada.
-  - Çözülebilirlik (`Solvability`): A1.3.
+  - Çözülebilirlik (`Solvability`): `atelier_solver::Solver`. `Unsolvable` döner: ret kodları ve, döngüde, çelişki raporu.
   
-  Testler ikisini de "her şeyi kabul et" diye bağlar (`tests/spec/common.rs`).
+  Bu crate'in testleri ikisini de "her şeyi kabul et" diye bağlar (`tests/spec/common.rs`). Çözücüyle uçtan uca testler `atelier-solver`'dadır.
 
 ## Yorumlar
 
