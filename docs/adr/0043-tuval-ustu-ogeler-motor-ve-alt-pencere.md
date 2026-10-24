@@ -1,6 +1,6 @@
 # 0043. Tuval ve zaman çizelgesi üstündeki öğeler: içeriğe bağlı olanı motor çizer, taşanı alt pencere taşır; NSPopover yok
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi (kullanıcı onayı 2026-10-24)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`tasarim-sistemi.md`](../tasarim-sistemi.md) §12
 

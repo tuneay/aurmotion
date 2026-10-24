@@ -1,6 +1,6 @@
 # 0042. Bileşen kütüphanesi `packages/ui`: React Aria Components, düz CSS ve token değişkenleri, yaylar CSS `linear()` ile
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi (kullanıcı onayı 2026-10-24)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`tasarim-sistemi.md`](../tasarim-sistemi.md) §11, [`packages/ui`](../../packages/ui/)
 
