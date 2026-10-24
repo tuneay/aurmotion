@@ -1,6 +1,6 @@
 # 0067. `apps/desktop` iskeleti ve kabuk–motor köprüsü: Tauri 2 kabuğu macOS'ta, tek yüzey pencerenin tamamında, projeksiyon ve komutlar Rust'ta tanımlı ve TypeScript'e üretilir, motor kendi iş parçacığında
 
-- **Durum:** Önerildi (A2.6 oturumu, 2026-10-24; kurucu onayı birleştirmede)
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`teknoloji-yigini.md`](../teknoloji-yigini.md) §3.3 ve §3.6, [`tasarim-sistemi.md`](../tasarim-sistemi.md) §9 ve §12, [`a2.6-goruntuleyici-raporu.md`](../a2.6-goruntuleyici-raporu.md); [0006](0006-masaustu-tauri-react-yerli-yuzeyler.md), [0016](0016-rust-tiplerinden-typescript-ve-json-schema.md), [0019](0019-mac-kabugu-tauri-kalir.md), [0043](0043-tuval-ustu-ogeler-motor-ve-alt-pencere.md); `apps/desktop/`
 

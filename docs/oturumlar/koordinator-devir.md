@@ -34,29 +34,30 @@
 
 ## 3. Durum (2026-10-24, ikinci devir)
 
-**`main`:** `scripts/check.sh all` yeşil; 299 Rust testi, `packages/ui` 55, `packages/sdk` 22, `directives` 28 test.
+**`main`:** `scripts/check.sh all` yeşil; 320 Rust testi, `packages/ui` 55, `packages/sdk` 22, `directives` 28, `apps/desktop` 3 test.
 
 **Bitenler:**
-- A0; A1.1–A1.4; A2.1–A2.5b (render, metin, H.264 ve ProRes, kalite kapıları, Vello kapı kararı ADR 0060–0061, örtüşen konturlar ve CRF nöbeti ADR 0063–0064); 🏁 **M1 kapandı** (2026-10-24: `first-frame` ve `text-sheet` 4K ProRes, deterministik, dokuz kapı, hash raporu); A6.1–A6.5 (tasarım sistemi, bileşenler, yedi onaylı ekran ve his prototipleri).
+- A0; A1.1–A1.4; A2.1–A2.5b (render, metin, H.264 ve ProRes, kalite kapıları, Vello kapı kararı ADR 0060–0061, örtüşen konturlar ve CRF nöbeti ADR 0063–0064); 🏁 **M1 kapandı** (2026-10-24: `first-frame` ve `text-sheet` 4K ProRes, deterministik, dokuz kapı, hash raporu); **A2.6** uygulama görüntüleyicisi (`apps/desktop`: Tauri 2 kabuğu, tek yüzey, köprü Rust'ta, sunum yolu ve bit eşitliği; ADR 0067–0068; ⏸ demo kurucu onaylı); A6.1–A6.5 (tasarım sistemi, bileşenler, yedi onaylı ekran ve his prototipleri).
 - P1, P2 (19 font ailesi), P3, P4 (0008 Claude Cowork), P5 (kodlu primitif çalışma zamanı), P6 (görünüm ölçümü, ADR 0048–0049).
 - Mimari sıçrama: ADR 0051–0054. **A4.0** film yazım SDK'sı: ADR 0058–0059 ve 0062 (0051'in 3× eşiği ölçüme göre düzeltildi; kullanıcı A yolunu seçti). **A4.1** direktifler v1: `directives/` paketi, İngilizce direktifler, ajan şemaları `atelier-perception`'dan üretilir, direktif CI'ı ve kalibrasyon düzeneği (ADR 0065–0066).
 
-**Onay bekleyen, birleşmemiş:** yok. A2.5 (ADR 0060–0061) ve A2.5b (ADR 0063–0064) 2026-10-24'te kabul edilip `main`'e alındı.
+**Onay bekleyen, birleşmemiş:** yok. A2.5 (ADR 0060–0061), A2.5b (ADR 0063–0064) ve A2.6 (ADR 0067–0068) 2026-10-24'te kabul edilip `main`'e alındı.
 
 Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar ADR 0064'te; karar gelene kadar 422 HQ); iki Vello gölgelendirici yamasının yukarı bildirimi (dış hizmete veri gönderir, yapılmadı).
 
 **Sıradaki işler, sırayla:**
-1. **A2.6** · Uygulama görüntüleyicisi ve ⏸ demosu: çalışıyor (`local_20edcc04-2a7c-49da-9f12-b465315dfa0f`), prompt `docs/oturumlar/a2.6-uygulama-goruntuleyicisi.md`, ADR 0067–0068. Metin karelerinin bitleri A2.5b ile değişti: bit eşitliği birleşmiş `main`'de yeniden ölçülür.
-2. **A3.1** · Dither, süper örnekleme, hareket bulanıklığı. Prompt hazır: `docs/oturumlar/a3.1-dither-super-ornekleme-hareket-bulanikligi.md` (A2.5b yazdı). Render'ın bitlerini değiştirir; A2.6 ile paralel koşarsa birleşmede altın kareler ve A2.6'nın bit eşitliği yeniden ölçülür.
-3. A7.1 promptu hazır (`docs/oturumlar/a7-masaustu-uygulamasi.md`) ama A2.6'dan sonra.
+1. **A7.1** · Masaüstü v1, yerli zaman çizelgesi ve tuval etkileşimi: çalışıyor (`local_8155b3c0-3acf-4e45-a777-026aeea7d087`, Opus), prompt `docs/oturumlar/a7-masaustu-uygulamasi.md`, ADR 0072–0073.
+2. **A3.1** · Dither, süper örnekleme, hareket bulanıklığı, gren, shader düğümü: çalışıyor (`local_50a63609-3523-4b00-950f-9cacffa5323d`, Opus), ADR 0069–0071. Render'ın bitlerini değiştirir: birleşmede altın kareler ve A2.6'nın `presented` testi yeni `main`'de yeniden ölçülür.
+3. **A4.2** · Beyin servisi: prompt hazır (`docs/oturumlar/a4.2-beyin-servisi.md`); başlamadan kurucu kararları: A3.2'den önce mi (telemetri olmadan ölçülebilen kısımla), Claude API anahtarı ve `@anthropic-ai/sdk` (gerçek Opus 5.5 çağrıları, ücretli), wasm32 hedefi ve wasm-bindgen ya da eşdeğeri. Ajanların modeli kurucu tercihiyle Opus 5.5.
+4. **A3.2** · Algı modülü: promptu A3.1 yazar; A3.1'den sonra.
 
-**Paralel yürüyebilecekler:** **A4.2** beyin servisi (prompt hazır, `a4.2-beyin-servisi.md`; başlamadan kurucu kararları: A3.2 telemetrinin sırası, Claude API erişimi ve `@anthropic-ai/sdk`, wasm32 hedefi; ajanların modeli kurucu tercihiyle Opus 5.5); P9 (prompt hazır); P7 (P6 bitti, A3.1 bekliyor); P10. Çalışan: A2.6, kendi çalışma kopyasında.
+**Paralel yürüyebilecekler:** **A4.2** beyin servisi (prompt hazır, `a4.2-beyin-servisi.md`; başlamadan kurucu kararları: A3.2 telemetrinin sırası, Claude API erişimi ve `@anthropic-ai/sdk`, wasm32 hedefi; ajanların modeli kurucu tercihiyle Opus 5.5); P9 (prompt hazır); P7 (P6 bitti, A3.1 bekliyor); P10. Çalışanlar: A3.1 ve A7.1, kendi çalışma kopyalarında (Opus).
 
 **Oturumlar (2026-10-24):** A2.5 `local_c5b0aa23-f917-4998-a691-e94024ca589f`, A4.0 `local_249984b2-aca2-468a-ab04-617d5632eaf4`, A6.5 `local_99d39a9d-7981-4910-829b-6664035ca94b`. A6.5'in galeri sunucusu (3200) açık kalmış olabilir.
 
 ## 4. ADR numaraları
 
-- **`main`'de:** 0001–0043 ve 0045–0066. **0044 kullanılmadı** (dizinde notu var).
+- **`main`'de:** 0001–0043 ve 0045–0068. **0044 kullanılmadı** (dizinde notu var).
 - **Dalda bekleyen:** yok.
 - **Ayrılmış** (dizinde satırı var): A3.1 0069–0071, A7.1 0072–0073. **Sıradaki boş numara:** 0074. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
 
@@ -75,7 +76,7 @@ Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar A
 
 ```
 Sen aurmotion'ın yeni koordinatör oturumusun. Önce CLAUDE.md'yi, sonra docs/oturumlar/koordinator-devir.md'yi oku; belgeleri baştan sona okuma. Ardından sırayla:
-1. Çalışan A2.6 oturumunun biten dalını devir belgesindeki yöntemle doğrula, ADR 0067–0068'i bana kısaca özetleyip onayımı iste, main'e birleştir; push etme. A2.6'nın ⏸ demosu benimle yapılır; birleşmiş main'de bit eşitliği yeniden ölçülür.
-2. A3.1'in promptunu (docs/oturumlar/a3.1-dither-super-ornekleme-hareket-bulanikligi.md) bana öner; onaylarsam kendi çalışma kopyasında Opus modeliyle başlat, ADR aralığını §4'ten ver ve dizine yaz.
-3. A4.2'yi başlatmadan önce kararları sor (A3.2 telemetrinin sırası; Claude API erişimi ve @anthropic-ai/sdk; wasm32 hedefi), sonra docs/oturumlar/a4.2-beyin-servisi.md ile kendi çalışma kopyasında, Opus modeliyle başlat.
+1. Çalışan oturumların (A3.1, A7.1) biten dallarını devir belgesindeki yöntemle doğrula, ADR onaylarını (A3.1 0069–0071, A7.1 0072–0073) bana kısaca özetleyip iste, main'e birleştir; push etme. A3.1 render'ın bitlerini değiştirir: birleşmede altın kareleri ve apps/desktop'ın presented testini yeni main'de yeniden ölç.
+2. A4.2'yi başlatmadan önce kararlarımı sor (A3.2 sırası; Claude API anahtarı ve @anthropic-ai/sdk; wasm32 hedefi), sonra docs/oturumlar/a4.2-beyin-servisi.md ile kendi çalışma kopyasında, Opus modeliyle başlat; ADR aralığını §4'ten ver ve dizine yaz.
+3. A3.1 bitince A3.2'nin promptunu bana öner.
 ```

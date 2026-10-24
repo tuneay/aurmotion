@@ -1,6 +1,6 @@
 # 0068. Sunum yolu ve bit eşitliği sözleşmesi: motorun karesi `Rgba16Uint` dokuya kodlarıyla yüklenir, tam sayı ölçekle çizilir, 8 bitlik drawable en yakın koda yuvarlar; doğrudan drawable'a render R2'nindir
 
-- **Durum:** Önerildi (A2.6 oturumu, 2026-10-24; kurucu onayı birleştirmede)
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`render-mimarisi.md`](../render-mimarisi.md) §12, [`spec/05`](../../spec/05-hash-ve-surumleme.md) §2, [`tasarim-sistemi.md`](../tasarim-sistemi.md) §12, [`a2.6-goruntuleyici-raporu.md`](../a2.6-goruntuleyici-raporu.md) §4.1; [0031](0031-render-grafigi-ve-dogrusal-kompozitor.md), [0050](0050-kare-hashi-ve-hash-raporu.md), [0019](0019-mac-kabugu-tauri-kalir.md); `crates/atelier-render/src/gpu.rs`, `apps/desktop/src-tauri/src/{present.rs,present.wgsl,draw.rs}`, `apps/desktop/src-tauri/tests/presented.rs`
 
