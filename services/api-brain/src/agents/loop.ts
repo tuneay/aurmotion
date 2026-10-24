@@ -5,7 +5,7 @@
 // edited, so thinking blocks stay valid; the tail is cached by the request's own breakpoint.
 
 import type Anthropic from "@anthropic-ai/sdk";
-import type { Model, Role } from "../model/client.ts";
+import { type Model, type Role, StopError } from "../model/client.ts";
 
 /** One tool the model may call. */
 export interface Tool {
@@ -24,11 +24,16 @@ export const NO_INPUT: Record<string, unknown> = {
   additionalProperties: false,
 };
 
+/** How many times a turn cut at the output ceiling is asked again, with the same messages. */
+export const CUT_RETRIES = 1;
+
 /** How a loop ended. */
 export interface LoopEnd {
   readonly done: boolean;
-  /** Model turns taken. */
+  /** Model turns taken, cut ones included. */
   readonly turns: number;
+  /** Turns cut at the output ceiling: paid, unread, asked again once (`CUT_RETRIES`). */
+  readonly cuts: number;
   /** Every tool call in order, with its input and the text it returned. */
   readonly calls: ReadonlyArray<{
     readonly tool: string;
@@ -60,20 +65,35 @@ export async function toolLoop(options: {
     input_schema: t.schema as Anthropic.Tool.InputSchema,
     strict: true,
   }));
+  let cuts = 0;
+  let retried = 0;
   for (let turn = 1; turn <= options.maxTurns; turn += 1) {
-    const message = await options.model.call(options.role, `${options.purpose}#${turn}`, {
-      system: options.system,
-      messages,
-      tools,
-      tool_choice: { type: "auto" },
-      cache_control: { type: "ephemeral" },
-    });
+    let message: Anthropic.Message;
+    try {
+      message = await options.model.call(options.role, `${options.purpose}#${turn}`, {
+        system: options.system,
+        messages,
+        tools,
+        tool_choice: { type: "auto" },
+        cache_control: { type: "ephemeral" },
+      });
+    } catch (e) {
+      // A turn cut at the ceiling has an unfinished tool call; nothing of it is read or kept, and
+      // the conversation is asked again unchanged (it was never edited, so thinking stays valid).
+      if (e instanceof StopError && e.stop === "max_tokens" && retried < CUT_RETRIES) {
+        cuts += 1;
+        retried += 1;
+        continue;
+      }
+      throw e;
+    }
+    retried = 0;
     messages.push({ role: "assistant", content: message.content });
     const uses = message.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
     if (uses.length === 0) {
       const missing = options.pending();
       if (missing === undefined) {
-        return { done: true, turns: turn, calls, messages };
+        return { done: true, turns: turn, cuts, calls, messages };
       }
       messages.push({ role: "user", content: `Not done yet: ${missing}` });
       continue;
@@ -87,7 +107,7 @@ export async function toolLoop(options: {
     });
     messages.push({ role: "user", content: results });
   }
-  return { done: options.pending() === undefined, turns: options.maxTurns, calls, messages };
+  return { done: options.pending() === undefined, turns: options.maxTurns, cuts, calls, messages };
 }
 
 /** A tool's own failure is a result the model reads, not a crash of the loop. */

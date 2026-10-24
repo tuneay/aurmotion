@@ -40,6 +40,8 @@ export interface Step {
   /** Submissions to the accept pipeline. */
   readonly applies: number;
   readonly turns: number;
+  /** Turns cut at the output ceiling (paid, unread, asked again). */
+  readonly cuts: number;
   /** The accepted authoring payload: bytes and real tokens. */
   readonly patch: { readonly bytes: number; readonly tokens: number };
   /** Every authoring payload of the step together. */
@@ -441,6 +443,7 @@ async function measure(
     attempts: attempts.compile,
     applies: attempts.apply,
     turns: r.end.turns,
+    cuts: r.end.cuts,
     patch: await size(model, r.accepted === "" ? [] : [r.accepted]),
     written: await size(model, r.authored),
     wallMs,

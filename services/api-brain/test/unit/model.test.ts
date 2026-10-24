@@ -191,3 +191,34 @@ test("the tool loop runs every call in order, answers in one message, and nudges
   });
   assert.ok(api.requests.every((r) => r.tools?.every((t) => "strict" in t && t.strict === true)));
 });
+
+test("a turn cut at the ceiling is asked again once, unchanged, and counted", async () => {
+  const api = scripted([message([text("{")], "max_tokens"), message([text("done")])]);
+  const end = await toolLoop({
+    model: new Model(api),
+    role: "motion-designer",
+    purpose: "cut",
+    system: [],
+    messages: [{ role: "user", content: "go" }],
+    tools: [],
+    pending: () => undefined,
+    maxTurns: 3,
+  });
+  assert.equal(end.cuts, 1);
+  assert.ok(end.done);
+  assert.deepEqual(api.requests[0]?.messages, api.requests[1]?.messages, "the same messages");
+  const twice = scripted([message([], "max_tokens"), message([], "max_tokens")]);
+  await assert.rejects(
+    toolLoop({
+      model: new Model(twice),
+      role: "motion-designer",
+      purpose: "cut",
+      system: [],
+      messages: [{ role: "user", content: "go" }],
+      tools: [],
+      pending: () => undefined,
+      maxTurns: 3,
+    }),
+    StopError,
+  );
+});
