@@ -29,6 +29,8 @@ Her başlık şu yapıda: **Sorun → Kök neden → Çözüm → Nasıl ölçer
    > "0,40–0,95 sn: kart 0,92→1,00 ölçekleniyor, expo-out, tepe hız 0,45 sn'de. Başlık karttan 120 ms sonra giriyor. 0,60 sn'de 4 eleman aynı karede başlıyor ⚠."
 
    Dil üzerinde akıl yürütmede çok güçlüyüm. Hareketi bu dile çevirmek, görme eksikliğimi büyük ölçüde kapatır.
+
+   **Tek dil, şartname farkı** (2026-10-24): Şartname bir Rust tipidir ve TypeScript'e üretilir. Yönetmen çekimi aynı şemayla **planlar** (hedef), analizör aynı şemayla **ölçer**, eleştirmen aynı şemayla **eleştirir**. Derleme döngüsü hedef ile ölçüleni otomatik karşılaştırır; fark bir kusur listesi olarak bana test raporuyla döner (`mimari.md` §3.5, [ADR 0051](adr/0051-film-yazim-sdk.md)). Telemetri render istemediği için bu rapor beyinde saniyenin altında üretilir.
 4. **Görsel özetler** (vision için):
    - **Koreografi şeridi:** Her eleman bir şerit; giriş, çıkış ve easing şekli üzerinde. "Her şey aynı anda" sorunu tek bakışta görünür.
    - **Onion-skin / iz görüntüsü:** Bir elemanın yolu, hayalet karelerle tek bir görselde.
@@ -83,6 +85,7 @@ Her başlık şu yapıda: **Sorun → Kök neden → Çözüm → Nasıl ölçer
 
 **Nasıl ölçeriz:** Kör testte "bunu yapay zekâ mı yaptı?" sorusuna "evet" diyenlerin oranı. Slop linter ihlali her zaman 0.
 **Faz:** 0 (primitive tabanı ve linter), 1 (eleştirmen ve çapalama)
+**Karar:** 3, 4 ve 7 eleştirmen yargısı değil **kapıdır**: rotalar tipiklik tahmini taşır ve en az biri düşük tipiklikli olur; ürün takası testi geçemeyen çekim reddedilir; benzerlik portföy düzeyinde ölçülür ([ADR 0054](adr/0054-iraksama-kapisi.md)).
 
 ---
 
@@ -95,7 +98,7 @@ Her başlık şu yapıda: **Sorun → Kök neden → Çözüm → Nasıl ölçer
 **Çözüm: "Derleyici mimarisi".**
 
 1. **IR tek doğruluk kaynağıdır.** Ben tüm filmin kodunu asla aynı anda görmem; bağlamım çekim düzeyindedir.
-2. **IR → motor** (çözücü ve render grafiği) bizim deterministik kodumuzdur; ara renderer yoktur ([ADR 0005](adr/0005-ara-renderer-yok.md)). Ben motoru değil, IR'ı ve gerektiğinde sözleşmeli kodlu primitifleri yazarım ([ADR 0029](adr/0029-kodlu-primitifler-birinci-sinif.md)).
+2. **IR → motor** (çözücü ve render grafiği) bizim deterministik kodumuzdur; ara renderer yoktur ([ADR 0005](adr/0005-ara-renderer-yok.md)). Ben motoru değil, IR'ı ve gerektiğinde sözleşmeli kodlu primitifleri yazarım ([ADR 0029](adr/0029-kodlu-primitifler-birinci-sinif.md)). IR'ı da elle operasyon dizerek değil, motorun tiplerinden üretilmiş SDK ile yazdığım betikle üretirim; betik operasyona derlenir, belge tek gerçek kalır ([ADR 0051](adr/0051-film-yazim-sdk.md)).
 3. **Şemaya bağlı yamalar:** Değişiklikler `strict` araç ve JSON Schema ile doğrulanır. Geçersiz bir yama motora hiç ulaşmaz.
 4. **Özel bileşen kum havuzu:** Tipli prop'lar, birim testleri ve görsel regresyon için "altın kareler".
 5. **İçerik adresli render önbelleği:** Her çekimin IR'ından bir hash üretilir ve kareler bu hash'le önbelleğe alınır. Değişmeyen çekim yeniden render edilmez. Bu aynı zamanda "dokunulmayan piksel değişmez" sözünün **matematiksel kanıtıdır**: hash aynıysa kareler de aynıdır.
@@ -156,6 +159,7 @@ Her başlık şu yapıda: **Sorun → Kök neden → Çözüm → Nasıl ölçer
 
 **Nasıl ölçeriz:** Eleştirmen sıralaması ile insan sıralaması arasındaki uyum.
 **Faz:** 1 (temel), 4 (ödül modeli)
+**Karar:** Hakem protokolü bağlayıcıdır ([ADR 0053](adr/0053-hakem-protokolu.md)): iki sıra, yazarı görmeyen taze bağlamlı yargıç, çapraz model ailesi, kalibrasyon kapısı, Bradley–Terry, önceden yazılmış istatistiksel güç. Ölçülmüş yanlılıklar (konum, öz tercih) orada kaynağıyla duruyor.
 
 ---
 
@@ -184,7 +188,7 @@ Her başlık şu yapıda: **Sorun → Kök neden → Çözüm → Nasıl ölçer
 2. **Düzenleme taksonomisi:** Metin, zamanlama, stil, yapı, varlık, ses ve global his. Her türün kendi mekanizması ve kapsamı vardır.
 3. **His sözlüğü:** "Daha premium", "daha enerjik", "daha sakin", "daha eğlenceli" gibi sıfatlar bir **parametre vektörüne** çevrilir: süre çarpanı, eleman sayısı, kontrast, kesme yoğunluğu, easing sertliği, müzik enerjisi. Sözlüğü tasarımcılar tanımlar, tercih verisi düzeltir.
 4. **Belirsizlikte iki yol:** En olası yorum uygulanır, bir alternatif de yan yana gösterilir. Kullanıcı soruya boğulmaz.
-5. **Düzenleme hafızası:** Verilen kararlar proje kuralına dönüşür.
+5. **Düzenleme hafızası:** Verilen kararlar proje kuralına dönüşür. Mekanizma: editör ajanı yamayla birlikte o yamayı koruyan bir **iddia** yazar; iddia proje kuralı olarak saklanır ve sonraki her derlemede koşar ([ADR 0051](adr/0051-film-yazim-sdk.md)). Aynı düzeltme ikinci kez istenemez, çünkü ikinci seferde derleme durur.
 
 **Faz:** 3
 
@@ -251,6 +255,7 @@ Her başlık şu yapıda: **Sorun → Kök neden → Çözüm → Nasıl ölçer
 
 **Nasıl ölçeriz:** Farklı markaların filmleri arasındaki benzerlik dağılımı; logo testi başarı oranı; primitive kullanım çeşitliliği.
 **Faz:** 1 (marka hareket kimliği, imza anları), 4 (benzersizlik bekçisi, ölçek)
+**Karar:** Marka hareket kimliği tipli bir nesnedir (aralık ve davranış kuralları) ve marka paketinin parçasıdır (`mimari.md` §3.2). Benzersizlik bekçisi ve ikinci derece varsayılan sayacı kapıdır ([ADR 0054](adr/0054-iraksama-kapisi.md)); imza anları kodlu primitif turnuvasıyla doğar ve markanın kütüphanesine terfi eder ([ADR 0029](adr/0029-kodlu-primitifler-birinci-sinif.md), [0052](adr/0052-kodlu-primitif-ciktilari.md)).
 
 ---
 

@@ -1,10 +1,11 @@
-# aurmotion: Mimari (v0.3)
+# aurmotion: Mimari (v0.4)
 
 > Amaç: Claude'un kod yazarak ürettiği motion videoları emsal seviyesine (bkz. `references/`), sonra da onun ötesine taşımak.
 > Bu belge `FELSEFE.md` ile birlikte okunur. Felsefe "neden", bu belge "nasıl".
 > Devamı: `docs/urun-akisi.md` (kullanıcı akışları ve sürüm planı), `docs/cekirdek-mimari.md` (motor, diller, masaüstü, kararlar), `docs/render-mimarisi.md`, `docs/veri-mimarisi.md`, `docs/tipografi-stratejisi.md`, `docs/cozumler.md` (yetersizliklerin çözümleri), `docs/direktif-mimarisi.md` (programın "eğitimi").
 > Kaynaklar: `docs/arastirma/01-motion-design-ve-ai-slop.md`. Parantez içindeki kural kodları (ör. `HRK-10`) oradaki §8 tablosuna işaret eder.
 >
+> **v0.4 (2026-10-24, mimari sıçrama):** Claude filmi motorun tiplerinden üretilmiş bir TypeScript SDK'sıyla yazar, kod belgeye derlenir (§2, §4; [ADR 0051](adr/0051-film-yazim-sdk.md)). Kodlu primitifin çıktı türleri (§3.3; [ADR 0052](adr/0052-kodlu-primitif-ciktilari.md)). Hareket şartnamesi tek dil: plan, ölçüm ve eleştiri aynı şemada (§3.5). Hakem protokolü (§3.5; [ADR 0053](adr/0053-hakem-protokolu.md)). Iraksama kapısı (§3.6; [ADR 0054](adr/0054-iraksama-kapisi.md)). Marka paketi (§3.2). Gerekçe: [`oneriler/2026-10-mimari-sicrama.md`](oneriler/2026-10-mimari-sicrama.md).
 > **v0.3:** Renderer, veri ve tipografi kararları ayrı belgelere taşındı; ara renderer kaldırıldı; fiyatlandırma kredi tabanlı.
 > **v0.2 değişiklikleri:** Araştırma bulguları işlendi. Rakip konumlandırması eklendi (§0.1). IR'a `cause`, `role`, `spring`, `product_truth`, `ui_source`, `reduce_motion` ve `genre` alanları eklendi. Apple hizalı hareket token'ları, profil tabanlı ses kuralları ve standart temelli L1 linter'ları eklendi. Renderer kararı çekirdek mimariye taşındı.
 
@@ -109,7 +110,7 @@ Her biri bir mimari ihtiyaç doğuruyor (çözümlerin ayrıntısı `docs/cozuml
 
 ## 2. Temel karar: neden "Scene IR"?
 
-Serbest kod yazmak yerine Claude **tipli bir sahne belgesi** üretir; gerektiğinde bu belgeye özel bileşen kodu ekler. Çekirdek mimaride bu belge, anahtar kare yerine **niyet ve kısıt** saklayan bir "niyet belgesine" dönüşüyor (`docs/cekirdek-mimari.md` §2).
+Claude filmi kod yazarak üretir; ama bu kod serbest bir dosya değil, motorun tiplerinden üretilmiş bir SDK'dır ve **tipli bir sahne belgesine** derlenir ([ADR 0051](adr/0051-film-yazim-sdk.md)). Gerektiğinde Claude bu belgeye sözleşmeli kodlu primitif yazar ([ADR 0029](adr/0029-kodlu-primitifler-birinci-sinif.md)). Çekirdek mimaride bu belge, anahtar kare yerine **niyet ve kısıt** saklayan bir "niyet belgesine" dönüşüyor (`docs/cekirdek-mimari.md` §2).
 
 | Özellik | Serbest kod | Scene IR |
 |---|---|---|
@@ -119,6 +120,8 @@ Serbest kod yazmak yerine Claude **tipli bir sahne belgesi** üretir; gerektiği
 | Ses senkronu | Elle zaman damgası | SFX olaylara bağlı; olay kayarsa ses de kayar |
 | Sürüm | Metin diff'i | Anlamsal diff ("sh_14'te kelime 3 değişti") |
 | Öğrenme | Kod parçaları | Yapılandırılmış örnekler, istatistik |
+
+**Claude belgeyi nasıl yazar? Kalem kod, kâğıt belge.** Operasyon dizisi bir makine arayüzüdür: değişken, döngü, fonksiyon ve ad yoktur; Claude'un en iyi olduğu biçim değildir. Claude bir çekimi ya da bir düzenlemeyi `packages/sdk` ile TypeScript olarak yazar; betik beyinde kum havuzunda çalışır ve bir operasyon `batch`'i üretir. SDK ince ve üretilmiştir: tipleri `packages/types`'tan alır, üstüne yalnızca ergonomi ekler, yeni anlam taşımaz. Betik geçicidir ve köken olarak saklanır; belge tek doğruluk kaynağı kalır, kullanıcının editördeki düzenlemesi aynı belgeye yazılır. Claude dört geri dönüş alır: tip hataları (`tsc`), kabul hattı reddi (çelişki raporu, betikteki satıra bağlı), linter bulguları, test raporu (hareket şartnamesi, kontak föyü, iddialar). Düzeltmeyle birlikte yazılan **iddia** proje kuralı olarak saklanır: aynı düzeltme iki kez istenmez (ilke 9). Ayrıntı: [ADR 0051](adr/0051-film-yazim-sdk.md).
 
 ### IR örneği
 
@@ -211,7 +214,8 @@ Serbest kod yazmak yerine Claude **tipli bir sahne belgesi** üretir; gerektiği
 - **Azaltılmış hareket token seti:** Yaylar sıkılaşır; x/y/z geçişleri solmaya döner; z derinliği ve bulanıklığa girip çıkma canlandırılmaz.
 - **Tipografi** (strateji: `docs/tipografi-stratejisi.md`; serif odaklı, OFL lisanslı çekirdek kütüphane): **SF Pro kullanılmaz** (Apple lisansı yalnızca Apple platformları için arayüz maketine izin veriyor). Apple'dan **kurallar** alınır ve lisanslı fonta uygulanır: başlıkta 600 ağırlık, ≥56 px'te satır yüksekliği 1,0–1,07, ≥80 px'te −0,01 ile −0,015em tracking, ince ağırlık yok. Bu değerler her fontta gözle yeniden kalibre edilir. Inter ve Space Grotesk yalnızca marka kitinde varsa kullanılır (`TYP-09`, `TYP-10`).
 - **Stil kareleri:** 3–5 anahtar çekimin final kalitede durağan kareleri. Her stil karesi bir **ifade katmanı** taşır: gren, doku, el yapımı varlık. Onaylanınca stil kilitlenir ve tüm ajanlar bunlara referans verir.
-- **Marka hareket kimliği:** Hareket kişiliği, marka eğrileri, tempo, motif sistemi ve imza geçişi (`docs/cozumler.md` Y13). Motiflerin rolü tanımlanır: ne zaman öne çıkar, ne zaman destekler, ne zaman kaybolur (`MRK-03`).
+- **Marka hareket kimliği:** Hareket kişiliği, marka eğrileri, tempo, motif sistemi ve imza geçişi (`docs/cozumler.md` Y13). Motiflerin rolü tanımlanır: ne zaman öne çıkar, ne zaman destekler, ne zaman kaybolur (`MRK-03`). Kimlik **tipli** bir nesnedir ve her alanı tek bir değer değil, bir aralık ya da davranış kuralıdır; SDK yalnızca kimlik içindeki değerleri kabul eder, dışına çıkmak `because` ister ve linter uyarır.
+- **Marka paketi:** Marka kurulumunda bir kez derlenir: kimlik, ustalaştırılmış bileşenler ([ADR 0034](adr/0034-varlik-ustalastirma.md)), markaya özel imza primitifleri, tarifler ve önbellekli direktif ön eki (`docs/direktif-mimarisi.md` §1, katman 5–6) tek bir hash'li paket. Her film ondan başlar; kütüphane marka başına büyür ve bir markanın imza anı başka markaya önerilmez ([ADR 0029](adr/0029-kodlu-primitifler-birinci-sinif.md)).
 - **Global geçiş grafiği:** Hangi elemanın hangi çekime taşındığını gösteren süreklilik haritası. Her geçiş için **bağ türü** kaydedilir: kalıcı eleman, eşleşme kesmesi, kamera hareketi.
 
 ### 3.3 Hareket motoru
@@ -222,7 +226,8 @@ Serbest kod yazmak yerine Claude **tipli bir sahne belgesi** üretir; gerektiği
   - "Ne zaman kullanılır / ne zaman kullanılmaz" notu
   - **Motif rolü** ve **"Lottie-güvenli" bayrağı** (Lottie'ye aktarılabilecek alt küme)
   - Görsel regresyon testi
-- **Özel bileşenler:** Claude yeni bir şeye ihtiyaç duyarsa kodu kum havuzunda yazar. İyi çıkarsa insan onayıyla kütüphaneye terfi eder.
+- **Kodlu primitifler:** Claude yeni bir şeye ihtiyaç duyarsa kodu kum havuzunda, veri primitifleriyle aynı sözleşme içinde yazar ([ADR 0029](adr/0029-kodlu-primitifler-birinci-sinif.md)). Mantık modülü özellik değeri ve `content` kanalında vektör çizim döndürür (P5); bunun üstüne veri varlığından geometri, deterministik benzetim ve uzamsal düzen gelir ([ADR 0052](adr/0052-kodlu-primitif-ciktilari.md)). Film başına yazılan kod derlemeye gömülmez; projeyle ya da marka paketiyle taşınır. Kazanan kod insan onayıyla kütüphaneye terfi eder.
+- **Tarifler:** Emsallerden çıkan teknikler (T kodları) ölçülmüş parametreleriyle SDK fonksiyonu olur: `leadFollow`, `revealSettle`, `breathThenBeat`, `staggerByContent`. Her tarif referans klibini ve ölçümünü taşır, fark kısıtlarına ve yuvalara açılır; sürümlü ve kullanım sayaçlıdır (çeşitlilik cezasına veri, §3.6).
 - **Arayüzü yeniden inşa hattı:** Ekran görüntüsü veya Figma → animasyona hazır vektör bileşenler. Figma kareleri 3× çekilir. **Eksik bir ekran uydurulmaz, kullanıcıdan istenir** (`GRS-10`). Bütün yüklenen varlıklar için genel hat: §3.9.
 - **Renderer:** Kendi Rust + wgpu motorumuz; ara renderer yok, motor başsız başlar ve kalite kanıtı da onunla yapılır (`docs/cekirdek-mimari.md` §10, §12). Render boru hattı, kalite profilleri, çıktılar ve kalite kapıları: `docs/render-mimarisi.md`. Araştırmanın bulduğu Remotion lisans koşulları bu kararı destekliyor:
   - Lisans, yapay zekâ ile kod üretip render eden bir servise izin veriyor ("Automators": render başına 0,01 $, aylık en az 100 $).
@@ -265,6 +270,8 @@ Kalitenin asıl motoru bu katman. Üç seviyesi var.
 - Palet dışı renk (ΔE eşiği), boş/siyah kare, titreme
 - Ses: kesme-vuruş sapması (−20/+60 ms), SFX-olay sapması, loudness profili, kırpılma
 
+**Hareket şartnamesi tek dildir.** Analizörün telemetriden ürettiği hareket şartnamesi (`docs/cozumler.md` Y1.3) bir Rust tipidir ve TypeScript'e üretilir. Aynı şemayı üç rol kullanır: yönetmen çekimi **planlarken** (hedef şartname), analizör render'ı **ölçerken** (ölçülen şartname), eleştirmen **eleştirirken** (`zaman + eleman + ölçüm + öneri`). Derleme döngüsü hedef ile ölçüleni otomatik karşılaştırır: **şartname farkı** bir kusur listesidir ve Claude'a test raporu olarak döner. Telemetri analitiktir, render istemez; beyinde `atelier-eval` ve `atelier-perception`'ın WASM derlemesiyle koşar (§4). Piksel denetimi (shader, bantlaşma) yine render ister.
+
 **B. Görsel eleştirmenler.** Claude vision ile çalışır, uzmanlaşmış roller halinde:
 - **Kompozisyon**, **tipografi**, **hareket** (film şeridi, onion-skin ve eğri grafiklerini birlikte okur), **marka uyumu**, **anlatı**, **slop dedektörü**
 - **Slop dedektörü üç katmanlı:**
@@ -276,6 +283,7 @@ Kalitenin asıl motoru bu katman. Üç seviyesi var.
 - Kural: Her eleştiri somut ve **yeni bilgi taşıyan** olmalı: `zaman + eleman + ölçüm + öneri`.
 - **Mutlak puan yerine ikili karşılaştırma:** "v3 mü daha iyi v2 mi, nerede, neden?" Bu çok daha güvenilir.
 - Rubriğe **"marka varlığı"** ve **"görünür iz sayısı"** boyutları eklenir.
+- **Hakem protokolü** ([ADR 0053](adr/0053-hakem-protokolu.md)): her çift iki sırayla sorulur, uyuşmazsa berabere; yargıç yazarın betiğini, istemini ve gerekçesini görmez, taze bağlamda yalnızca render, telemetri ve brief'i görür; en az bir yargıç farklı model ailesinden; kalibrasyon kapısını (altın sette insan sıralamasıyla uyum) geçmeyen eleştirmen sürümü yayına girmez; şampiyon/rakip kararı Bradley–Terry gücüne ve belirsizlik aralığına dayanır; bir fark iddiası için gereken karşılaştırma sayısı önceden yazılır (%60'a %40 için ≈ 194).
 
 **C. İnsan.** Kıdemli tasarımcı inceleme kuyruğu. Her yorum §3.8'e veri olarak akar.
 
@@ -293,12 +301,13 @@ Kalitenin asıl motoru bu katman. Üç seviyesi var.
 **Kullanıcı L3'ün altını asla görmez.**
 
 ### 3.6 İterasyon motoru: şampiyon ve rakip
-1. Kritik çekimler (açılış, ana an, kapanış) için **N varyant** üretilir. Varyantlar aynı fikrin kopyaları değil, **farklı rotalardır**: model her rotayı olasılığıyla birlikte önerir; düşük olasılıklı ama brief'e uyan bir rota da bilinçli olarak turnuvaya girer (tipiklik yanlılığına karşı).
+1. Kritik çekimler (açılış, ana an, kapanış) için **N varyant** üretilir. Varyantlar aynı fikrin kopyaları değil, **farklı rotalardır**: model her rotayı olasılığıyla birlikte önerir; düşük olasılıklı ama brief'e uyan bir rota da bilinçli olarak turnuvaya girer (tipiklik yanlılığına karşı). Her rota yönetmenin **tipiklik tahminini** taşır (`low`, `mid`, `high`); en az biri `low` olmak zorundadır ve tahminler günlüğe yazılır ([ADR 0054](adr/0054-iraksama-kapisi.md)).
 2. Eleştirmenler ikili turnuvayla en iyisini seçer.
 3. Seçilen varyant iyileştirme döngüsüne girer: eleştiri → yama → yalnızca etkilenen kareleri render → yeniden eleştiri.
 4. **Yeni bilgi taşımayan düzeltme turu yapılmaz.** "Bunu iyileştir" türü bir tur çıktıyı ortalamaya çeker; her tur bir ölçüm, bir referans ya da bir kısıt getirmelidir.
 5. **Cırcır kuralı:** Yeni versiyon mevcut şampiyonu ikili karşılaştırmada yenemiyorsa atılır. Sistem asla geri gitmez.
-6. **Durma ölçütü:** Puan platoya ulaştığında veya bütçe dolduğunda durulur. Platoya ulaşan proje "geliştirme notları" ile işaretlenir; bunlar §3.8'e iyileştirme fırsatı olarak gider.
+6. **Durma ölçütü:** Puan platoya ulaştığında veya bütçe dolduğunda durulur. Platoya ulaşan proje "geliştirme notları" ile işaretlenir; bunlar §3.8'e iyileştirme fırsatı olarak gider. Her tur için harcanan kredi ve kazanılan L seviyesi kaydedilir (**kredi başına kalite**).
+7. **Iraksama kapısı** ([ADR 0054](adr/0054-iraksama-kapisi.md)): Ürün takası testi (`docs/cozumler.md` Y3.4) eleştirmen yargısı değil, kuraldır; geçemeyen çekim reddedilir. Portföy benzersizlik bekçisi her yeni filmi geçmiş çıktılara karşı yapı, hareket imzası ve görsel gömme eksenlerinde ölçer. İkinci derece varsayılan sayacı font, palet ilişkisi, primitif, geçiş ve tarif kullanım sıklıklarını sayar; sık kullanılan seçim turnuvada çeşitlilik cezası alır. Marka kimliğinden gelen seçimler cezadan muaftır: kimlik tekrar eder, gramer etmez.
 
 ### 3.7 Cerrahi düzenleme
 Kullanıcının bir noktayı değiştirmek istediği an, platformun güven anıdır.
@@ -373,13 +382,17 @@ Bileşenin niyet belgesindeki biçimi, P10'da şartname değişikliği ve ADR il
 | Hareket tasarımcıları (paralel) | Çekim başına IR ve özel bileşen | `claude-opus-5-5`, effort `medium` |
 | Ses tasarımcısı | Müzik seçimi, SFX kuralları, miks kararları | `claude-opus-5-5`, effort `medium` |
 | Eleştirmenler | Vision ile eleştiri, ikili karşılaştırma | `claude-opus-5-5`, effort `high` |
-| Editör | Cerrahi yama | `claude-opus-5-5`, effort `medium` |
+| Editör | Cerrahi yama (3 satırlık betik + iddia) | `claude-opus-5-5`, effort `medium` |
+| Derleyici | Betik → operasyon; kabul hattı, linter, telemetri, şartname farkı | Kod (deterministik), model yok |
+| Yargıç | Kör, iki sıralı ikili karşılaştırma; Bradley–Terry | Taze bağlam; en az biri farklı aile ya da sürüm ([ADR 0053](adr/0053-hakem-protokolu.md)) |
 
 **Model stratejisi:** Önce her rolde Opus 5.5 kullanılır ve effort seviyesi ayarlanır. Daha ucuz modellere (`claude-sonnet-5-5`, `claude-haiku-5-5`) yalnızca altın sette **kalite kaybı olmadığı ölçüldükten sonra** ve rol bazında geçilir. En zor yaratıcı kararlar ve final hakemliği için `claude-fable-5-1` premium bir katman olarak denenebilir (daha pahalı; ölçerek karar verilmeli).
 
 **API teknikleri:**
 - **Prompt önbellekleme:** Sabit ve uzun ön ek (FELSEFE, tasarım sistemi, primitive kataloğu, emsal kırılımları) önbelleğe alınır; değişken kısım (çekim veya düzenleme isteği) sona konur.
-- **Yapılandırılmış çıktı ve `strict: true` araçlar:** IR ve yamalar şemaya karşı garanti altında olur. Opus 5.5'te zorunlu `tool_choice` (any/tool) desteklenmiyor; `auto` ile birlikte `strict` araçlar veya yapılandırılmış çıktı kullanılır.
+- **Film yazım SDK'sı** ([ADR 0051](adr/0051-film-yazim-sdk.md)): Claude IR'ı doğrudan değil, `packages/sdk` ile yazdığı betik üzerinden üretir. Betik beyinde derlenir (TypeScript, depodaki sürümle) ve kum havuzunda çalışır; çıktısı operasyon `batch`'idir. Çelişki raporu betiğin satırına bağlı derleyici tanısı olarak döner.
+- **Yapılandırılmış çıktı ve `strict: true` araçlar:** Betik, iddialar, rota tipiklik tahmini ve eleştiri şemaya karşı garanti altında olur. Opus 5.5'te zorunlu `tool_choice` (any/tool) desteklenmiyor; `auto` ile birlikte `strict` araçlar veya yapılandırılmış çıktı kullanılır.
+- **Motor çekirdeği beyinde (WASM):** `atelier-doc`, `atelier-solver`, `atelier-motion`, `atelier-eval` ve `atelier-perception` beyinde WASM olarak koşar; derleme, çözüm, linter ve telemetri masaüstüne gidip gelmez. Render yine işçidedir. [ADR 0008](adr/0008-beyin-bulutta-eller-masaustunde.md) değişmez: Claude'u yalnızca beyin çağırır.
 - **Vision:** Film şeritleri ve kontak föyleri görsel olarak gönderilir. Emsal kareleri Files API ile bir kez yüklenip tekrar kullanılır.
 - **Batch API:** Emsal alımı ve gece koşan eval'ler için (yaklaşık %50 daha ucuz).
 - **Adaptive thinking ve effort:** Derin düşünme gerektiren roller yüksek effort'ta, mekanik roller düşük effort'ta çalışır.

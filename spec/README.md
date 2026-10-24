@@ -39,7 +39,8 @@ Bu şartnamede **zorunlu**, **yasak** ve **serbest** kelimeleri bağlayıcıdır
 Bilinçli olarak dışarıda bırakılanlar. Her biri gerektiğinde yeni şema sürümüyle gelir ([05](05-hash-ve-surumleme.md) §3):
 
 - **Ses:** müzik ve SFX düğümleri, olay-SFX eşlemesi, miks, kısma (A5). Şema 1'de yalnızca tempo haritası (vuruş ızgarası) var; M2 örneğinde müzik varlığı yok.
-- **Uzamsal kısıtlar:** hizalama, ızgara, paralaks. Şema 1'de konum ve boyut primitif parametresidir.
+- **Uzamsal kısıtlar:** hizalama, ızgara, paralaks. Şema 1'de konum ve boyut primitif parametresidir. Şema 2 adayı ([ADR 0052](../docs/adr/0052-kodlu-primitif-ciktilari.md); yol haritası A1.5).
+- **Veri varlığı:** tablo verisi (`assets/<id>`) ve veriden türeyen geometri. Şema 2 adayı ([ADR 0052](../docs/adr/0052-kodlu-primitif-ciktilari.md)).
 - **Azaltılmış hareket:** Çözücü düzeyinde genel bir kuraldır (`cekirdek-mimari.md` §8.1; A1.3 ve A1.4). Sahne düzeyinde ayar şema 1'de yok.
 - **Primitif biçimi:** A1.4'ün işi. Burada yalnızca bir primitifin şartnameye karşı yükümlülükleri var ([02](02-belge-modeli.md) §10).
 - **Değişken tempo** ve birden çok tempo haritası.

@@ -60,3 +60,8 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0045](0045-js-motoru-quickjs-ve-kum-havuzu.md) | JS motoru QuickJS-ng (rquickjs 0.14.0); her çağrı taze çalışma zamanı, belirlenimci yakıt, zehirli adlar, kodlu retler; NDEBUG | Kabul edildi |
 | [0046](0046-mantik-modulu-api-ve-yazim-aninda-derleme.md) | Mantık modülü API'si; TypeScript yazım anında derlenir, sözleşmede `compiled`; `content` kanalında vektör çizim; `burst@1` | Kabul edildi |
 | [0047](0047-wgsl-modulleri-naga-ile-dogrulanir.md) | WGSL modülleri naga ile doğrulanır; yürütme A3.1'in shader düğümünde | Kabul edildi |
+| 0044, 0048–0050 | Paralel oturumların dallarında ya da ayrılmış: P6 (0048, 0049), A2.4 (0050 ayrıldı); 0044 boş görünüyor, `git log --all -- docs/adr/` ile doğrula. Her oturum kendi satırını `main`'e birleşirken ekler | Dallarda |
+| [0051](0051-film-yazim-sdk.md) | Film yazım SDK'sı: Claude filmi `packages/types`'tan üretilmiş TypeScript SDK'sıyla yazar; betik operasyona derlenir, köken olarak saklanır; belge tek gerçek; çelişki raporu betik satırına bağlı; iddialar proje kuralı; motor çekirdeği beyinde WASM | Kabul edildi |
+| [0052](0052-kodlu-primitif-ciktilari.md) | Kodlu primitifin çıktı türleri: `content` kanalının üstüne veri varlığından geometri, deterministik benzetim, uzamsal düzen; film başına kod projeyle taşınır; şema 2 adayları | Kabul edildi |
+| [0053](0053-hakem-protokolu.md) | Hakem protokolü: kör, iki sıralı, yazarı görmeyen, çapraz aileli, kalibrasyon kapılı, Bradley–Terry; istatistiksel güç önceden yazılır | Kabul edildi |
+| [0054](0054-iraksama-kapisi.md) | Iraksama kapısı: tipiklik tahminli rotalar, ürün takası sert kapı, portföy benzersizlik bekçisi, ikinci derece varsayılan sayacı | Kabul edildi |

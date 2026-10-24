@@ -1,5 +1,6 @@
-# Çekirdek Mimari: Masaüstü Motor (v0.4)
+# Çekirdek Mimari: Masaüstü Motor (v0.5)
 
+> **v0.5 (2026-10-24, mimari sıçrama):** Claude filmi motorun tiplerinden üretilmiş bir SDK ile yazar, kod belgeye derlenir (§1 S3, §6, §12.8; [ADR 0051](adr/0051-film-yazim-sdk.md)). Motor çekirdeği beyinde de WASM olarak koşar (§6). Gerekçe: [`oneriler/2026-10-mimari-sicrama.md`](oneriler/2026-10-mimari-sicrama.md).
 > **v0.4:** Niyet belgesinin bağlayıcı şartnamesi yazıldı: [`spec/`](../spec/README.md) (A1.1). Bu belge ona göre güncellendi:
 > - Zaman çözücü fark kısıtlarına bağlandı ([ADR 0018](adr/0018-kisit-dili-fark-kisitlari.md)): §2, §4.
 > - Kareye niceleme anlara uygulanır ([ADR 0017](adr/0017-kanonik-kodlama-ve-zaman.md)): §8.1.
@@ -32,7 +33,7 @@ Hedef alanımız ürün ve marka motion'ı: explainer, lansman filmi, reklam, so
 |---|---|---|
 | **S1** | Claude serbest kod yazar → render. | Bugünkü genel yaklaşım. Anthropic'in Claude Motion'ı (Team ve Enterprise planlarında beta; resmi destek sayfasıyla doğrulandı) animasyonu kodla yazıyor, tek elemanı gerisine dokunmadan değiştiriyor, yalnızca MP4 veriyor ve ses için bir vaadi yok. Remotion becerileri, HyperFrames ve Figma Motion da aynı katmanda. Bu artık **taban çizgisi** (`docs/mimari.md` §0.1). |
 | **S2** | Claude, kürate edilmiş primitiflerle yapılandırılmış belge (IR) yazar; program ölçer; döngü döner. | `docs/mimari.md`'deki plan |
-| **S3** | Claude **canlı bir motoru araç olarak kullanır**; bir tasarımcının After Effects'i kullanması gibi. İnsanla aynı belgede, aynı anda çalışır. Kod birinci sınıf bir araçtır: Claude her filme özel primitif, shader ve geçiş yazar; kod motorun sözleşmeleri içinde yaşar ([ADR 0029](adr/0029-kodlu-primitifler-birinci-sinif.md)). | Bu belgenin hedefi |
+| **S3** | Claude **canlı bir motoru araç olarak kullanır**; bir tasarımcının After Effects'i kullanması gibi. İnsanla aynı belgede, aynı anda çalışır. Kod birinci sınıf bir araçtır: Claude her filme özel primitif, shader ve geçiş yazar; kod motorun sözleşmeleri içinde yaşar ([ADR 0029](adr/0029-kodlu-primitifler-birinci-sinif.md)). Belgeyi de kodla yazar: motorun tiplerinden üretilmiş SDK ile yazdığı betik operasyona derlenir, belge tek gerçek kalır ([ADR 0051](adr/0051-film-yazim-sdk.md)). | Bu belgenin hedefi |
 | **S4** | Belge **niyet ve kısıt** saklar, anahtar kareler çözücünün çıktısıdır (§2). Her değişiklikte film kendini yeniden çözer. | Bu belgenin temel buluşu |
 | **S5** | Kendi verimizle öğrenilmiş hareket öncülleri: motor, siz çalışırken zamanlamayı önerir ("hareket otomatik düzeltmesi"). Üretken modeller, düzenlenebilir katmanlar olarak motorun içinde yer alır. | Uzun vade (§11) |
 
@@ -120,8 +121,9 @@ Motor ve arayüz masaüstünde çalışır; yapay zekâ orkestrasyonu bulutta.
 - **Uygulama güncellemesi gerekmez:** Model, direktif ve eleştirmen iyileştirmeleri anında herkese ulaşır.
 - **Ağır işler buluta:** Paralel varyantlar ve 4K final render çiftlikte üretilir; kullanıcının bilgisayarı yorulmaz.
 - **Çevrimdışı mod:** Elle düzenleme, önizleme ve yerel render tamamen çalışır. Yalnızca yapay zekâ özellikleri bağlantı ister.
+- **Motor çekirdeği beyinde de koşar (WASM):** `atelier-doc`, `atelier-solver`, `atelier-motion`, `atelier-eval` ve `atelier-perception` beyinde WASM olarak çalışır. Claude'un yazdığı betik beyinde derlenir ve kum havuzunda çalışır; kabul hattı, çözücü, linter ve analitik telemetri masaüstüne gidip gelmeden döner ([ADR 0051](adr/0051-film-yazim-sdk.md)). Render (`wgpu`) beyinde yoktur; kare ve klip render işçisinden gelir.
 
-Masaüstü motor, gerektiğinde buluta telemetri, hareket şartnamesi ve seçili kareler gönderir; bulut, motora komut dizileri ve öneri dalları döner.
+Masaüstü motor, gerektiğinde buluta belge anlık görüntüsünü, telemetriyi, hareket şartnamesini ve seçili kareleri gönderir; bulut, motora operasyon `batch`'leri, öneri dalları ve köken (betik) döner.
 
 ---
 
@@ -234,3 +236,6 @@ Bu sorular v0.1'de açıktı. Ölçüt "en yüksek kalite standardı" olarak bel
 5. **Fiyatlandırma: kredi tabanlı, video başına.** Kredinin karşılığı, ilerleyen günlerde gerçek maliyet ölçümleriyle (token, GPU-saniye, depolama) belirlenecek. Ölçüm altyapısı ve çift girişli kredi defteri ilk günden vardır (`docs/veri-mimarisi.md` §6).
 6. **Çevrimdışı yapay zekâ: hayır.** Elle düzenleme, önizleme ve yerel render çevrimdışı çalışır; yapay zekâ çevrimiçidir.
 7. **MCP / ajan erişimi: S3.** İlk aşamada yok. Komut API'si zaten tek ve tipli olduğu için ileride dışarı açmak kolaydır.
+8. **Claude'un yazdığı kod: SDK → belge** ([ADR 0051](adr/0051-film-yazim-sdk.md), 2026-10-24).
+   - **Gerekçe:** Operasyon dizisi makine arayüzüdür, Claude'un biçimi değildir; serbest kod Claude'un biçimidir ama belgesizdir. `packages/types` üstüne ince, üretilmiş bir TypeScript SDK'sı ikisini birleştirir: Claude kod yazar, motor belge alır. Betik köken olarak saklanır; belge tek gerçek kalır; kullanıcının doğrudan düzenlemesi ve yapay zekânın betiği aynı günlüğe yazar.
+   - **Yeniden açma koşulu:** A4.0'ın ilk deneyinde SDK, ham operasyona göre çıktı token'ını 3 kat altına indirmezse ya da deneme sayısını düşürmezse.
