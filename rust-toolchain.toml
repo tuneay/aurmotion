@@ -1,4 +1,6 @@
 [toolchain]
 channel = "1.99.0"
 components = ["rustfmt", "clippy"]
+# ADR 0074: the brain runs atelier-core as WebAssembly.
+targets = ["wasm32-unknown-unknown"]
 profile = "minimal"
