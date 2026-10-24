@@ -1,6 +1,8 @@
-// Generates src/index.ts from schema/atelier.schema.json, which atelier-doc writes, and src/code.ts
-// from schema/code.schema.json, which atelier-code writes: the logic module's API (ADR 0016, 0046).
-// Run through `scripts/check.sh types`, which also formats both files and checks they are fresh.
+// Generates src/index.ts from schema/atelier.schema.json, which atelier-doc writes; src/code.ts
+// from schema/code.schema.json, which atelier-code writes: the logic module's API (ADR 0016, 0046);
+// and src/agent.ts from schema/agent.schema.json, which atelier-perception writes: the agent
+// output schemas (ADR 0065). Run through `scripts/check.sh types`, which also formats the files
+// and checks they are fresh.
 import { readFile, writeFile } from "node:fs/promises";
 import { compile } from "json-schema-to-typescript";
 
@@ -26,3 +28,14 @@ const code = await compile(codeSchema, "LogicInput", {
   format: false,
 });
 await writeFile(new URL("src/code.ts", root), code);
+
+const agentSchema = JSON.parse(await readFile(new URL("schema/agent.schema.json", root), "utf8"));
+const agent = await compile(agentSchema, "AgentOutput", {
+  bannerComment:
+    "// Generated from the Rust types in crates/atelier-perception (ADR 0016, ADR 0065). Do not edit;\n// run scripts/check.sh types.",
+  additionalProperties: false,
+  unreachableDefinitions: true,
+  strictIndexSignatures: true,
+  format: false,
+});
+await writeFile(new URL("src/agent.ts", root), agent);

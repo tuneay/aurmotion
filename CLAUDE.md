@@ -73,6 +73,7 @@ packages/types           Rust'tan üretilen TypeScript tipleri
 packages/tokens          Arayüz token'larının tek kaynağı (tokens.json) ve üreticisi (ADR 0026)
 packages/ui              Panel bileşenleri, ikonlar (icons.json) ve galeri: React Aria + token'lar (ADR 0042)
 apps/site                Tanıtım sitesi: statik Next.js ve Motion (ADR 0038, P11)
+directives/              Direktifler v1: anayasa, zanaat, roller (İngilizce); direktif CI'ı ve kalibrasyon düzeneği (ADR 0065, 0066)
 docs/  docs/adr/         Türkçe belgeler ve karar kayıtları
 docs/oturumlar/          Oturum promptları (yol haritası §5)
 spec/                    Niyet belgesi şartnamesi ve örnek belgeler (A1.1)
@@ -83,7 +84,6 @@ vendor/                  Yamalı üçüncü taraf kaynaklar, workspace dışınd
 ```
 
 Kod klasörlerinin hepsi şu an derlenen iskeletlerdir. Henüz olmayan klasörler, adımları gelince açılır:
-- `directives/`: A4.1
 - `evals/`: A4.4
 - `apps/desktop`: A2.6 (görüntüleyici), ardından A7
 - `apps/web`: A9

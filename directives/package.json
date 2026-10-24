@@ -1,0 +1,24 @@
+{
+  "name": "@atelier/directives",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Directives v1: the agents' instruction stack, the directive CI harness and the judge calibration harness (ADR 0065, 0066).",
+  "type": "module",
+  "exports": {
+    "./ci": "./ci/index.ts",
+    "./calibration": "./calibration/index.ts"
+  },
+  "scripts": {
+    "ci": "node ci/run.ts",
+    "test": "node --test",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@atelier/sdk": "workspace:*",
+    "@atelier/types": "workspace:*",
+    "typescript": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2"
+  }
+}

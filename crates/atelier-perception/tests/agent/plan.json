@@ -1,0 +1,72 @@
+{
+  "motion_spec": {
+    "by": "director@1",
+    "critiques": [],
+    "events": [
+      {
+        "cause": "Başlık önce okunur; kart onun oturduğu anda gelir",
+        "curve": {
+          "spring": {
+            "bounce_milli": 0,
+            "duration_ms": 500
+          }
+        },
+        "element": "title",
+        "end_ms": {
+          "den": 1,
+          "num": 500
+        },
+        "from": 0,
+        "property": "opacity",
+        "start_ms": {
+          "den": 1,
+          "num": 0
+        },
+        "to": 1000,
+        "unit": "permille"
+      },
+      {
+        "cause": "Kart başlığın son 120 ms'sine biner: göz yeniden başlamaz",
+        "curve": {
+          "spring": {
+            "bounce_milli": 150,
+            "duration_ms": 500
+          }
+        },
+        "element": "card",
+        "end_ms": {
+          "den": 1,
+          "num": 880
+        },
+        "from": 0,
+        "property": "opacity",
+        "start_ms": {
+          "den": 1,
+          "num": 380
+        },
+        "to": 1000,
+        "unit": "permille"
+      }
+    ],
+    "kind": "plan",
+    "relations": [
+      {
+        "a": {
+          "edge": "start",
+          "element": "card"
+        },
+        "b": {
+          "edge": "end",
+          "element": "title",
+          "property": "opacity"
+        },
+        "bound": "exactly",
+        "offset_ms": {
+          "den": 1,
+          "num": -120
+        }
+      }
+    ],
+    "shot": "s1"
+  }
+}
