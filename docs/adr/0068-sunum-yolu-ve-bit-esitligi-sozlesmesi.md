@@ -44,3 +44,5 @@ FELSEFE'nin yedinci ilkesi karenin kimliğini hash'e bağlar ([0050](0050-kare-h
   - R2 doğrudan drawable yolunu kurunca bu sözleşme "drawable'daki piksel = kodun 8 bit yuvarlaması" olarak aynı testle korunur; geçemezse sunum yolu geri okumalı kalır.
   - 10 bit ya da HDR drawable gelince `to_8bit` o biçimin yuvarlamasıyla değişir, test yeniden ölçer.
   - Çıktı 16 bit RGB'den başka bir biçime geçerse ([0050](0050-kare-hashi-ve-hash-raporu.md)'nin koşulu) doku biçimi ve test onunla değişir.
+
+> **Değişti (2026-10-25):** §2'nin "tam sayı ölçek" kuralı [0072](0072-yerli-zaman-cizelgesi-tuval-ve-alt-pencereler.md) §7 ile sürekli ölçeğe döndü: tam sayı büyütme kodları olduğu gibi gösterir, başka her ölçek doğrusal ışıkta alan ortalamasıdır; %100 bir film pikseli bir noktadır. §3'ün bit eşitliği sözleşmesi değişmedi.
