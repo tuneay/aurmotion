@@ -15,6 +15,7 @@ Ajan oturumları belgeleri baştan sona okumaz; hangi işte neyin okunacağı [`
 | 5 | [`veri-mimarisi.md`](veri-mimarisi.md) | Proje paketi, belge günlüğü, bulut veritabanı, kredi defteri, provenance, gizlilik |
 | 6 | [`teknoloji-yigini.md`](teknoloji-yigini.md) | Teknoloji ve platform kararları: Tauri + React arayüz, yerli GPU yüzeyleri, AWS bulutu, kimlik, ödeme, kod tabanı yapısı |
 | 6a | [`p1-pencere-kompozisyonu-raporu.md`](p1-pencere-kompozisyonu-raporu.md) | P1 ölçümleri: Metal tuval + web paneli aynı pencerede; dikiş, odak, girdi, gecikme ([ADR 0019](adr/0019-mac-kabugu-tauri-kalir.md)) |
+| 6c | [`a4.0-sdk-deney-raporu.md`](a4.0-sdk-deney-raporu.md) | A4.0 ölçümleri: beş örnek belge ham operasyon ve SDK betiği olarak; bayt, token tahmini, deneme, süre; ADR 0051'in eşiği ([ADR 0058](adr/0058-film-yazim-sdk-bicimi.md), [0059](adr/0059-kabul-hatti-kablolamasi-ve-sdk-yuvarlak-yolculugu.md)) |
 | 6b | [`tasarim-sistemi.md`](tasarim-sistemi.md) | Masaüstü arayüzünün tasarım sistemi: logo, ilkeler, arayüz hareket dili, tipografi, renk katmanları, token'lar, bileşenler (§11), tuval ve zaman çizelgesinin yerli öğeleri (§12); prototipler [`prototipler/`](prototipler/) |
 | 7 | [`tipografi-stratejisi.md`](tipografi-stratejisi.md) | Serif odaklı yazı kütüphanesi, lisans katmanları, hareket tipografisi kuralları |
 | 8 | [`cozumler.md`](cozumler.md) | Claude'un motion design'daki 13 yetersizliği ve her biri için programın çözümü |
