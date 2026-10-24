@@ -1,6 +1,6 @@
 # 0039. Vello'nun kapsama toplamı sabit noktada: `vello_shaders` 0.11.0 yamalı olarak depoda
 
-- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı) · yama [0060](0060-vello-kalir-egriler-cpu-da-duzlesir.md) ile aynı fonksiyonda ikinci bir değişiklikle genişledi
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`render-mimarisi.md`](../render-mimarisi.md) §0 (kural 7), §12; [0004](0004-vello-ve-renderer-soyutlamasi.md), [0031](0031-render-grafigi-ve-dogrusal-kompozitor.md), [0032](0032-png-cikti-ve-render-kaydi.md); `vendor/vello_shaders`, `crates/atelier-engine/tests/frames/text.rs`
 
