@@ -452,6 +452,17 @@ pub fn layer_bounds(doc: &Document, frame: i64, assets: &Assets) -> Option<Vec<L
                     vectors.insert(id.trim_end_matches("/vector").to_owned(), ink);
                 }
             }
+            // A code-backed layer's shader lights the whole frame (ADR 0071): its outline is the
+            // canvas, like a composite without coverage.
+            Op::Shader { .. } => {
+                let Some(layer) = id.strip_suffix("/shader") else {
+                    continue;
+                };
+                out.push(LayerBounds {
+                    id: layer.to_owned(),
+                    rect: canvas,
+                });
+            }
             Op::Composite { coverage, .. } => {
                 let Some(layer) = id.strip_suffix("/composite") else {
                     continue;
