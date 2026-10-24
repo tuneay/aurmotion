@@ -1,4 +1,4 @@
-# Tasarım Sistemi (v1.1)
+# Tasarım Sistemi (v1.2)
 
 > aurmotion masaüstü uygulamasının kendi arayüzü: logo, ilkeler, arayüz hareket dili, tipografi, renk, boşluk, yarıçap, gölge ve ekran düzeni.
 > Video font kütüphanesi ve filmlerin görsel dili bu belgenin konusu değildir; onlar [`tipografi-stratejisi.md`](tipografi-stratejisi.md) ve [`mimari.md`](mimari.md) §3.2'dedir.
@@ -18,6 +18,7 @@
 - **Tema:** Sistemi izler; koyu ve açık eşit özenle.
 - **Hareket:** Kendi yaylarımız (Apple modeli). Üstüne gelme ve seçim anlıktır.
 - **Bileşenler:** `packages/ui`, React Aria üzerine kendi görsel dilimiz (§11). Tuvalin ve zaman çizelgesinin üstündekileri motor ya da alt pencere çizer (§12).
+- **Ekranlar:** Yedi ana ekran boş, dolu ve hata durumlarıyla ve beş his prototipi gerçek kodla galerinin ikinci sayfasında (§14). Panel gecikmesi ölçüldü: en kötü 72 ms, bütçe 100 ms.
 
 ---
 
@@ -352,6 +353,18 @@ Karar: [ADR 0042](adr/0042-bilesen-kutuphanesi-packages-ui.md). Kod: [`packages/
 | `Marker` | 16 px; yönetmen sparkle'ı (çalışırken Kutup gradyanı), uyarı üçgeni `warn`, yorum yazarın renginde baş harf. Hedef 24 px; ne olduğunu ipucu söyler | Tab; odakta ipucu |
 | `CommandPalette` | 560 px, `radius.2xl`, `raised`, `scrim` önünde, üstten 110 px. Sorgu 52 px `query` yazısı; öğe 36 px; grup başlığı `small`; altta ↑↓ gez · ↵ seç · esc kapat | ⌘K aç, yaz ve süz, ↑↓, ↵, esc |
 | `StatusBar`, `Proof`, `StatusItem` | 30 px, `small`, `text-tertiary`. Kanıt: "21 kare değişti · kalan 219 kare aynı, hash eşit · Geri al", onay `ok`. Kapsam dışında bir karenin hash'i değişirse `error` ve sözle söylenir | Geri al bir düğme |
+| `TextField`, `TextArea` (A6.5) | Etiket üstte `text-secondary`; `fill` kuyu, `radius.m`, odakta `ring`. Hata: `error` saç çizgisi ve sözle mesaj. `query` boyu filmin brief'i için | Tab, yazı |
+| `Checkbox` (A6.5) | 16 px kutu, `radius.xs`, `edge` kenar; seçili `text` üstüne `frame` onay | Boşluk |
+| `Tabs` (A6.5) | Yatay: `label` yazısı, seçili sekmenin altında 2 px `text` gösterge. Dikey (ana pencerenin alanları): 28 px satır, seçili `selected` | ←→ ya da ↑↓ gez ve seç |
+| `TileGrid`, `Tile` (A6.5) | 232 px sütunlar; 16:9 medya `radius.s`, ad `label`, üst veri `small` `text-tertiary`; üstüne gelme `hover`, seçili `selected` | Oklar gez ve seç, ↵ aç |
+| `EmptyState` (A6.5) | `display` başlık ne yapılacağını söyler, bir iki cümle, en çok bir birincil düğme. Boş ekran yok | |
+| `Notice`, `Badge` (A6.5) | `fill` şerit ya da hap; durum işareti renk ve sözle birlikte; hata `alert` olarak okunur | |
+| `Progress`, `Meter` (A6.5) | 4 px `fill` iz, dolgu `text-secondary`; yönetmen ya da render çalışırken Kutup gradyanı (§5.3); belirsiz ilerleme `motion.think` ile süpürür, azaltılmış harekette durur | |
+| `Table` (A6.5) | Statik; 28 px satır, `line` saç çizgisi, başlık `small` `text-tertiary`, sayılar sağda tablo rakamı | |
+| `Swatch` (A6.5) | 16 ya da 64 px; marka rengi içeriktir, çerçeve değil; adı ve değeri birlikte okunur | |
+| `Dialog` (A6.5) | `raised`, `radius.2xl`, `shadow.popover`, `scrim` önünde, üstten 110 px; geniş boy palet genişliğinin iki katı (önce/sonra) | esc kapatır, odak tetikleyiciye döner |
+| `DropZone` (A6.5) | Kesik `edge` saç çizgisi, `fill`; bırakma hedefiyken `selected`; "Dosya seç" düğmesi dosya seçiciyi açar | Tab, ↵ |
+| `Link` (A6.5) | `text`, alt çizgi `edge`; üstüne gelince `text` | Tab, ↵ |
 
 **İkonlar:** [`packages/ui/icons.json`](../packages/ui/icons.json), tek kaynak; paneller `Icon` ile çizer, motor A7'de aynı dosyayı okur. Yönetmenin sparkle'ı logonun 16 px çizimidir.
 
@@ -409,7 +422,7 @@ Düzen yukarıdan aşağıya: denetim çubuğu (`size.timeline-bar`, 36), cetvel
 
 ## 13. Prototip ve araştırma
 
-- **Prototip:** [`prototipler/editor.html`](prototipler/editor.html) ve [`prototipler/logo.html`](prototipler/logo.html). Tarayıcıda açılan tek dosyalık sayfalar; renk katmanları, yönetmen anı ve komut paleti orada oynatılabilir. Bu belge onların yazılı karşılığıdır; çelişirlerse belge ve token'lar doğrudur. Kurucunun claude.ai'daki özel kopyaları aynı içeriği taşır.
+- **Prototip:** [`prototipler/editor.html`](prototipler/editor.html) ve [`prototipler/logo.html`](prototipler/logo.html). Tarayıcıda açılan tek dosyalık sayfalar; renk katmanları, yönetmen anı ve komut paleti orada oynatılabilir. Bu belge onların yazılı karşılığıdır; çelişirlerse belge ve token'lar doğrudur. Kurucunun claude.ai'daki özel kopyaları aynı içeriği taşır. A6.5'te editör gerçek bileşenlere taşındı (§14); `editor.html` A6.2–A6.3'ün kaydı olarak kalır.
 - **Mobbin araştırması** (2026-10-24):
   - [Linear](https://mobbin.com/screens/980af8d9-c125-4164-90ed-727692cd6946): tek yaprak, cümle düzeni.
   - [Jitter](https://mobbin.com/screens/95e6a52a-46b7-4486-8afd-bee3bbce5e89): kutusuz değerler, oynatma kafasında zaman.
@@ -418,3 +431,72 @@ Düzen yukarıdan aşağıya: denetim çubuğu (`size.timeline-bar`, 36), cetvel
   - [Luma](https://mobbin.com/screens/323d6217-d80a-4b4f-825e-32768ac6ee9e): yapay zekâ çalışırken köşeden doğan ışık.
   - [Frame.io](https://mobbin.com/screens/a5570f8f-da0c-4aac-b387-86edb3c7cbc6): kişi renginde zamana bağlı yorum.
   - [VEED](https://mobbin.com/screens/07fba964-8b9e-4133-9af6-55ca7c3fd4d4): kaçınılan örnek; doygun klip renkleri ürünü tüketici aracı gibi gösteriyor.
+
+---
+
+## 14. Ekranlar ve his prototipleri (A6.5)
+
+Galerinin ikinci sayfası: `pnpm --filter @atelier/ui gallery`, sonra `/screens.html`. Kod [`packages/ui/gallery/screens/`](../packages/ui/gallery/screens/). Sayfanın üstündeki şerit ekranı, durumu (boş, dolu, hata), temayı, hareketi ve pencereyi sığdırmayı seçer; pencere 1280 × 800 çizilir ve sığdırılır. Ekranlar yalnızca `packages/ui` bileşenleriyle kuruludur; eksik bileşenler önce kütüphaneye girdi (§11, A6.5 satırları).
+
+**Örnek veri tek yerden gelir** (`screens/film.ts`, `GRS-16`): marka ("Kuzey", örnek olduğu yazılı), üç proje, kişiler, kredi defteri ve dışa aktarım profilleri. Film 10 sn, 24 fps, 240 kare, 120 bpm; her sahne, katman, vuruş, zaman kodu ve kredi toplamı oradan türetilir. **Kanıt sayıları hesaplanır:** her karenin durumu (hangi katman görünür, girişi ne kadar oturmuş) FNV-1a ile hash'lenir; bir düzenlemeden önce ve sonra karşılaştırılır. "21 kare değişti · kalan 219 kare aynı, hash eşit" bu karşılaştırmanın sonucudur, yazılmış bir sabit değil. Hata durumundaki "kapsam dışında 3 karenin hash'i farklı" da gerçek bir sızıntıdan hesaplanır: öneri yalnızca kartın girişini oynatmalıyken bütün klibi oynatmış, klibin sonundaki üç kare değişmiştir.
+
+### 14.1 Yedi ekran
+
+| Ekran | Dolu | Boş | Hata |
+|---|---|---|---|
+| Ana ekran | "Yeni film" girişi (brief, format, süre, oran, "beğendiğin bir video göster", rota tahmini); son projeler film kareleriyle ve kalite durumuyla; markalar; durum çubuğunda kredi | "İlk filmini anlat": tek giriş, üç örnek, "markanı kur" uyarısı | Bağlantı yok uyarısı; render'ı başarısız proje `error` rozetiyle; durum çubuğu "çevrimdışı" |
+| Marka merkezi | Kit sürüm 3, kilitli: dört renk büyük örneklerle (renk markanındır, §5.3), fontlar lisans kaydıyla, üç hareket kişiliği 5 saniyelik döngülü önizlemeyle, tempo ve imza geçişi, ses kimliği, proje kuralları, arayüz kaynakları | "Markanı kur": ürün adresi ve dosya bırakma alanı | Site taranamadı; font lisans kaydı yok; logonun vektörü yok; eksik ekran "uydurulmaz, istenir" |
+| Editör | §9'daki düzen gerçek bileşenlerle; tuval ve zaman çizelgesi yer tutucu (§14.2) | Katmansız proje: boş yaprak, tek sahne, "⌘K ile ekle" | Kapsam dışı değişiklik: kanıt sağlanamadı, kalite kapısı L3 altı uyarısı, durum çubuğunda `error` |
+| İnceleme | Oynatıcı ve kare kaydırıcı; önce/sonra (sürüm 11 ile 12); hash raporu değişen aralıklarla; zamana bağlı yorumlar yazanın renginde, "yamaya dönüştür"; "müşteri onayladı" | Yorum yok; paylaşım bağlantısı | Onay kapısı kapalı: hash'i farklı kareler var, onay düğmesi devre dışı |
+| Kütüphane | Primitifler (motorun yedi imzalı primitifi), emsaller (kullanıcının A çıtalı iki referansı; yalnızca zanaat alınır), varlıklar lisans köküyle | Emsal yok: bağlantı ya da dosya; varlık yok | Video alınamadı; lisans kaydı olmayan varlık "filmde kullanılamaz" |
+| Dışa aktarım | Profiller tahmin ve kullanılabilir krediyle; kuyrukta süren Master 4K render'ı aurora çizgisiyle (149 / 240 kare) ve rezerv; kodlama sonrası kalite kontrolü; teslim edilen dosyalar | Profil seç; kuyruk boş | Render başarısız, kredi iade edildi; true peak sınırı aşıldı, teslimat geçmedi |
+| Hesap | Aylık ölçer (1.760 / 3.000), bakiye, rezerve, kullanılabilir; plan ve yenileme; kalem kalem kullanım geçmişi ve toplamı; ekip rolleriyle | İlk ay: kullanım yok, tek kişi | Ödeme alınamadı; kart reddedildi |
+
+Yeni film akışı (urun-akisi.md §4) sekizinci görünümdür: ana ekrandan başlar, kısa görüşme (her soru atlanabilir, atlanana gerekçeli varsayılan), rota seçimi (üç hareketli önizleme, biri beklenmedik, ikisi karıştırılabilir), animatik ve "hikâye ve tempo tamam mı?" kapısı; her adımda bir sonraki harcamanın tahmini. Başlık çubuğundaki süre gerçek geçen süredir. Yönetmenin beklemeleri örnektir ve ekranda öyle yazar; gerçek süre A4'te ölçülür.
+
+### 14.2 Yer tutucular
+
+Tuval yaprağı ve zaman çizelgesi canvas 2D ile çizilir ve ekranda "yer tutucu" yazar. Çizim §12'nin değerlerini ve `icons.json`'u kullanır; cetvel, vuruş ızgarası, klipler, anahtar kareler, seçili klibin giriş eğrisi (katmanın kendi yayından örneklenir), dalga formu, oynatma kafası ve etiketi, işaretler, değişiklik bandı ve düşünme çizgisi hepsi oradadır. Uygulamada bunları motor çizer (ADR 0043); öneri kartı, ipuçları ve araç hapı alt penceredir. Bu sayfada kart ve hap HTML'dir. Film içeriği markanın renkleriyle çizilir; metin yüzü serif yedeğidir, film fontu değildir.
+
+### 14.3 Beş his prototipi
+
+| His | Nasıl | Token |
+|---|---|---|
+| İleri geri sarma ve oynatma kafası | Cetvelde ya da izde basılı sürükleme; oynatma kafası imleci yayla izler, her kare tuvalde çizilir. ←→ bir kare, ⇧ ile on; Home, End; boşluk oynatır | `motion.drag` (`useSpringFollower`); azaltılmış harekette doğrudan |
+| Tıkla ve düzenle | Tuvalde tıklayınca katman seçilir; özellik panelinde kutusuz değerin etiketi sürüklenince nesne tuvalde oynar. Bir sürükleme tek düzenlemedir; kanıt sürüklemenin başındaki belgeye göre hesaplanır | `ValueField`, `motion.drag` |
+| Öneri dalı ve yönetmen anı | Cetveldeki sparkle'a tıklayınca kart açılır. "Uygula": kart `motion.exit` ile kapanır, düşünme çizgisi `motion.think` ile geçer, klip `motion.move` ile kayar, değişen kareler `motion.glow` süresince Kutup gradyanında parlar, bant nötre döner, durum çubuğu kanıtı yazar (§3.3). "Dal olarak dene": şampiyon ve dal yan yana, kare kaydırıcısı, değişiklikler tek tek seçilebilir ("bir kısmını al"), her birinin kaç kareyi değiştireceği hesaplanmış. Azaltılmış harekette çizgi ve kayma yoktur, bant yalnızca belirir | §3.3'ün beş adımı; süreler `springSettleMs` ve `motion.*.ms` |
+| Komut paletiyle her eylem | ⌘K: öneriler, düzenle (geri al, katman ekle ve sil), oynat, görünüm (tuval zemini, rol tonları), git (yedi ekran), tema. Sorgu bir komuta uymuyorsa "Yönetmene sor: …" komutu sorgudan türer | `CommandPalette`, `onQueryChange` |
+| Yeni film akışının ilk dakikası | §14.1'deki akış; her adımda tahmin, kapıda rezerv açıklaması | `Progress` (`ai`), `TileGrid`, `Dialog` |
+
+### 14.4 Gecikme ölçümü
+
+Bütçe: panellerde 100 ms (teknoloji-yigini.md §4.2). İki alet, ikisi de gerçek girdiyle dolar; sentetik olay sayılmaz:
+
+- **Tarayıcı:** Event Timing API (`PerformanceObserver`, `event`), girdiden sonraki boyamaya kadar geçen süre; tarayıcı 8 ms'lik adımlara yuvarlar. Satırlar hedefin `data-probe` adına göre ayrılır.
+- **ui:** işleyicinin başından (olayın `timeStamp`'inden) boyamadan sonraki ilk göreve (`requestAnimationFrame` + `setTimeout 0`) kadar.
+
+Sayfadaki "Gecikme ölçümleri" düğmesi tabloyu açar. 2026-10-24 koşusu: Claude masaüstü uygulamasının tarayıcı bölmesi (Chromium), 1400 × 1000 görünüm, Vite geliştirme derlemesi, React geliştirme kipi ve StrictMode açık; üretim derlemesi daha hızlıdır. Etkileşimler tarayıcı otomasyonuyla verildi.
+
+| Etkileşim | n | p50 | p95 | en çok |
+|---|---|---|---|---|
+| Özellik sekmesi (ui) | 10 | 13,7 ms | 31,4 ms | 31,4 ms |
+| Sahne seç (ui) | 7 | 15,3 ms | 44,3 ms | 44,3 ms |
+| Zaman çizelgesinde katman seç (ui) | 4 | 31,0 ms | 38,8 ms | 38,8 ms |
+| Sürüm menüsü (ui) | 4 | 7,8 ms | 25,0 ms | 25,0 ms |
+| Komut paleti aç (ui) | 8 | 15,2 ms | 55,7 ms | 55,7 ms |
+| Paletle ekran değiştir, editör (ui) | 2 | 23,3 ms | 42,5 ms | 42,5 ms |
+| Paletle ekran değiştir, ana ekran (ui) | 2 | 29,0 ms | 36,8 ms | 36,8 ms |
+| Tıklama, boyamaya (tarayıcı) | 23 | 24 ms | 48 ms | 56 ms |
+| Cetvelde tıklama, boyamaya (tarayıcı) | 5 | 16 ms | 16 ms | 16 ms |
+| Klavye, zaman çizelgesi ←→ (tarayıcı) | 12 | 32 ms | 64 ms | 64 ms |
+| Klavye, palet ⌘K ve esc (tarayıcı) | 20 | 32 ms | 72 ms | 72 ms |
+
+En kötü değer 72 ms; her satır bütçenin altında. Tuvalin 16 ms'lik bütçesi bu sayfanın konusu değildir; o A7'de yerli tuvalde ölçülür (ADR 0019).
+
+### 14.5 Bilinçli sınırlar
+
+- Pencere sığdırılmışken komut paleti, iletişim kutuları ve ipuçları ölçeklenmez; 1:1 inceleme için "pencereyi sığdır" kapatılır ya da bölme en az 1.320 px açılır.
+- Ses yoktur; "sessiz izle" hikâyenin sessizde çalıştığını denetleyen anahtardır.
+- Üç kare 24 fps'te 125 ms'dir; kart "125 ms" geciktirilir. A6.4 galerisindeki "120 ms" yuvarlanmış anlatımdı.
+- Primitif ve emsal karoları önizleme yerine ad taşır; primitif önizlemeleri motorun işidir.
+

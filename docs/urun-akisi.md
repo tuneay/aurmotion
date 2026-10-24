@@ -44,6 +44,8 @@ Mod, proje içinde istenildiği an değiştirilebilir. Otomatik pilotla başlaya
 | **Dışa aktarım** | Çıktı profilleri, render kuyruğu, teslim edilen dosyalar |
 | **Hesap** | Krediler, kullanım geçmişi, ekip, faturalama |
 
+Bu yedi alanın tasarımı ve boş, dolu ve hata durumları `tasarim-sistemi.md` §14'tedir; gerçek bileşenlerle kurulmuş hali galerinin ekran sayfasında çalışır (A6.5).
+
 ---
 
 ## 3. Akış A: İlk açılış ve marka kurulumu (S1)
