@@ -9,16 +9,23 @@
 //!   animate channels that come in A3.3 (blur, translate, scale, mask): a motion on it is
 //!   `unsupported_channel`.
 
-use atelier_doc::{AssetKind, Document, Fps, Id, Language, Layer, PropValue, Srgb, Token, TokenId};
+use atelier_doc::{
+    AssetKind, Canvas, Document, Fps, Id, Language, Layer, PropValue, Srgb, Token, TokenId,
+};
 use atelier_motion::Behavior;
 use atelier_solver::Solution;
 
 use crate::{Align, Content, EvalCode, EvalError, Transform, TypeSpec, keyframe, motion};
 
 /// One visible layer at `frame`.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the evaluator's state; a struct would only rename it"
+)]
 pub(crate) fn resolve(
     doc: &Document,
     language: &Language,
+    canvas: Canvas,
     solution: &Solution,
     fps: Fps,
     frame: i64,
@@ -36,9 +43,7 @@ pub(crate) fn resolve(
         )
     };
     if !matches!(contract.behavior, Behavior::Data) {
-        return Err(unsupported(
-            "is code-backed; the primitive runtime is a later step",
-        ));
+        return crate::code::resolve(doc, canvas, solution, fps, frame, id, layer, contract);
     }
     let prop = |name: &str| {
         layer.props.get(name).ok_or_else(|| {
@@ -211,6 +216,6 @@ pub(crate) fn color(doc: &Document, token: &TokenId, path: &str) -> Result<Srgb,
     clippy::cast_precision_loss,
     reason = "prop values are I-JSON integers, far below 2^53"
 )]
-fn real(n: i64) -> f64 {
+pub(crate) fn real(n: i64) -> f64 {
     n as f64
 }

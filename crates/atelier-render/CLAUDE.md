@@ -27,7 +27,8 @@ Akış: `atelier_eval::evaluate` → `compile` → `Renderer::render` → `Frame
 - **Düğüm kimliği değerleri değil, katmanı ve işi adlandırır** (`<katman>/vector`). Değişen her değer önbellek anahtarına girer. Yeni bir alan anahtara eklenmezse önbellek bayat kare verir; `keys_hold_while_nothing_changes_and_move_when_a_value_does` bunu sınar.
 - **Desteklenmeyen girdi adıyla reddedilir, sessizce düşürülmez:** SVG'de çizgi, maske, kırpma, filtre, opaklık; bilinmeyen varlık; dizilemeyen metin (`RenderCode::Text`, mesajında `atelier-text`'in kodu).
 - **Metin, şekil gibi kapsamadır.** Glif konturları bir vektör düğümüne dolgu olur; renk kompozitörde. Kapsamaya gama, kontrast ya da kalınlaştırma eklenmez (ADR 0037).
-- **Render kaydı karenin fontlarını taşır:** her dosyanın BLAKE3'ü ve eksen değerleri, şekillendiricinin sürümü.
+- **Render kaydı karenin fontlarını taşır:** her dosyanın BLAKE3'ü ve eksen değerleri, şekillendiricinin sürümü. Kodlu katmanların değerlerini veren JS motoru da `code` alanındadır (ADR 0045).
+- **Kodlu primitifin yolları** (`Content::Vector`, ADR 0046) şekil gibi bir vektör düğümüdür; renk kompozitörde.
 - **Vello'nun `fine` gölgelendiricisi yamalı** (`vendor/vello_shaders`, ADR 0039): kapsama alanı sabit noktada toplanır, karodaki parça sırası sonucu değiştirmez. Vello yükseltmesi yamayı yeniden uygular; `a_full_sheet_of_text_is_bit_identical_across_five_renders` düştüğünü yakalar.
 - **Sürümler iki yerde:** `VELLO_VERSION`, `WGPU_VERSION` ve kök `Cargo.toml`. Bir test ikisini karşılaştırır; yükseltme ikisini birlikte değiştirir ve determinizm kaydını yeniler.
 

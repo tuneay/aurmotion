@@ -12,6 +12,7 @@ publish = false
 
 [workspace.dependencies]
 atelier-audio = { path = "crates/atelier-audio" }
+atelier-code = { path = "crates/atelier-code" }
 atelier-doc = { path = "crates/atelier-doc" }
 atelier-engine = { path = "crates/atelier-engine" }
 atelier-eval = { path = "crates/atelier-eval" }
@@ -29,6 +30,9 @@ symphonia = { version = "=0.6.1", default-features = false, features = ["aac", "
 # ADR 0016: one serde reading of the document types, JSON Schema derived from it.
 serde = { version = "=1.0.229", features = ["derive"] }
 schemars = "=1.2.3"
+# ADR 0046: the logic module's input and output cross the sandbox as JSON text, through the
+# same serde reading the generated TypeScript comes from; float_roundtrip keeps every f64 bit.
+serde_json = { version = "=1.0.154", features = ["float_roundtrip"] }
 # ADR 0017: state hash, BLAKE3 derive_key.
 blake3 = "=1.8.7"
 # ADR 0017 / spec/01 §3.1: NFC and General_Category tables pinned to Unicode 16.0.0.
@@ -51,11 +55,22 @@ usvg = { version = "=0.48.1", default-features = false }
 # read-fonts 0.41 that Vello 0.11 already uses; the two move together.
 harfrust = "=0.12.0"
 skrifa = "=0.44.0"
+# ADR 0045: the sandboxed JS engine for code-backed primitives (QuickJS-ng). No std features:
+# no loader, no async, no libc bindings. NDEBUG: QuickJS-ng 0.16.2 leaks on an out-of-memory
+# path in JSON.stringify and its leak assertion would abort the engine.
+rquickjs = { version = "=0.14.0", default-features = false, features = ["disable-assertions"] }
+# ADR 0047: WGSL modules are validated with the naga wgpu already builds on; the two move together.
+naga = { version = "=30.0.1", default-features = false, features = ["wgsl-in"] }
 
 # ADR 0039: Vello's fine shader sums coverage in fixed point, so the order its atomics give a
 # tile's segments no longer changes the bits. Upstream vello_shaders 0.11.0 plus that patch.
 [patch.crates-io]
 vello_shaders = { path = "vendor/vello_shaders" }
+
+# ADR 0045: QuickJS is C; unoptimized, a fuel budget took 209 ms instead of 43 ms, so the tests
+# would not measure the engine that ships. Its bytecode and results do not depend on the level.
+[profile.dev.package.rquickjs-sys]
+opt-level = 3
 
 [workspace.lints.rust]
 unsafe_code = "deny"

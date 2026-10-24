@@ -18,6 +18,7 @@ atelier-text.workspace = true
 serde.workspace = true
 
 [dev-dependencies]
+atelier-motion.workspace = true
 blake3.workspace = true
 
 [lints]

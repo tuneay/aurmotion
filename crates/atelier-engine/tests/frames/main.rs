@@ -10,6 +10,7 @@
     reason = "test helpers run outside #[test] fns; a panic is a test failure"
 )]
 
+mod burst;
 mod graph;
 mod render;
 mod text;

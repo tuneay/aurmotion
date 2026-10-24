@@ -42,13 +42,14 @@ fn every_example_obeys_the_contracts() {
 }
 
 /// The six draft contracts of `spec/ornekler/README.md` are published, and the M2 example uses
-/// every one of them.
+/// every one of them. Beside them: `burst@1`, the first code-backed primitive (P5, ADR 0046).
 #[test]
 fn the_six_drafts_are_contracts() {
     let names: Vec<&str> = contracts().map(|(id, _)| id).collect();
     assert_eq!(
         names,
         [
+            "burst@1",
             "grain_gradient@1",
             "iris@1",
             "mark@1",
@@ -58,7 +59,7 @@ fn the_six_drafts_are_contracts() {
         ]
     );
     let m2 = example("03-m2-0001-54-67");
-    for name in names {
+    for name in names.into_iter().filter(|&n| n != "burst@1") {
         assert!(m2.contains(&format!("\"use\": \"{name}\"")), "{name}");
     }
     // The first three are defined, the rest wait for their evaluation (A3.3).

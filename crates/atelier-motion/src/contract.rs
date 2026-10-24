@@ -80,6 +80,19 @@ pub struct Module {
     pub hash: ContentHash,
     /// The entry point the runtime calls.
     pub entry: Id,
+    /// TypeScript only: the JavaScript the TypeScript compiles to at authoring time, the bytes
+    /// the runtime runs (ADR 0046). A shader has none.
+    pub compiled: Option<Compiled>,
+}
+
+/// A logic module's compiled JavaScript, pinned like its source.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Compiled {
+    /// The file, relative to the contract file.
+    pub path: String,
+    /// The BLAKE3 hash of the file's bytes (`spec/05` §2).
+    pub hash: ContentHash,
 }
 
 /// The role of a module.

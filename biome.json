@@ -14,7 +14,8 @@
       "!references",
       "!fonts",
       "!pnpm-lock.yaml",
-      "!crates/atelier-doc/tests/golden"
+      "!crates/atelier-doc/tests/golden",
+      "!crates/atelier-motion/primitives/*/*.js"
     ]
   },
   "formatter": {

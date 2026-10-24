@@ -96,6 +96,9 @@ pub struct RenderRecord {
     pub vector: String,
     /// The shaper and glyph outline reader.
     pub text: String,
+    /// The JavaScript engine code-backed primitives run in: it decides their layers' values
+    /// (ADR 0045).
+    pub code: String,
     /// The font files the frame sets text in, with their axis values.
     pub fonts: Vec<FontUse>,
     /// The GPU backend: Metal, Vulkan, DX12.
@@ -260,6 +263,7 @@ impl Renderer {
             wgpu: format!("wgpu {WGPU_VERSION}"),
             vector: self.vector.name().into(),
             text: atelier_text::SHAPER.into(),
+            code: atelier_eval::CODE_ENGINE.into(),
             fonts: graph.fonts.clone(),
             backend: format!("{:?}", info.backend),
             adapter: info.name.clone(),

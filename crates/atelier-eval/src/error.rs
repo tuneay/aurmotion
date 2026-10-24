@@ -7,8 +7,11 @@ use std::fmt;
 pub enum EvalCode {
     /// The frame is outside the film's frames.
     FrameRange,
-    /// The primitive has no evaluation meaning in the engine yet (`word_swap@1`, code-backed).
+    /// The primitive has no evaluation meaning in the engine yet (`word_swap@1`).
     UnsupportedPrimitive,
+    /// A code-backed primitive's module was refused: the message carries `atelier-code`'s code
+    /// (ADR 0045).
+    CodeRejected,
     /// A motion animates a channel that has no evaluation meaning yet.
     UnsupportedChannel,
     /// The asset is asked for but not provided: the render gate stays closed (`spec/02` §8).
@@ -24,6 +27,7 @@ impl EvalCode {
         match self {
             EvalCode::FrameRange => "frame_range",
             EvalCode::UnsupportedPrimitive => "unsupported_primitive",
+            EvalCode::CodeRejected => "code_rejected",
             EvalCode::UnsupportedChannel => "unsupported_channel",
             EvalCode::AssetNotProvided => "asset_not_provided",
             EvalCode::Inconsistent => "inconsistent",

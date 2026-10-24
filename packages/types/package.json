@@ -5,7 +5,8 @@
   "description": "TypeScript types generated from the Rust document and command types.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./code": "./src/code.ts"
   },
   "scripts": {
     "generate": "node scripts/generate.mjs",

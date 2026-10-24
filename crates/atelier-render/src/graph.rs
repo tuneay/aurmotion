@@ -1,6 +1,6 @@
 //! The render graph (`render-mimarisi.md` §2): compiled from the resolved scene, never written
 //! by hand. It has two node kinds: vector (coverage) and composite (source-over onto the
-//! frame). A text layer is a vector node of its glyph contours, set by `atelier-text`
+//! frame). A code-backed layer's paths (ADR 0046) are a vector node too. A text layer is a vector node of its glyph contours, set by `atelier-text`
 //! (ADR 0036): glyphs are coverage like any shape, and their color is the compositor's.
 //!
 //! Node ids are stable across frames: they name the layer and the node's job, not its values.
@@ -126,6 +126,10 @@ impl Assets {
 /// # Errors
 ///
 /// A vector asset that is not supplied or not a silhouette (ADR 0031).
+#[expect(
+    clippy::too_many_lines,
+    reason = "the paint loop has one arm per content kind; splitting it would scatter the order"
+)]
 pub fn compile(scene: &Scene, assets: &Assets) -> Result<RenderGraph, RenderError> {
     let (width, height) = (scene.width_px, scene.height_px);
     let mut nodes = Vec::new();
@@ -151,7 +155,12 @@ pub fn compile(scene: &Scene, assets: &Assets) -> Result<RenderGraph, RenderErro
         }
         let id = layer.id.as_str();
         let (color, coverage) = match &layer.content {
+            Content::Nothing => continue,
             Content::Fill { color } => (color, None),
+            Content::Vector { paths, color } => {
+                let fills = vector_fills(paths, layer.transform);
+                (color, Some(vector(&mut nodes, id, fills, (width, height))))
+            }
             Content::Shape {
                 asset,
                 extent_px,
@@ -242,6 +251,36 @@ fn vector(
         op: Op::Vector { fills },
     });
     (id, key)
+}
+
+/// A code-backed layer's paths (ADR 0046), placed: scaled about the origin, then translated.
+fn vector_fills(paths: &[atelier_eval::Path], place: Transform) -> Vec<Fill> {
+    let at = |p: [f64; 2]| {
+        [
+            place.translate[0] + place.scale * p[0],
+            place.translate[1] + place.scale * p[1],
+        ]
+    };
+    paths
+        .iter()
+        .map(|path| Fill {
+            path: path
+                .segs
+                .iter()
+                .map(|seg| match *seg {
+                    atelier_eval::Seg::Move(p) => PathEl::MoveTo(at(p)),
+                    atelier_eval::Seg::Line(p) => PathEl::LineTo(at(p)),
+                    atelier_eval::Seg::Quad([c, p]) => PathEl::QuadTo(at(c), at(p)),
+                    atelier_eval::Seg::Cubic([c1, c2, p]) => PathEl::CubicTo(at(c1), at(c2), at(p)),
+                    atelier_eval::Seg::Close => PathEl::Close,
+                })
+                .collect(),
+            rule: match path.rule {
+                atelier_eval::FillRule::NonZero => FillRule::NonZero,
+                atelier_eval::FillRule::EvenOdd => FillRule::EvenOdd,
+            },
+        })
+        .collect()
 }
 
 /// A text layer's content, as the evaluator resolved it.

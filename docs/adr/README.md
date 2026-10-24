@@ -57,3 +57,6 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0041](0041-video-renk-hatti.md) | Video renk hattı: kodlar sRGB, matris BT.709, sınırlı aralık, etiketler 1-13-1; dönüşüm tamsayıyla; H.264'te marka rengi 8 bitin ölçülmüş sınırında | Kabul edildi |
 | [0042](0042-bilesen-kutuphanesi-packages-ui.md) | Bileşen kütüphanesi `packages/ui`: React Aria Components, düz CSS ve token değişkenleri, yaylar CSS `linear()` ile | Kabul edildi |
 | [0043](0043-tuval-ustu-ogeler-motor-ve-alt-pencere.md) | Tuval ve zaman çizelgesi üstündeki öğeler: içeriğe bağlı olanı motor çizer, taşanı alt pencere taşır; NSPopover yok | Kabul edildi |
+| [0045](0045-js-motoru-quickjs-ve-kum-havuzu.md) | JS motoru QuickJS-ng (rquickjs 0.14.0); her çağrı taze çalışma zamanı, belirlenimci yakıt, zehirli adlar, kodlu retler; NDEBUG | Kabul edildi |
+| [0046](0046-mantik-modulu-api-ve-yazim-aninda-derleme.md) | Mantık modülü API'si; TypeScript yazım anında derlenir, sözleşmede `compiled`; `content` kanalında vektör çizim; `burst@1` | Kabul edildi |
+| [0047](0047-wgsl-modulleri-naga-ile-dogrulanir.md) | WGSL modülleri naga ile doğrulanır; yürütme A3.1'in shader düğümünde | Kabul edildi |

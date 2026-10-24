@@ -1,0 +1,558 @@
+{
+  "$defs": {
+    "Beats": {
+      "additionalProperties": false,
+      "description": "A musical duration: `beats/div` beats.",
+      "properties": {
+        "beats": {
+          "description": "Numerator, |n| ≤ 10 000.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "div": {
+          "description": "Denominator: 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48 or 64.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["beats", "div"],
+      "type": "object"
+    },
+    "Canvas": {
+      "additionalProperties": false,
+      "description": "The design canvas in design pixels; each side 16–16 384.",
+      "properties": {
+        "height_px": {
+          "description": "Height.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "width_px": {
+          "description": "Width.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["width_px", "height_px"],
+      "type": "object"
+    },
+    "ChannelValue": {
+      "anyOf": [
+        {
+          "description": "`opacity` (0–1, multiplied) or `scale` (≥ 0, multiplied).",
+          "format": "double",
+          "type": "number"
+        },
+        {
+          "description": "`translate`: design pixels, added.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Drawing"
+            }
+          ],
+          "description": "`content`: the layer's vector content."
+        }
+      ],
+      "description": "A property's value; its channel decides which form is right."
+    },
+    "Drawing": {
+      "additionalProperties": false,
+      "description": "Vector content the engine draws in its own vector node: filled paths in the layer's\ncoordinates, one ink.",
+      "properties": {
+        "ink": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The name of the layer's color-token parameter that fills the paths."
+        },
+        "paths": {
+          "description": "The paths; their coverage is united.",
+          "items": {
+            "$ref": "#/$defs/Path"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["ink", "paths"],
+      "type": "object"
+    },
+    "FillRule": {
+      "description": "A fill rule.",
+      "oneOf": [
+        {
+          "const": "non_zero",
+          "description": "Non-zero winding.",
+          "type": "string"
+        },
+        {
+          "const": "even_odd",
+          "description": "Even-odd.",
+          "type": "string"
+        }
+      ]
+    },
+    "Fps": {
+      "additionalProperties": false,
+      "description": "A frame rate `num/den`, in lowest terms; `den` is 1 or 1001.",
+      "properties": {
+        "den": {
+          "description": "Denominator.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "num": {
+          "description": "Numerator.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["num", "den"],
+      "type": "object"
+    },
+    "Id": {
+      "description": "A node, constraint, motion, keyframe, asset, lock or property name; an enum value.",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "type": "string"
+    },
+    "LogicOutput": {
+      "additionalProperties": false,
+      "description": "What a logic module returns: a value for some of the properties its contract declares (the\nslots' `animates` and `ambient`), each in its channel's form. A property left out does not\nmove.",
+      "patternProperties": {
+        "^[a-z][a-z0-9_]{0,63}$": {
+          "$ref": "#/$defs/ChannelValue"
+        }
+      },
+      "type": "object"
+    },
+    "Ms": {
+      "additionalProperties": false,
+      "description": "Milliseconds.",
+      "properties": {
+        "ms": {
+          "description": "Milliseconds.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["ms"],
+      "type": "object"
+    },
+    "Path": {
+      "additionalProperties": false,
+      "description": "One filled path.",
+      "properties": {
+        "rule": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FillRule"
+            }
+          ],
+          "description": "How its inside is decided."
+        },
+        "segs": {
+          "description": "Its segments; a contour starts with `move`.",
+          "items": {
+            "$ref": "#/$defs/Seg"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["rule", "segs"],
+      "type": "object"
+    },
+    "Prop": {
+      "description": "A parameter value, named like the document's self-describing value (`spec/02` §4).\nLengths, ratios and angles are numbers rather than integers: a keyframed value lies between\nits keyframes.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "User-visible text.",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": ["text"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A unitless count.",
+          "properties": {
+            "int": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["int"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A boolean.",
+          "properties": {
+            "bool": {
+              "type": "boolean"
+            }
+          },
+          "required": ["bool"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A symbol the primitive declares.",
+          "properties": {
+            "enum": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": ["enum"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Design pixels.",
+          "properties": {
+            "px": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": ["px"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Thousandths.",
+          "properties": {
+            "milli": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": ["milli"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Thousandths of a degree.",
+          "properties": {
+            "mdeg": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": ["mdeg"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A duration, as the document writes it.",
+          "properties": {
+            "time": {
+              "$ref": "#/$defs/Time"
+            }
+          },
+          "required": ["time"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A token's id.",
+          "properties": {
+            "token": {
+              "$ref": "#/$defs/TokenId"
+            }
+          },
+          "required": ["token"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An asset's id.",
+          "properties": {
+            "asset": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": ["asset"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A node's id.",
+          "properties": {
+            "node": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": ["node"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An ordered list.",
+          "properties": {
+            "list": {
+              "items": {
+                "$ref": "#/$defs/Prop"
+              },
+              "type": "array"
+            }
+          },
+          "required": ["list"],
+          "type": "object"
+        }
+      ]
+    },
+    "Role": {
+      "description": "A motion's role.",
+      "oneOf": [
+        {
+          "const": "enter",
+          "description": "Starts at the node's start.",
+          "type": "string"
+        },
+        {
+          "const": "exit",
+          "description": "Ends at the node's end.",
+          "type": "string"
+        },
+        {
+          "const": "standard",
+          "description": "In place.",
+          "type": "string"
+        }
+      ]
+    },
+    "Seg": {
+      "description": "A path segment, in design pixels.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Starts a contour.",
+          "properties": {
+            "move": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": ["move"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A straight line.",
+          "properties": {
+            "line": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": ["line"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A quadratic curve: control point, end.",
+          "properties": {
+            "quad": {
+              "items": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": ["quad"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A cubic curve: two control points, end.",
+          "properties": {
+            "cubic": {
+              "items": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            }
+          },
+          "required": ["cubic"],
+          "type": "object"
+        },
+        {
+          "const": "close",
+          "description": "Closes the contour.",
+          "type": "string"
+        }
+      ]
+    },
+    "SlotState": {
+      "additionalProperties": false,
+      "description": "One motion at this frame.",
+      "properties": {
+        "end": {
+          "description": "The frame its curve reaches its end.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "progress": {
+          "description": "The curve's progress: 0 before the motion, 1 after it; a spring may overshoot.",
+          "format": "double",
+          "type": "number"
+        },
+        "props": {
+          "additionalProperties": false,
+          "description": "The motion's own parameters.",
+          "patternProperties": {
+            "^[a-z][a-z0-9_]{0,63}$": {
+              "$ref": "#/$defs/Prop"
+            }
+          },
+          "type": "object"
+        },
+        "role": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Role"
+            }
+          ],
+          "description": "Its role."
+        },
+        "start": {
+          "description": "The motion's first frame.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["role", "progress", "start", "end", "props"],
+      "type": "object"
+    },
+    "Time": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Ms"
+            }
+          ],
+          "description": "Milliseconds, |n| ≤ 3 600 000."
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Beats"
+            }
+          ],
+          "description": "`beats/div` beats, in lowest terms."
+        }
+      ],
+      "description": "A time or time difference (`spec/01` §6.2): milliseconds or beats, never both."
+    },
+    "TokenId": {
+      "description": "`Id` parts joined by dots: `spring.smooth`.",
+      "pattern": "^(?=.{1,64}$)[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "What a logic module is given at one frame.",
+  "properties": {
+    "canvas": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Canvas"
+        }
+      ],
+      "description": "The design canvas."
+    },
+    "end": {
+      "description": "The frame after the layer's last.",
+      "format": "int64",
+      "type": "integer"
+    },
+    "fps": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Fps"
+        }
+      ],
+      "description": "The film's frame rate."
+    },
+    "frame": {
+      "description": "The frame, at the film's frame rate.",
+      "format": "int64",
+      "type": "integer"
+    },
+    "props": {
+      "additionalProperties": false,
+      "description": "The layer's parameters at this frame; a keyframed one carries its interpolated value.",
+      "patternProperties": {
+        "^[a-z][a-z0-9_]{0,63}$": {
+          "$ref": "#/$defs/Prop"
+        }
+      },
+      "type": "object"
+    },
+    "seed": {
+      "description": "The contract's seed parameter; absent when the contract has no randomness.",
+      "format": "int64",
+      "type": "integer"
+    },
+    "slots": {
+      "additionalProperties": false,
+      "description": "The layer's motions at this frame, by slot.",
+      "patternProperties": {
+        "^[a-z][a-z0-9_]{0,63}$": {
+          "$ref": "#/$defs/SlotState"
+        }
+      },
+      "type": "object"
+    },
+    "start": {
+      "description": "The layer's first frame.",
+      "format": "int64",
+      "type": "integer"
+    }
+  },
+  "required": ["frame", "fps", "start", "end", "canvas", "props", "slots"],
+  "title": "LogicInput",
+  "type": "object"
+}

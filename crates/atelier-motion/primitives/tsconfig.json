@@ -1,0 +1,12 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "es2022",
+    "moduleResolution": "bundler",
+    "erasableSyntaxOnly": true,
+    "paths": {
+      "@atelier/types/code": ["../../../packages/types/src/code.ts"]
+    }
+  },
+  "include": ["*/*.ts"]
+}

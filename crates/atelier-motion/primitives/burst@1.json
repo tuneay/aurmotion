@@ -1,0 +1,56 @@
+{
+  "id": "burst@1",
+  "stage": "defined",
+  "about": "A radial burst of thin rays around a point: the accent that marks one moment. The first code-backed primitive: TypeScript logic draws the rays (ADR 0046).",
+  "when": "One beat that earns an accent: a confirmation, a reveal, a mark landing. One burst per beat, one ink from the brand palette, gone within 1.5 s (T43).",
+  "not_when": "Under text being read, or beside another focus that moves: it competes. Never as decoration on every cut, and never in colors outside the palette.",
+  "techniques": ["T43"],
+  "text_roles": ["none"],
+  "props": {
+    "x": { "px": {} },
+    "y": { "px": {} },
+    "count": { "int": { "min": 3, "max": 64 } },
+    "radius": { "px": { "min": 0 } },
+    "length": { "px": { "min": 1 } },
+    "width": { "px": { "min": 1 } },
+    "jitter": { "milli": { "min": 0, "max": 500 } },
+    "color": { "token": { "kinds": ["color"] } },
+    "seed": { "int": {} }
+  },
+  "animatable": ["x", "y"],
+  "ambient": {},
+  "slots": {
+    "enter": {
+      "roles": ["enter"],
+      "does": "The rays grow from radius outward to their length on the motion's curve; a spring's overshoot lengthens them past it.",
+      "props": {},
+      "animates": { "rays": "content" }
+    },
+    "exit": {
+      "roles": ["exit"],
+      "does": "The burst fades out on the motion's curve, clamped to 0-1.",
+      "props": {},
+      "animates": { "opacity": "opacity" }
+    }
+  },
+  "reading": "none",
+  "rules": {},
+  "randomness": { "seed": "seed" },
+  "behavior": {
+    "code": {
+      "modules": [
+        {
+          "kind": "logic",
+          "language": "typescript",
+          "path": "burst@1/logic.ts",
+          "hash": "2c051094eaf11436ec94453751162f4275cc4dda4ee92b304fd74dbb2d009b7a",
+          "entry": "evaluate",
+          "compiled": {
+            "path": "burst@1/logic.js",
+            "hash": "cea791c378d8c14d079021c190a734a9096326b9be81a9c1958f123c42f03a18"
+          }
+        }
+      ]
+    }
+  }
+}

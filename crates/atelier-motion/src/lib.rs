@@ -20,4 +20,4 @@ mod registry;
 pub use check::{Contracts, READING_MS_PER_CHAR};
 pub use contract::*;
 pub use library::{LIBRARY, Library, claimed_version, library, read_library, versions};
-pub use registry::{contract, contracts, read_contract};
+pub use registry::{contract, contracts, module_file, read_contract};
