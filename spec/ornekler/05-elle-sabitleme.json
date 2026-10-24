@@ -5,6 +5,7 @@
       "kind": "film",
       "genre": "brand",
       "narrative_contract": "Müşteri bir anı sabitler, aurmotion geri kalanı o ana göre çözer, sabit an hiç kaymaz.",
+      "language": "tr",
       "canvas": { "width_px": 1920, "height_px": 1080 },
       "fps": { "num": 60, "den": 1 },
       "background": "color.paper",

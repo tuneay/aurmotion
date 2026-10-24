@@ -61,6 +61,7 @@ Belge kayan noktalı tek bir değer bile taşımaz. Kesir gereken her nicelik, b
 | `Order` | `^[0-9a-z]{1,64}$`, son karakter `0` olamaz | Kardeş sırası (kesirli indeks) |
 | `Hash` | `^[0-9a-f]{64}$` | Varlık içerik hash'i |
 | `Srgb` | `^#[0-9a-f]{6}$` | Renk token'ı. Büyük harf yasak; tek yazım olsun diye |
+| `Language` | `^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}\|[0-9]{3}))?$` | BCP 47 dil etiketi: dil, isteğe bağlı yazı ve bölge, her biri tek yazımıyla (`tr`, `en-US`, `sr-Latn`). Film metninin dili |
 | `Source` | `^[a-z0-9_.:@/-]{1,128}$` | Token'ın kaynağı (`atelier.motion@1`, `document`) |
 
 - **Ayrılmış adlar:** Kök düğümün kimliği her zaman `film`'dir. Bir hareketin adı `start` ya da `end` olamaz, çünkü çapa yazımında bu adlar düğümün kendi çapalarıdır.

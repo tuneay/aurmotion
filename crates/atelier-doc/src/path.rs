@@ -94,6 +94,7 @@ const NODE: Shape = Shape::Tagged(&[
             fixed("kind"),
             f("genre", A),
             f("narrative_contract", A),
+            f("language", A),
             f("canvas", A),
             f("fps", A),
             f("background", A),

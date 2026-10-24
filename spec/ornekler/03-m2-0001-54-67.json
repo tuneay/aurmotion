@@ -5,6 +5,7 @@
       "kind": "film",
       "genre": "feature",
       "narrative_contract": "Kullanıcı tek bir belge yazar, aurmotion onu her biçime çıkarır ve her kareyi ölçer, dokunulmayan piksel değişmez.",
+      "language": "tr",
       "canvas": { "width_px": 1920, "height_px": 1080 },
       "fps": { "num": 60, "den": 1 },
       "background": "color.paper",

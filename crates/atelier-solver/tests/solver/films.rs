@@ -138,6 +138,7 @@ impl Plan {
             ("kind", s("film")),
             ("genre", s("brand")),
             ("narrative_contract", s("Test filmi")),
+            ("language", s("tr")),
             (
                 "canvas",
                 obj(vec![

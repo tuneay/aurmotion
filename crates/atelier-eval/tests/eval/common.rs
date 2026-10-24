@@ -17,6 +17,7 @@ pub(crate) fn film(nodes: &str, constraints: &str) -> Document {
     "film": {{
       "kind": "film", "genre": "brand",
       "narrative_contract": "Bir şekil belirir, renk onu örter.",
+      "language": "tr",
       "canvas": {{ "width_px": 640, "height_px": 360 }},
       "fps": {{ "num": 30, "den": 1 }},
       "background": "color.paper",

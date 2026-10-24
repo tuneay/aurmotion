@@ -45,6 +45,7 @@ Kimliği her zaman `film`'dir. `parent` ve `order` alanı yoktur.
 | `kind` | `"film"` | ✓ | | |
 | `genre` | `"feature"` \| `"brand"` | ✓ | Özellik filmi gerçek arayüzü, marka filmi metaforu gösterir | `mimari.md` §3.1 |
 | `narrative_contract` | metin | ✓ | "Kullanıcı X yapar, ürün Y'yi değiştirir, Z olur." | FELSEFE ilke 11 |
+| `language` | `Language` | ✓ | Filmdeki metnin dili ([01](01-kanonik-kodlama.md) §3.2). Şekillendirme yerel biçimleri (`locl`: Türkçede f+i, İ) buna göre seçer; büyük/küçük harf dönüşümü ve satır kırma da buna bağlanır | `render-mimarisi.md` §5, `tipografi-stratejisi.md` §5.9 |
 | `canvas` | `{width_px, height_px}` | ✓ | Tasarım kanvası; her kenar 16–16 384 | |
 | `fps` | `{num, den}` | ✓ | Ana kare hızı: final render'ın hızı. Önizleme başka hızda olabilir. num ≤ 240 000; den ∈ {1, 1001}; 1 ≤ num/den ≤ 240 ([01](01-kanonik-kodlama.md) §6.4) | HRK-22 |
 | `background` | `TokenId` (color) | ✓ | Kanvasın zemini | GRS-07 |

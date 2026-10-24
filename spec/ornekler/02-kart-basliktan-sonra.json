@@ -5,6 +5,7 @@
       "kind": "film",
       "genre": "feature",
       "narrative_contract": "Kullanıcı bir kural yazar, aurmotion anahtar kareleri çözer, film her değişiklikte kendini yeniden kurar.",
+      "language": "tr",
       "canvas": { "width_px": 1920, "height_px": 1080 },
       "fps": { "num": 60, "den": 1 },
       "background": "color.paper",

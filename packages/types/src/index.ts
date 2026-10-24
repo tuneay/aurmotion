@@ -165,6 +165,10 @@ export type Node =
       genre: Genre;
       kind: "film";
       /**
+       * The language the film's text is set in (`spec/02` §1.1).
+       */
+      language: Language;
+      /**
        * "The user does X, the product changes Y, Z happens."
        */
       narrative_contract: Description;
@@ -293,6 +297,14 @@ export type TokenId = string;
  * via the `definition` "Genre".
  */
 export type Genre = "feature" | "brand";
+/**
+ * The language text is set in: BCP 47 language, optional script and region (`tr`,
+ * `en-US`). Shaping reads it (`locl`); so will casing and line breaking.
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "Language".
+ */
+export type Language = string;
 /**
  * The time size: "Auto Layout for time" (`spec/02` §2).
  *

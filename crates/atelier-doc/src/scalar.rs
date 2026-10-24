@@ -95,6 +95,12 @@ grammar_type!(
     Srgb, "sRGB color", text::is_srgb, "^#[0-9a-f]{6}$"
 );
 grammar_type!(
+    /// The language text is set in: BCP 47 language, optional script and region (`tr`,
+    /// `en-US`). Shaping reads it (`locl`); so will casing and line breaking.
+    Language, "language tag", text::is_language,
+    "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?$"
+);
+grammar_type!(
     /// Where a token came from (`atelier.motion@1`, `document`); also an actor id.
     Source, "source", text::is_source, "^[a-z0-9_.:@/-]{1,128}$"
 );

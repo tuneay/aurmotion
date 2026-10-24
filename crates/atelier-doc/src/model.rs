@@ -11,7 +11,8 @@ use serde::{Deserialize, Deserializer, Serialize};
 use crate::de::{self, DeError, coded, from_value, no_fields};
 use crate::error::Code;
 use crate::scalar::{
-    Anchor, ContentHash, Description, Id, Order, Path, PrimitiveRef, Source, Srgb, Text, TokenId,
+    Anchor, ContentHash, Description, Id, Language, Order, Path, PrimitiveRef, Source, Srgb, Text,
+    TokenId,
 };
 
 /// The schema version this crate reads and writes (`spec/05` §3).
@@ -131,6 +132,8 @@ pub struct Film {
     pub genre: Genre,
     /// "The user does X, the product changes Y, Z happens."
     pub narrative_contract: Description,
+    /// The language the film's text is set in (`spec/02` §1.1).
+    pub language: Language,
     /// The design canvas.
     pub canvas: Canvas,
     /// The master frame rate.

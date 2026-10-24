@@ -40,11 +40,11 @@ Taslak sözleşmelerde **bütün parametreler zorunludur**; isteğe bağlı para
 
 | Belge | Durum hash'i |
 |---|---|
-| `01-tek-baslik` | `8aee74e9bd5363643c1fa751ca04f6240cd65570a2bd3472c747c249da1c441b` |
-| `02-kart-basliktan-sonra` | `10e8872318d56ff8f9894759e87c1fe9b01428e2a78076a0f12607692bce2e3c` |
-| `03-m2-0001-54-67` | `935124056e4c93d6144ee58b8f7b1728a770b66bb74cd3dc174b2561f42c8fc8` |
-| `04-celiski` | `da5153eaddb2cb30060031125d20be6ab631cd84cc7b4c69413812442e23abfb` |
-| `05-elle-sabitleme` | `3db9df3453f5c82ba7656c3941d7ab94bac4ec41540b4f6406c84e8c3ca05833` |
+| `01-tek-baslik` | `46c3adfa046a1903aa735b28e1d897f3a761bd4f80a83e8f3871765692c6e60d` |
+| `02-kart-basliktan-sonra` | `fc959ba571e97c0a77898e3b50e62a99e599db060f25d559229a22dd53e54a9e` |
+| `03-m2-0001-54-67` | `6fb370bd07261235938e931cd2124d6c823c1031900b241a2895fdbbd1038b67` |
+| `04-celiski` | `5b3b9e657fa592c2139a0ec9905d0b875c2259afc7551705b78544c24a7815bf` |
+| `05-elle-sabitleme` | `54294d4ef9b580d68408227c8768dedc41b43462b58b02795e7f34610813bfcf` |
 
 Tablolarda zamanlar film başından ms'dir. Rasyonel değerler kesirle birlikte verilir; kareler [01](../01-kanonik-kodlama.md) §6.4'e göre nicelenmiştir.
 

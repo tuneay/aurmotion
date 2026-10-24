@@ -1120,6 +1120,11 @@
         }
       ]
     },
+    "Language": {
+      "description": "The language text is set in: BCP 47 language, optional script and region (`tr`,\n`en-US`). Shaping reads it (`locl`); so will casing and line breaking.",
+      "pattern": "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?$",
+      "type": "string"
+    },
     "Lock": {
       "additionalProperties": false,
       "description": "\"Do not touch\", for agents (`spec/02` §9, `spec/04` §5).",
@@ -1308,6 +1313,14 @@
               "const": "film",
               "type": "string"
             },
+            "language": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Language"
+                }
+              ],
+              "description": "The language the film's text is set in (`spec/02` §1.1)."
+            },
             "narrative_contract": {
               "allOf": [
                 {
@@ -1337,6 +1350,7 @@
             "kind",
             "genre",
             "narrative_contract",
+            "language",
             "canvas",
             "fps",
             "background",

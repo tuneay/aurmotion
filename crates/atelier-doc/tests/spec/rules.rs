@@ -115,6 +115,7 @@ const TYPE_CASES: &[Case] = &[
     (ONE, &[Put("nodes/title", "[]")], Some(Code::WrongType)),
     (ONE, &[Drop("nodes/title/use")], Some(Code::MissingField)),
     (ONE, &[Drop("nodes/title/kind")], Some(Code::MissingField)),
+    (ONE, &[Drop("nodes/film/language")], Some(Code::MissingField)),
     (
         ONE,
         &[Put("nodes/title/color", r#"{"token":"color.ink"}"#)],
@@ -245,6 +246,11 @@ const TYPE_CASES: &[Case] = &[
     ),
     (
         ONE,
+        &[Put("nodes/film/language", r#""tr-tr""#)],
+        Some(Code::SyntaxId),
+    ),
+    (
+        ONE,
         &[Put("constraints/title_hold/to", r#""title.end.start""#)],
         Some(Code::SyntaxId),
     ),
@@ -267,7 +273,7 @@ fn type_rules() {
 }
 
 const TRANSITION: &str = r#"{"bond":"none","overlap":{"ms":0},"cause":"Sert kesme"}"#;
-const SECOND_FILM: &str = r#"{"kind":"film","genre":"brand","narrative_contract":"x","canvas":{"width_px":1920,"height_px":1080},"fps":{"num":60,"den":1},"background":"color.paper","timing":{"mode":"hug"},"arrange":"sequence"}"#;
+const SECOND_FILM: &str = r#"{"kind":"film","genre":"brand","narrative_contract":"x","language":"tr","canvas":{"width_px":1920,"height_px":1080},"fps":{"num":60,"den":1},"background":"color.paper","timing":{"mode":"hug"},"arrange":"sequence"}"#;
 
 const TREE_CASES: &[Case] = &[
     // "nodes" sorts before "nodes/s1/parent", so the missing root is the code.

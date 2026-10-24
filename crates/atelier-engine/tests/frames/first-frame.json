@@ -5,6 +5,7 @@
       "kind": "film",
       "genre": "brand",
       "narrative_contract": "Kullanıcı motoru çalıştırır, motor ilk kareyi çizer, aynı kare her seferinde aynı bitlerle çıkar.",
+      "language": "tr",
       "canvas": { "width_px": 1280, "height_px": 720 },
       "fps": { "num": 30, "den": 1 },
       "background": "color.paper",

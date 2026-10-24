@@ -100,6 +100,35 @@ pub fn is_srgb(s: &str) -> bool {
     b.len() == 7 && b[0] == b'#' && lower_hex(&b[1..])
 }
 
+/// `^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?$`: a BCP 47 language, an optional
+/// script and an optional region, each in its one canonical case (`tr`, `sr-Latn`, `en-US`).
+#[must_use]
+pub fn is_language(s: &str) -> bool {
+    let mut parts = s.split('-');
+    let Some(lang) = parts.next() else {
+        return false;
+    };
+    if !(2..=3).contains(&lang.len()) || !lang.bytes().all(|c| c.is_ascii_lowercase()) {
+        return false;
+    }
+    let script = |p: &str| {
+        let b = p.as_bytes();
+        b.len() == 4 && b[0].is_ascii_uppercase() && b[1..].iter().all(u8::is_ascii_lowercase)
+    };
+    let region = |p: &str| {
+        let b = p.as_bytes();
+        (b.len() == 2 && b.iter().all(u8::is_ascii_uppercase))
+            || (b.len() == 3 && b.iter().all(u8::is_ascii_digit))
+    };
+    let rest: Vec<&str> = parts.collect();
+    match rest.as_slice() {
+        [] => true,
+        [a] => script(a) || region(a),
+        [a, b] => script(a) && region(b),
+        _ => false,
+    }
+}
+
 /// `^[a-z0-9_.:@/-]{1,128}$`
 #[must_use]
 pub fn is_source(s: &str) -> bool {
@@ -223,6 +252,20 @@ mod tests {
         assert!(!is_order("A"));
         assert!(is_srgb("#f2efe8"));
         assert!(!is_srgb("#F2EFE8"));
+        assert!(is_language("tr"));
+        assert!(is_language("en-US"));
+        assert!(is_language("sr-Latn"));
+        assert!(is_language("sr-Latn-RS"));
+        assert!(is_language("es-419"));
+        assert!(!is_language("TR"));
+        assert!(!is_language("tr-tr"));
+        assert!(!is_language("en-us"));
+        assert!(!is_language("sr-latn"));
+        assert!(!is_language("en-US-Latn"));
+        assert!(!is_language("t"));
+        assert!(!is_language("turk"));
+        assert!(!is_language("tr-"));
+        assert!(!is_language(""));
         assert!(is_source("atelier.motion@1"));
         assert!(is_source("brand:kit@2"));
         assert!(!is_source("Brand"));

@@ -124,7 +124,7 @@ Serbest kod yazmak yerine Claude **tipli bir sahne belgesi** üretir; gerektiği
 
 ```json
 {
-  "film": { "genre": "feature", "narrative_contract": "Kullanıcı bağlantıyı açar, aurmotion aracı tanır, entegrasyon hazır olur" },
+  "film": { "genre": "feature", "narrative_contract": "Kullanıcı bağlantıyı açar, aurmotion aracı tanır, entegrasyon hazır olur", "language": "tr" },
   "id": "sh_17_connect",
   "intent": "Entegrasyon genişliğini ritimle göster",
   "product_truth": "aurmotion 4 aracı yerli olarak bağlar",

@@ -42,8 +42,8 @@ pub use op::{
     RemoveNode, Set, Unset,
 };
 pub use scalar::{
-    Anchor, ContentHash, Description, Id, Order, Path, PrimitiveRef, Source, Srgb, Text, TokenId,
-    Uuid,
+    Anchor, ContentHash, Description, Id, Language, Order, Path, PrimitiveRef, Source, Srgb, Text,
+    TokenId, Uuid,
 };
 pub use schema::json_schema;
 pub use ser::{SerError, to_value};
