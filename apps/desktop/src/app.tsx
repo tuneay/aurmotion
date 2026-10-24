@@ -36,45 +36,99 @@ import {
   Toggle,
   ValueField,
 } from "@atelier/ui";
-import { type CSSProperties, useEffect, useLayoutEffect, useState } from "react";
-import { send, useLayout, useProjection } from "./bridge";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useState,
+} from "react";
+import { setInteractionModality } from "react-aria-components";
+import { onFocusBack, send, useLayout, useProjection } from "./bridge";
+import { around, command, type DragTarget, focusedKind, inDragRegion } from "./keys";
 import { rendered } from "./latency";
 
 const number = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 3 });
 const whole = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
 
-/** The keys the panels forward while nothing in them has focus; the surface has its own. */
+/**
+ * The keys the panels send to the shell, by where the focus is (keys.ts); the surface has its
+ * own. A key a control or an overlay handled itself is left alone.
+ */
 function useKeys() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const key = e.key.toLowerCase();
-      if (e.metaKey && key === "k") {
-        e.preventDefault();
-        send({ kind: "open_palette" });
-        return;
-      }
-      if (document.activeElement && document.activeElement !== document.body) return;
-      const step = e.shiftKey ? 10 : 1;
-      if (e.metaKey && key === "o") send({ kind: "open_dialog" });
-      else if (e.metaKey && key === "z") send({ kind: e.shiftKey ? "redo" : "undo" });
-      else if (e.key === " ") send({ kind: "toggle_play" });
-      else if (e.key === "ArrowLeft") send({ kind: "step", frames: -step });
-      else if (e.key === "ArrowRight") send({ kind: "step", frames: step });
-      else if (e.key === "Home") send({ kind: "home" });
-      else if (e.key === "End") send({ kind: "end" });
-      else if (e.key === "Escape") send({ kind: "select" });
-      else return;
+      if (e.defaultPrevented || e.isComposing) return;
+      const focused = focusedKind(
+        document.activeElement === document.body ? null : document.activeElement,
+      );
+      const sent = command(
+        { key: e.key, code: e.code, shift: e.shiftKey, meta: e.metaKey },
+        focused,
+      );
+      if (!sent) return;
       e.preventDefault();
+      send(sent);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 }
 
+/**
+ * A double click on the title bar does what the system setting says (findings P2): the shell
+ * reads it. Tauri's own script would always zoom, so its mouseup never sees the click.
+ */
+function useTitleDoubleClick() {
+  useEffect(() => {
+    const onUp = (e: MouseEvent) => {
+      if (e.button !== 0 || e.detail !== 2) return;
+      const path: DragTarget[] = e
+        .composedPath()
+        .filter((t): t is HTMLElement => t instanceof HTMLElement);
+      if (!inDragRegion(path)) return;
+      e.stopImmediatePropagation();
+      send({ kind: "title_double_click" });
+    };
+    window.addEventListener("mouseup", onUp, true);
+    return () => window.removeEventListener("mouseup", onUp, true);
+  }, []);
+}
+
+/** The controls Tab stops at, in the page's order. */
+function tabOrder(): HTMLElement[] {
+  const all = document.querySelectorAll<HTMLElement>(
+    "button, [href], input, select, textarea, [tabindex]",
+  );
+  return [...all].filter(
+    (el) => el.tabIndex >= 0 && !el.hasAttribute("disabled") && el.getClientRects().length > 0,
+  );
+}
+
+/**
+ * The keyboard comes back from the surface (Tab or ⇧Tab there): the control after the
+ * surface's stop, or the one before it, takes the focus and shows its ring.
+ */
+function useFocusBack() {
+  useEffect(
+    () =>
+      onFocusBack((back) => {
+        const stop = document.querySelector<HTMLElement>("[data-surface-stop]");
+        const next = stop ? around(tabOrder(), stop, back) : null;
+        setInteractionModality("keyboard");
+        next?.focus();
+      }),
+    [],
+  );
+}
+
 export function App() {
   const projection = useProjection();
   const layout = useLayout();
   useKeys();
+  useFocusBack();
+  useTitleDoubleClick();
   useLayoutEffect(() => rendered(projection), [projection]);
   const doc = projection.document;
   const layer = doc?.layers.find((l) => l.id === projection.edit.selected) ?? null;
@@ -87,7 +141,22 @@ export function App() {
     <div className="d-window" style={style}>
       <Titlebar projection={projection} />
       <Scenes doc={doc} frame={projection.playback.frame} />
-      <main className="d-canvas" aria-hidden="true" />
+      <main className="d-canvas">
+        {/* The surface's stop in the Tab order, under the surface: reaching it gives the
+            keyboard to the canvas and the timeline, and gives up the page's focus so the web
+            view does not hand it back here. */}
+        <button
+          type="button"
+          className="d-surface-stop"
+          data-surface-stop
+          onFocus={(e) => {
+            e.currentTarget.blur();
+            send({ kind: "focus_surface" });
+          }}
+        >
+          Tuval ve zaman çizelgesi
+        </button>
+      </main>
       <Inspector doc={doc} layer={layer} />
       <div className="d-timeline" aria-hidden="true" />
       <Status projection={projection} />
@@ -106,7 +175,9 @@ function Titlebar({ projection }: { readonly projection: Projection }) {
   const doc = projection.document;
   const missing = doc?.assets.some((a) => !a.supplied) ?? false;
   return (
-    <header className="d-titlebar" data-tauri-drag-region>
+    // "deep": every part of the bar that is not a control moves the window (findings P1); the
+    // buttons stay clicks, as Tauri's drag script leaves clickable elements alone.
+    <header className="d-titlebar" data-tauri-drag-region="deep">
       <span className="d-titlebar-side">
         <Button onPress={() => send({ kind: "open_dialog" })}>
           Aç… <Kbd keys={["⌘", "O"]} />
@@ -167,9 +238,9 @@ function Scenes({
     doc?.scenes.find((s) => frame >= s.first_frame && frame < s.end_frame) ?? doc?.scenes[0];
   return (
     <aside className="d-scenes">
-      <header className="d-head">
+      <div className="d-head">
         <span>Sahneler</span>
-      </header>
+      </div>
       {doc ? (
         <List
           aria-label="Sahneler"
@@ -262,9 +333,9 @@ function Inspector({
   if (!layer) {
     return (
       <aside className="d-inspector">
-        <header className="d-head">
+        <div className="d-head">
           <span>Katmanlar</span>
-        </header>
+        </div>
         <List
           aria-label="Katmanlar"
           selectedKeys={[]}
@@ -280,7 +351,7 @@ function Inspector({
   }
   return (
     <aside className="d-inspector">
-      <header className="d-inspector-head">
+      <div className="d-inspector-head">
         <span className="d-layer-name">
           <b>{layer.id}</b> <span className="d-meta">{roleName(layer)}</span>
         </span>
@@ -291,7 +362,7 @@ function Inspector({
         >
           <Icon name="close" />
         </IconButton>
-      </header>
+      </div>
       <span data-probe="sekme">
         <SegmentedControl
           label="Özellik sekmesi"
@@ -304,24 +375,42 @@ function Inspector({
         />
       </span>
       {tab === "design" ? <Design doc={doc} layer={layer} /> : <Motion doc={doc} layer={layer} />}
-      <section className="d-group">
-        <h4>Kanıt</h4>
+      <Group title="Kanıt">
         <p className="d-note">
           Her düzenlemeden sonra iki durumun bütün kareleri yeniden çizilir ve hash'lenir; durum
           çubuğu kaç karenin değiştiğini ve kalanların aynı kaldığını yazar.
         </p>
-      </section>
+      </Group>
     </aside>
+  );
+}
+
+/** A titled part of the inspector: a region named by its heading (findings E8). */
+function Group({
+  title,
+  meta,
+  children,
+}: {
+  readonly title: string;
+  readonly meta?: string;
+  readonly children: ReactNode;
+}) {
+  const id = useId();
+  return (
+    <section className="d-group" aria-labelledby={id}>
+      <h4 id={id}>
+        {title}
+        {meta ? <span className="d-meta"> {meta}</span> : null}
+      </h4>
+      {children}
+    </section>
   );
 }
 
 function Design({ doc, layer }: { readonly doc: DocumentView; readonly layer: LayerView }) {
   const names = Object.keys(layer.params).sort();
   return (
-    <section className="d-group">
-      <h4>
-        Özellikler <span className="d-meta">{layer.primitive}</span>
-      </h4>
+    <Group title="Özellikler" meta={layer.primitive}>
       {names.map((name) => {
         const param = layer.params[name];
         const value = layer.props[name];
@@ -336,7 +425,7 @@ function Design({ doc, layer }: { readonly doc: DocumentView; readonly layer: La
           />
         ) : null;
       })}
-    </section>
+    </Group>
   );
 }
 
@@ -478,8 +567,7 @@ function Motion({ doc, layer }: { readonly doc: DocumentView; readonly layer: La
   const { timing } = layer;
   return (
     <>
-      <section className="d-group">
-        <h4>Zamanlama</h4>
+      <Group title="Zamanlama">
         <Row
           label="Boyut"
           value={timing.mode === "hug" ? "sar" : timing.mode === "fill" ? "doldur" : "sabit"}
@@ -497,19 +585,17 @@ function Motion({ doc, layer }: { readonly doc: DocumentView; readonly layer: La
           label="Kareler"
           value={`${whole.format(layer.first_frame)} – ${whole.format(layer.end_frame)}`}
         />
-      </section>
+      </Group>
       {layer.motions.length > 0 ? (
-        <section className="d-group">
-          <h4>Hareketler</h4>
+        <Group title="Hareketler">
           {layer.motions.map((m) => (
             <MotionRow key={m.slot} layer={layer.id} motion={m} curves={curves.map((c) => c.id)} />
           ))}
-        </section>
+        </Group>
       ) : (
-        <section className="d-group">
-          <h4>Hareketler</h4>
+        <Group title="Hareketler">
           <p className="d-note">Bu katmanın hareket niyeti yok.</p>
-        </section>
+        </Group>
       )}
     </>
   );
@@ -576,14 +662,40 @@ function Row({ label, value }: { readonly label: string; readonly value: string 
   );
 }
 
+/** The render record behind a frame's hash, for its tooltip: the proof's detail (findings G4). */
+function recordLines(shown: NonNullable<Projection["shown"]>): string {
+  const r = shown.record;
+  return [
+    shown.hash,
+    `${r.backend} · ${r.adapter}`,
+    `${r.engine} · ${r.vector} · ${r.text}`,
+    `${r.working_space} → ${r.output}`,
+    r.os_build,
+  ].join("\n");
+}
+
 function Status({ projection }: { readonly projection: Projection }) {
-  const { shown, cached, document: doc, error, edit, findings } = projection;
+  const { shown, document: doc, error, edit, findings } = projection;
   const { proof } = edit;
   const director = findings.filter((f) => f.source === "director").length;
   const lint = findings.filter((f) => f.source === "lint");
   return (
     <StatusBar>
-      {error ? <StatusItem state="error">{error}</StatusItem> : null}
+      {error ? (
+        <StatusItem state="error">
+          <span title={error.detail}>{error.text}</span>
+        </StatusItem>
+      ) : null}
+      {error ? (
+        <Button
+          variant="ghost"
+          onPress={() => {
+            navigator.clipboard.writeText(error.detail).catch(() => undefined);
+          }}
+        >
+          Kopyala
+        </Button>
+      ) : null}
       {proof.state === "ready" ? (
         <Proof
           changed={proof.changed}
@@ -608,18 +720,12 @@ function Status({ projection }: { readonly projection: Projection }) {
       {shown ? (
         <StatusItem>
           kare {whole.format(shown.frame)} ·{" "}
-          <span className="d-hash" title={shown.hash}>
+          <span className="d-hash" title={recordLines(shown)}>
             {shown.hash.slice(0, 12)}…
-          </span>{" "}
-          · {shown.record.backend}
+          </span>
         </StatusItem>
       ) : doc ? (
         <StatusItem>kare bekleniyor</StatusItem>
-      ) : null}
-      {doc ? (
-        <StatusItem>
-          {whole.format(cached.frames)} kare önbellekte · kayıt {whole.format(edit.seq)}
-        </StatusItem>
       ) : null}
     </StatusBar>
   );

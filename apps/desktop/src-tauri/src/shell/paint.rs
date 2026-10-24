@@ -20,11 +20,42 @@ pub(crate) struct Element {
     pub(crate) rect: crate::layout::Rect,
     /// Its index in the targets, for a press.
     pub(crate) index: usize,
+    /// What it holds now, said: the playhead's frame and time, the sheet's size and zoom.
+    pub(crate) value: Option<String>,
 }
 
 /// The surface's controls as accessibility elements.
 pub(crate) fn accessibility() -> Vec<Element> {
-    with(|s| accessibility_of(&s.targets)).unwrap_or_default()
+    with(|s| {
+        let playback = &s.projection.playback;
+        let playhead = s
+            .film
+            .as_ref()
+            .map(|_| format!("kare {}, {}", playback.frame, playback.timecode));
+        let sheet = s
+            .film
+            .as_ref()
+            .map(|f| format!("{} × {}, {}", f.width, f.height, s.projection.canvas.zoom));
+        let mut elements = accessibility_of(&s.targets);
+        for e in &mut elements {
+            e.value = match e.role {
+                "AXSlider" => playhead.clone(),
+                "AXImage" => sheet.clone(),
+                _ => None,
+            };
+        }
+        elements
+    })
+    .unwrap_or_default()
+}
+
+/// Steps the playhead from the timeline's slider: a screen reader's increment and decrement.
+pub(crate) fn adjust(index: usize, frames: i64) {
+    with(|s| {
+        if s.targets.get(index).is_some_and(|t| t.what == What::Ruler) {
+            s.step(frames, Shell::now());
+        }
+    });
 }
 
 /// Targets as accessibility elements: the controls, not the regions behind them.
@@ -50,6 +81,7 @@ fn accessibility_of(targets: &[Target]) -> Vec<Element> {
                     label: t.label.clone(),
                     rect: t.rect,
                     index,
+                    value: None,
                 })
             })
             .collect()
@@ -160,6 +192,7 @@ impl Shell {
                 scroll: self.scroll,
             },
             hover: self.hover,
+            focus: self.focus == super::SurfaceFocus::Keyboard,
             measure: &measure,
         };
         let drawing = draw::draw(&view);

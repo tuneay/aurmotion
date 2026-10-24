@@ -24,6 +24,8 @@ pub const PROJECTION_EVENT: &str = "projection";
 pub const LAYOUT_EVENT: &str = "layout";
 /// The command the panels invoke with a [`Command`].
 pub const COMMAND: &str = "command";
+/// The event that carries a [`Focus`].
+pub const FOCUS_EVENT: &str = "focus";
 
 /// Everything the panels see. Emitted whole; the panels keep no copy of the document.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, JsonSchema)]
@@ -41,7 +43,7 @@ pub struct Projection {
     pub cached: CacheView,
     /// What last went wrong, for the status bar; cleared by the next command that succeeds.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub error: Option<String>,
+    pub error: Option<ProblemView>,
     /// The selection, the history and the proof of the last change.
     pub edit: EditView,
     /// The canvas's view state: ground, tool, zoom, role tints.
@@ -423,6 +425,39 @@ impl RecordView {
     }
 }
 
+/// A problem as the status bar says it (findings G2): a sentence of what happened and what to
+/// do, without the engine's types; the full text behind it for the tooltip, the copy and the
+/// log.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ProblemView {
+    /// What happened and what to do, in Turkish.
+    pub text: String,
+    /// The full text: paths, codes, the engine's own words.
+    pub detail: String,
+}
+
+impl ProblemView {
+    /// A problem said in `text`, with `detail` behind it.
+    #[must_use]
+    pub fn new(text: impl Into<String>, detail: impl Into<String>) -> ProblemView {
+        ProblemView {
+            text: text.into(),
+            detail: detail.into(),
+        }
+    }
+
+    /// A problem whose sentence is all there is to it.
+    #[must_use]
+    pub fn said(text: impl Into<String>) -> ProblemView {
+        let text = text.into();
+        ProblemView {
+            detail: text.clone(),
+            text,
+        }
+    }
+}
+
 /// What the panels ask of the shell, through the `command` invoke.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
@@ -491,6 +526,10 @@ pub enum Command {
         /// The token.
         curve: String,
     },
+    /// Give the keyboard to the surface: Tab reached its place in the panels' order, or esc.
+    FocusSurface,
+    /// A double click on the title bar: the window does what the system setting says.
+    TitleDoubleClick,
     /// Undo the last history entry: its inverse as a new record.
     Undo,
     /// Redo the last undone entry.
@@ -560,6 +599,16 @@ struct DesktopBridge {
     projection: Projection,
     command: Command,
     layout: Layout,
+    focus: Focus,
+}
+
+/// The keyboard leaves the surface for the panels (Tab or ⇧Tab on the surface): the panel
+/// focuses the control after the surface's place in its order, or the one before it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Focus {
+    /// Backwards (⇧Tab): the control before.
+    pub back: bool,
 }
 
 /// The schema bundle: `DesktopBridge` at the root, every type under `$defs`.

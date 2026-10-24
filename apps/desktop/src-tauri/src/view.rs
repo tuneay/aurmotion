@@ -114,6 +114,18 @@ define_class!(
             shell::press(self.ivars().get());
             true
         }
+
+        #[unsafe(method(accessibilityPerformIncrement))]
+        fn accessibility_perform_increment(&self) -> bool {
+            shell::adjust(self.ivars().get(), 1);
+            true
+        }
+
+        #[unsafe(method(accessibilityPerformDecrement))]
+        fn accessibility_perform_decrement(&self) -> bool {
+            shell::adjust(self.ivars().get(), -1);
+            true
+        }
     }
 );
 
@@ -127,6 +139,18 @@ define_class!(
     impl SurfaceView {
         #[unsafe(method(acceptsFirstResponder))]
         fn accepts_first_responder(&self) -> bool {
+            true
+        }
+
+        #[unsafe(method(becomeFirstResponder))]
+        fn become_first_responder(&self) -> bool {
+            shell::focus_changed(true);
+            true
+        }
+
+        #[unsafe(method(resignFirstResponder))]
+        fn resign_first_responder(&self) -> bool {
+            shell::focus_changed(false);
             true
         }
 
@@ -470,6 +494,10 @@ impl SurfaceView {
                 };
                 element.setAccessibilityRole(Some(role));
                 element.setAccessibilityLabel(Some(&NSString::from_str(&e.label)));
+                if let Some(value) = &e.value {
+                    // SAFETY: an NSString is an object, as the value property takes.
+                    unsafe { element.setAccessibilityValue(Some(&NSString::from_str(value))) };
+                }
                 // The parent's space has its origin at the bottom-left.
                 element.setAccessibilityFrameInParentSpace(NSRect::new(
                     NSPoint::new(e.rect.x, height - e.rect.y - e.rect.h),

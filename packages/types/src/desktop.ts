@@ -106,6 +106,12 @@ export type Command =
       slot: string;
     }
   | {
+      kind: "focus_surface";
+    }
+  | {
+      kind: "title_double_click";
+    }
+  | {
       kind: "undo";
     }
   | {
@@ -293,6 +299,7 @@ export type ProofView =
  */
 export interface DesktopBridge {
   command: Command;
+  focus: Focus;
   layout: Layout;
   projection: Projection;
 }
@@ -323,6 +330,19 @@ export interface Beats {
    * Denominator: 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48 or 64.
    */
   div: number;
+}
+/**
+ * The keyboard leaves the surface for the panels (Tab or ⇧Tab on the surface): the panel
+ * focuses the control after the surface's place in its order, or the one before it.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "Focus".
+ */
+export interface Focus {
+  /**
+   * Backwards (⇧Tab): the control before.
+   */
+  back: boolean;
 }
 /**
  * What the shell tells the panel about the window (ADR 0019, rule 2): the web view is as
@@ -377,7 +397,7 @@ export interface Projection {
   /**
    * What last went wrong, for the status bar; cleared by the next command that succeeds.
    */
-  error?: string;
+  error?: ProblemView;
   /**
    * The linters' findings and the director's open suggestions, for the status bar.
    */
@@ -800,6 +820,24 @@ export interface EditView {
    * Records in the branch's log.
    */
   seq: number;
+}
+/**
+ * A problem as the status bar says it (findings G2): a sentence of what happened and what to
+ * do, without the engine's types; the full text behind it for the tooltip, the copy and the
+ * log.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "ProblemView".
+ */
+export interface ProblemView {
+  /**
+   * The full text: paths, codes, the engine's own words.
+   */
+  detail: string;
+  /**
+   * What happened and what to do, in Turkish.
+   */
+  text: string;
 }
 /**
  * A finding or an open suggestion.

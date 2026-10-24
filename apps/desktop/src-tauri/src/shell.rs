@@ -5,6 +5,7 @@
 //! thread; the engine renders on its own thread and the panels run in the web view.
 
 mod input;
+mod menu;
 mod paint;
 
 use std::cell::RefCell;
@@ -22,14 +23,16 @@ use objc2_app_kit::{
     NSWindowOrderingMode, NSWindowStyleMask, NSWorkspace,
 };
 use objc2_foundation::{
-    NSArray, NSData, NSNumber, NSObjectNSKeyValueCoding, NSPoint, NSRect, NSSize, ns_string,
+    NSArray, NSData, NSNumber, NSObjectNSKeyValueCoding, NSPoint, NSRect, NSSize, NSString, NSURL,
+    ns_string,
 };
 use serde_json::json;
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 
 use crate::bridge::{
-    CacheView, CanvasState, Command, EditView, FindingView, LAYOUT_EVENT, Layout, PROJECTION_EVENT,
-    PlaybackView, Projection, ProofView, RecordView, ShownFrame,
+    CacheView, CanvasState, Command, EditView, FOCUS_EVENT, FindingView, Focus, LAYOUT_EVENT,
+    Layout, PROJECTION_EVENT, PlaybackView, ProblemView, Projection, ProofView, RecordView,
+    ShownFrame,
 };
 use crate::cache::{Cached, FrameCache};
 use crate::compose::Composer;
@@ -45,7 +48,7 @@ use crate::{chrome, dialog, telemetry};
 pub(crate) use input::{
     key_down, pointer_down, pointer_drag, pointer_exit, pointer_move, pointer_up, scroll,
 };
-pub(crate) use paint::{accessibility, press};
+pub(crate) use paint::{accessibility, adjust, press};
 
 thread_local! {
     static SHELL: RefCell<Option<Shell>> = const { RefCell::new(None) };
@@ -206,6 +209,15 @@ struct CanvasModel {
     pan: [i64; 2],
 }
 
+/// How the surface holds the keyboard: not at all, from a click, or from the keyboard (Tab or
+/// esc in the panels), which draws the focus ring.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SurfaceFocus {
+    None,
+    Pointer,
+    Keyboard,
+}
+
 /// The shell's state, on the main thread.
 #[expect(
     clippy::struct_excessive_bools,
@@ -215,6 +227,9 @@ struct Shell {
     window: WebviewWindow,
     ns_window: Retained<NSWindow>,
     view: Retained<SurfaceView>,
+    /// The panels' web view: the first responder when the keyboard leaves the surface.
+    webview: Retained<NSView>,
+    focus: SurfaceFocus,
     engine: Engine,
     presenter: Presenter,
     composer: Composer,
@@ -312,6 +327,11 @@ pub fn run() {
     let _ = telemetry::open_from_env();
     let app = tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![command])
+        .menu(menu::build)
+        .on_menu_event(|_, event| {
+            let id = event.id().as_ref().to_owned();
+            with(|s| s.run(&id, Shell::now()));
+        })
         .setup(move |app| {
             let window = app
                 .get_webview_window("main")
@@ -407,8 +427,15 @@ unsafe fn install(
         // SAFETY: the shared application on the main thread.
         unsafe { app.setApplicationIconImage(Some(&icon)) };
     }
+    // The window keeps its place and size between launches (findings P3); AppKit fits a saved
+    // frame back onto the screens there are. A scripted run starts from the configured frame,
+    // so its measurements repeat.
+    if std::env::var_os("ATELIER_DESKTOP_RUN").is_none() {
+        ns_window.setFrameAutosaveName(&NSString::from_str("main"));
+    }
     log_install(&ns_window, &view, &engine.adapter, seam, args);
     let reduced = reduced_motion();
+    observe_display_options();
     chrome::install(
         mtm,
         ns_window.clone(),
@@ -420,6 +447,8 @@ unsafe fn install(
         window: tauri_window,
         ns_window,
         view,
+        webview,
+        focus: SurfaceFocus::None,
         engine,
         presenter,
         composer: Composer::default(),
@@ -613,21 +642,38 @@ thread_local! {
 }
 
 /// The words for a document whose asset files were not all supplied, or none.
-fn missing_assets(doc: &crate::bridge::DocumentView) -> Option<String> {
-    let missing: Vec<String> = doc
+fn missing_assets(doc: &crate::bridge::DocumentView) -> Option<ProblemView> {
+    let missing: Vec<&crate::bridge::AssetView> = doc
         .assets
         .iter()
         .filter(|a| !a.supplied && a.hash.is_some())
-        .map(|a| format!("{} ({}): {}", a.id, kind_name(&a.kind), a.note))
         .collect();
     if missing.is_empty() {
-        None
-    } else {
-        Some(format!(
-            "Eksik varlık, kareler çizilemiyor: {}. Varlık ekle… ile dosyayı seç.",
-            missing.join("; ")
-        ))
+        return None;
     }
+    let names: Vec<String> = missing
+        .iter()
+        .map(|a| format!("{} ({})", a.id, kind_name(&a.kind)))
+        .collect();
+    // The document's own note and the hash are the detail, not the sentence (findings G2).
+    let detail: Vec<String> = missing
+        .iter()
+        .map(|a| {
+            format!(
+                "{}: {} {}",
+                a.id,
+                a.hash.as_deref().unwrap_or_default(),
+                a.note
+            )
+        })
+        .collect();
+    Some(ProblemView::new(
+        format!(
+            "Eksik varlık, kareler çizilemiyor: {}. Varlık ekle… ile dosyayı seç.",
+            names.join(", ")
+        ),
+        detail.join("; "),
+    ))
 }
 
 /// An asset kind in words.
@@ -655,6 +701,25 @@ fn palette(mtm: MainThreadMarker) -> &'static Palette {
 }
 
 /// The system's reduce motion setting.
+/// Reads the motion setting again when the accessibility display options change while the app
+/// runs (findings E4); a change of appearance already does.
+fn observe_display_options() {
+    let block = block2::RcBlock::new(|_: std::ptr::NonNull<objc2_foundation::NSNotification>| {
+        appearance_changed();
+    });
+    let center = NSWorkspace::sharedWorkspace().notificationCenter();
+    // SAFETY: AppKit's notification name and the main queue; the center holds the block and its
+    // registration for the app's life.
+    let _ = unsafe {
+        center.addObserverForName_object_queue_usingBlock(
+            Some(objc2_app_kit::NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification),
+            None,
+            Some(&objc2_foundation::NSOperationQueue::mainQueue()),
+            &block,
+        )
+    };
+}
+
 fn reduced_motion() -> bool {
     let workspace = NSWorkspace::sharedWorkspace();
     // SAFETY: a property NSWorkspace answers with a BOOL.
@@ -680,6 +745,22 @@ pub(crate) fn layout_changed() {
     with(|s| {
         s.dirty = true;
         s.send_layout();
+    });
+}
+
+/// The surface became the first responder (`on`) or resigned it: a click keeps no ring, the
+/// keyboard's own move ([`Shell::focus_surface`]) set its state already.
+pub(crate) fn focus_changed(on: bool) {
+    with(|s| {
+        let focus = match (on, s.focus) {
+            (false, _) => SurfaceFocus::None,
+            (true, SurfaceFocus::None) => SurfaceFocus::Pointer,
+            (true, held) => held,
+        };
+        if focus != s.focus {
+            s.focus = focus;
+            s.dirty = true;
+        }
     });
 }
 
@@ -841,7 +922,9 @@ impl Shell {
                 .is_some_and(|e| e.eq_ignore_ascii_case("json"))
                 && !p.to_string_lossy().ends_with(".critiques.json")
         }) else {
-            self.projection.error = Some("belge seçilmedi: niyet belgesi .json dosyasıdır".into());
+            self.projection.error = Some(ProblemView::said(
+                "Belge seçilmedi: niyet belgesi bir .json dosyasıdır.",
+            ));
             self.dirty = true;
             return;
         };
@@ -952,6 +1035,8 @@ impl Shell {
             Command::SetCurve { layer, slot, curve } => {
                 self.edit(|s, now| s.set_curve(&layer, &slot, &curve, now));
             }
+            Command::FocusSurface => self.focus_surface(),
+            Command::TitleDoubleClick => self.title_double_click(),
             Command::Undo => self.edit(|s, _| s.undo()),
             Command::Redo => self.edit(|s, _| s.redo()),
             Command::OpenPalette => self.open_palette(now),
@@ -986,6 +1071,40 @@ impl Shell {
         }
     }
 
+    /// A double click on the title bar, as the system setting says (`AppleActionOnDoubleClick`):
+    /// minimize, nothing, or zoom (the default, and "fill").
+    fn title_double_click(&mut self) {
+        let defaults = objc2_foundation::NSUserDefaults::standardUserDefaults();
+        let action = defaults
+            .stringForKey(ns_string!("AppleActionOnDoubleClick"))
+            .map(|s| s.to_string());
+        telemetry::event("ui", json!({ "title_double_click": action }));
+        match action.as_deref() {
+            Some("Minimize") => self.ns_window.miniaturize(None),
+            Some("None") => {}
+            _ => self.ns_window.zoom(None),
+        }
+    }
+
+    /// The keyboard comes to the surface from the panels: the surface becomes the first
+    /// responder and draws the focus ring. Its own `becomeFirstResponder` runs inside this
+    /// borrow and is skipped, so the state is set here.
+    fn focus_surface(&mut self) {
+        self.focus = SurfaceFocus::Keyboard;
+        self.ns_window.makeFirstResponder(Some(&self.view));
+        self.dirty = true;
+    }
+
+    /// The keyboard leaves the surface for the panels (Tab, or ⇧Tab when `back`): the web view
+    /// becomes the first responder and the panel focuses its control after the surface, or
+    /// before it.
+    fn focus_panels(&mut self, back: bool) {
+        self.focus = SurfaceFocus::None;
+        self.ns_window.makeFirstResponder(Some(&self.webview));
+        let _ = self.window.emit(FOCUS_EVENT, Focus { back });
+        self.dirty = true;
+    }
+
     /// Runs an edit on the session: the projection and the engine follow; a refusal is said in
     /// the status bar; a value that is already there writes nothing.
     fn edit(&mut self, f: impl FnOnce(&mut Session, f64) -> Result<(), crate::edit::EditError>) {
@@ -1015,7 +1134,7 @@ impl Shell {
                 );
             }
             Err(crate::edit::EditError::Unchanged) => {}
-            Err(e) => self.projection.error = Some(e.words()),
+            Err(e) => self.projection.error = Some(ProblemView::new(e.words(), format!("{e:?}"))),
         }
         self.dirty = true;
     }
@@ -1128,9 +1247,12 @@ impl Shell {
                             self.projection.error = missing;
                             continue;
                         }
-                        let message = format!("kare {n} çizilemedi: {e}");
-                        if self.projection.error.as_deref() != Some(&message) {
-                            self.projection.error = Some(message);
+                        let problem = ProblemView::new(
+                            format!("Kare {n} çizilemedi. Ayrıntıyı kopyalayıp bildir."),
+                            format!("kare {n}: {e}"),
+                        );
+                        if self.projection.error.as_ref() != Some(&problem) {
+                            self.projection.error = Some(problem);
                             self.dirty = true;
                         }
                     }
@@ -1194,12 +1316,21 @@ impl Shell {
         let (critiques, critique_error) =
             match crate::session::critiques(critiques_path.as_deref(), &doc) {
                 Ok(c) => (c, None),
-                Err(e) => (Vec::new(), Some(format!("eleştiriler okunamadı: {e}"))),
+                Err(e) => (
+                    Vec::new(),
+                    Some(ProblemView::new(
+                        "Yönetmenin önerileri okunamadı; belge önerisiz açıldı.",
+                        format!("eleştiriler: {e}"),
+                    )),
+                ),
             };
         let session = match Session::open(opened, &doc, critiques) {
             Ok(s) => s,
             Err(e) => {
-                self.projection.error = Some(e);
+                self.projection.error = Some(ProblemView::new(
+                    "Belge açılamadı: düzenleme günlüğü kurulamadı. Ayrıntıyı kopyalayıp bildir.",
+                    e,
+                ));
                 self.dirty = true;
                 return;
             }
@@ -1213,6 +1344,12 @@ impl Shell {
             .collect();
         self.projection.document = Some(opened.view.clone());
         self.projection.error = missing_assets(&opened.view).or(critique_error);
+        // The window carries the document: its name in the Window menu and Mission Control, its
+        // file as the represented one (findings V1). The title bar itself stays hidden.
+        self.ns_window
+            .setTitle(&NSString::from_str(&opened.view.name));
+        let url = NSURL::fileURLWithPath(&NSString::from_str(&doc.to_string_lossy()));
+        self.ns_window.setRepresentedURL(Some(&url));
         let prompt = self.picked && self.projection.error.is_some();
         self.picked = false;
         self.film = Some(OpenFilm {
@@ -1532,7 +1669,7 @@ impl Shell {
                 self.moment = view;
             }
             Err(e) => {
-                self.projection.error = Some(e.words());
+                self.projection.error = Some(ProblemView::new(e.words(), format!("{e:?}")));
                 self.moment = MomentView::default();
                 chrome::with(|c| c.card_closing(0.0));
             }

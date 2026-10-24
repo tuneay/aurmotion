@@ -139,6 +139,7 @@ mod macos {
                 scroll: 0.0,
             },
             hover,
+            focus: false,
             measure: &snapshot::measure,
         };
         let gpu = renderer.gpu();

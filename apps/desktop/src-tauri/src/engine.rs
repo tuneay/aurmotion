@@ -16,7 +16,7 @@ use atelier_doc::{Document, Fps, Node, StateHash, parse_document};
 use atelier_engine::render_frame;
 use atelier_render::{Assets, Frame, Gpu, Op, PathEl, Renderer, compile};
 
-use crate::bridge::DocumentView;
+use crate::bridge::{DocumentView, ProblemView};
 use crate::cache::Cached;
 use crate::time::beat_frames;
 
@@ -100,7 +100,7 @@ pub type FrameError = (u64, StateHash, i64, String);
 #[derive(Debug)]
 pub enum Reply {
     /// A document opened, or why not.
-    Opened(Result<Box<Opened>, String>),
+    Opened(Result<Box<Opened>, ProblemView>),
     /// A frame rendered, or which frame of which state failed and why.
     Frame(Result<Cached, FrameError>),
     /// The layer bounds of a frame.
@@ -496,16 +496,48 @@ fn render(
     })
 }
 
+/// A file's name for a sentence: the last part of its path.
+fn file_name(path: &Path) -> String {
+    path.file_name().map_or_else(
+        || path.display().to_string(),
+        |n| n.to_string_lossy().into_owned(),
+    )
+}
+
+/// What the engine could not do that the document does not explain: said plainly, the
+/// engine's words behind it.
+fn internal(e: impl std::fmt::Display) -> ProblemView {
+    ProblemView::new(
+        "Belge açılamadı: motorun iç hatası. Ayrıntıyı kopyalayıp bildir.",
+        e.to_string(),
+    )
+}
+
 /// Reads, parses and solves the document and matches its asset files (the render worker's
 /// rule, `services/render-worker`): a file is an asset only if its BLAKE3 is one the document
 /// names; an unmatched file is refused by name.
-fn open_document(request: &OpenRequest, generation: u64) -> Result<(Open, Opened), String> {
+fn open_document(request: &OpenRequest, generation: u64) -> Result<(Open, Opened), ProblemView> {
     let read = |path: &Path| {
-        std::fs::read(path).map_err(|e| format!("{}: okunamadı: {e}", path.display()))
+        std::fs::read(path).map_err(|e| {
+            ProblemView::new(
+                format!(
+                    "{} açılamadı: dosya okunamıyor. Yerini ve iznini denetle.",
+                    file_name(path)
+                ),
+                format!("{}: {e}", path.display()),
+            )
+        })
     };
     let bytes = read(&request.path)?;
-    let doc = parse_document(&bytes)
-        .map_err(|e| format!("{}: belge okunamadı: {e:?}", request.path.display()))?;
+    let doc = parse_document(&bytes).map_err(|e| {
+        ProblemView::new(
+            format!(
+                "{} bir niyet belgesi olarak okunamadı. Başka bir belge aç ya da belgeyi şemaya göre doğrula.",
+                file_name(&request.path)
+            ),
+            format!("{}: {e:?}", request.path.display()),
+        )
+    })?;
     let declared: BTreeSet<String> = doc
         .assets
         .values()
@@ -513,7 +545,7 @@ fn open_document(request: &OpenRequest, generation: u64) -> Result<(Open, Opened
         .collect();
     let mut assets = Assets::new();
     let mut supplied = BTreeSet::new();
-    let mut refused = Vec::new();
+    let mut refused: Vec<&Path> = Vec::new();
     for path in &request.assets {
         let bytes = read(path)?;
         let hash = blake3::hash(&bytes).to_hex().to_string();
@@ -521,13 +553,21 @@ fn open_document(request: &OpenRequest, generation: u64) -> Result<(Open, Opened
             assets.insert(bytes);
             supplied.insert(hash);
         } else {
-            refused.push(path.display().to_string());
+            refused.push(path);
         }
     }
     if !refused.is_empty() {
-        return Err(format!(
-            "belgede bu hash'li bir varlık yok: {}",
-            refused.join(", ")
+        let names: Vec<String> = refused.iter().map(|p| file_name(p)).collect();
+        let paths: Vec<String> = refused.iter().map(|p| p.display().to_string()).collect();
+        return Err(ProblemView::new(
+            format!(
+                "Seçilen dosya bu belgenin varlığı değil: {}. Belgenin istediği dosyaları seç.",
+                names.join(", ")
+            ),
+            format!(
+                "BLAKE3'ü belgedeki hiçbir varlığın hash'i olmayan dosyalar: {}",
+                paths.join(", ")
+            ),
         ));
     }
     // What was not given is looked for by hash: beside the document, and under a `fonts`
@@ -542,20 +582,29 @@ fn open_document(request: &OpenRequest, generation: u64) -> Result<(Open, Opened
             found.push(path);
         }
     }
-    let solution =
-        atelier_solver::solve(&doc).map_err(|e| format!("çözülemedi: {:?}", e.issues))?;
-    let view = DocumentView::of(&doc, &solution, &request.path, &supplied)?;
+    let solution = atelier_solver::solve(&doc).map_err(|e| {
+        ProblemView::new(
+            format!(
+                "Belgenin zamanı çözülemedi: {} kısıt birbiriyle çelişiyor. Ayrıntıyı kopyala.",
+                e.issues.len()
+            ),
+            format!("{:?}", e.issues),
+        )
+    })?;
+    let view = DocumentView::of(&doc, &solution, &request.path, &supplied).map_err(internal)?;
     let Some(Node::Film(film)) = doc.nodes.get("film") else {
-        return Err("belgede film düğümü yok".into());
+        return Err(ProblemView::said(
+            "Belgede film yok: niyet belgesinin bir film düğümü olmalı.",
+        ));
     };
     let fps = film.fps;
     let frames = view.film.first_frame..view.film.end_frame;
     let beats = beat_frames(film.tempo, &solution, frames.start, frames.end, fps);
     let (width, height) = (
-        u32::try_from(film.canvas.width_px).map_err(|e| e.to_string())?,
-        u32::try_from(film.canvas.height_px).map_err(|e| e.to_string())?,
+        u32::try_from(film.canvas.width_px).map_err(internal)?,
+        u32::try_from(film.canvas.height_px).map_err(internal)?,
     );
-    let canonical = atelier_doc::canonical_bytes(&doc).map_err(|e| format!("{e:?}"))?;
+    let canonical = atelier_doc::canonical_bytes(&doc).map_err(|e| internal(format!("{e:?}")))?;
     let opened = Opened {
         generation,
         state: StateHash::of(&canonical),

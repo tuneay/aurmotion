@@ -341,6 +341,30 @@
         },
         {
           "additionalProperties": false,
+          "description": "Give the keyboard to the surface: Tab reached its place in the panels' order, or esc.",
+          "properties": {
+            "kind": {
+              "const": "focus_surface",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A double click on the title bar: the window does what the system setting says.",
+          "properties": {
+            "kind": {
+              "const": "title_double_click",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
           "description": "Undo the last history entry: its inverse as a new record.",
           "properties": {
             "kind": {
@@ -683,6 +707,18 @@
       "required": ["source", "rule", "level", "text", "frame"],
       "type": "object"
     },
+    "Focus": {
+      "additionalProperties": false,
+      "description": "The keyboard leaves the surface for the panels (Tab or ⇧Tab on the surface): the panel\nfocuses the control after the surface's place in its order, or the one before it.",
+      "properties": {
+        "back": {
+          "description": "Backwards (⇧Tab): the control before.",
+          "type": "boolean"
+        }
+      },
+      "required": ["back"],
+      "type": "object"
+    },
     "FontView": {
       "additionalProperties": false,
       "description": "A font the frame uses.",
@@ -935,6 +971,22 @@
       "required": ["playing", "frame", "timecode", "clock"],
       "type": "object"
     },
+    "ProblemView": {
+      "additionalProperties": false,
+      "description": "A problem as the status bar says it (findings G2): a sentence of what happened and what to\ndo, without the engine's types; the full text behind it for the tooltip, the copy and the\nlog.",
+      "properties": {
+        "detail": {
+          "description": "The full text: paths, codes, the engine's own words.",
+          "type": "string"
+        },
+        "text": {
+          "description": "What happened and what to do, in Turkish.",
+          "type": "string"
+        }
+      },
+      "required": ["text", "detail"],
+      "type": "object"
+    },
     "Projection": {
       "additionalProperties": false,
       "description": "Everything the panels see. Emitted whole; the panels keep no copy of the document.",
@@ -972,8 +1024,12 @@
           "description": "The selection, the history and the proof of the last change."
         },
         "error": {
-          "description": "What last went wrong, for the status bar; cleared by the next command that succeeds.",
-          "type": "string"
+          "allOf": [
+            {
+              "$ref": "#/$defs/ProblemView"
+            }
+          ],
+          "description": "What last went wrong, for the status bar; cleared by the next command that succeeds."
         },
         "findings": {
           "description": "The linters' findings and the director's open suggestions, for the status bar.",
@@ -1461,6 +1517,9 @@
     "command": {
       "$ref": "#/$defs/Command"
     },
+    "focus": {
+      "$ref": "#/$defs/Focus"
+    },
     "layout": {
       "$ref": "#/$defs/Layout"
     },
@@ -1468,7 +1527,7 @@
       "$ref": "#/$defs/Projection"
     }
   },
-  "required": ["projection", "command", "layout"],
+  "required": ["projection", "command", "layout", "focus"],
   "title": "DesktopBridge",
   "type": "object"
 }

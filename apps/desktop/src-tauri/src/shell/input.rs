@@ -18,8 +18,11 @@ const RIGHT: char = '\u{f703}';
 const HOME: char = '\u{f729}';
 const END: char = '\u{f72b}';
 const ESCAPE: char = '\u{1b}';
+const TAB: char = '\t';
 /// The 1 key's code (`kVK_ANSI_1`).
 const KEY_1: u16 = 18;
+/// ⇧Tab's character.
+const BACKTAB: char = '\u{19}';
 
 /// How long after an input the drawables keep skipping the display's refresh: a key repeat or
 /// a click's answer (an engine frame, the layer bounds) lands in it; playback starts after it.
@@ -307,6 +310,11 @@ impl Shell {
         chrome::with(|c| c.input(true));
         let step = if key.shift { 10 } else { 1 };
         let c = key.chars.chars().next();
+        if matches!(c, Some(TAB | BACKTAB)) && !key.command {
+            // The surface is one stop in the panels' order (tasarim-sistemi.md §8).
+            self.focus_panels(key.shift || c == Some(BACKTAB));
+            return true;
+        }
         match c {
             Some(' ') if !key.command => self.toggle_play(now),
             Some(LEFT) => self.step(-step, now),
@@ -552,7 +560,8 @@ impl Shell {
         out
     }
 
-    fn run(&mut self, id: &str, now: f64) {
+    /// Runs a command by its id: a palette row's, a menu item's.
+    pub(super) fn run(&mut self, id: &str, now: f64) {
         use crate::bridge::Command as C;
         if let Some(marker) = id
             .strip_prefix("card:")
@@ -571,6 +580,8 @@ impl Shell {
             "redo" => self.handle(C::Redo),
             "play" => self.toggle_play(now),
             "start" => self.handle(C::Home),
+            "end" => self.handle(C::End),
+            "palette" => self.open_palette(now),
             "tints" => {
                 self.role_tints = !self.role_tints;
                 self.dirty = true;

@@ -371,6 +371,8 @@ pub struct View<'a> {
     pub timeline: TimelineView<'a>,
     /// What the pointer is over.
     pub hover: Option<What>,
+    /// The surface holds the keyboard by the keyboard's own move: the focus ring shows.
+    pub focus: bool,
     /// A text run's width in points, as the platform sets it.
     pub measure: &'a dyn Fn(&str, TypeStyle) -> f64,
 }
@@ -568,6 +570,9 @@ pub fn draw<'a>(view: &View<'a>) -> Drawing<'a> {
     let placed = draw_canvas(view, &regions, &mut list, &mut targets);
     let timeline = Timeline::of(regions.timeline, view.timeline.first, view.timeline.end);
     draw_timeline(view, &timeline, &mut list, &mut targets);
+    if view.focus {
+        draw_focus(view, &regions, &mut list);
+    }
     // Topmost first for hit testing: the pill over the sheet, markers and keys over clips.
     targets.reverse();
     Drawing {
@@ -576,6 +581,35 @@ pub fn draw<'a>(view: &View<'a>) -> Drawing<'a> {
         sheet: placed,
         timeline,
         targets,
+    }
+}
+
+/// The focus ring (§8) around the canvas and the timeline while the surface holds the keyboard:
+/// `size.ring` of `ring`, `size.ring-offset` inside each region's edge.
+fn draw_focus(view: &View<'_>, regions: &Regions, list: &mut List<'_>) {
+    let scale = view.scale;
+    let inset = pt(size::RING_OFFSET);
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "a ring's width in device pixels, far below f32's range"
+    )]
+    let width = (pt(size::RING) * scale) as f32;
+    list.clip = None;
+    for region in [regions.canvas, regions.timeline] {
+        let r = Rect {
+            x: region.x + inset,
+            y: region.y + inset,
+            w: region.w - 2.0 * inset,
+            h: region.h - 2.0 * inset,
+        };
+        if r.w > 0.0 && r.h > 0.0 {
+            list.quad(Quad::ring(
+                device(r, scale),
+                rgba(view.palette.ring),
+                0.0,
+                width,
+            ));
+        }
     }
 }
 
@@ -972,7 +1006,9 @@ fn draw_timeline(view: &View<'_>, t: &Timeline, list: &mut List<'_>, targets: &m
             y: (t.ruler.bottom() - pt(space::XS) - pt(space::XXS) - line_h / 2.0) * scale,
             anchor: Anchor::Center,
             chip: None,
-            within: Some((t.lane_x0 * scale, t.strip.right() * scale)),
+            // Within the lanes: the last label ends at the last tick, `space.m` short of the
+            // window's edge (findings G6).
+            within: Some((t.lane_x0 * scale, t.lane_x1 * scale)),
         });
         second += 1.0;
     }
@@ -1549,6 +1585,7 @@ mod tests {
                 scroll: 0.0,
             },
             hover: None,
+            focus: false,
             measure: &measure,
         }
     }
@@ -1864,6 +1901,37 @@ mod tests {
         assert_eq!(Tool::of("hand").map(Tool::label), Some("El"));
         assert_eq!(scale_name(Scale::Down(3)), "1:3");
         assert_eq!(scale_name(Scale::Up(2)), "2:1");
+    }
+
+    #[test]
+    fn the_rulers_labels_stay_within_the_lanes() {
+        let fx = fixture();
+        let d = draw(&view(Some(FILM), &fx, &[]));
+        let labels: Vec<&Text> = texts(&d)
+            .into_iter()
+            .filter(|t| t.style == typography::CAPTION && t.within.is_some())
+            .collect();
+        assert!(labels.len() >= 2, "a label each second");
+        for l in labels {
+            let (_, right) = l.within.unwrap();
+            assert!(right <= d.timeline.lane_x1 * 2.0, "{right}");
+        }
+    }
+
+    #[test]
+    fn the_focus_ring_rounds_the_canvas_and_the_timeline_only_from_the_keyboard() {
+        let fx = fixture();
+        let rings = |d: &Drawing<'_>| {
+            quads(d)
+                .into_iter()
+                .filter(|q| q.kind == 0 && q.color == rgba(atelier_tokens::DARK.ring))
+                .count()
+        };
+        let without = draw(&view(Some(FILM), &fx, &[]));
+        let mut v = view(Some(FILM), &fx, &[]);
+        v.focus = true;
+        let with = draw(&v);
+        assert_eq!(rings(&with), rings(&without) + 2);
     }
 
     #[test]
