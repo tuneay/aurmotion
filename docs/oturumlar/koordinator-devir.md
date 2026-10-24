@@ -47,7 +47,7 @@ A2.5b başlamadan kullanıcıdan üç karar daha: örtüşen konturlar için `i_
 
 **Sıradaki işler, sırayla:**
 1. **A2.5b** · Örtüşen konturlar. Prompt `docs/oturumlar/a2.5b-ortusen-konturlar.md`; başlamadan yukarıdaki üç karar. Bitince M1 kapanışı.
-2. **A2.6** · Uygulama görüntüleyicisi ve ⏸ demosu. **Promptu yazılmadı;** tanımı yol haritası §2 satır 2.6. A6.4 bileşenleri ve A6.5 ekranları (`packages/ui`, `/screens.html`) hazır; `apps/desktop` bu adımda açılır.
+2. **A2.6** · Uygulama görüntüleyicisi ve ⏸ demosu. Prompt `docs/oturumlar/a2.6-uygulama-goruntuleyicisi.md`; kart sunuldu. A6.4 bileşenleri ve A6.5 ekranları (`packages/ui`, `/screens.html`) hazır; `apps/desktop` bu adımda açılır.
 3. A7.1 promptu hazır (`docs/oturumlar/a7-masaustu-uygulamasi.md`) ama A2.6'dan sonra.
 
 **Paralel yürüyebilecekler:** **A4.1** direktifler v1 (prompt hazır, `a4.1-direktifler-v1.md`; SDK `main`'de); P9 (prompt hazır); P7 (P6 bitti, A3.1 bekliyor); P10.
@@ -58,7 +58,7 @@ A2.5b başlamadan kullanıcıdan üç karar daha: örtüşen konturlar için `i_
 
 - **`main`'de:** 0001–0043 ve 0045–0062. **0044 kullanılmadı** (dizinde notu var).
 - **Dalda bekleyen:** yok.
-- **Sıradaki boş numara:** 0063. Paralel başlayacak oturumlara aralık ver ve dizine "Ayrıldı" satırı yaz: öneri A2.5b 0063–0064, A4.1 0065–0066. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
+- **Ayrılmış** (dizinde satırı var): A2.5b 0063–0064, A4.1 0065–0066, A2.6 0067–0068. **Sıradaki boş numara:** 0069. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
 
 ## 5. Temizlik
 
