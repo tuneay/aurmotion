@@ -1,6 +1,6 @@
 # 0057. Kalite kapılarının ilk seti `atelier-engine`'in `gate` modülünde; her kapı bir ölçüm, bir eşik, bir rapor satırı; çözme ve renk ölçümü `atelier-media`'da
 
-- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı) · sentetik rampa 8 bit H.264'te dither'la 0 bant: [0069](0069-dither-ve-super-ornekleme.md)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`render-mimarisi.md`](../render-mimarisi.md) §0 (kural 5, 6, 7), §3, §12, §14 (R0); [0040](0040-video-kodlama-ffmpeg-sureci.md), [0041](0041-video-renk-hatti.md), [0050](0050-kare-hashi-ve-hash-raporu.md), [0055](0055-cpu-referansi-ve-kenar-dogrulugu.md), [0056](0056-altin-kareler.md); `crates/atelier-engine/src/gate/`, `crates/atelier-media/src/{decode,color,avfoundation}.rs`
 

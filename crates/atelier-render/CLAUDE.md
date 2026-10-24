@@ -1,24 +1,25 @@
 # atelier-render
 
-Render grafiği, 2D vektör soyutlaması ve doğrusal float wgpu kompozitörü (A2.1). Bağlayıcı tanım [`docs/render-mimarisi.md`](../../docs/render-mimarisi.md). Kararlar: [ADR 0004](../../docs/adr/0004-vello-ve-renderer-soyutlamasi.md), [ADR 0031](../../docs/adr/0031-render-grafigi-ve-dogrusal-kompozitor.md), [ADR 0032](../../docs/adr/0032-png-cikti-ve-render-kaydi.md), [ADR 0033](../../docs/adr/0033-ci-gpu-testleri-yazilimsal-vulkan.md), kare hash'i [ADR 0050](../../docs/adr/0050-kare-hashi-ve-hash-raporu.md); metin [ADR 0036](../../docs/adr/0036-metin-sekillendirme-ve-text-1.md), [ADR 0037](../../docs/adr/0037-gama-dogru-kapsama-ve-kilcal-cizgi.md).
+Render grafiği, 2D vektör soyutlaması ve doğrusal float wgpu kompozitörü (A2.1); süper örnekleme, hareket bulanıklığının anları ve shader düğümü (A3.1). Bağlayıcı tanım [`docs/render-mimarisi.md`](../../docs/render-mimarisi.md). Kararlar: [ADR 0004](../../docs/adr/0004-vello-ve-renderer-soyutlamasi.md), [ADR 0031](../../docs/adr/0031-render-grafigi-ve-dogrusal-kompozitor.md), [ADR 0032](../../docs/adr/0032-png-cikti-ve-render-kaydi.md), [ADR 0033](../../docs/adr/0033-ci-gpu-testleri-yazilimsal-vulkan.md), kare hash'i [ADR 0050](../../docs/adr/0050-kare-hashi-ve-hash-raporu.md); metin [ADR 0036](../../docs/adr/0036-metin-sekillendirme-ve-text-1.md), [ADR 0037](../../docs/adr/0037-gama-dogru-kapsama-ve-kilcal-cizgi.md); süper örnekleme [ADR 0069](../../docs/adr/0069-dither-ve-super-ornekleme.md), hareket bulanıklığı [ADR 0070](../../docs/adr/0070-hareket-bulanikligi.md), shader düğümü [ADR 0071](../../docs/adr/0071-shader-dugumu-abi.md).
 
 ## Yapı
 
 | Modül | İş |
 |---|---|
-| `graph` | Çözülmüş sahne (`atelier_eval::Scene`) → `RenderGraph`; düğüm kimlikleri ve önbellek anahtarları; `Assets` (hash'le adreslenen varlık baytları); metin katmanı `atelier-text` ile glif dolgularına; vektör düğümü kaynağı (`fills`, eğriler) ve çizileni (`drawn`, düzleşmiş ve birleşmiş) birlikte taşır; kullanılan fontlar (`FontUse`) |
+| `graph` | Çözülmüş sahne (`atelier_eval::Scene`) → `RenderGraph`; düğüm kimlikleri ve önbellek anahtarları; `Assets` (hash'le adreslenen varlık baytları); metin katmanı `atelier-text` ile glif dolgularına; vektör düğümü kaynağı (`fills`, eğriler) ve çizileni (`drawn`, düzleşmiş ve birleşmiş) birlikte taşır, süper örneklemesini (`supersample`) ve obtüratör anlarını (`moments`) da; `compile_exposed` motorun `Exposure`'ıyla (hareket eden katmanlar, anlar); shader düğümü (`Op::Shader`) ve değerlerinin paketlenmesi; kullanılan fontlar (`FontUse`) |
 | `vector` | Kendi yol tipimiz, `VectorBackend` trait'i, SVG silueti (`Shape::from_svg`) |
 | `flatten` | Eğriler CPU'da kirişlere düzleşir (`TOLERANCE` 0,001 px, ADR 0060); yalnızca IEEE-kesin işlemler; `line_count` arka ucun tampon kontrolü için |
 | `overlap` | `united`: bir yolun kirişlerinin birleşimi `i_overlay` ile, yolun kendi dolgu kuralında (ADR 0063); çıktı örtüşmesiz, delikler ters sarımlı, yalnızca çizgi; `UNION` kayıt dizgesi, `I_OVERLAY_VERSION`, `GRID_BITS` |
-| `vello_backend` | `Vello`: trait'in uygulaması, yalnızca kapsama; düzleşmiş yolları verir, `VELLO_CAPACITY`'yi aşan düğümü adıyla reddeder; `with_flattening(None)` Vello'nun kendi düzleştirmesi, yalnızca ölçüm için |
-| `compositor` | wgpu hesaplama geçişleri: source-over ve çıktı dönüşümü; geri okuma |
-| `composite.wgsl`, `encode.wgsl` | Gölgelendiriciler |
+| `vello_backend` | `Vello`: trait'in uygulaması, yalnızca kapsama; düzleşmiş yolları verir, `VELLO_CAPACITY`'yi aşan düğümü ve `VELLO_TILES`'ı aşan hedefi adıyla reddeder, `max_rows` şeridin boyunu söyler; `with_flattening(None)` Vello'nun kendi düzleştirmesi, yalnızca ölçüm için |
+| `compositor` | wgpu hesaplama geçişleri: source-over ve çıktı dönüşümü; süper örneklenmiş kapsama şerit şerit çizilip çözülür, anlar toplanır; shader düğümleri (program başına bir boru hattı); geri okuma |
+| `resolve` | Süper örneklemenin süzgeci (`Filter`, `Supersample`, `FINAL`, `Taps`): ağırlıklar örnek merkezlerinde, sırayla toplamı tam 1; satır ve sütun geçişleri, anın payı |
+| `composite.wgsl`, `encode.wgsl`, `resolve.wgsl` | Gölgelendiriciler |
 | `color` | sRGB kod değeri → doğrusal f32 tablosu |
 | `gpu` | Başsız cihaz; yalnızca Metal, Vulkan, DX12 |
 | `frame_hash` | `Frame::hash` (`spec/05` §2), `FrameHash`, `FRAME_HASH_CONTEXT`; `os_build` (Metal'in sürücüsü işletim sistemidir) |
 | `lib` | `Renderer`, `Frame` (16 bit niceleme, PNG), `RenderRecord`, hata kodları |
 
-Akış: `atelier_eval::evaluate` → `compile` → `Renderer::render` → `Frame::png`; kayıt `Renderer::record(&graph)`. Uçtan uca çağrı `atelier_engine::render_frame`'dir; kareyi kaydıyla döner.
+Akış: `atelier_eval::evaluate` → `compile` (ya da motorun `exposure::frame_graph` → `compile_exposed`) → `Renderer::render` → `Frame::png`; kayıt `Renderer::record(&graph)`. Uçtan uca çağrı `atelier_engine::render_frame`'dir; kareyi kaydıyla döner.
 
 ## Kurallar
 
@@ -39,10 +40,14 @@ Akış: `atelier_eval::evaluate` → `compile` → `Renderer::render` → `Frame
 - **Her yol rasterleştiriciye birleşmiş gider** (ADR 0061, ADR 0063). Vello alt yolların işaretli alanını piksel başına toplar: aynı yönde sarılmış iki kontur bir pikseli birlikte kısmen örtüyorsa örtüşme iki kez sayılır, kendisiyle kesişen tek kontur da öyle. Grafik her yolun kirişlerini `i_overlay` ile birleştirir (`overlap::united`); fontun örtüşme bayrağını okumaz (Fraunces 698 glifinin hepsinde `false` der), sezgisel aday ölçütü yok. Metinde birleşim ayrı glif başına, glifin kendi orijininde yapılır ve ötelemeyle taşınır; bir katmanın glifleri tek yoldur (ayrı dolgular source-over ile birleşirdi, `a + b − ab`). Kodlu primitifin ve SVG şeklinin sıfır olmayan yolları da tek yola birleşir; çift-tek yollar ayrı kalır. Yeni bir içerik türü de `overlap_free`'den geçer.
 - **Vektör düğümünün iki geometrisi var:** `fills` kaynak (eğriler, glifin kendi konturları): referans bunu rasterleştirir, önbellek anahtarı bunu hash'ler. `drawn` arka ucun çizdiği: düzleşmiş ve birleşmiş. Referansa `drawn`'ı verme; kenar kapısı o zaman düzleştirmeyi ve birleşimi ölçemez.
 - **Sürümler iki yerde:** `VELLO_VERSION`, `WGPU_VERSION`, `I_OVERLAY_VERSION` ve kök `Cargo.toml`. Bir test ikisini karşılaştırır; yükseltme ikisini birlikte değiştirir ve determinizm kaydını yeniler. `i_overlay` yükseltmesi birleşimin çıktısını değiştirebilir: altın kareler yeniden ölçülür.
+- **Süper örnekleme** (ADR 0069): metin ve hareket eden katmanların vektör düğümü `FINAL` (2×2, Mitchell–Netravali) ile çizilir. Örnekler tuvalin çarpan katında, çarpan 2'nin kuvveti olduğu için ölçek kesin. İndirgeme doğrusal ışıkta, ayrılabilir. Ağırlıkların toplamı gölgelendiricinin sırasında tam 1'dir (son ağırlık `1 − önceki toplam`): bütünüyle örtülen piksel tek örnekteki bitini korur. Negatif kanat kırpılmaz. Çarpanı değiştirmek altın kareleri değiştirir ve ADR ister.
+- **Vello'nun karo sınırı:** `coarse.wgsl` her karonun komut listesine `ptcl`'de 64 kelime ayırır; 2¹⁷ karoyu geçen hedef tamponu aşar ve Vello farklı renderlarda farklı çöp çizer (ölçüldü). Arka uç 2¹⁶ karoyu (`VELLO_TILES`) aşan hedefi reddeder. Kompozitör süper örnekleri `max_rows` boyunda yatay şeritlerde çizer; satır geçişi satırları bağımsız indirgediği için şeritler dikişsiz birleşir.
+- **Anlar** (ADR 0070): vektör düğümünün `moments`'ı doluysa kapsama, anların ağırlıklı toplamıdır; sütun geçişi her anın payını sırayla ekler. Anları motor kurar (`atelier_engine::exposure`); boşsa kare kendi anıdır, bitler değişmez.
+- **Shader düğümü** (ADR 0071): kodlu primitifin programı (modül + motorun `atelier_main` girişi, `atelier-code`'dan) bir kez derlenir, düğümün sırasında karenin üstüne ışığını bindirir. Değerler ABI'nin 32 yuvasına ad sırasıyla paketlenir, renkler doğrusal. Süper örnekleme ve obtüratör shader düğümüne uygulanmaz; CPU referansı onu dışarıda bırakır.
 
 ## Testler
 
-- **Birim:** renk tablosu formüle karşı; SVG silueti ve retleri; niceleme; sürüm sabitleri; kare hash'inin girdisi; işletim sistemi derlemesi; birleşim (ayrık ve ters sarımlı konturlar olduğu gibi, örtüşen kareler tek dış çizgi, kendisiyle kesişen kontur, eğriler kirişlere).
+- **Birim:** renk tablosu formüle karşı; SVG silueti ve retleri; niceleme; sürüm sabitleri; kare hash'inin girdisi; işletim sistemi derlemesi; birleşim (ayrık ve ters sarımlı konturlar olduğu gibi, örtüşen kareler tek dış çizgi, kendisiyle kesişen kontur, eğriler kirişlere); süzgecin ağırlıkları (sırayla toplamı tam 1, simetrik) ve Mitchell'in yayımlanmış eğrisi; Vello'nun tampon sabitleri.
 - **Uçtan uca**, `crates/atelier-engine/tests/frames/` (motorun kapıları ve altın kareleri için `crates/atelier-engine/CLAUDE.md`):
   - Belge `first-frame.json` ve varlık `sparkle.svg`. Varlığı değiştirirsen belgedeki hash'i de değiştir; test ikisini karşılaştırır.
   - `graph`: GPU'suz. Yalnızca gereken düğümler, kararlı anahtarlar, işaretin yeri.
@@ -50,4 +55,4 @@ Akış: `atelier_eval::evaluate` → `compile` → `Renderer::render` → `Frame
   - `text`: belge `text-frame.json`, font Fraunces (depo dışında; belgedeki hash dosyanın BLAKE3'ü, test karşılaştırır). Grafik, üç render'ın bit eşitliği, glif başına alt piksel kayma, iki kutupta ışığın korunması (gama ölçümü `target/tmp/text-frame.gamma.txt`).
 - **GPU testleri atlanmaz.** Adaptör yoksa başarısız olur. CI lavapipe kullanır (ADR 0033).
 - **Komut satırı:** `cargo run -p atelier-render-worker -- <belge.json> <kare> <çıktı.png> [varlık…]`, kaydı `<çıktı.png>.render.json` olarak yazar. Aralık (`0..60`) ya da `film` video yazar; ayrıntı `crates/atelier-media/CLAUDE.md`.
-- **Ölçüm düzeneği:** `cargo run --release -p atelier-engine --example flatten_gate -- [cpu=<px>] [count] [4k]` altın seti bir düzleştirme seçeneğiyle ölçer: kenar hatası, üç render'ın eşitliği, grafiğin derlenme süresi (şekillendirme ve birleşim) ile render süresi, Vello'nun çizgi ve parça sayaçları (`count`, `--features vello/debug_layers` ile). ADR 0060'ın ve 0063'ün tabloları buradan.
+- **Ölçüm düzeneği:** `cargo run --release -p atelier-engine --example supersample_sweep -- [4k]` süper örneklemeyi ölçer: çarpan (1, 2, 4) ve süzgeç (Mitchell, Lanczos-3) başına kenar hatası, titreme, süre, basamak yanıtı (ADR 0069'un tablosu). `cargo run --release -p atelier-engine --example flatten_gate -- [cpu=<px>] [count] [4k]` altın seti bir düzleştirme seçeneğiyle ölçer: kenar hatası, üç render'ın eşitliği, grafiğin derlenme süresi (şekillendirme ve birleşim) ile render süresi, Vello'nun çizgi ve parça sayaçları (`count`, `--features vello/debug_layers` ile). ADR 0060'ın ve 0063'ün tabloları buradan.

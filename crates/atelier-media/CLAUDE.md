@@ -1,19 +1,20 @@
 # atelier-media
 
-Render edilmiş karelerden video dosyası (A2.3). Bağlayıcı tanım [`docs/render-mimarisi.md`](../../docs/render-mimarisi.md) §3, §10, §12. Kararlar: [ADR 0040](../../docs/adr/0040-video-kodlama-ffmpeg-sureci.md) (FFmpeg süreci, codec'ler, ayarlar, belirlenimcilik, çözücüler, lisans ve patent), [ADR 0041](../../docs/adr/0041-video-renk-hatti.md) (renk hattı, etiketler, marka rengi eşikleri), [ADR 0057](../../docs/adr/0057-kalite-kapilari-ilk-set.md) (kalite kapılarının çözme ve ölçüm yardımcıları).
+Render edilmiş karelerden video dosyası (A2.3). Bağlayıcı tanım [`docs/render-mimarisi.md`](../../docs/render-mimarisi.md) §3, §10, §12. Kararlar: [ADR 0040](../../docs/adr/0040-video-kodlama-ffmpeg-sureci.md) (FFmpeg süreci, codec'ler, ayarlar, belirlenimcilik, çözücüler, lisans ve patent), [ADR 0041](../../docs/adr/0041-video-renk-hatti.md) (renk hattı, etiketler, marka rengi eşikleri), [ADR 0057](../../docs/adr/0057-kalite-kapilari-ilk-set.md) (kalite kapılarının çözme ve ölçüm yardımcıları), [ADR 0069](../../docs/adr/0069-dither-ve-super-ornekleme.md) (8 bit dither).
 
 ## Yapı
 
 | Modül | İş |
 |---|---|
-| `ycbcr` | 16 bit sRGB kodları → BT.709 Y'CbCr, sınırlı aralık; 4:2:0 8 bit ya da 4:2:2 10 bit; kroma `[1 2 1]/4` (× `[1 1]/2`); tamsayı, tek yuvarlama |
+| `ycbcr` | 16 bit sRGB kodları → BT.709 Y'CbCr, sınırlı aralık; 4:2:0 8 bit ya da 4:2:2 10 bit; kroma `[1 2 1]/4` (× `[1 1]/2`); tamsayı, tek yuvarlama; `ycbcr_with` yuvarlamayı örnek başına bir eşikle yapar |
+| `dither` | 8 bit dither (ADR 0069): 64×64 mavi gürültü sıra matrisi, tamsayı void-and-cluster (binom çekirdek) ile üretilir, dosyası yok; `Dither`: durağan, üç kod geniş, yalnızca kaynağın 5×5'te değiştiği yerde; `Rounding` (yarım kod, dithersiz) |
 | `encode` | `Ffmpeg` (program ve sürüm), `Encoder` (FFmpeg süreci, düzlemler `pipe:0`'dan), `Codec`, `VideoFormat`, `VideoRecord`, etiketler (`TAGS`) |
 | `decode` | Kapılar için geri okuma: `Ffmpeg::decode_strictly` (`-xerror -err_detect explode`), `Ffmpeg::probe` (`Probe`: akış, ilk kare, zaman damgaları), `Ffmpeg::decoder` (`Decoder`, kare kare ham düzlemler), `Ffmpeg::ffprobe` |
 | `color` | Çözücünün tarafı: Y'CbCr'nin etiketlere göre anlamı (`rgb`), CIEDE2000, marka rengi eşikleri (`PRORES_DELTA_E`, `H264_DELTA_E`). Ölçümdür, kareye dokunmaz; `powf` burada serbest |
 | `avfoundation` | Yalnızca macOS: Apple'ın çözücüsü (`apple_read`); `avfoundation.swift` ilk kullanımda `swiftc` ile derlenir, adı kaynağın özetini taşır |
 | `lib` | `MediaError`, `MediaCode` |
 
-Akış: `Encoder::start` → her kare için `push(frame.rgb16())` → `finish` kaydı döner. Uçtan uca çağrı `atelier_engine::render_video`'dur: bir kez çözer, her kareyi değerlendirir, render eder ve kodlar; kaydı (`VideoRendered`: hash raporu ve kodlayıcının kaydı) döner. Film aralığı `atelier_engine::film_frames`. Final video ve kapıları `atelier_engine::gate::final_video` (`crates/atelier-engine/CLAUDE.md`).
+Akış: `Encoder::start` → her kare için `push(frame.rgb16())` (8 bit dither'lı, 10 bit yuvarlanmış; ölçüm kendi düzlemlerini `push_planes` ile verir) → `finish` kaydı döner. Uçtan uca çağrı `atelier_engine::render_video`'dur: bir kez çözer, her kareyi değerlendirir, render eder ve kodlar; kaydı (`VideoRendered`: hash raporu ve kodlayıcının kaydı) döner. Film aralığı `atelier_engine::film_frames`. Final video ve kapıları `atelier_engine::gate::final_video` (`crates/atelier-engine/CLAUDE.md`).
 
 ## Kurallar
 
@@ -22,7 +23,7 @@ Akış: `Encoder::start` → her kare için `push(frame.rgb16())` → `finish` k
 - **Her ayar açık.** FFmpeg'in ya da kodlayıcının varsayılanına bırakılan ayar yok; bütün argümanlar kayda girer. Yeni bir ayar `arguments`'a, gerekçesi ADR 0040'a yazılır.
 - **x264'ün iş parçacığı sayısı sabit** (`X264_THREADS`). Baytlar ona bağlıdır; varsayılanı makinenin çekirdeğine bağlıdır.
 - **Etiketler 1-13-1, sınırlı aralık, H.264'te kroma `left`.** Hem girişte (ham karelerin anlamı) hem çıkışta (akış ve `colr`) verilir. Aktarımı `bt709` yapma: Mac'te renkler açılır (ADR 0041'in ölçümü).
-- **Dither yok** (A3.1). Kayıt `dither: none (A3.1)` der; dither gelince bu alan ve 8 bit ölçümleri değişir.
+- **Dither yalnızca 8 bitte** (ADR 0069): durağan mavi gürültü, üç kod geniş, kaynağın değiştiği yerde. Düz alan yuvarlanmış kodunu korur (marka rengi, düz filmin bit hızı). Kare numarası ve belgenin içeriği tohuma girmez. 10 bit dither almaz (bant yok, bit hızı 7 kat). Dithersiz yol yarım kodluk eşiktir, A2'nin bitleri. Yöntemi, genişliği ya da maskeyi değiştirmek H.264 baytlarını değiştirir: `examples/dither_sweep` yeniden koşar, ADR ister.
 - **Ses yok.** Video sessizdir; multipleks A5'in işidir.
 - **Apple'ın kimliğini taşıma:** ProRes satıcı alanını `apl0` yapma.
 - **Çift boyut:** 4:2:0 çift genişlik ve yükseklik, 4:2:2 çift genişlik ister; tek boyut `MediaCode::Size` ile reddedilir.
@@ -30,7 +31,7 @@ Akış: `Encoder::start` → her kare için `push(frame.rgb16())` → `finish` k
 
 ## Testler
 
-- **Birim:** BT.709 seviyeleri; tamsayı kodların f64 referansına ±0,5 uzaklığı; kromanın yeri ve süzgeci; reddedilen boyutlar; düzlem baytları; argümanlar (her ayar yazılı, anahtar kare 2 sn).
+- **Birim:** BT.709 seviyeleri; tamsayı kodların f64 referansına ±0,5 uzaklığı; kromanın yeri ve süzgeci; reddedilen boyutlar; düzlem baytları; argümanlar (her ayar yazılı, anahtar kare 2 sn); mavi gürültü matrisi (her sıra bir kez, düşük frekansta güç beyaz gürültünün ~160'ta biri), eşiklerin aralığı ve ortalaması, dither'ın yalnızca değişen yere düşmesi.
 - **`tests/video/`:** sentetik kareler (dört token bandı, kayan beyaz çubuk), GPU yok.
   - `ffmpeg`: `decode_strictly`, `probe` ve `Decoder` üzerinden: libavcodec ile `-xerror` çözme, kare sayısı, profil, etiketler (akışta ve karede), marka rengi (çözülen örnekler bizim düzlemlerimiz; ΔE2000 eşikleri), iki kodlamada aynı bayt, kayıt, kodlu hatalar. Ölçüm `target/tmp/brand-color.txt`.
   - `color`: 8 bit sınırı (Sharma'nın CIEDE2000 test çiftleri `src/color.rs`'in birim testinde); tam küp bir kez release'te ölçüldü (1,5532), test her 5. kodu tarar (`target/tmp/eight-bit-bound.txt`).

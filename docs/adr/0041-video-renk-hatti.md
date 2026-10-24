@@ -1,6 +1,6 @@
 # 0041. Video renk hattı: kodlar sRGB, matris BT.709, sınırlı aralık, etiketler 1-13-1; dönüşüm tamsayıyla; H.264'te marka rengi 8 bitin ölçülmüş sınırında
 
-- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı) · 8 bit dither [0069](0069-dither-ve-super-ornekleme.md) ile geldi (matris, aralık, süzgeç ve etiketler aynı)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`render-mimarisi.md`](../render-mimarisi.md) §0 (kural 2, 5, 6), §3 ("Marka rengi sadakati", "Çıktı dönüşümleri", "Dosya etiketleri"), §12 ("Marka rengi", "Renk etiketleri"); [0031](0031-render-grafigi-ve-dogrusal-kompozitor.md); [0032](0032-png-cikti-ve-render-kaydi.md); [0040](0040-video-kodlama-ffmpeg-sureci.md); `crates/atelier-media/src/ycbcr.rs`
 

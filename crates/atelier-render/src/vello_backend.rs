@@ -28,8 +28,9 @@ pub const VELLO_CAPACITY: u64 = 1 << 21;
 /// that outgrow their 64 words take more from what is left. Past `1 << 17` tiles the start alone
 /// overruns it and Vello draws garbage that differs from render to render (measured: a 4K sheet
 /// at 4 × 4 samples, 518 400 tiles); half of it keeps the other half for the lists that grow.
-/// Measured too: 1 << 17 at 4 × 4 samples of a 1080p sheet (129 600 tiles) drew right, with
-/// 94 208 words to grow in. A taller target is drawn in bands.
+/// A 1080p sheet at 4 × 4 (129 600 tiles, 94 208 words left to grow in) drew the same bits
+/// three times in one render, but not the bits it draws in bands; the banded frame is the one
+/// the edge gate measured. Bands keep every render within half the buffer.
 pub const VELLO_TILES: u64 = 1 << 16;
 
 /// Vello on the compositor's device.

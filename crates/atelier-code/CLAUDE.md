@@ -1,15 +1,16 @@
 # atelier-code
 
-Kodlu primitif çalışma zamanı (P5): TypeScript mantığı, derlenmiş JavaScript olarak QuickJS-ng'de, kum havuzunda çalışır; WGSL naga ile doğrulanır. Kararlar: [ADR 0045](../../docs/adr/0045-js-motoru-quickjs-ve-kum-havuzu.md) (motor, kum havuzu, sınırlar), [ADR 0046](../../docs/adr/0046-mantik-modulu-api-ve-yazim-aninda-derleme.md) (mantık API'si, yazım anında derleme, `compiled`, `content` çizimi), [ADR 0047](../../docs/adr/0047-wgsl-modulleri-naga-ile-dogrulanir.md) (WGSL); üst karar [ADR 0029](../../docs/adr/0029-kodlu-primitifler-birinci-sinif.md).
+Kodlu primitif çalışma zamanı (P5): TypeScript mantığı, derlenmiş JavaScript olarak QuickJS-ng'de, kum havuzunda çalışır; WGSL naga ile ve shader düğümünün ABI'sine karşı doğrulanır (A3.1). Kararlar: [ADR 0045](../../docs/adr/0045-js-motoru-quickjs-ve-kum-havuzu.md) (motor, kum havuzu, sınırlar), [ADR 0046](../../docs/adr/0046-mantik-modulu-api-ve-yazim-aninda-derleme.md) (mantık API'si, yazım anında derleme, `compiled`, `content` çizimi), [ADR 0047](../../docs/adr/0047-wgsl-modulleri-naga-ile-dogrulanir.md) (WGSL), [ADR 0071](../../docs/adr/0071-shader-dugumu-abi.md) (shader düğümünün ABI'si); üst karar [ADR 0029](../../docs/adr/0029-kodlu-primitifler-birinci-sinif.md).
 
 ## Yapı
 
 | Modül | İş |
 |---|---|
-| `lib` | `evaluate` (pinli modül, `LIMITS`), `run` (pinsiz: aday kod ve testler), `resolve` (kanal anlamları), `verify` (sözleşmenin modülleri), `ENGINE`, `Limits` |
+| `lib` | `evaluate` (pinli modül, `LIMITS`), `run` (pinsiz: aday kod ve testler), `resolve` (kanal anlamları), `verify` (sözleşmenin modülleri), `shader_module` (yalnızca shader'dan oluşan primitifin pinli ve ABI'ye uyan modülü), `ENGINE`, `Limits` |
 | `api` | `LogicInput`, `Prop`, `SlotState`, `LogicOutput`, `ChannelValue`, `Drawing`, `Path`, `Seg`, `FillRule`, `Resolved` |
 | `sandbox` | QuickJS çalışma zamanı ve context, zehirli adlar, tohumlu `Math.random`, yakıt, emniyet, istisna sınıflandırması |
 | `wgsl` | `validate_wgsl` |
+| `shader` | Shader düğümünün ABI'si (ADR 0071): `SHADER_ABI`, `SLOTS` (32), `PALETTE_SLOTS` (17), `program` (modül + motorun `atelier_main` girişi), `check_shader` (ABI'ye karşı birlikte doğrulama), `frame_seed` |
 | `schema` | Mantık API'sinin JSON Schema'sı → `packages/types/src/code.ts` |
 | `error` | `CodeCode`, `CodeError` |
 
@@ -24,9 +25,12 @@ Kim okur: `atelier-eval` (kodlu katmanı değerlendirir, hatayı `code_rejected`
 - **Context'e yeni yerleşik eklemek kararlıdır.** Saati, çöp toplayıcıyı ya da dış dünyayı gözlenebilir kılan bir şey (`Date`, `WeakRef`, `Atomics`…) eklenmez. `the_global_scope_is_the_language_alone` kapsamı denetler.
 - **NDEBUG açık** (`disable-assertions`): QuickJS-ng 0.16.2'nin `JSON.stringify` OOM sızıntısı yüzünden. `running_out_of_memory_anywhere_does_not_crash_the_engine` bu özellik kapatılırsa SIGABRT ile düşer.
 - **Renk her zaman token'dan gelir.** `content` çiziminin `ink`'i, katmanın renk token'ı parametresinin adıdır.
+- **Shader modülü yalnızca fonksiyondur** (ADR 0071). Giriş noktası, genel değişken ve `atelier_` adı yok; girişin imzası `fn(p, size, t, seed, v: array<vec4<f32>, 32>) -> vec4<f32>`, dönüş doğrusal premultiplied. Değerler parametre adlarının sırasıyla paketlenir (sayı 1, renk 1, palet 17 yuva). ABI'yi değiştirmek `SHADER_ABI`'yi, render kaydını ve yayımlanmış modülleri değiştirir: ADR ister.
 - **Tipler Rust'ta.** `api.rs` değişirse `scripts/check.sh types` `packages/types/src/code.ts`'i yeniden üretir; primitiflerin TypeScript'i ona karşı denetlenir.
 
 ## Kodlu primitif yazmak
+
+Yalnızca shader'dan oluşan primitif (`grain_gradient@2` gibi): `primitives/<ad>@<sürüm>/draw.wgsl`, sözleşmede `kind: shader`, `entry` imzası ABI'ninki; dosyanın başında değerlerin yuvaları yazılır. Hash'i sözleşmeye ve `registry.rs`'in `MODULES` listesine; `every_code_backed_primitive_verifies` ABI'yi de sınar. Mantık modüllü primitif için:
 
 1. `crates/atelier-motion/primitives/<ad>@<sürüm>.json`: sözleşme; `behavior.code.modules[]`, TypeScript için `compiled`.
 2. `primitives/<ad>@<sürüm>/logic.ts`: `export function evaluate(input: LogicInput): LogicOutput`; tipler `@atelier/types/code`'dan `import type` ile.
@@ -36,10 +40,10 @@ Kim okur: `atelier-eval` (kodlu katmanı değerlendirir, hatayı `code_rejected`
 
 ## Testler
 
-- **Birim:** tohumlu üreteç; WGSL doğrulaması ve retleri; sürüm sabiti.
+- **Birim:** tohumlu üreteç; WGSL doğrulaması ve retleri; ABI'nin retleri (bozuk WGSL, başka imza, kendi bağlaması, kendi giriş noktası, `atelier_` adı) ve kare tohumu; sürüm sabiti.
 - **Entegrasyon**, `tests/code/`:
   - `escape`: dosya, ağ, saat, rastgelelik, sonsuz döngü (düzenli ifade dahil), bellek bombası, yığın, kapsam, asenkron iş, bozuk modüller, OOM taraması.
   - `purity`: modül durumu sızmaz; aynı girdi aynı bitleri verir.
   - `output`: kanalların birleşimi, çıktı retleri.
   - `library`: yayımlanmış her kodlu primitif doğrulanır; değişmiş bayt reddedilir.
-- **Uçtan uca:** `crates/atelier-engine/tests/frames/burst.rs` (burst@1: kabul, hareketler, tohum, üç render'ın bit eşitliği, pikseller).
+- **Uçtan uca:** `crates/atelier-engine/tests/frames/burst.rs` (burst@1: kabul, hareketler, tohum, üç render'ın bit eşitliği, pikseller); `crates/atelier-engine/tests/frames/shader.rs` (grain_gradient@2: shader düğümü, gren).

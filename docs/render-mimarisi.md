@@ -53,7 +53,7 @@ Her kare, düğümlerden oluşan bir grafik olarak render edilir. Grafik niyet b
 | **Vektör** | Şekiller, yollar, gradyanlar, kırpmalar (Vello) | Analitik alan kapsaması; f32; gradyanlar doğrusal ışıkta interpolasyon seçeneğiyle |
 | **Metin** | Glif konturları, değişken font eksenleri, glif bazlı dönüşümler | Hinting yok, alt piksel konumlama, gama-doğru kapsama (§5) |
 | **Görüntü / video** | Fotoğraf, ekran görüntüsü, video klip örnekleme | Mipmap + anizotropik örnekleme; yüksek kaliteli yeniden örnekleme (Lanczos/EWA); kare doğru arama (§6) |
-| **Shader** | WGSL ile prosedürel içerik: grenli gradyan alanı, akış, gürültü, ışık sızıntısı | Tohumlu ve kare-saf; zaman parametresi açıkça verilir |
+| **Shader** | WGSL ile prosedürel içerik: grenli gradyan alanı, akış, gürültü, ışık sızıntısı | Tohumlu ve kare-saf; zaman parametresi açıkça verilir. Kodlu primitifin modülü yalnızca fonksiyondur; ABI piksel, tuval, saniye, kare tohumu ve 32 değer yuvası; motor girişini ekler, birlikte doğrular ([ADR 0071](adr/0071-shader-dugumu-abi.md)) |
 | **Efekt** | Gauss bulanıklığı, bokeh alan derinliği, parlama (kısıtlı), renk düzeltme, LUT | Hepsi doğrusal ışıkta; parlama slop listesine tabi |
 | **Maske / matte** | Alfa, luma, şekil maskeleri, yumuşak kenarlar | Kenar yumuşaklığı fiziksel birimde (px) tanımlı, çözünürlükten bağımsız |
 | **3D düzlem** | Eğik arayüz düzlemleri, kamera perspektifi, derinlik sıralama | Perspektif-doğru doku örnekleme; alan derinliği desteği |
@@ -82,6 +82,14 @@ Her kare, düğümlerden oluşan bir grafik olarak render edilir. Grafik niyet b
 - **Süper örnekleme gereken yerler:** İnce kılcal çizgiler (yüksek kontrastlı serifler), alt piksel hızlarda hareket eden metin, shader'lardaki yüksek frekanslı desenler, perspektif düzlemlerdeki ince ayrıntı.
 - **Yöntem:** Final kalitede uzamsal N× süper örnekleme (§9'daki profillere göre). İndirgeme doğrusal ışıkta, kaliteli bir filtreyle (Lanczos-3 ya da Mitchell-Netravali) yapılır. Kutu filtresi kullanılmaz.
 - **Uyarlamalı süper örnekleme:** Motor, hangi katmanların ince ayrıntı ya da hızlı hareket taşıdığını bilir. Süper örnekleme yalnızca onlara uygulanır, statik düz alanlara uygulanmaz.
+- **Bugün (A3.1, [ADR 0069](adr/0069-dither-ve-super-ornekleme.md)):**
+  - **Kime:** metin katmanları ve hareket eden katmanlar. Hareketi motor saptar: yerleşimi ya da çizimi yarım kare önce ya da sonra farklı olan katman.
+  - **Nasıl:** final'de 2×2 örnekle, doğrusal ışıkta ve ayrılabilir Mitchell–Netravali (B = C = 1/3) ile indirgenir.
+  - **Ağırlıklar:** gölgelendiricinin sırasında tam 1'e toplanır. Bütünüyle örtülen piksel tek örnekteki bitini korur.
+  - **Ölçüldü:** kılcal titreme 0,0774'ten 0,0262'ye, metnin kenar hatası 0,00089'dan 0,00012'ye indi.
+  - **4×4:** titremeyi 0,0077'ye indiriyor, ama Vello'nun bir sızıntısı yüzünden föyde kenar kapısını geçmiyor; kurucu kararı. Lanczos-3 ölçüldü: halkası %7,5, seçilmedi.
+  - **Karo sınırı:** Vello tek render'da 2¹⁶ karodan fazlasını taşıyamıyor; süper örnekler şeritlerle çizilir.
+  - **Referans:** CPU referansı aynı örnekleri aynı süzgeçle indirger.
 
 ---
 
@@ -113,6 +121,12 @@ Metin, motion design'ın en görünür kalite işareti. Ayrıntılı tipografi k
 - **Uyarlamalı örnek sayısı:** Motor her katmanın ekran hızını **analitik olarak** bilir (telemetri, `docs/cozumler.md` Y1). Bu yüzden durağan katman 1 örnek, yavaş katman 4, hızlı katman 16–32 örnek alır. Kalite yükselir, maliyet düşer.
 - **Önizlemede:** Hız vektörlerinden hesaplanan hızlı bir yaklaşım kullanılır; final ile görsel olarak tutarlıdır.
 - **Kural:** Hareket bulanıklığı açık bir karardır. Arayüz filmlerinde çoğu zaman düşük ya da kapalı, savurma geçişlerinde (T41) belirgindir.
+- **Bugün (A3.1, [ADR 0070](adr/0070-hareket-bulanikligi.md)):**
+  - **Anlar:** Hareket eden katman obtüratör açıkken anlarının ortalamasıdır, katman başına. Anlar açık zamanın eşit dilimlerinin merkezleridir.
+  - **An sayısı:** kenarın kaymasından (`⌈D / 1 px⌉`, en çok 32).
+  - **Kesirli kare:** Değerlendirici kesirli kareyi çözümün `den` kat ince ızgarasında okur. Kare kendi anında bit bit aynıdır.
+  - **Ölçüldü:** 180°'de 13,3 ve 40 px/kare kayan kenar 6,60 ve 20,00 px'lik rampaya yayılıyor (beklenen 6,67 ve 20).
+  - **Varsayılan:** Belge obtüratör taşıyamadığı için motor kapalı obtüratörle render eder. 180° bir motor ayarıdır; belgedeki alan şema 2'nin işi.
 
 ---
 
@@ -120,8 +134,8 @@ Metin, motion design'ın en görünür kalite işareti. Ayrıntılı tipografi k
 
 | Efekt | Yöntem |
 |---|---|
-| **Film greni** | Doğrusal ışıkta, parlaklığa bağlı yoğunlukla, kareden kareye değişen ama tohumlu (deterministik) gren. Hem estetik bir katmandır (referanslarda premium görünümün imzası) hem de bantlaşmaya karşı korumadır |
-| **Dither** | Niceleme anında mavi gürültü ya da üçgen dağılımlı dither. Gren kapalı olsa bile dither her zaman açıktır |
+| **Film greni** | Doğrusal ışıkta, parlaklığa bağlı yoğunlukla, kareden kareye değişen ama tohumlu (deterministik) gren. Hem estetik bir katmandır (referanslarda premium görünümün imzası) hem de bantlaşmaya karşı korumadır. **Bugün** ([ADR 0071](adr/0071-shader-dugumu-abi.md)): `grain_gradient@2`'nin shader'ında; σ ADR 0049'un token'larından (kodlu uzayda sabit, doğrusalda `L^0,58`, renk greni 0,46). Film geneli gren şema 2'yi bekliyor |
+| **Dither** | Niceleme anında mavi gürültü ya da üçgen dağılımlı dither. Gren kapalı olsa bile dither her zaman açıktır. **Bugün** ([ADR 0069](adr/0069-dither-ve-super-ornekleme.md), ölçümle): 8 bit çıktıda durağan mavi gürültü, üç kod geniş, kaynağın değiştiği yerde; düz alan kendi kodunu korur (marka rengi). Kareden kareye değişen desen bit hızını 20 kat artırıp bandı geri getiriyordu. 10 bit ve 16 bit dithersiz (bant yok, ölçüldü) |
 | **Bulanıklık** | Ayrılabilir Gauss (final), Kawase türevi (önizleme). Hepsi doğrusal ışıkta |
 | **Alan derinliği** | Derinlik bilgisiyle bokeh; odak devirleri (T07 varyantı, T31) |
 | **Renk derecelendirme** | Proje LUT'u (fotoğraf ve videolar arasında renk birliği için), kontrast ve doygunluk ayarları |
@@ -163,7 +177,7 @@ Kararlar ilgili adımlarda ADR ile verilir. Şartnameye ışık ve malzeme eklem
 | `final` | Teslim | Hedef (≤4K) | Seçici 4× | Uyarlamalı, ≤32 örnek | f32 |
 | `master` | Arşiv, broadcast, sonradan işleme | 4K–8K, HDR (S2) | Seçici 4–8× | Uyarlamalı, ≤64 örnek | f32 |
 
-Profiller aynı belgeden aynı görüntüyü üretir; aralarındaki fark yalnızca kalite ve maliyettir. `review` ile `final` arasında kompozisyon ya da zamanlama farkı olmaz.
+Profiller aynı belgeden aynı görüntüyü üretir; aralarındaki fark yalnızca kalite ve maliyettir. `review` ile `final` arasında kompozisyon ya da zamanlama farkı olmaz. **Bugün** `final`'in süper örneklemesi 2×2'dir. 4×4, Vello'nun ölçülen bir sızıntısı kapanınca kurucu kararıyla gelir ([ADR 0069](adr/0069-dither-ve-super-ornekleme.md)). Obtüratör belge onu taşıyana kadar kapalıdır ([ADR 0070](adr/0070-hareket-bulanikligi.md)).
 
 ---
 
