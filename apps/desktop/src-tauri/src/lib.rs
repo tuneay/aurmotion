@@ -6,6 +6,14 @@
 //!
 //! Architecture: `docs/teknoloji-yigini.md` §3, `docs/tasarim-sistemi.md` §9 and §12.
 
+#![cfg_attr(
+    target_os = "macos",
+    allow(
+        unsafe_code,
+        reason = "the shell crosses into AppKit, Core Animation and Metal (CLAUDE.md §5)"
+    )
+)]
+
 pub mod bridge;
 pub mod cache;
 pub mod draw;
@@ -15,3 +23,12 @@ pub mod layout;
 pub mod present;
 pub mod telemetry;
 pub mod time;
+
+#[cfg(target_os = "macos")]
+mod dialog;
+#[cfg(target_os = "macos")]
+pub mod shell;
+#[cfg(target_os = "macos")]
+mod text;
+#[cfg(target_os = "macos")]
+mod view;

@@ -61,6 +61,18 @@ skrifa = "=0.44.0"
 rquickjs = { version = "=0.14.0", default-features = false, features = ["disable-assertions"] }
 # ADR 0047: WGSL modules are validated with the naga wgpu already builds on; the two move together.
 naga = { version = "=30.0.1", default-features = false, features = ["wgsl-in"] }
+# ADR 0067: the desktop shell, macOS only (ADR 0007, 0019). Tauri 2 is the window and the typed
+# bridge to the panels; the objc2 crates and block2 are the AppKit, Core Animation and Metal
+# bindings the engine's surface needs. The versions are P1's (p1-pencere-kompozisyonu-raporu §2).
+tauri = { version = "=2.12.5", features = ["custom-protocol"] }
+tauri-build = "=2.7.4"
+objc2 = "=0.6.5"
+objc2-app-kit = "=0.3.2"
+objc2-core-graphics = "=0.3.2"
+objc2-foundation = "=0.3.2"
+objc2-metal = "=0.3.2"
+objc2-quartz-core = "=0.3.2"
+block2 = "=0.6.2"
 
 # ADR 0039: Vello's fine shader sums coverage in fixed point, so the order its atomics give a
 # tile's segments no longer changes the bits. Upstream vello_shaders 0.11.0 plus that patch.

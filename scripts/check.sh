@@ -11,6 +11,12 @@ TEST_FONTS=(fraunces bodoni-moda newsreader jetbrains-mono)
 
 rust() {
   python3 -I fonts/_tools/fetch.py "${TEST_FONTS[@]}" >/dev/null
+  # The desktop shell embeds the panel (apps/desktop/dist) at compile time and is built on macOS
+  # only (ADR 0067); there the panel comes first. Linux builds the crate's pure parts.
+  if [[ "$(uname)" == Darwin ]]; then
+    pnpm install --frozen-lockfile --reporter=silent
+    pnpm --filter @atelier/desktop --silent build >/dev/null
+  fi
   cargo fmt --all --check
   cargo clippy --workspace --all-targets --locked --quiet -- -D warnings
   cargo test --workspace --locked --quiet

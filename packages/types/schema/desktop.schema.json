@@ -71,6 +71,18 @@
       "oneOf": [
         {
           "additionalProperties": false,
+          "description": "The panel has mounted and listens: the shell sends the layout and the projection again.",
+          "properties": {
+            "kind": {
+              "const": "ready",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
           "description": "Open the native file dialog for a document and its asset files.",
           "properties": {
             "kind": {

@@ -4,6 +4,7 @@ use std::process::ExitCode;
 
 #[cfg(target_os = "macos")]
 fn main() -> ExitCode {
+    atelier_desktop::shell::run();
     ExitCode::SUCCESS
 }
 

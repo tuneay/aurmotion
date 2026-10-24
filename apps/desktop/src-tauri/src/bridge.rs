@@ -286,6 +286,8 @@ impl RecordView {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Command {
+    /// The panel has mounted and listens: the shell sends the layout and the projection again.
+    Ready,
     /// Open the native file dialog for a document and its asset files.
     OpenDialog,
     /// Open the document at `path` with the asset files at `assets`.

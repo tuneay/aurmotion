@@ -9,6 +9,9 @@
  */
 export type Command =
   | {
+      kind: "ready";
+    }
+  | {
       kind: "open_dialog";
     }
   | {

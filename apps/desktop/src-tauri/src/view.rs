@@ -1,0 +1,504 @@
+//! The engine's surface: an `NSView` backed by one `CAMetalLayer` over the whole window,
+//! transparent where the panels are and opaque over the canvas and the timeline (ADR 0068).
+//! It draws in the Core Animation transaction that resizes it (ADR 0019, rule 1), acquires and
+//! presents the drawable itself so `presentsWithTransaction` and `presentedTime` are in its
+//! hands, and forwards input to the shell. Where the panels are, `hitTest:` passes the event
+//! to the web view beneath.
+
+use std::cell::{Cell, OnceCell};
+use std::ptr::NonNull;
+
+use block2::RcBlock;
+use objc2::rc::Retained;
+use objc2::runtime::ProtocolObject;
+use objc2::{
+    AnyThread, DefinedClass, MainThreadMarker, MainThreadOnly, Message, define_class, msg_send, sel,
+};
+use objc2_app_kit::{
+    NSEvent, NSEventModifierFlags, NSResponder, NSTrackingArea, NSTrackingAreaOptions, NSView,
+};
+use objc2_core_graphics::{CGColorSpace, kCGColorSpaceSRGB};
+use objc2_foundation::{NSPoint, NSRect, NSRunLoop, NSRunLoopCommonModes, NSSize};
+use objc2_metal::{MTLCommandBuffer, MTLCommandQueue, MTLDrawable, MTLPixelFormat, MTLTextureType};
+use objc2_quartz_core::{
+    CADisplayLink, CAFrameRateRange, CALayer, CAMetalDrawable, CAMetalLayer, kCAGravityTopLeft,
+};
+use serde_json::json;
+use wgpu::hal::api::Metal;
+
+use crate::shell;
+use crate::telemetry;
+
+/// The drawable's format: what the window composites, sRGB-encoded 8-bit.
+pub(crate) const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Bgra8Unorm;
+
+/// Why a frame was presented.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Cause {
+    /// A display link tick.
+    Tick,
+    /// A resize, drawn inside its transaction.
+    Resize,
+    /// The first frame, before the window is shown.
+    First,
+}
+
+impl Cause {
+    fn name(self) -> &'static str {
+        match self {
+            Cause::Tick => "tick",
+            Cause::Resize => "resize",
+            Cause::First => "first",
+        }
+    }
+}
+
+/// A pointer event in the view, in points from the window's top-left corner.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Pointer {
+    /// x.
+    pub(crate) x: f64,
+    /// y, downwards.
+    pub(crate) y: f64,
+    /// `NSEvent.timestamp`, on the presentation clock.
+    pub(crate) timestamp: f64,
+}
+
+/// A key press in the view.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Key {
+    /// The characters without modifiers.
+    pub(crate) chars: String,
+    /// The key code.
+    pub(crate) code: u16,
+    /// ⇧ held.
+    pub(crate) shift: bool,
+    /// ⌘ held.
+    pub(crate) command: bool,
+    /// `NSEvent.timestamp`.
+    pub(crate) timestamp: f64,
+}
+
+/// What the view keeps.
+pub(crate) struct Ivars {
+    layer: OnceCell<Retained<CAMetalLayer>>,
+    link: OnceCell<Retained<CADisplayLink>>,
+    /// Draw synchronously inside the resize transaction (rule 1); always on in the app.
+    sync_resize: Cell<bool>,
+    /// `CADisplayLink.targetTimestamp` of the current tick.
+    target: Cell<f64>,
+    /// Frames presented.
+    frames: Cell<u64>,
+}
+
+define_class!(
+    #[unsafe(super(NSView, NSResponder))]
+    #[thread_kind = MainThreadOnly]
+    #[name = "AtelierSurfaceView"]
+    #[ivars = Ivars]
+    pub(crate) struct SurfaceView;
+
+    impl SurfaceView {
+        #[unsafe(method(acceptsFirstResponder))]
+        fn accepts_first_responder(&self) -> bool {
+            true
+        }
+
+        #[unsafe(method(acceptsFirstMouse:))]
+        fn accepts_first_mouse(&self, _event: Option<&NSEvent>) -> bool {
+            true
+        }
+
+        #[unsafe(method(isOpaque))]
+        fn is_opaque(&self) -> bool {
+            false
+        }
+
+        #[unsafe(method_id(makeBackingLayer))]
+        fn make_backing_layer(&self) -> Retained<CALayer> {
+            let layer = CAMetalLayer::new();
+            layer.setPixelFormat(MTLPixelFormat::BGRA8Unorm);
+            layer.setFramebufferOnly(true);
+            layer.setOpaque(false);
+            // Our codes are sRGB-encoded: tell the compositor so, and it matches the display.
+            // SAFETY: reading Core Graphics' color space name constant.
+            let srgb = CGColorSpace::with_name(Some(unsafe { kCGColorSpaceSRGB }));
+            layer.setColorspace(srgb.as_deref());
+            // A stale frame leaves a gap instead of stretching, so a recording can count it.
+            // SAFETY: a Core Animation gravity constant.
+            unsafe { layer.setContentsGravity(kCAGravityTopLeft) };
+            layer.setNeedsDisplayOnBoundsChange(false);
+            let _ = self.ivars().layer.set(layer.clone());
+            Retained::into_super(layer)
+        }
+
+        #[unsafe(method_id(hitTest:))]
+        fn hit_test(&self, point: NSPoint) -> Option<Retained<NSView>> {
+            // `point` is in the superview's coordinates, bottom-left origin.
+            // SAFETY: the superview, if any, is a live view of the same window.
+            let superview = unsafe { self.superview() };
+            let local = self.convertPoint_fromView(point, superview.as_deref());
+            let (x, y) = self.top_left(local);
+            if shell::is_native(x, y) {
+                Some(Retained::into_super(self.retain()))
+            } else {
+                None
+            }
+        }
+
+        #[unsafe(method(setFrameSize:))]
+        fn set_frame_size(&self, size: NSSize) {
+            // SAFETY: calling the superclass's own implementation.
+            let _: () = unsafe { msg_send![super(self), setFrameSize: size] };
+            self.on_resize();
+        }
+
+        #[unsafe(method(viewDidChangeBackingProperties))]
+        fn view_did_change_backing_properties(&self) {
+            self.update_scale();
+            shell::layout_changed();
+        }
+
+        #[unsafe(method(viewDidChangeEffectiveAppearance))]
+        fn view_did_change_effective_appearance(&self) {
+            shell::appearance_changed();
+        }
+
+        #[unsafe(method(viewWillStartLiveResize))]
+        fn view_will_start_live_resize(&self) {
+            // SAFETY: calling the superclass's own implementation.
+            let _: () = unsafe { msg_send![super(self), viewWillStartLiveResize] };
+            telemetry::event("live_resize", json!({ "phase": "start", "sync": self.ivars().sync_resize.get() }));
+            self.set_transactional(self.ivars().sync_resize.get());
+        }
+
+        #[unsafe(method(viewDidEndLiveResize))]
+        fn view_did_end_live_resize(&self) {
+            // SAFETY: calling the superclass's own implementation.
+            let _: () = unsafe { msg_send![super(self), viewDidEndLiveResize] };
+            telemetry::event("live_resize", json!({ "phase": "end" }));
+            self.set_transactional(false);
+        }
+
+        #[unsafe(method(mouseDown:))]
+        fn mouse_down(&self, event: &NSEvent) {
+            if let Some(window) = self.window() {
+                window.makeFirstResponder(Some(self));
+            }
+            shell::pointer_down(self.pointer(event));
+        }
+
+        #[unsafe(method(mouseDragged:))]
+        fn mouse_dragged(&self, event: &NSEvent) {
+            shell::pointer_drag(self.pointer(event));
+        }
+
+        #[unsafe(method(mouseUp:))]
+        fn mouse_up(&self, event: &NSEvent) {
+            shell::pointer_up(self.pointer(event));
+        }
+
+        #[unsafe(method(mouseMoved:))]
+        fn mouse_moved(&self, event: &NSEvent) {
+            shell::pointer_move(self.pointer(event));
+        }
+
+        #[unsafe(method(keyDown:))]
+        fn key_down(&self, event: &NSEvent) {
+            let flags = event.modifierFlags();
+            let key = Key {
+                chars: event
+                    .charactersIgnoringModifiers()
+                    .map(|s| s.to_string())
+                    .unwrap_or_default(),
+                code: event.keyCode(),
+                shift: flags.contains(NSEventModifierFlags::Shift),
+                command: flags.contains(NSEventModifierFlags::Command),
+                timestamp: event.timestamp(),
+            };
+            if !shell::key_down(&key) {
+                // SAFETY: the superclass passes the key along the responder chain.
+                let _: () = unsafe { msg_send![super(self), keyDown: event] };
+            }
+        }
+
+        #[unsafe(method(step:))]
+        fn step(&self, link: &CADisplayLink) {
+            self.ivars().target.set(link.targetTimestamp());
+            shell::tick(link.targetTimestamp());
+        }
+    }
+);
+
+impl SurfaceView {
+    /// A view of `frame` (points, in its superview's coordinates), layer-backed.
+    pub(crate) fn new(mtm: MainThreadMarker, frame: NSRect) -> Retained<Self> {
+        let this = Self::alloc(mtm).set_ivars(Ivars {
+            layer: OnceCell::new(),
+            link: OnceCell::new(),
+            sync_resize: Cell::new(true),
+            target: Cell::new(0.0),
+            frames: Cell::new(0),
+        });
+        // SAFETY: NSView's designated initializer on a freshly allocated instance.
+        let this: Retained<Self> = unsafe { msg_send![super(this), initWithFrame: frame] };
+        this.setWantsLayer(true);
+        this
+    }
+
+    fn layer_ref(&self) -> &CAMetalLayer {
+        self.ivars()
+            .layer
+            .get()
+            .expect("the backing layer exists once wantsLayer is set")
+    }
+
+    /// The display's scale.
+    #[must_use]
+    pub(crate) fn scale(&self) -> f64 {
+        self.window().map_or(2.0, |w| w.backingScaleFactor())
+    }
+
+    /// The view's size in points.
+    #[must_use]
+    pub(crate) fn size(&self) -> (f64, f64) {
+        let b = self.bounds().size;
+        (b.width, b.height)
+    }
+
+    /// The display link's target timestamp of the current tick.
+    #[must_use]
+    pub(crate) fn target_timestamp(&self) -> f64 {
+        self.ivars().target.get()
+    }
+
+    /// Frames presented so far.
+    #[must_use]
+    pub(crate) fn frames(&self) -> u64 {
+        self.ivars().frames.get()
+    }
+
+    fn drawable_size(&self) -> NSSize {
+        let size = self.bounds().size;
+        let scale = self.scale();
+        NSSize::new((size.width * scale).round(), (size.height * scale).round())
+    }
+
+    /// A point in the view's coordinates (bottom-left origin) as top-left-origin points.
+    fn top_left(&self, local: NSPoint) -> (f64, f64) {
+        (local.x, self.bounds().size.height - local.y)
+    }
+
+    fn pointer(&self, event: &NSEvent) -> Pointer {
+        let local = self.convertPoint_fromView(event.locationInWindow(), None);
+        let (x, y) = self.top_left(local);
+        Pointer {
+            x,
+            y,
+            timestamp: event.timestamp(),
+        }
+    }
+
+    fn update_scale(&self) {
+        let Some(layer) = self.ivars().layer.get() else {
+            return;
+        };
+        let scale = self.scale();
+        layer.setContentsScale(scale);
+        layer.setDrawableSize(self.drawable_size());
+        let screen = self.window().and_then(|w| w.screen());
+        telemetry::event(
+            "backing",
+            json!({
+                "scale": scale,
+                "bounds": [self.bounds().size.width, self.bounds().size.height],
+                "drawable": [self.drawable_size().width, self.drawable_size().height],
+                "screen_max_fps": screen.as_ref().map(|s| s.maximumFramesPerSecond()),
+            }),
+        );
+    }
+
+    fn set_transactional(&self, on: bool) {
+        if let Some(layer) = self.ivars().layer.get() {
+            layer.setPresentsWithTransaction(on);
+        }
+    }
+
+    fn on_resize(&self) {
+        let Some(layer) = self.ivars().layer.get() else {
+            return;
+        };
+        layer.setDrawableSize(self.drawable_size());
+        shell::layout_changed();
+        // Rule 1: the new frame is drawn now, inside the Core Animation transaction that
+        // resizes the views, not at the next vsync.
+        if self.ivars().sync_resize.get() && shell::ready() {
+            let manual = !self.inLiveResize() && !layer.presentsWithTransaction();
+            if manual {
+                layer.setPresentsWithTransaction(true);
+            }
+            shell::present(Cause::Resize);
+            if manual {
+                layer.setPresentsWithTransaction(false);
+            }
+        }
+    }
+
+    /// Hands the layer the engine's Metal device, starts tracking the pointer and the display
+    /// link at the screen's rate.
+    pub(crate) fn start(&self, device: &wgpu::Device) {
+        // SAFETY: the device was made on the Metal backend; the hal handle lives for the call.
+        let hal_device = unsafe { device.as_hal::<Metal>() }.expect("a Metal device");
+        self.layer_ref().setDevice(Some(hal_device.raw_device()));
+        drop(hal_device);
+        self.update_scale();
+        // SAFETY: a tracking area over the whole view owned by it.
+        let area = unsafe {
+            NSTrackingArea::initWithRect_options_owner_userInfo(
+                NSTrackingArea::alloc(),
+                NSRect::ZERO,
+                NSTrackingAreaOptions::MouseMoved
+                    | NSTrackingAreaOptions::ActiveAlways
+                    | NSTrackingAreaOptions::InVisibleRect,
+                Some(self),
+                None,
+            )
+        };
+        self.addTrackingArea(&area);
+        // SAFETY: `step:` is defined on this class; the link retains its target.
+        let link = unsafe { self.displayLinkWithTarget_selector(self, sel!(step:)) };
+        link.setPreferredFrameRateRange(CAFrameRateRange {
+            minimum: 60.0,
+            maximum: 120.0,
+            preferred: 120.0,
+        });
+        // SAFETY: the main run loop and a standard mode constant.
+        unsafe { link.addToRunLoop_forMode(&NSRunLoop::mainRunLoop(), NSRunLoopCommonModes) };
+        let _ = self.ivars().link.set(link);
+    }
+
+    /// Stops the display link; no tick fires after this.
+    pub(crate) fn stop(&self) {
+        if let Some(link) = self.ivars().link.get() {
+            link.invalidate();
+        }
+    }
+
+    /// Acquires the next drawable, hands its texture to `draw`, and presents it: inside the
+    /// transaction when the layer presents with one (resize), otherwise through the queue.
+    /// Returns the acquire time in milliseconds, or `None` when no drawable came.
+    pub(crate) fn present(
+        &self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        cause: Cause,
+        input: Option<(&'static str, f64)>,
+        details: serde_json::Map<String, serde_json::Value>,
+        draw: impl FnOnce(&wgpu::TextureView, (u32, u32)),
+    ) -> Option<f64> {
+        let layer = self.layer_ref();
+        let size = layer.drawableSize();
+        if size.width < 1.0 || size.height < 1.0 {
+            return None;
+        }
+        let acquire_start = telemetry::now();
+        let drawable = layer.nextDrawable()?;
+        let acquired = telemetry::now();
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "a drawable's size in pixels is a small positive whole number"
+        )]
+        let (width, height) = (size.width as u32, size.height as u32);
+        let raw = drawable.texture();
+        // SAFETY: the drawable's texture is a 2D BGRA8 texture of the drawable's size, alive
+        // until the drawable is presented; wgpu takes it as an uninitialized render target.
+        let hal_texture = unsafe {
+            wgpu::hal::metal::Device::texture_from_raw(
+                raw,
+                FORMAT,
+                MTLTextureType::Type2D,
+                1,
+                1,
+                wgpu::hal::CopyExtent {
+                    width,
+                    height,
+                    depth: 1,
+                },
+                None,
+            )
+        };
+        let extent = wgpu::Extent3d {
+            width,
+            height,
+            depth_or_array_layers: 1,
+        };
+        // SAFETY: the hal texture above describes this descriptor's texture exactly.
+        let texture = unsafe {
+            device.create_texture_from_hal::<Metal>(
+                hal_texture,
+                &wgpu::TextureDescriptor {
+                    label: Some("drawable"),
+                    size: extent,
+                    mip_level_count: 1,
+                    sample_count: 1,
+                    dimension: wgpu::TextureDimension::D2,
+                    format: FORMAT,
+                    usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+                    view_formats: &[],
+                },
+                wgpu::TextureUses::UNINITIALIZED,
+            )
+        };
+        let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
+        let draw_start = telemetry::now();
+        draw(&view, (width, height));
+        let drawn = telemetry::now();
+
+        let frame = self.ivars().frames.get() + 1;
+        self.ivars().frames.set(frame);
+        let transactional = layer.presentsWithTransaction();
+        let target = self.ivars().target.get();
+        let view_size = self.bounds().size;
+        let handler = RcBlock::new(move |presented: NonNull<ProtocolObject<dyn MTLDrawable>>| {
+            // SAFETY: Core Animation hands the presented drawable, alive for the call.
+            let presented_at = unsafe { presented.as_ref() }.presentedTime();
+            let mut line = details.clone();
+            line.insert("frame".into(), frame.into());
+            line.insert("cause".into(), cause.name().into());
+            line.insert("transaction".into(), transactional.into());
+            line.insert("presented".into(), presented_at.into());
+            line.insert("input_kind".into(), input.map(|i| i.0).into());
+            line.insert("input_ts".into(), input.map(|i| i.1).into());
+            line.insert("drawable".into(), json!([width, height]));
+            line.insert("view".into(), json!([view_size.width, view_size.height]));
+            line.insert(
+                "acquire_ms".into(),
+                ((acquired - acquire_start) * 1e3).into(),
+            );
+            line.insert("draw_ms".into(), ((drawn - draw_start) * 1e3).into());
+            line.insert("rendered".into(), acquire_start.into());
+            line.insert("target".into(), target.into());
+            telemetry::event("present", serde_json::Value::Object(line));
+        });
+        // SAFETY: the block is retained for the drawable's lifetime by Core Animation.
+        unsafe { drawable.addPresentedHandler(RcBlock::as_ptr(&handler)) };
+
+        // SAFETY: the queue was made on the Metal backend; the hal handle lives for the call.
+        let hal_queue = unsafe { queue.as_hal::<Metal>() }.expect("a Metal queue");
+        let command_buffer = hal_queue
+            .as_raw()
+            .commandBuffer()
+            .expect("a command buffer");
+        if transactional {
+            // Apple's sequence for presentsWithTransaction: commit, wait until scheduled, present.
+            command_buffer.commit();
+            command_buffer.waitUntilScheduled();
+            drawable.present();
+        } else {
+            command_buffer.presentDrawable(ProtocolObject::from_ref(&*drawable));
+            command_buffer.commit();
+        }
+        Some((acquired - acquire_start) * 1e3)
+    }
+}

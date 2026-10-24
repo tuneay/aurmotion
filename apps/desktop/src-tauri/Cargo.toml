@@ -30,5 +30,20 @@ serde.workspace = true
 serde_json.workspace = true
 wgpu.workspace = true
 
+# The shell itself is macOS only (ADR 0007, ADR 0067): the window, the surface and the open
+# panel. Elsewhere the crate is its bridge, time, layout, cache, engine thread and presenter.
+[target.'cfg(target_os = "macos")'.dependencies]
+block2.workspace = true
+objc2.workspace = true
+objc2-app-kit.workspace = true
+objc2-core-graphics.workspace = true
+objc2-foundation.workspace = true
+objc2-metal.workspace = true
+objc2-quartz-core.workspace = true
+tauri.workspace = true
+
+[target.'cfg(target_os = "macos")'.build-dependencies]
+tauri-build.workspace = true
+
 [lints]
 workspace = true

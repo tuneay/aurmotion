@@ -13,7 +13,7 @@ use std::time::Instant;
 
 use atelier_doc::{Document, Fps, Node, parse_document};
 use atelier_engine::render_frame;
-use atelier_render::{Assets, Frame, Renderer};
+use atelier_render::{Assets, Frame, Gpu, Renderer};
 
 use crate::bridge::DocumentView;
 use crate::cache::Cached;
@@ -99,6 +99,7 @@ pub struct Engine {
     pub queue: wgpu::Queue,
     /// The adapter's name.
     pub adapter: String,
+    info: wgpu::AdapterInfo,
 }
 
 struct Open {
@@ -132,12 +133,12 @@ impl Engine {
                 let _ = ready_tx.send(Ok((
                     gpu.device.clone(),
                     gpu.queue.clone(),
-                    gpu.info.name.clone(),
+                    gpu.info.clone(),
                 )));
                 run(&worker, &reply_tx, &mut renderer);
             })
             .map_err(|e| format!("engine thread: {e}"))?;
-        let (device, queue, adapter) = ready_rx
+        let (device, queue, info) = ready_rx
             .recv()
             .map_err(|e| format!("engine thread: {e}"))??;
         Ok(Engine {
@@ -146,7 +147,8 @@ impl Engine {
             thread: Some(thread),
             device,
             queue,
-            adapter,
+            adapter: info.name.clone(),
+            info,
         })
     }
 
@@ -187,6 +189,16 @@ impl Engine {
     #[must_use]
     pub fn poll(&self) -> Vec<Reply> {
         self.replies.try_iter().collect()
+    }
+
+    /// The device and queue as a `Gpu`, for frame textures (`Gpu::texture_rgba16`).
+    #[must_use]
+    pub fn device_gpu(&self) -> Gpu {
+        Gpu {
+            device: self.device.clone(),
+            queue: self.queue.clone(),
+            info: self.info.clone(),
+        }
     }
 }
 

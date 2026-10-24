@@ -99,6 +99,8 @@ pub struct Text {
     pub anchor: Anchor,
     /// A chip behind it.
     pub chip: Option<Chip>,
+    /// The run stays within these x bounds, in pixels, when it has no chip to clamp it.
+    pub within: Option<(f64, f64)>,
 }
 
 /// What to draw, in paint order: solids, the film, lines, then the text.
@@ -150,11 +152,13 @@ fn pt(token: f32) -> f64 {
     f64::from(token)
 }
 
+/// A coordinate in device pixels, rounded to the nearest whole pixel.
+#[must_use]
 #[expect(
     clippy::cast_possible_truncation,
     reason = "a rounded coordinate in device pixels, far below i64's range"
 )]
-fn px(v: f64) -> i64 {
+pub fn px(v: f64) -> i64 {
     v.round() as i64
 }
 
@@ -294,6 +298,7 @@ fn draw_timeline(
         y: (t.transport.y + t.transport.h / 2.0) * scale,
         anchor: Anchor::Left,
         chip: None,
+        within: None,
     });
 
     // The ruler: a tick each second, its label above, a hairline along its bottom.
@@ -323,6 +328,7 @@ fn draw_timeline(
             y: (t.ruler.bottom() - pt(space::XS) - pt(space::XXS) - line_h / 2.0) * scale,
             anchor: Anchor::Center,
             chip: None,
+            within: Some((t.lane_x0 * scale, t.strip.right() * scale)),
         });
         second += 1.0;
     }
@@ -371,6 +377,7 @@ fn draw_timeline(
             pad_y: pt(space::XXS) * scale,
             within: (t.lane_x0 * scale, (t.strip.right() - pt(space::XS)) * scale),
         }),
+        within: None,
     });
 }
 

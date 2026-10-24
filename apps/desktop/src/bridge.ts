@@ -1,0 +1,84 @@
+// The panels' side of the bridge (ADR 0067): they subscribe to the projection and the layout
+// the shell emits, and act only through typed commands. The types are generated from the Rust
+// ones in apps/desktop/src-tauri (ADR 0016); nothing here is typed by hand.
+import type { Command, Layout, Projection } from "@atelier/types/desktop";
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { useEffect, useState } from "react";
+
+/** The event carrying the projection; the same string as `bridge::PROJECTION_EVENT`. */
+const PROJECTION = "projection";
+/** The event carrying the layout; the same string as `bridge::LAYOUT_EVENT`. */
+const LAYOUT = "layout";
+/** The command invoke; the same string as `bridge::COMMAND`. */
+const COMMAND = "command";
+
+/** Sends a command to the shell. The projection that follows is the answer. */
+export function send(command: Command): void {
+  void invoke(COMMAND, { command });
+}
+
+/** The panel's errors go to the shell's telemetry log, so a blank panel has a reason on record. */
+export function reportErrors(): void {
+  const report = (what: string) =>
+    send({ kind: "report", what: what.slice(0, 500), width: 0, height: 0 });
+  window.addEventListener("error", (e) => report(`error: ${e.message}`));
+  window.addEventListener("unhandledrejection", (e) => report(`rejection: ${String(e.reason)}`));
+}
+
+/** The shell's projection as React state; the empty projection until the first event. */
+export function useProjection(): Projection {
+  const [projection, setProjection] = useState<Projection>(EMPTY);
+  useEffect(() => {
+    let active = true;
+    const off = listen<Projection>(PROJECTION, (e) => {
+      if (active) setProjection(e.payload);
+    });
+    return () => {
+      active = false;
+      void off.then((unlisten) => unlisten());
+    };
+  }, []);
+  return projection;
+}
+
+/**
+ * The window's visible size as React state (ADR 0019, rule 2): the web view is as tall as the
+ * screen, so the page lays itself out to this height, not to the viewport's.
+ */
+export function useLayout(): Layout {
+  const [layout, setLayout] = useState<Layout>({
+    width: window.innerWidth,
+    visible_height: window.innerHeight,
+    scale: window.devicePixelRatio,
+    lights_width: 0,
+  });
+  useEffect(() => {
+    let active = true;
+    const off = listen<Layout>(LAYOUT, (e) => {
+      if (!active) return;
+      setLayout(e.payload);
+      // The first animation frame at the new height: how far the panel trails the window.
+      requestAnimationFrame(() => {
+        send({
+          kind: "report",
+          what: "raf",
+          width: e.payload.width,
+          height: e.payload.visible_height,
+        });
+      });
+    });
+    // The shell's first layout and projection went out before this page listened: ask again.
+    void off.then(() => send({ kind: "ready" }));
+    return () => {
+      active = false;
+      void off.then((unlisten) => unlisten());
+    };
+  }, []);
+  return layout;
+}
+
+const EMPTY: Projection = {
+  playback: { playing: false, frame: 0, timecode: "00:00:00", clock: "0:00,0" },
+  cached: { frames: 0, bytes: 0 },
+};

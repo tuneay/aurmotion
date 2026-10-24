@@ -1,0 +1,29 @@
+{
+  "name": "@atelier/desktop",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The desktop app's panels: React on the typed bridge, inside the Tauri 2 shell (ADR 0067).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 3300 --strictPort",
+    "build": "vite build",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@atelier/tokens": "workspace:*",
+    "@atelier/types": "workspace:*",
+    "@atelier/ui": "workspace:*",
+    "@tauri-apps/api": "2.12.4",
+    "react": "19.3.1",
+    "react-aria-components": "1.22.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "typescript": "catalog:",
+    "vite": "8.3.4"
+  }
+}
