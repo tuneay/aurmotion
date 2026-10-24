@@ -15,6 +15,7 @@ mod frame_hash;
 mod gpu;
 mod graph;
 mod overlap;
+mod resolve;
 mod vector;
 mod vello_backend;
 
@@ -27,16 +28,21 @@ pub use flatten::{TOLERANCE as FLATTEN_TOLERANCE, flatten, line_count};
 pub use frame_hash::{FRAME_HASH_CONTEXT, FrameHash, os_build};
 pub use gpu::Gpu;
 pub use graph::{
-    Assets, CacheKey, FontUse, NODE_KEY_CONTEXT, Node, NodeId, Op, RenderGraph, compile,
+    Assets, CacheKey, Exposure, FontUse, Moment, NODE_KEY_CONTEXT, Node, NodeId, Op, RenderGraph,
+    compile, compile_exposed,
 };
 pub use overlap::{GRID_BITS, I_OVERLAY_VERSION, UNION, united};
+pub use resolve::{FINAL as FINAL_SUPERSAMPLE, Filter, Supersample, Taps, resolution};
 pub use vector::{BackendError, Coverage, Fill, FillRule, PathEl, Shape, VectorBackend};
-pub use vello_backend::{VELLO_CAPACITY, VELLO_VERSION, Vello};
+pub use vello_backend::{VELLO_CAPACITY, VELLO_TILES, VELLO_VERSION, Vello};
 
 use compositor::Compositor;
 
 /// This engine, as cache keys and render records name it.
 pub const ENGINE: &str = concat!("atelier-render ", env!("CARGO_PKG_VERSION"));
+
+/// The render record's account of antialiasing (ADR 0069).
+pub const ANTIALIASING: &str = "analytic area coverage, 8-bit; text and moving layers at 2×2 samples per pixel, resolved separably in linear light with Mitchell-Netravali B = C = 1/3 (radius 2 px), weights summing to exactly 1, edges repeated; a moving layer under an open shutter the mean of its instants";
 
 /// The wgpu version the workspace pins; `Cargo.toml` and this must agree (a test checks).
 pub const WGPU_VERSION: &str = "30.0.1";
@@ -103,6 +109,8 @@ pub struct RenderRecord {
     /// What happens to a path's overlapping subpaths before the rasterizer sees them
     /// (ADR 0063).
     pub overlaps: String,
+    /// How coverage is sampled and resolved (ADR 0069).
+    pub antialiasing: String,
     /// The shaper and glyph outline reader.
     pub text: String,
     /// The JavaScript engine code-backed primitives run in: it decides their layers' values
@@ -274,6 +282,7 @@ impl Renderer {
             wgpu: format!("wgpu {WGPU_VERSION}"),
             vector: self.vector.name(),
             overlaps: UNION.into(),
+            antialiasing: ANTIALIASING.into(),
             text: atelier_text::SHAPER.into(),
             code: atelier_eval::CODE_ENGINE.into(),
             fonts: graph.fonts.clone(),

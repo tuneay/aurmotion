@@ -23,6 +23,15 @@ pub const VELLO_VERSION: &str = "0.11.0";
 /// nothing, silently; the backend refuses such a coverage instead (a test pins the number).
 pub const VELLO_CAPACITY: u64 = 1 << 21;
 
+/// How many 16 × 16 tiles one Vello render may have. `coarse.wgsl` starts every tile's command
+/// list at `tile × 64` in a `ptcl` buffer of `1 << 23` words (`BufferSizes::new`), and lists
+/// that outgrow their 64 words take more from what is left. Past `1 << 17` tiles the start alone
+/// overruns it and Vello draws garbage that differs from render to render (measured: a 4K sheet
+/// at 4 × 4 samples, 518 400 tiles); half of it keeps the other half for the lists that grow.
+/// Measured too: 1 << 17 at 4 × 4 samples of a 1080p sheet (129 600 tiles) drew right, with
+/// 94 208 words to grow in. A taller target is drawn in bands.
+pub const VELLO_TILES: u64 = 1 << 16;
+
 /// Vello on the compositor's device.
 pub struct Vello {
     renderer: Renderer,
@@ -82,6 +91,11 @@ impl VectorBackend for Vello {
         }
     }
 
+    fn max_rows(&self, width: u32) -> u32 {
+        let across = u64::from(width.div_ceil(16)).max(1);
+        u32::try_from((VELLO_TILES / across).max(1) * 16).unwrap_or(u32::MAX)
+    }
+
     fn coverage(
         &mut self,
         gpu: &Gpu,
@@ -89,6 +103,12 @@ impl VectorBackend for Vello {
         width: u32,
         height: u32,
     ) -> Result<Coverage, BackendError> {
+        let tiles = u64::from(width.div_ceil(16)) * u64::from(height.div_ceil(16));
+        if tiles > VELLO_TILES {
+            return Err(BackendError(format!(
+                "vello: a {width}×{height} target is {tiles} tiles, one render holds {VELLO_TILES}"
+            )));
+        }
         if let Some(tolerance) = self.flatten {
             let lines: u64 = fills.iter().map(|f| line_count(&f.path, tolerance)).sum();
             if lines > VELLO_CAPACITY {

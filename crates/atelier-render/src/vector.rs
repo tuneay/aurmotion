@@ -81,6 +81,10 @@ pub trait VectorBackend {
         width: u32,
         height: u32,
     ) -> Result<Coverage, BackendError>;
+
+    /// The most rows, a multiple of 16, one coverage `width` px wide may have: a taller target
+    /// is drawn in bands (ADR 0069).
+    fn max_rows(&self, width: u32) -> u32;
 }
 
 /// A rasterizer's failure, with its own message.

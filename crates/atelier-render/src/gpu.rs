@@ -33,11 +33,13 @@ impl Gpu {
                 format!("no GPU adapter on Metal, Vulkan or DX12: {e}"),
             )
         })?;
-        // A 4K f32 frame is 133 MB; the default binding limit is 128 MiB.
+        // A 4K f32 frame is 133 MB; the default binding limit is 128 MiB. A 4K frame's 4 × 4
+        // samples are 15 360 px wide; the default texture side is 8 192 (ADR 0069).
         let limits = adapter.limits();
         let required_limits = wgpu::Limits {
             max_storage_buffer_binding_size: limits.max_storage_buffer_binding_size,
             max_buffer_size: limits.max_buffer_size,
+            max_texture_dimension_2d: limits.max_texture_dimension_2d,
             ..wgpu::Limits::defaults()
         };
         let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {

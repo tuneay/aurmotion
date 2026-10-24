@@ -14,12 +14,18 @@
 //! The midpoint rule is exact while a pixel's covered width changes linearly within one
 //! subrow, which holds everywhere but where an edge has a vertex or crosses a pixel's side.
 //!
+//! A supersampled node (ADR 0069) is rasterized the same way at its samples, `factor` times the
+//! frame along each axis with `SUBROWS / factor` lines per sample row, and resolved with the
+//! node's filter in f64, its weights summing to exactly 1, the frame's edges repeated: what the
+//! GPU's resolve computes, without its 8-bit samples. A node under an open shutter (ADR 0070)
+//! is each instant's coverage at its share, summed.
+//!
 //! The output transform is the IEC 61966-2-1 curve in f64 with `powf`. The reference's bits may
 //! therefore differ from platform to platform by an ulp; it never decides a pixel of a frame.
 
 use std::collections::BTreeMap;
 
-use atelier_render::{Fill, FillRule, Frame, NodeId, Op, PathEl, RenderGraph};
+use atelier_render::{Fill, FillRule, Frame, NodeId, Op, PathEl, RenderGraph, Supersample};
 
 /// The flattening tolerance, px: a flattened curve stays this close to the curve.
 pub const TOLERANCE: f64 = 1e-4;
@@ -36,8 +42,8 @@ pub struct Reference {
     pub height: u32,
     /// Linear premultiplied RGBA, rows top to bottom.
     pub linear: Vec<f64>,
-    /// Per pixel: some composited vector node covers it partly, neither 0 nor 1. These are the
-    /// edge pixels.
+    /// Per pixel: some composited vector node covers it partly, neither 0 nor 1 (a resolved
+    /// coverage past either counts too). These are the edge pixels.
     pub edge: Vec<bool>,
 }
 
@@ -110,14 +116,60 @@ pub fn reference_at(graph: &RenderGraph, subrows: u32, levels: Option<u32>) -> R
     let mut coverage: BTreeMap<&NodeId, Vec<f64>> = BTreeMap::new();
     for node in &graph.nodes {
         match &node.op {
-            Op::Vector { fills, .. } => {
-                let mut c = rasterize(fills, w, h, subrows.max(1));
-                if let Some(levels) = levels {
-                    let n = f64::from(levels.max(1));
-                    for v in &mut c {
-                        *v = (*v * n).round() / n;
+            Op::Vector {
+                fills,
+                supersample,
+                moments,
+                ..
+            } => {
+                let cover = |fills: &[Fill]| -> Vec<f64> {
+                    let mut c = match supersample {
+                        None => rasterize(fills, w, h, subrows.max(1)),
+                        Some(s) => {
+                            let k = f64::from(s.factor);
+                            let scaled: Vec<Fill> = fills
+                                .iter()
+                                .map(|f| Fill {
+                                    path: f
+                                        .path
+                                        .iter()
+                                        .map(|el| el.map(|p| [k * p[0], k * p[1]]))
+                                        .collect(),
+                                    rule: f.rule,
+                                })
+                                .collect();
+                            rasterize(
+                                &scaled,
+                                w * s.factor,
+                                h * s.factor,
+                                (subrows / s.factor).max(1),
+                            )
+                        }
+                    };
+                    if let Some(levels) = levels {
+                        let n = f64::from(levels.max(1));
+                        for v in &mut c {
+                            *v = (*v * n).round() / n;
+                        }
                     }
-                }
+                    match supersample {
+                        None => c,
+                        Some(s) => resolve(&c, (w, h), *s),
+                    }
+                };
+                // Under the shutter, each instant at its share (ADR 0070).
+                let c = if moments.is_empty() {
+                    cover(fills)
+                } else {
+                    let mut sum = vec![0.0; (w * h) as usize];
+                    for m in moments {
+                        let weight = f64::from(m.weight);
+                        for (s, v) in sum.iter_mut().zip(cover(&m.fills)) {
+                            *s += weight * v;
+                        }
+                    }
+                    sum
+                };
                 coverage.insert(&node.id, c);
             }
             Op::Composite {
@@ -128,7 +180,11 @@ pub fn reference_at(graph: &RenderGraph, subrows: u32, levels: Option<u32>) -> R
                 let mask = mask.as_ref().and_then(|id| coverage.get(id));
                 for (i, dst) in linear.as_chunks_mut::<4>().0.iter_mut().enumerate() {
                     let c = mask.map_or(1.0, |m| m[i]);
-                    if c > 0.0 && c < 1.0 {
+                    #[expect(
+                        clippy::float_cmp,
+                        reason = "a whole pixel resolves to exactly 0 or 1"
+                    )]
+                    if c != 0.0 && c != 1.0 {
                         edge[i] = true;
                     }
                     let keep = 1.0 - color[3] * c;
@@ -145,6 +201,44 @@ pub fn reference_at(graph: &RenderGraph, subrows: u32, levels: Option<u32>) -> R
         linear,
         edge,
     }
+}
+
+/// Sample coverage, `factor` times the frame along each axis, resolved to one value per pixel
+/// with `supersample`'s filter: rows, then columns, the frame's edges repeated.
+fn resolve(samples: &[f64], (width, height): (u32, u32), supersample: Supersample) -> Vec<f64> {
+    let taps = supersample.taps();
+    let factor = supersample.factor as usize;
+    let (w, h) = (width as usize, height as usize);
+    let (sw, sh) = (w * factor, h * factor);
+    let at = |base: usize, t: usize, last: usize| {
+        let j = i64::try_from(base).unwrap_or(i64::MAX)
+            + i64::from(taps.first)
+            + i64::try_from(t).unwrap_or(i64::MAX);
+        usize::try_from(j.max(0)).unwrap_or(0).min(last)
+    };
+    let mut across = vec![0.0; w * sh];
+    for row in 0..sh {
+        for x in 0..w {
+            across[row * w + x] = taps
+                .weights
+                .iter()
+                .enumerate()
+                .map(|(t, wt)| wt * samples[row * sw + at(x * factor, t, sw - 1)])
+                .fold(0.0, |a, v| a + v);
+        }
+    }
+    let mut out = vec![0.0; w * h];
+    for y in 0..h {
+        for x in 0..w {
+            out[y * w + x] = taps
+                .weights
+                .iter()
+                .enumerate()
+                .map(|(t, wt)| wt * across[at(y * factor, t, sh - 1) * w + x])
+                .fold(0.0, |a, v| a + v);
+        }
+    }
+    out
 }
 
 /// The sRGB transfer function on `[0, 1]`.

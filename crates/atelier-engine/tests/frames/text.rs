@@ -75,7 +75,7 @@ fn a_text_layer_compiles_to_glyph_coverage_and_names_its_font() {
             "caps/composite"
         ]
     );
-    let Op::Vector { fills, drawn } = &graph.nodes[1].op else {
+    let Op::Vector { fills, drawn, .. } = &graph.nodes[1].op else {
         panic!("the line rasterizes");
     };
     // One fill for the line (ADR 0063), its subpaths the contours of its 39 inked glyphs (44
@@ -164,9 +164,18 @@ fn ink(frame: &Frame, ground: f32, ink: f32) -> Vec<f64> {
         .collect()
 }
 
-/// Ink per column over the line's rows (the caps block stays out).
+/// Ink per column over the line's rows (the caps block stays out), at one sample per pixel:
+/// the rasterizer's own coverage, where the glyphs' placement is measured.
 fn columns(doc: &Document, frame: i64) -> Vec<f64> {
-    let (f, _) = render(doc, frame);
+    let solution = atelier_solver::solve(doc).unwrap();
+    let scene = atelier_eval::evaluate(doc, &solution, frame).unwrap();
+    let mut graph = compile(&scene, &assets()).unwrap();
+    for node in &mut graph.nodes {
+        if let Op::Vector { supersample, .. } = &mut node.op {
+            *supersample = None;
+        }
+    }
+    let f = Renderer::new().unwrap().render(&graph).unwrap();
     let w = f.width as usize;
     let mut col = vec![0.0; w];
     for (i, c) in ink(&f, decode(0xef), decode(0x13)).iter().enumerate() {
@@ -178,7 +187,10 @@ fn columns(doc: &Document, frame: i64) -> Vec<f64> {
 }
 
 /// Positions are subpixel: a quarter-pixel move of x moves each glyph's ink a quarter pixel.
-/// Glyphs are told apart by the blank columns between them, at both ends of the move.
+/// Glyphs are told apart by the blank columns between them, at both ends of the move. The
+/// placement is measured on the rasterizer's own coverage: the resolve filter (ADR 0069)
+/// spreads ink two pixels and its negative lobes into the gaps; the supersampled frame's
+/// positions are the edge gate's, against the reference's exact glyphs.
 ///
 /// Measured on Metal (2026-10-24): over x + k/20 px, k = 0…20, each glyph's centroid lands
 /// within 0.035 px of where it should, the mean over glyphs within 0.0032 px; the whole move

@@ -14,13 +14,14 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use atelier_doc::{Document, parse_document};
+use atelier_engine::exposure::{Shutter, frame_graph};
 use atelier_engine::gate::{
     EDGE_MAX, EDGE_MEAN, FLICKER_MAX, RowLight, edge_error, edge_line, flicker_line,
 };
 use atelier_engine::reference::{Reference, reference, reference_at};
 use atelier_render::{
-    Assets, FLATTEN_TOLERANCE, FillRule, GRID_BITS, PathEl, RenderGraph, Renderer, compile, decode,
-    flatten, united,
+    Assets, FLATTEN_TOLERANCE, FillRule, GRID_BITS, PathEl, RenderGraph, Renderer, decode, flatten,
+    united,
 };
 
 use crate::gates::tmp;
@@ -39,10 +40,15 @@ struct Golden {
 
 impl Golden {
     fn graph(&self) -> RenderGraph {
-        let solution = atelier_solver::solve(&self.doc).unwrap();
-        let scene = atelier_eval::evaluate(&self.doc, &solution, self.frame).unwrap();
-        compile(&scene, &self.assets).unwrap()
+        exposed(&self.doc, &self.assets, self.frame)
     }
+}
+
+/// Frame `frame` of `doc` as the engine renders it: its text and moving layers supersampled
+/// (ADR 0069), the shutter closed.
+pub(crate) fn exposed(doc: &Document, assets: &Assets, frame: i64) -> RenderGraph {
+    let solution = atelier_solver::solve(doc).unwrap();
+    frame_graph(doc, &solution, frame, assets, Shutter::CLOSED).unwrap()
 }
 
 /// The golden set (ADR 0056):
@@ -245,12 +251,10 @@ fn hairline_flicker_is_measured_on_moving_text() {
     let doc = parse_document(text::DOC).unwrap();
     let mut assets = Assets::new();
     assets.insert(text::font());
-    let solution = atelier_solver::solve(&doc).unwrap();
     let mut renderer = Renderer::new().unwrap();
     let (mut gpu, mut exact, mut ideal) = (RowLight::new(), RowLight::new(), RowLight::new());
     for n in 0..=120 {
-        let scene = atelier_eval::evaluate(&doc, &solution, n).unwrap();
-        let graph = compile(&scene, &assets).unwrap();
+        let graph = exposed(&doc, &assets, n);
         gpu.push(&renderer.render(&graph).unwrap());
         ideal.push_reference(&reference_at(&graph, 256, Some(255)));
         if n < 8 {
@@ -303,13 +307,11 @@ fn sliding(svg: &str) -> (Document, Assets) {
 #[test]
 fn axis_aligned_edges_hold_at_every_subpixel_offset() {
     let (doc, assets) = sliding(DISJOINT_SQUARES);
-    let solution = atelier_solver::solve(&doc).unwrap();
     let mut renderer = Renderer::new().unwrap();
     let (mut gpu, mut ideal) = (RowLight::new(), RowLight::new());
     let mut worst = 0.0f64;
     for n in 0..=120 {
-        let scene = atelier_eval::evaluate(&doc, &solution, n).unwrap();
-        let graph = compile(&scene, &assets).unwrap();
+        let graph = exposed(&doc, &assets, n);
         let frame = renderer.render(&graph).unwrap();
         let exact = reference(&graph);
         let e = edge_error(&frame, &exact);
@@ -350,9 +352,7 @@ fn overlapping_subpaths_are_united_before_the_rasterizer() {
     );
     for svg in [DISJOINT_SQUARES, OVERLAPPING_SQUARES] {
         let (doc, assets) = sliding(svg);
-        let solution = atelier_solver::solve(&doc).unwrap();
-        let scene = atelier_eval::evaluate(&doc, &solution, 0).unwrap();
-        let graph = compile(&scene, &assets).unwrap();
+        let graph = exposed(&doc, &assets, 0);
         let frame = renderer.render(&graph).unwrap();
         let exact = reference(&graph);
         let e = edge_error(&frame, &exact);
@@ -543,7 +543,6 @@ fn distance(p: [f64; 2], a: [f64; 2], b: [f64; 2]) -> f64 {
 #[test]
 fn code_backed_paths_pass_the_edge_gate() {
     let doc = crate::burst::document();
-    let solution = atelier_solver::solve(&doc).unwrap();
     let mut renderer = Renderer::new().unwrap();
     let mut report = String::new();
     for frame in [
@@ -551,8 +550,7 @@ fn code_backed_paths_pass_the_edge_gate() {
         crate::burst::HOLD,
         crate::burst::MID_EXIT,
     ] {
-        let scene = atelier_eval::evaluate(&doc, &solution, frame).unwrap();
-        let graph = compile(&scene, &Assets::new()).unwrap();
+        let graph = exposed(&doc, &Assets::new(), frame);
         let drawn = renderer.render(&graph).unwrap();
         let exact = reference(&graph);
         let line = edge_line(&format!("burst-frame {frame}"), &edge_error(&drawn, &exact));
@@ -601,9 +599,7 @@ fn encoded_edges_are_measured_against_the_reference() {
     assets.insert(text::font());
     let mut renderer = Renderer::new().unwrap();
     let ffmpeg = Ffmpeg::system().unwrap();
-    let solution = atelier_solver::solve(&doc).unwrap();
-    let scene = atelier_eval::evaluate(&doc, &solution, 0).unwrap();
-    let graph = compile(&scene, &assets).unwrap();
+    let graph = exposed(&doc, &assets, 0);
     let ours = renderer.render(&graph).unwrap().rgb16();
     let exact = reference(&graph);
     let mut report = String::new();
