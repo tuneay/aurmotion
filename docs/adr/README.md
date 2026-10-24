@@ -37,4 +37,7 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0021](0021-ses-cozme-ve-kendi-dsp.md) | Ses çözme symphonia ile; loudness, gerçek tepe ve tempo kendi DSP'mizle | Kabul edildi |
 | [0022](0022-niyet-belgesi-ayristiricisi.md) | Niyet belgesi ayrıştırıcısı: kendi katı JSON okuyucumuz, serde yalnızca tipleme; Unicode 16.0.0 tabloları sabit | Kabul edildi |
 | [0023](0023-logo-anahtar.md) | Logo: Anahtar simgesi, Kutup gradyanı, Hanken Grotesk kelime işareti | Kabul edildi |
+| [0024](0024-arayuz-yazisi-sistem-fontu.md) | Arayüz yazısı: macOS sistem fontu (SF Pro, SF Mono) yalnızca işletim sistemi üzerinden; filmde ve logoda yok | Kabul edildi |
+| [0025](0025-arayuz-gorsel-dili.md) | Arayüz görsel dili: tek nötr düzlem, dört renk anlamı, büyük harf yok, kendi hareket token'larımız | Kabul edildi |
+| [0026](0026-tasarim-tokenlari-tek-kaynak.md) | Tasarım token'ları: tek kaynak `packages/tokens/tokens.json`; TypeScript, CSS ve Rust üretilir | Kabul edildi |
 | [0027](0027-zaman-cozucusu.md) | Zaman çözücüsü: artımlı en uzun yol, çelişki raporu tipi `atelier-doc`'ta, öneriler yazılabilir yollarda | Kabul edildi |

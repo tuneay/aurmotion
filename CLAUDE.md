@@ -24,7 +24,7 @@ Ne okuyacağını görev belirler. Her şeyi okumak zaman ve token yakar: bölü
 | Algı ve linter'lar (A3.2) | `mimari.md` §3.5 · `cozumler.md` Y1 · araştırma raporu §8 |
 | Ses (P3, A5) | `mimari.md` §3.4 · `cozumler.md` Y2 · FELSEFE ilke 6 |
 | Yapay zekâ beyni ve direktifler (A4) | `mimari.md` §3–§4 · `direktif-mimarisi.md` · `cozumler.md` · FELSEFE |
-| Masaüstü ve arayüz (P1, A6, A7) | `teknoloji-yigini.md` §3–§4 · `urun-akisi.md` §2 · ADR 0006 |
+| Masaüstü ve arayüz (P1, A6, A7) | `tasarim-sistemi.md` · `teknoloji-yigini.md` §3–§4 · `urun-akisi.md` §2 · ADR 0006, 0019, 0025 |
 | Bulut, veri, kredi (A8) | `teknoloji-yigini.md` §1–§2 · `veri-mimarisi.md` · ADR 0009, 0010 |
 | Ürün akışları (A9) | `urun-akisi.md` |
 | Referans işleme ("inbox'ı işle") | `../references/README.md` · `../references/techniques.md` (grep) |
@@ -62,10 +62,12 @@ Kararları yeniden tartışma; uygula. Bir karar yanlış görünüyorsa ya da i
 
 ```
 crates/atelier-{doc,solver,render,text,audio,media,perception,engine}   Rust motor
+crates/atelier-tokens    packages/tokens'tan üretilen arayüz token'ları (Rust)
 services/sync            Rust senkron sunucusu (atelier-doc)
 services/render-worker   Rust başsız render işçisi (atelier-engine)
 services/api-brain       TypeScript yapay zekâ beyni
 packages/types           Rust'tan üretilen TypeScript tipleri
+packages/tokens          Arayüz token'larının tek kaynağı (tokens.json) ve üreticisi (ADR 0026)
 docs/  docs/adr/         Türkçe belgeler ve karar kayıtları
 docs/oturumlar/          Oturum promptları (yol haritası §5)
 spec/                    Niyet belgesi şartnamesi ve örnek belgeler (A1.1)
@@ -77,7 +79,7 @@ scripts/check.sh         CI'ın çalıştırdığı kontrollerin aynısı
 Kod klasörlerinin hepsi şu an derlenen iskeletlerdir. Henüz olmayan klasörler, adımları gelince açılır:
 - `directives/`: A4.1
 - `evals/`: A4.3
-- `packages/ui`: A6
+- `packages/ui`: A6.4
 - `apps/desktop`: P1 kararı + A7
 - `apps/web`: A9
 - `infra/`: A8.1
@@ -85,10 +87,11 @@ Kod klasörlerinin hepsi şu an derlenen iskeletlerdir. Henüz olmayan klasörle
 ## 4. Komutlar
 
 ```bash
-scripts/check.sh all    # CI ile birebir aynı: rust + ts + types + refs. Commit'ten önce yeşil olmalı
+scripts/check.sh all    # CI ile birebir aynı: rust + ts + types + tokens + refs. Commit'ten önce yeşil olmalı
 scripts/check.sh rust   # cargo fmt --check, clippy -D warnings, test
 scripts/check.sh ts     # pnpm install --frozen-lockfile, biome ci, tsc
 scripts/check.sh types  # packages/types'ı Rust'tan yeniden üretir; bayatsa hata verir
+scripts/check.sh tokens # token'ları tokens.json'dan yeniden üretir; bayatsa hata verir
 scripts/check.sh refs   # katalog doğrulaması; katalog bayatsa hata verir
 pnpm fix                # Biome ile biçimle ve otomatik düzelt
 ```
@@ -173,7 +176,7 @@ Ayrıntı: [`docs/yol-haritasi.md`](docs/yol-haritasi.md) §4–§5.
 ## 9. Yapma
 
 - **Varsayılan yay yok:** Çerçevenin ya da modelin varsayılan yayını veya easing'ini kullanma. Config verilmemiş yay yoktur; motorun yayı `T = 0,5 sn, b = 0` (`HRK-10`).
-- **SF Pro yok:** Lisansı izin vermiyor (`TYP-10`). Inter, Space Grotesk, Instrument Serif ve Playfair Display'i kendiliğinden önerme ([ADR 0011](docs/adr/0011-serif-odakli-ofl-font-stratejisi.md)).
+- **Filmde ve logoda SF Pro yok:** Lisansı videoya, render çıktısına ve logoya izin vermiyor (`TYP-10`). Masaüstü arayüzü macOS sistem fontunu yalnızca işletim sistemi üzerinden kullanır; font dosyası depoya ve pakete girmez ([ADR 0024](docs/adr/0024-arayuz-yazisi-sistem-fontu.md)). Inter, Space Grotesk, Instrument Serif ve Playfair Display'i kendiliğinden önerme ([ADR 0011](docs/adr/0011-serif-odakli-ofl-font-stratejisi.md)).
 - **GSAP yok:** Editörde de çalışma zamanında da. Lisansı yasaklıyor.
 - **Lisanssız varlık yok:** Lisans kaydı olmayan font, müzik, SFX ya da görseli kullanma ve depoya ekleme.
 - **Uydurma yok:** Uydurma arayüz ekranı ya da veriyle uyuşmayan sayı, grafik veya tarih üretme.

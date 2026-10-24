@@ -1,6 +1,6 @@
 # 0011. Serif odaklı OFL font kütüphanesi; SF Pro yok
 
-- **Durum:** Kabul edildi
+- **Durum:** Kabul edildi · SF Pro maddesi masaüstü arayüzü için [0024](0024-arayuz-yazisi-sistem-fontu.md) ile daraldı
 - **Tarih:** 2026-10-23
 - **Kaynak:** [`tipografi-stratejisi.md`](../tipografi-stratejisi.md), [`FELSEFE.md`](../../FELSEFE.md) (`TYP-08`, `TYP-09`, `TYP-10`)
 

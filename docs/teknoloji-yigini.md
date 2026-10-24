@@ -171,6 +171,8 @@ Tuval ve zaman çizelgesi zaten yerli Metal görünümleridir. Bu yüzden trackp
 Teknoloji gerekli ama yeterli değil. Mükemmel arayüz bir süreç ve bir sistem işi.
 
 ### 4.1 Tasarım sistemi: "kendi ilacımızı içmek"
+
+Ayrıntı ve kilitlenen kararlar: [`tasarim-sistemi.md`](tasarim-sistemi.md) (ADR 0023–0026).
 - **Kendi tasarım sistemimiz:** Token'lar, bileşenler ve hareket. React Aria'nın davranışları üzerine kendi görsel dilimiz kurulur; hazır bir görsel kütüphane kullanılmaz.
 - **Arayüz hareketi bizim hareket token'larımızla yapılır:** Apple hizalı yaylar ve ölçülmüş ev eğrileri (`docs/mimari.md` §3.2). Kullanıcı, ürünün kendisinde bizim hareket kalitemizi hisseder.
 - **Renk doğruluğu için nötr çerçeve:** Panel renkleri nötr gri tonlardır. Renkli bir arayüz, kullanıcının filmdeki renkleri doğru değerlendirmesini bozar. Tuval arka planı seçilebilir: dama, siyah, beyaz, %18 gri.
@@ -187,7 +189,7 @@ Teknoloji gerekli ama yeterli değil. Mükemmel arayüz bir süreç ve bir siste
 1. **Kıdemli bir ürün tasarımcısı:** Profesyonel yaratıcı araç deneyimi olan biri. Bu rol ekipte kritik.
 2. **Hissi gerçek kodla prototiple:** Zaman çizelgesinde ileri-geri sarma, tıkla-düzenle ve öneri dalı incelemesi gibi akışlarda his maketten değil gerçek prototipten anlaşılır. Bu akışlar erken aşamada kodla denenir.
 3. **Kullanıcı testleri:** Motion designer'lar, pazarlamacılar ve kurucularla düzenli testler.
-4. **Tasarım token'ları tek kaynaktan:** Tasarım aracından koda otomatik aktarılır; elle kopyalanmaz.
+4. **Tasarım token'ları tek kaynaktan:** `packages/tokens/tokens.json`; paneller için TypeScript ve CSS, motor için Rust üretilir, elle kopyalanmaz ([ADR 0026](adr/0026-tasarim-tokenlari-tek-kaynak.md)).
 
 ---
 
