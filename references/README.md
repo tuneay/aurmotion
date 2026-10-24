@@ -23,6 +23,7 @@ references/
       meta.json          ← makine okunur künye
       contact-sheet.jpg  ← 20 karelik genel bakış (ajanlar hızlı "görsün" diye)
       motion-measurements.json ← (opsiyonel) kare kare ölçülmüş hareket parametreleri
+      look-measurements.json   ← (opsiyonel) ölçülmüş ışık ve doku: ton, vurgu, gren, nötrler, kenar, bantlaşma
 ```
 
 ## Sınıflandırma
@@ -80,6 +81,17 @@ python3 references/_tools/build_catalog.py
 ```
 
 Tüm `meta.json` dosyalarını doğrular ve `catalog.json` ile `INDEX.md`'yi yeniden yazar.
+
+## Görünüm ölçümü
+
+`look-measurements.json` betikle üretilir, elle düzenlenmez. Yöntem ve kanıt düzeyleri [ADR 0048](../docs/adr/0048-gorunum-olcumu-yontemi.md)'de, ölçümlerden türeyen token önerisi [ADR 0049](../docs/adr/0049-gorunum-tokenlari.md)'da.
+
+```bash
+python3 -I references/_tools/measure_look.py references/<format>/<id>-<slug> --source <source.mp4>
+python3 -I references/_tools/measure_look.py references/<format>/<id>-<slug> --source <source.mp4> --check
+```
+
+Video depo dışında olduğundan `--source` ile verilir (çalışma kopyasında yoksa ana klasördeki dosya). Betik videonun SHA-256'sını `sources.sha256` ile doğrular. `--check` taze bir ölçümü kayıtla bayt bayt karşılaştırır. Yalnızca standart kütüphane ve ffmpeg gerekir; bir film 1080p'de ~45 sn, 4K'da ~60 sn sürer.
 
 ## Etik
 
