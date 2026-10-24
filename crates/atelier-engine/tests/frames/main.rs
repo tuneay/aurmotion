@@ -14,12 +14,14 @@
     reason = "test helpers run outside #[test] fns; a panic is a test failure"
 )]
 
+mod blur;
 mod burst;
 mod gates;
 mod golden;
 mod graph;
 mod render;
 mod report;
+mod shader;
 mod text;
 mod video;
 

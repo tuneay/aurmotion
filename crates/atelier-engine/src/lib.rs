@@ -3,6 +3,7 @@
 //! Architecture: `docs/cekirdek-mimari.md` §4, `docs/teknoloji-yigini.md` §5.
 
 pub mod apply;
+pub mod exposure;
 pub mod gate;
 pub mod reference;
 mod report;
@@ -13,9 +14,11 @@ use std::ops::Range;
 use std::path::Path;
 
 use atelier_doc::{Document, Node, Unsolvable};
-use atelier_eval::{EvalError, evaluate};
+use atelier_eval::EvalError;
 use atelier_media::{Codec, Encoder, Ffmpeg, MediaError, Rate, VideoFormat, VideoRecord};
-use atelier_render::{Assets, Frame, RenderError, RenderGraph, RenderRecord, Renderer, compile};
+use atelier_render::{Assets, Frame, RenderError, RenderGraph, RenderRecord, Renderer};
+
+use exposure::{Shutter, frame_graph};
 use serde::Serialize;
 
 pub use report::HashReport;
@@ -58,7 +61,8 @@ pub struct Rendered {
     pub record: RenderRecord,
 }
 
-/// One frame of `doc`: solve, evaluate, compile the render graph, render.
+/// One frame of `doc`: solve, evaluate, compile the render graph, render; the shutter closed,
+/// as every render is until the document carries one (ADR 0070).
 ///
 /// # Errors
 ///
@@ -69,9 +73,24 @@ pub fn render_frame(
     assets: &Assets,
     renderer: &mut Renderer,
 ) -> Result<Rendered, EngineError> {
+    render_frame_with(doc, frame, assets, renderer, Shutter::CLOSED)
+}
+
+/// [`render_frame`] with the shutter open `shutter.angle` degrees: moving layers blurred over
+/// the instants it is open (ADR 0070).
+///
+/// # Errors
+///
+/// The first stage that fails, with its coded error.
+pub fn render_frame_with(
+    doc: &Document,
+    frame: i64,
+    assets: &Assets,
+    renderer: &mut Renderer,
+    shutter: Shutter,
+) -> Result<Rendered, EngineError> {
     let solution = atelier_solver::solve(doc).map_err(EngineError::Unsolvable)?;
-    let scene = evaluate(doc, &solution, frame).map_err(EngineError::Eval)?;
-    let graph = compile(&scene, assets).map_err(EngineError::Render)?;
+    let graph = frame_graph(doc, &solution, frame, assets, shutter)?;
     let frame = renderer.render(&graph).map_err(EngineError::Render)?;
     Ok(Rendered {
         frame,
@@ -259,8 +278,7 @@ fn render_at(
     assets: &Assets,
     renderer: &mut Renderer,
 ) -> Result<(Frame, RenderGraph), EngineError> {
-    let scene = evaluate(doc, solution, n).map_err(EngineError::Eval)?;
-    let graph = compile(&scene, assets).map_err(EngineError::Render)?;
+    let graph = frame_graph(doc, solution, n, assets, Shutter::CLOSED)?;
     let frame = renderer.render(&graph).map_err(EngineError::Render)?;
     Ok((frame, graph))
 }

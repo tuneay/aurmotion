@@ -1,21 +1,21 @@
 //! Hand-pinned keyframes (`spec/02` §6): a keyframed property is the keyframes' for the
 //! node's whole span.
 
-use atelier_doc::{Document, Fps, Id, KeyframeValue, Layer};
-use atelier_solver::{Curve, Solution, ms};
+use atelier_doc::{Document, Id, KeyframeValue, Layer};
+use atelier_solver::{Curve, ms};
 
+use crate::clock::Clock;
 use crate::{EvalCode, EvalError};
 
-/// The value of `property` at `frame` if it has keyframes; `None` if it has none.
+/// The value of `property` at the clock's instant if it has keyframes; `None` if it has none.
 pub(crate) fn value(
     doc: &Document,
-    solution: &Solution,
-    fps: Fps,
-    frame: i64,
+    clock: &Clock<'_>,
     id: &Id,
     layer: &Layer,
     property: &str,
 ) -> Result<Option<f64>, EvalError> {
+    let (solution, frame) = (clock.solution, clock.now());
     let mut keys = Vec::new();
     for (k, key) in &layer.keyframes {
         if key.property.as_str() != property {
@@ -25,8 +25,8 @@ pub(crate) fn value(
         let ticks = solution
             .keyframe(id.as_str(), k.as_str())
             .ok_or_else(|| EvalError::inconsistent(&path, "the keyframe is not solved"))?;
-        let at = solution
-            .keyframe_frame(id.as_str(), k.as_str(), fps)
+        let at = clock
+            .keyframe_frame(id.as_str(), k.as_str())
             .ok_or_else(|| EvalError::inconsistent(&path, "the keyframe is not solved"))?;
         let v = number(&key.value).ok_or_else(|| {
             EvalError::new(
@@ -62,7 +62,7 @@ pub(crate) fn value(
         .and_then(|c| doc.tokens.get(c))
         .and_then(|token| Curve::of(token, duration))
         .ok_or_else(|| EvalError::inconsistent(&path, "the curve is not a motion token"))?;
-    Ok(Some(v0 + (v1 - v0) * curve.at(f0, f1, frame, fps)))
+    Ok(Some(v0 + (v1 - v0) * curve.at(f0, f1, frame, clock.fps())))
 }
 
 #[expect(

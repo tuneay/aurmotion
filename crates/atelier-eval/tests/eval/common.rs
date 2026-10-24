@@ -33,6 +33,7 @@ pub(crate) fn film(nodes: &str, constraints: &str) -> Document {
   "tokens": {{
     "color.paper": {{ "kind": "color", "srgb": "#f2efe8", "source": "document" }},
     "color.ink": {{ "kind": "color", "srgb": "#141311", "source": "document" }},
+    "palette.dusk": {{ "kind": "palette", "srgb": ["#101418", "#2a3440"], "source": "document" }},
     "spring.smooth": {{ "kind": "spring", "duration_ms": 500, "bounce_milli": 0, "source": "atelier.motion@1" }},
     "ease.glide": {{ "kind": "bezier", "x1_milli": 0, "y1_milli": 250, "x2_milli": 0, "y2_milli": 950, "min_ms": 360, "max_ms": 780, "source": "atelier.motion@1" }},
     "ease.even": {{ "kind": "linear", "min_ms": 1, "max_ms": 10000, "source": "document" }},

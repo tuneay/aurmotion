@@ -15,6 +15,10 @@ const PRIMITIVES: &[(&str, &str)] = &[
         "grain_gradient@1",
         include_str!("../primitives/grain_gradient@1.json"),
     ),
+    (
+        "grain_gradient@2",
+        include_str!("../primitives/grain_gradient@2.json"),
+    ),
     ("iris@1", include_str!("../primitives/iris@1.json")),
     ("mark@1", include_str!("../primitives/mark@1.json")),
     ("solid@1", include_str!("../primitives/solid@1.json")),
@@ -37,6 +41,11 @@ const MODULES: &[(&str, &str, &[u8])] = &[
         "burst@1",
         "burst@1/logic.js",
         include_bytes!("../primitives/burst@1/logic.js"),
+    ),
+    (
+        "grain_gradient@2",
+        "grain_gradient@2/draw.wgsl",
+        include_bytes!("../primitives/grain_gradient@2/draw.wgsl"),
     ),
 ];
 

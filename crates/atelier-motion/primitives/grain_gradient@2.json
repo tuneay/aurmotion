@@ -1,0 +1,34 @@
+{
+  "id": "grain_gradient@2",
+  "stage": "draft",
+  "about": "A palette gradient field with film grain that slowly flows: a background with texture, never a flat default gradient (GRS-02). Its WGSL shader draws it in linear light; the grain follows the light and is new every frame (ADR 0049, ADR 0071).",
+  "when": "A scene's ground; the palette comes from the brand, the flow is slow enough to stay behind the content.",
+  "not_when": "As the subject of a shot, or with a palette that is not the brand's.",
+  "techniques": ["T13"],
+  "text_roles": ["none"],
+  "props": {
+    "palette": { "token": { "kinds": ["palette"] } },
+    "grain": { "milli": { "min": 0, "max": 3800 } },
+    "flow": { "milli": { "min": 0 } },
+    "seed": { "int": {} }
+  },
+  "animatable": [],
+  "ambient": {},
+  "slots": {},
+  "reading": "none",
+  "rules": {},
+  "randomness": { "seed": "seed" },
+  "behavior": {
+    "code": {
+      "modules": [
+        {
+          "kind": "shader",
+          "language": "wgsl",
+          "path": "grain_gradient@2/draw.wgsl",
+          "hash": "709dbbf3b5e407202d77e1959377c59ccbce887982f2f00b46f09a6a360207db",
+          "entry": "shade"
+        }
+      ]
+    }
+  }
+}

@@ -11,7 +11,8 @@ use std::thread::JoinHandle;
 
 use serde::Serialize;
 
-use crate::ycbcr::{Layout, check_size, ycbcr};
+use crate::dither::{Dither, Rounding};
+use crate::ycbcr::{Layout, Planes, check_size, ycbcr_with};
 use crate::{MediaCode, MediaError};
 
 /// x264's thread count. Its output depends on it (measured, ADR 0040), and its default follows
@@ -193,9 +194,12 @@ pub struct VideoRecord {
     pub conversion: String,
     /// The tags the file carries.
     pub tags: ColorTags,
-    /// Quantization to the codec's bits: none yet (A3.1).
+    /// Quantization to the codec's bits (ADR 0069).
     pub dither: String,
 }
+
+/// How 8-bit planes are dithered, as the record says it (ADR 0069).
+pub(crate) const DITHER_8_BIT: &str = "still blue noise at the rounding, three codes wide, where the source changes within 5×5 px: a 64×64 void-and-cluster rank matrix (binomial kernel, variance 2.5), threshold ½ + 3((rank + ½)/4096 − ½) codes, each plane at a constant offset";
 
 /// FFmpeg encoding one file.
 #[derive(Debug)]
@@ -252,7 +256,8 @@ impl Encoder {
         })
     }
 
-    /// Converts one frame of 16-bit sRGB codes and hands it to FFmpeg.
+    /// Converts one frame of 16-bit sRGB codes and hands it to FFmpeg: 8-bit planes dithered
+    /// where the frame is not flat (ADR 0069), 10-bit ones rounded.
     ///
     /// # Errors
     ///
@@ -260,7 +265,36 @@ impl Encoder {
     /// stopped taking frames; its message is in the error.
     pub fn push(&mut self, rgb16: &[u16]) -> Result<(), MediaError> {
         let f = self.format;
-        let planes = ycbcr(rgb16, f.width, f.height, f.codec.layout())?;
+        let layout = f.codec.layout();
+        let planes = match layout {
+            Layout::Yuv420p8 => {
+                let dither = Dither::of(rgb16, f.width, f.height);
+                ycbcr_with(rgb16, f.width, f.height, layout, &dither)?
+            }
+            Layout::Yuv422p10 => ycbcr_with(rgb16, f.width, f.height, layout, &Rounding)?,
+        };
+        self.push_planes(&planes)
+    }
+
+    /// Hands FFmpeg one frame already converted: a measurement's own rounding (ADR 0069's
+    /// sweep). [`Encoder::push`] is the product's path.
+    ///
+    /// # Errors
+    ///
+    /// [`MediaCode::Size`]: not planes of the format's layout and size. [`MediaCode::Encoder`]:
+    /// FFmpeg stopped taking frames; its message is in the error.
+    pub fn push_planes(&mut self, planes: &Planes) -> Result<(), MediaError> {
+        let f = self.format;
+        if planes.layout != f.codec.layout() || (planes.width, planes.height) != (f.width, f.height)
+        {
+            return Err(MediaError::new(
+                MediaCode::Size,
+                format!(
+                    "{:?} planes of {}×{} for a {}×{} {:?} video",
+                    planes.layout, planes.width, planes.height, f.width, f.height, f.codec
+                ),
+            ));
+        }
         let written = match self.stdin.as_mut() {
             Some(stdin) => stdin.write_all(&planes.bytes()),
             None => return Err(MediaError::new(MediaCode::Encoder, "the encoder is closed")),
@@ -306,11 +340,14 @@ impl Encoder {
             encoder,
             arguments: self.arguments.clone(),
             conversion: format!(
-                "sRGB codes → BT.709 Y'CbCr, limited range, {} bit, {chroma}; integer, round half up",
+                "sRGB codes → BT.709 Y'CbCr, limited range, {} bit, {chroma}; integer, rounded once",
                 layout.bits()
             ),
             tags: TAGS,
-            dither: "none (A3.1)".into(),
+            dither: match layout {
+                Layout::Yuv420p8 => DITHER_8_BIT.into(),
+                Layout::Yuv422p10 => "none: 10 bits do not band (ADR 0069)".into(),
+            },
         })
     }
 

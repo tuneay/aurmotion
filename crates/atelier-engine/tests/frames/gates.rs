@@ -67,8 +67,7 @@ fn the_first_film_passes_every_final_gate_in_both_codecs() {
 }
 
 /// A dark ramp, `#101418` to `#2a3440` across the frame, in 16-bit codes: 26 8-bit levels of
-/// luma over 640 px. R0 has no gradient node (it comes with R1's shader node), so the gradient
-/// is synthetic.
+/// luma over 640 px: ADR 0057's synthetic gradient.
 fn ramp(width: u32, height: u32) -> Vec<u16> {
     let (from, to) = ([0x10u32, 0x14, 0x18], [0x2a, 0x34, 0x40]);
     let mut rgb = Vec::new();
@@ -83,13 +82,14 @@ fn ramp(width: u32, height: u32) -> Vec<u16> {
     rgb
 }
 
-/// Banding after encoding (`render-mimarisi.md` §0 rule 6): without dither (A3.1) 8-bit H.264
-/// bands a slow dark gradient, as expected; 10-bit ProRes does not. The 16-bit frame itself is
-/// a gradient run on every row, changing at every pixel.
+/// Banding after encoding (`render-mimarisi.md` §0 rule 6): with the 8-bit dither (ADR 0069)
+/// H.264 keeps a slow dark gradient without a visible band, as 10-bit ProRes does without one.
+/// Rounded alone, the same 8 bits band it (ADR 0057: 1.16 codes, 24 px plateaus). The 16-bit
+/// frame itself is a gradient run on every row, changing at every pixel.
 #[test]
-fn eight_bit_h264_bands_a_gradient_without_dither_and_prores_does_not() {
+fn a_gradient_keeps_no_band_in_either_codec() {
     use atelier_engine::gate::{Bands, bands, gradient_runs};
-    use atelier_media::{Encoder, Rate, VideoFormat};
+    use atelier_media::{Encoder, Layout, Rate, VideoFormat, ycbcr};
     use std::fmt::Write as _;
 
     let (w, h) = (640, 64);
@@ -122,10 +122,28 @@ fn eight_bit_h264_bands_a_gradient_without_dither_and_prores_does_not() {
             found.add(bands(&planes, &runs));
         }
         let _ = writeln!(report, "{codec:?}: {found:?}");
-        match codec {
-            Codec::H264 => assert!(found.visible > 0, "{codec:?}: {found:?}"),
-            Codec::ProRes422Hq => assert_eq!(found.visible, 0, "{codec:?}: {found:?}"),
-        }
+        assert_eq!(found.visible, 0, "{codec:?}: {found:?}");
     }
+    // The control: the same ramp rounded, without the dither, bands in 8 bits.
+    let out = tmp().join("ramp-rounded.mp4");
+    let format = VideoFormat {
+        width: w,
+        height: h,
+        rate: Rate { num: 30, den: 1 },
+        codec: Codec::H264,
+    };
+    let mut encoder = Encoder::start(&ffmpeg, format, &out).unwrap();
+    let rounded = ycbcr(&source, w, h, Layout::Yuv420p8).unwrap();
+    for _ in 0..3 {
+        encoder.push_planes(&rounded).unwrap();
+    }
+    encoder.finish().unwrap();
+    let mut decoder = ffmpeg.decoder(&out, Layout::Yuv420p8).unwrap().sized(w, h);
+    let mut found = Bands::default();
+    while let Some(planes) = decoder.next_frame().unwrap() {
+        found.add(bands(&planes, &runs));
+    }
+    let _ = writeln!(report, "H264 rounded, no dither: {found:?}");
+    assert!(found.visible > 0, "rounded: {found:?}");
     std::fs::write(tmp().join("banding.txt"), &report).unwrap();
 }

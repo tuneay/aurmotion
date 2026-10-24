@@ -3,21 +3,29 @@
 //! frame). A code-backed layer's paths (ADR 0046) are a vector node too. A text layer is a vector node of its glyph contours, set by `atelier-text`
 //! (ADR 0036): glyphs are coverage like any shape, and their color is the compositor's.
 //!
+//! A text layer's vector node is supersampled, and so is a moving layer's; a moving layer under
+//! an open shutter carries its instants (ADR 0069, ADR 0070). Which layers move and when the
+//! shutter opens is the engine's to say ([`Exposure`]): it sees the frame's neighbors.
+//!
 //! Node ids are stable across frames: they name the layer and the node's job, not its values.
 //! Each node also carries a cache key: its resolved values, its inputs' keys and the engine.
 //! The cache itself is a later step; a key that does not change means the node's output
 //! would not either.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use atelier_doc::ContentHash;
-use atelier_eval::{Align, Content, Scene, Transform, TypeSpec};
+use atelier_eval::{Align, Content, Scene, ShaderValue, Transform, TypeSpec};
 use atelier_text::{Seg, Setting};
 
 use crate::color::linear;
+use crate::resolve::{self, Supersample};
 use crate::vector::{Fill, FillRule, PathEl, Shape};
 use crate::{ENGINE, RenderCode, RenderError, flatten, overlap};
+
+/// Value slots a shader takes (ADR 0071): `atelier_code::shader::SLOTS`.
+pub const SHADER_SLOTS: usize = 32;
 
 /// The cache key domain (`spec/05` §2: every hash kind has its own context string).
 pub const NODE_KEY_CONTEXT: &str = "atelier 2026-10-24 render node key v1";
@@ -55,6 +63,26 @@ pub enum Op {
         /// The same coverage as the backend draws it: flattened (ADR 0060) and united
         /// (ADR 0063), lines only, no two subpaths overlapping.
         drawn: Vec<Fill>,
+        /// Drawn at several samples per pixel and resolved with a filter (ADR 0069), or at one,
+        /// its coverage the rasterizer's own.
+        supersample: Option<Supersample>,
+        /// Under an open shutter, the instants whose weighted coverage is the node's (ADR 0070);
+        /// empty, the frame's own instant (`fills`, `drawn`) alone.
+        moments: Vec<Moment>,
+    },
+    /// A code-backed layer's shader run over the frame, its light times `opacity` composited
+    /// source-over (ADR 0071).
+    Shader {
+        /// The module with the engine's entry.
+        program: String,
+        /// The ABI's values: the layer's parameters packed, colors linear.
+        values: Box<[[f32; 4]; SHADER_SLOTS]>,
+        /// The frame's randomness.
+        seed: u32,
+        /// Seconds since the layer's start.
+        seconds: f32,
+        /// The layer's opacity.
+        opacity: f32,
     },
     /// Source-over onto the frame: `color` (linear, premultiplied) times the coverage of
     /// `coverage`, or of the whole frame without one.
@@ -64,6 +92,27 @@ pub enum Op {
         /// The vector node whose coverage masks the color.
         coverage: Option<NodeId>,
     },
+}
+
+/// One instant of a moving layer under the shutter (ADR 0070).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Moment {
+    /// Its share of the node's coverage: one over the instants, times the layer's opacity at
+    /// the instant over its opacity at the frame (the composite carries the frame's).
+    pub weight: f32,
+    /// The fills at the instant, as resolved.
+    pub fills: Vec<Fill>,
+    /// The same as the backend draws them.
+    pub drawn: Vec<Fill>,
+}
+
+/// How the engine exposes a frame's layers (ADR 0069, ADR 0070).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Exposure {
+    /// The layers that move across the frame: their vector nodes are supersampled.
+    pub moving: BTreeSet<String>,
+    /// Per layer, its instants under the open shutter.
+    pub moments: BTreeMap<String, Vec<Moment>>,
 }
 
 /// A node.
@@ -124,8 +173,19 @@ impl Assets {
     }
 }
 
-/// Compiles a resolved scene. One pixel is one design pixel in this step; output scaling
-/// comes with the quality profiles.
+/// Compiles a resolved scene with nothing moving: its text supersampled, every other layer at
+/// one sample. One pixel is one design pixel in this step.
+///
+/// # Errors
+///
+/// A vector asset that is not supplied or not a silhouette (ADR 0031).
+pub fn compile(scene: &Scene, assets: &Assets) -> Result<RenderGraph, RenderError> {
+    compile_exposed(scene, assets, &Exposure::default())
+}
+
+/// Compiles a resolved scene exposed as the engine says: its text and its moving layers
+/// supersampled (ADR 0069), a moving layer's instants under the shutter on its vector node
+/// (ADR 0070).
 ///
 /// # Errors
 ///
@@ -134,7 +194,11 @@ impl Assets {
     clippy::too_many_lines,
     reason = "the paint loop has one arm per content kind; splitting it would scatter the order"
 )]
-pub fn compile(scene: &Scene, assets: &Assets) -> Result<RenderGraph, RenderError> {
+pub fn compile_exposed(
+    scene: &Scene,
+    assets: &Assets,
+    exposure: &Exposure,
+) -> Result<RenderGraph, RenderError> {
     let (width, height) = (scene.width_px, scene.height_px);
     let mut nodes = Vec::new();
     let mut fonts = Vec::new();
@@ -158,15 +222,47 @@ pub fn compile(scene: &Scene, assets: &Assets) -> Result<RenderGraph, RenderErro
             continue;
         }
         let id = layer.id.as_str();
+        let moves = exposure.moving.contains(id);
+        let moments = exposure.moments.get(id).cloned().unwrap_or_default();
+        let sampled = |fine: bool| (fine || moves).then_some(resolve::FINAL);
         let (color, coverage) = match &layer.content {
             Content::Nothing => continue,
+            Content::Shader {
+                program,
+                values,
+                seed,
+                seconds,
+            } => {
+                below = shader(
+                    &mut nodes,
+                    id,
+                    Op::Shader {
+                        program: program.clone(),
+                        values: Box::new(pack(id, values)?),
+                        seed: *seed,
+                        #[expect(clippy::cast_possible_truncation, reason = "the shader's f32")]
+                        seconds: *seconds as f32,
+                        opacity: alpha,
+                    },
+                    below,
+                    (width, height),
+                );
+                continue;
+            }
             Content::Fill { color } => (color, None),
             Content::Vector { paths, color } => {
                 let fills = vector_fills(paths, layer.transform);
                 let drawn = overlap_free(&fills);
+                let node = (fills, drawn, moments);
                 (
                     color,
-                    Some(vector(&mut nodes, id, fills, drawn, (width, height))),
+                    Some(vector(
+                        &mut nodes,
+                        id,
+                        node,
+                        sampled(false),
+                        (width, height),
+                    )),
                 )
             }
             Content::Shape {
@@ -201,9 +297,16 @@ pub fn compile(scene: &Scene, assets: &Assets) -> Result<RenderGraph, RenderErro
                     ],
                 );
                 let drawn = overlap_free(&fills);
+                let node = (fills, drawn, moments);
                 (
                     color,
-                    Some(vector(&mut nodes, id, fills, drawn, (width, height))),
+                    Some(vector(
+                        &mut nodes,
+                        id,
+                        node,
+                        sampled(false),
+                        (width, height),
+                    )),
                 )
             }
             Content::Text {
@@ -225,9 +328,11 @@ pub fn compile(scene: &Scene, assets: &Assets) -> Result<RenderGraph, RenderErro
                     assets,
                 )?;
                 fonts.push(font);
+                // Serif hairlines are the fine detail `render-mimarisi.md` §4 supersamples.
+                let node = (fills, drawn, moments);
                 (
                     color,
-                    Some(vector(&mut nodes, id, fills, drawn, (width, height))),
+                    Some(vector(&mut nodes, id, node, sampled(true), (width, height))),
                 )
             }
         };
@@ -255,16 +360,21 @@ pub fn compile(scene: &Scene, assets: &Assets) -> Result<RenderGraph, RenderErro
 fn vector(
     nodes: &mut Vec<Node>,
     layer: &str,
-    fills: Vec<Fill>,
-    drawn: Vec<Fill>,
+    (fills, drawn, moments): (Vec<Fill>, Vec<Fill>, Vec<Moment>),
+    supersample: Option<Supersample>,
     size: (u32, u32),
 ) -> (NodeId, CacheKey) {
     let id = NodeId(format!("{layer}/vector"));
-    let key = vector_key(&fills, size);
+    let key = vector_key(&fills, supersample, &moments, size);
     nodes.push(Node {
         id: id.clone(),
         key,
-        op: Op::Vector { fills, drawn },
+        op: Op::Vector {
+            fills,
+            drawn,
+            supersample,
+            moments,
+        },
     });
     (id, key)
 }
@@ -458,6 +568,79 @@ fn element(seg: Seg) -> PathEl {
     }
 }
 
+/// A shader node: its key reads its program, its values and the composite below.
+fn shader(
+    nodes: &mut Vec<Node>,
+    layer: &str,
+    op: Op,
+    below: CacheKey,
+    size: (u32, u32),
+) -> CacheKey {
+    let mut h = Key::new("shader", size);
+    if let Op::Shader {
+        program,
+        values,
+        seed,
+        seconds,
+        opacity,
+    } = &op
+    {
+        h.text(program);
+        for v in values.iter().flatten() {
+            h.bytes(&v.to_bits().to_le_bytes());
+        }
+        h.bytes(&seed.to_le_bytes());
+        h.bytes(&seconds.to_bits().to_le_bytes());
+        h.bytes(&opacity.to_bits().to_le_bytes());
+    }
+    h.input(Some(&below));
+    let key = h.finish();
+    nodes.push(Node {
+        id: NodeId(format!("{layer}/shader")),
+        key,
+        op,
+    });
+    key
+}
+
+/// A shader layer's parameters in the ABI's slots (ADR 0071): a number in one, a color in one
+/// (linear, alpha 1), a palette in seventeen (its count, then sixteen colors, the last
+/// repeated).
+fn pack(layer: &str, values: &[ShaderValue]) -> Result<[[f32; 4]; SHADER_SLOTS], RenderError> {
+    let mut slots: Vec<[f32; 4]> = Vec::new();
+    let rgb = |c: &atelier_doc::Srgb| {
+        let [r, g, b] = linear(c);
+        [r, g, b, 1.0]
+    };
+    for v in values {
+        match v {
+            #[expect(clippy::cast_possible_truncation, reason = "the shader's f32")]
+            ShaderValue::Number(n) => slots.push([*n as f32, 0.0, 0.0, 0.0]),
+            ShaderValue::Color(c) => slots.push(rgb(c)),
+            ShaderValue::Palette(colors) => {
+                #[expect(clippy::cast_precision_loss, reason = "at most 16 colors")]
+                slots.push([colors.len() as f32, 0.0, 0.0, 0.0]);
+                let last = colors.last().map_or([0.0, 0.0, 0.0, 1.0], rgb);
+                for k in 0..16 {
+                    slots.push(colors.get(k).map_or(last, rgb));
+                }
+            }
+        }
+    }
+    if slots.len() > SHADER_SLOTS {
+        return Err(RenderError::new(
+            RenderCode::Graph,
+            format!(
+                "layer {layer}: its parameters take {} shader slots, the ABI has {SHADER_SLOTS}",
+                slots.len()
+            ),
+        ));
+    }
+    let mut out = [[0.0; 4]; SHADER_SLOTS];
+    out[..slots.len()].copy_from_slice(&slots);
+    Ok(out)
+}
+
 fn composite(
     nodes: &mut Vec<Node>,
     id: NodeId,
@@ -484,26 +667,49 @@ fn composite(
     key
 }
 
-fn vector_key(fills: &[Fill], size: (u32, u32)) -> CacheKey {
+fn vector_key(
+    fills: &[Fill],
+    supersample: Option<Supersample>,
+    moments: &[Moment],
+    size: (u32, u32),
+) -> CacheKey {
     let mut h = Key::new("vector", size);
-    for fill in fills {
-        h.bytes(&[b'f', fill.rule as u8]);
-        for el in &fill.path {
-            let (tag, points): (u8, &[[f64; 2]]) = match el {
-                PathEl::MoveTo(p) => (b'M', std::slice::from_ref(p)),
-                PathEl::LineTo(p) => (b'L', std::slice::from_ref(p)),
-                PathEl::QuadTo(c, p) => (b'Q', &[*c, *p]),
-                PathEl::CubicTo(c1, c2, p) => (b'C', &[*c1, *c2, *p]),
-                PathEl::Close => (b'Z', &[]),
-            };
-            h.bytes(&[tag]);
-            for p in points {
-                h.bytes(&p[0].to_bits().to_le_bytes());
-                h.bytes(&p[1].to_bits().to_le_bytes());
+    match supersample {
+        None => h.bytes(&[0]),
+        Some(s) => h
+            .bytes(&[1])
+            .bytes(&s.factor.to_le_bytes())
+            .bytes(&[s.filter as u8]),
+    };
+    h.fills(fills);
+    for m in moments {
+        h.bytes(b"m").bytes(&m.weight.to_bits().to_le_bytes());
+        h.fills(&m.fills);
+    }
+    h.finish()
+}
+
+impl Key {
+    fn fills(&mut self, fills: &[Fill]) {
+        let h = self;
+        for fill in fills {
+            h.bytes(&[b'f', fill.rule as u8]);
+            for el in &fill.path {
+                let (tag, points): (u8, &[[f64; 2]]) = match el {
+                    PathEl::MoveTo(p) => (b'M', std::slice::from_ref(p)),
+                    PathEl::LineTo(p) => (b'L', std::slice::from_ref(p)),
+                    PathEl::QuadTo(c, p) => (b'Q', &[*c, *p]),
+                    PathEl::CubicTo(c1, c2, p) => (b'C', &[*c1, *c2, *p]),
+                    PathEl::Close => (b'Z', &[]),
+                };
+                h.bytes(&[tag]);
+                for p in points {
+                    h.bytes(&p[0].to_bits().to_le_bytes());
+                    h.bytes(&p[1].to_bits().to_le_bytes());
+                }
             }
         }
     }
-    h.finish()
 }
 
 /// A key: the engine, the node kind, the frame size, then the node's values and inputs.

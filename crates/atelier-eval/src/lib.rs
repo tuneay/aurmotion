@@ -21,6 +21,7 @@
 //!
 //! Architecture: `docs/cekirdek-mimari.md` §4, `docs/render-mimarisi.md` §1.
 
+mod clock;
 mod code;
 mod error;
 mod keyframe;
@@ -32,8 +33,12 @@ use std::collections::BTreeMap;
 use atelier_doc::{ContentHash, Document, Id, Language, Node, PrimitiveRef, Role, Srgb};
 use atelier_solver::Solution;
 
+pub use atelier_code::shader::SHADER_ABI;
 pub use atelier_code::{ENGINE as CODE_ENGINE, FillRule, Path, Seg};
+pub use clock::Offset;
 pub use error::{EvalCode, EvalError};
+
+use clock::Clock;
 
 /// The resolved scene at one frame.
 #[derive(Clone, Debug, PartialEq)]
@@ -112,6 +117,17 @@ pub enum Content {
         /// The fill; the asset's own colors are ignored.
         color: Srgb,
     },
+    /// A code-backed layer drawn by its WGSL shader over the whole canvas (ADR 0071).
+    Shader {
+        /// The module with the engine's entry: what the render graph compiles.
+        program: String,
+        /// The layer's parameters in the order of their names, as the shader takes them.
+        values: Vec<ShaderValue>,
+        /// The frame's randomness, from the contract's seed and the frame's number.
+        seed: u32,
+        /// Seconds since the layer's start.
+        seconds: f64,
+    },
     /// Set text in one color, its anchor on the origin (`text@1`, ADR 0036).
     Text {
         /// The text; U+000A breaks a line.
@@ -125,6 +141,17 @@ pub enum Content {
         /// The ink.
         color: Srgb,
     },
+}
+
+/// A parameter as a shader takes it (ADR 0071); the render graph packs it.
+#[derive(Clone, Debug, PartialEq)]
+pub enum ShaderValue {
+    /// A length, ratio, angle, count or switch: px, a thousandth for milli, degrees for mdeg.
+    Number(f64),
+    /// A color token's color.
+    Color(Srgb),
+    /// A palette token's colors, in order.
+    Palette(Vec<Srgb>),
 }
 
 /// A `type` token resolved to its font file and values (`spec/02` §7).
@@ -169,6 +196,31 @@ pub struct MotionState {
 /// A frame outside the film, a primitive or channel without an evaluation meaning yet, an
 /// asset asked for but not provided, or a solution that does not belong to the document.
 pub fn evaluate(doc: &Document, solution: &Solution, frame: i64) -> Result<Scene, EvalError> {
+    evaluate_at(doc, solution, frame, Offset::ZERO)
+}
+
+/// Evaluates `doc` at `offset` from `frame` of its film, for motion blur (ADR 0070): the layers
+/// are those visible at `frame`, their values the curves' at the instant. At [`Offset::ZERO`]
+/// this is [`evaluate`].
+///
+/// # Errors
+///
+/// As [`evaluate`], and an offset past half a frame (`inconsistent`).
+pub fn evaluate_at(
+    doc: &Document,
+    solution: &Solution,
+    frame: i64,
+    offset: Offset,
+) -> Result<Scene, EvalError> {
+    if !offset.is_valid() {
+        return Err(EvalError::inconsistent(
+            "",
+            format!(
+                "the offset {}/{} is not within half a frame",
+                offset.num, offset.den
+            ),
+        ));
+    }
     let Some(Node::Film(film)) = doc.nodes.get("film") else {
         return Err(EvalError::inconsistent(
             "nodes/film",
@@ -203,9 +255,7 @@ pub fn evaluate(doc: &Document, solution: &Solution, frame: i64) -> Result<Scene
             doc,
             &film.language,
             film.canvas,
-            solution,
-            fps,
-            frame,
+            &Clock::new(solution, fps, frame, offset),
             id,
             layer,
         )?);

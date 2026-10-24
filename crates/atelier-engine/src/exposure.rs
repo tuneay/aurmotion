@@ -1,0 +1,219 @@
+//! How a frame is exposed (ADR 0069, ADR 0070): which layers move across it, and, with the
+//! shutter open, the instants a moving layer's coverage is the mean of.
+//!
+//! - **Moving:** a layer whose place or drawing differs half a frame before or after the frame
+//!   (opacity alone is not motion). Its vector node is supersampled (`render-mimarisi.md` §4:
+//!   sub-pixel motion), as text always is.
+//! - **Instants:** the shutter is open `angle` of the frame's 360°, centered on it
+//!   (`render-mimarisi.md` §7). A moving layer's edges travel `D` px between the shutter's
+//!   opening and closing (its geometry's bounds, analytically, from the evaluator); it is
+//!   sampled at `n = ⌈D / STEP_PX⌉` instants, at most [`MAX_INSTANTS`], the centers of `n`
+//!   equal slices of the open time. Each instant weighs `1 / n` times the layer's opacity there
+//!   over its opacity at the frame. A still layer, or one moving less than a pixel, is the
+//!   frame's own instant: its bits are what they are with the shutter closed.
+//!
+//! Layers are the frame's: one that starts or ends at the frame is not drawn into its neighbor
+//! by the shutter (`render-mimarisi.md` §7 blurs motion, not cuts).
+
+use atelier_doc::Document;
+use atelier_eval::{Offset, Scene, evaluate, evaluate_at};
+use atelier_render::{
+    Assets, Exposure, Fill, Moment, Op, PathEl, RenderGraph, compile, compile_exposed,
+};
+use atelier_solver::Solution;
+
+use crate::EngineError;
+
+/// A shutter: open `angle` degrees of the frame's 360, centered on the frame.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Shutter {
+    /// Degrees, 0 to 360.
+    pub angle: u32,
+}
+
+impl Shutter {
+    /// Closed: no motion blur. A film renders so until its document can say otherwise
+    /// (ADR 0070).
+    pub const CLOSED: Shutter = Shutter { angle: 0 };
+
+    /// `render-mimarisi.md` §7's open shutter: 180° (öneri).
+    pub const HALF: Shutter = Shutter { angle: 180 };
+}
+
+/// The most instants a layer takes under the shutter: the `final` profile's
+/// (`render-mimarisi.md` §9).
+pub const MAX_INSTANTS: u32 = 32;
+
+/// The widest step a moving edge takes between two instants, px: area coverage of a straight
+/// edge at instants a pixel apart sums to the open shutter's own linear ramp, with no plateau
+/// between (ADR 0070).
+pub const STEP_PX: f64 = 1.0;
+
+/// Frame `n`'s render graph: its layers, the moving ones supersampled, and with `shutter` open
+/// each moving layer's instants.
+///
+/// # Errors
+///
+/// The frame, or an instant of it, does not evaluate or compile.
+pub fn frame_graph(
+    doc: &Document,
+    solution: &Solution,
+    n: i64,
+    assets: &Assets,
+    shutter: Shutter,
+) -> Result<RenderGraph, EngineError> {
+    let at = |offset: Offset| evaluate_at(doc, solution, n, offset).map_err(EngineError::Eval);
+    let center = evaluate(doc, solution, n).map_err(EngineError::Eval)?;
+    let neighbors = [
+        at(Offset { num: -1, den: 2 })?,
+        at(Offset { num: 1, den: 2 })?,
+    ];
+    let mut exposure = Exposure::default();
+    for (i, layer) in center.layers.iter().enumerate() {
+        let moved = neighbors.iter().any(|s| {
+            let other = &s.layers[i];
+            other.transform != layer.transform || other.content != layer.content
+        });
+        if moved {
+            exposure.moving.insert(layer.id.as_str().to_owned());
+        }
+    }
+    if shutter.angle > 0 {
+        let angle = i64::from(shutter.angle.min(360));
+        for (i, layer) in center.layers.iter().enumerate() {
+            if !exposure.moving.contains(layer.id.as_str()) || layer.opacity == 0.0 {
+                continue;
+            }
+            let bounds = |s: &Scene| -> Result<Option<[f64; 4]>, EngineError> {
+                Ok(drawn(s, i, assets)?.map(|(fills, _)| bounds(&fills)))
+            };
+            let open = bounds(&at(Offset {
+                num: -angle,
+                den: 720,
+            })?)?;
+            let close = bounds(&at(Offset {
+                num: angle,
+                den: 720,
+            })?)?;
+            let (Some(open), Some(close)) = (open, close) else {
+                continue;
+            };
+            let travel = (0..4)
+                .map(|k| (open[k] - close[k]).abs())
+                .fold(0.0, f64::max);
+            let count = instants(travel);
+            if count < 2 {
+                continue;
+            }
+            let mut moments = Vec::new();
+            for k in 0..count {
+                let num = angle * (2 * i64::from(k) + 1 - i64::from(count));
+                let scene = at(Offset {
+                    num,
+                    den: 720 * i64::from(count),
+                })?;
+                let Some((fills, drawn)) = drawn(&scene, i, assets)? else {
+                    continue;
+                };
+                #[expect(
+                    clippy::cast_possible_truncation,
+                    reason = "f32 is the working precision"
+                )]
+                let weight = (scene.layers[i].opacity / (f64::from(count) * layer.opacity)) as f32;
+                moments.push(Moment {
+                    weight,
+                    fills,
+                    drawn,
+                });
+            }
+            exposure
+                .moments
+                .insert(layer.id.as_str().to_owned(), moments);
+        }
+    }
+    compile_exposed(&center, assets, &exposure).map_err(EngineError::Render)
+}
+
+/// Instants for an edge that travels `travel` px under the shutter: one per [`STEP_PX`], at
+/// least one, at most [`MAX_INSTANTS`].
+#[must_use]
+pub fn instants(travel: f64) -> u32 {
+    let steps = (travel / STEP_PX).ceil();
+    if steps >= f64::from(MAX_INSTANTS) {
+        MAX_INSTANTS
+    } else if steps >= 1.0 {
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "a whole number in [1, MAX_INSTANTS)"
+        )]
+        let n = steps as u32;
+        n
+    } else {
+        1
+    }
+}
+
+/// A vector node's fills and drawn geometry.
+type Geometry = (Vec<Fill>, Vec<Fill>);
+
+/// Layer `i` of `scene` alone through the graph: its vector node's fills and drawn geometry, if
+/// it draws any.
+fn drawn(scene: &Scene, i: usize, assets: &Assets) -> Result<Option<Geometry>, EngineError> {
+    let alone = Scene {
+        layers: vec![scene.layers[i].clone()],
+        ..scene.clone()
+    };
+    let graph = compile(&alone, assets).map_err(EngineError::Render)?;
+    Ok(graph.nodes.into_iter().find_map(|node| match node.op {
+        Op::Vector { fills, drawn, .. } => Some((fills, drawn)),
+        Op::Composite { .. } | Op::Shader { .. } => None,
+    }))
+}
+
+/// The fills' bounds, `[x0, y0, x1, y1]`, over every point of their paths.
+fn bounds(fills: &[Fill]) -> [f64; 4] {
+    let mut b = [f64::MAX, f64::MAX, f64::MIN, f64::MIN];
+    let mut add = |p: [f64; 2]| {
+        b = [
+            b[0].min(p[0]),
+            b[1].min(p[1]),
+            b[2].max(p[0]),
+            b[3].max(p[1]),
+        ];
+    };
+    for fill in fills {
+        for el in &fill.path {
+            match *el {
+                PathEl::MoveTo(p) | PathEl::LineTo(p) => add(p),
+                PathEl::QuadTo(c, p) => {
+                    add(c);
+                    add(p);
+                }
+                PathEl::CubicTo(c1, c2, p) => {
+                    add(c1);
+                    add(c2);
+                    add(p);
+                }
+                PathEl::Close => {}
+            }
+        }
+    }
+    b
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn instants_follow_the_travel() {
+        assert_eq!(instants(0.0), 1);
+        assert_eq!(instants(0.6), 1);
+        assert_eq!(instants(1.0), 1);
+        assert_eq!(instants(1.2), 2);
+        assert_eq!(instants(12.0), 12);
+        assert_eq!(instants(31.5), 32);
+        assert_eq!(instants(400.0), MAX_INSTANTS);
+    }
+}

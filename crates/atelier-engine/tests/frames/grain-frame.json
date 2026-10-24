@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "nodes": {
+    "film": {
+      "kind": "film",
+      "genre": "brand",
+      "narrative_contract": "Kullanıcı zemini açar, motor paletin gradyanını grenle çizer, aynı kare her seferinde aynı bitlerle çıkar.",
+      "language": "tr",
+      "canvas": {
+        "width_px": 1280,
+        "height_px": 720
+      },
+      "fps": {
+        "num": 30,
+        "den": 1
+      },
+      "background": "color.paper",
+      "timing": {
+        "mode": "hug"
+      },
+      "arrange": "parallel"
+    },
+    "ground": {
+      "kind": "layer",
+      "parent": "film",
+      "order": "a",
+      "use": "grain_gradient@2",
+      "text_role": "none",
+      "timing": {
+        "mode": "fixed",
+        "duration": {
+          "ms": 1000
+        }
+      },
+      "props": {
+        "palette": {
+          "token": "palette.night"
+        },
+        "grain": {
+          "milli": 0
+        },
+        "flow": {
+          "milli": 0
+        },
+        "seed": {
+          "int": 7
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    }
+  },
+  "constraints": {},
+  "tokens": {
+    "color.paper": {
+      "kind": "color",
+      "srgb": "#f2efe8",
+      "source": "document"
+    },
+    "palette.night": {
+      "kind": "palette",
+      "srgb": ["#101418", "#2a3440"],
+      "source": "document"
+    }
+  },
+  "assets": {},
+  "locks": {}
+}

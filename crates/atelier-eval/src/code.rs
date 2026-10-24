@@ -1,39 +1,36 @@
 //! Code-backed primitives (`"behavior": {"code": …}`, ADR 0029, ADR 0046): the evaluator gives
 //! the logic module the layer's parameters (keyframes interpolated), its motions' progress,
-//! the frame and the seed; `atelier-code` runs it in the sandbox and applies its channels.
+//! the frame and the seed; `atelier-code` runs it in the sandbox and applies its channels. A
+//! primitive with only a shader module is drawn by it (ADR 0071): the evaluator resolves its
+//! parameters, the frame's seed and the time, and the render graph runs the shader.
 
 use std::collections::BTreeMap;
 
 use atelier_code::{LogicInput, Prop, Resolved};
-use atelier_doc::{Canvas, Document, Fps, Id, Layer, PropValue};
+use atelier_doc::{Canvas, Document, Id, Layer, PropValue, Token};
 use atelier_motion::{Contract, Randomness};
-use atelier_solver::Solution;
 
-use crate::{Content, EvalCode, EvalError, MotionState, Transform, keyframe, motion};
+use crate::clock::Clock;
+use crate::{Content, EvalCode, EvalError, MotionState, ShaderValue, Transform, keyframe, motion};
 
-/// A code-backed layer at `frame`.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the evaluator's state, as `primitive::resolve` takes it"
-)]
+/// A code-backed layer at the clock's instant. Between frames (ADR 0070) the logic sees the
+/// film on the clock's finer grid: its frame, rate and slot frames all scaled alike.
 pub(crate) fn resolve(
     doc: &Document,
     canvas: Canvas,
-    solution: &Solution,
-    fps: Fps,
-    frame: i64,
+    clock: &Clock<'_>,
     id: &Id,
     layer: &Layer,
     contract: &Contract,
 ) -> Result<crate::Layer, EvalError> {
     let at = |anchor: String| {
-        solution
-            .frame(&anchor, fps)
+        clock
+            .frame(&anchor)
             .ok_or_else(|| EvalError::inconsistent("", format!("no anchor {anchor}")))
     };
     let mut props = BTreeMap::new();
     for (name, value) in &layer.props {
-        let keyed = keyframe::value(doc, solution, fps, frame, id, layer, name.as_str())?;
+        let keyed = keyframe::value(doc, clock, id, layer, name.as_str())?;
         props.insert(name.clone(), prop(value, keyed));
     }
     let seed = match &contract.randomness {
@@ -48,7 +45,16 @@ pub(crate) fn resolve(
             }
         },
     };
-    let motions = motion::progress(doc, solution, fps, frame, id, layer, contract)?;
+    if let Some((source, entry)) = atelier_code::shader_module(contract).map_err(|e| {
+        EvalError::new(
+            EvalCode::CodeRejected,
+            format!("nodes/{id}/use"),
+            format!("{}: {e}", layer.primitive.as_str()),
+        )
+    })? {
+        return shaded(doc, clock, id, layer, contract, (source, entry), seed);
+    }
+    let motions = motion::progress(doc, clock, id, layer, contract)?;
     let slots = motions
         .iter()
         .map(|m| {
@@ -68,8 +74,8 @@ pub(crate) fn resolve(
         })
         .collect();
     let input = LogicInput {
-        frame,
-        fps,
+        frame: clock.now(),
+        fps: clock.fps(),
         start: at(format!("{id}.start"))?,
         end: at(format!("{id}.end"))?,
         canvas,
@@ -114,6 +120,73 @@ pub(crate) fn resolve(
         opacity,
         content,
         motions: states,
+    })
+}
+
+/// A shader-only layer (ADR 0071): its parameters as the shader takes them, the frame's seed,
+/// the seconds since its start; its opacity its motions'.
+fn shaded(
+    doc: &Document,
+    clock: &Clock<'_>,
+    id: &Id,
+    layer: &Layer,
+    contract: &Contract,
+    (source, entry): (&str, &str),
+    seed: Option<i64>,
+) -> Result<crate::Layer, EvalError> {
+    let mut values = Vec::new();
+    for name in contract.props.keys() {
+        let path = format!("nodes/{id}/props/{name}");
+        let keyed = keyframe::value(doc, clock, id, layer, name.as_str())?;
+        let value = match layer.props.get(name) {
+            Some(PropValue::Px(n) | PropValue::Milli(n) | PropValue::Mdeg(n)) => {
+                let raw = keyed.unwrap_or(crate::primitive::real(*n));
+                ShaderValue::Number(match layer.props.get(name) {
+                    Some(PropValue::Milli(_)) => raw / 1000.0,
+                    _ => raw,
+                })
+            }
+            Some(PropValue::Int(n)) => ShaderValue::Number(crate::primitive::real(*n)),
+            Some(PropValue::Bool(b)) => ShaderValue::Number(if *b { 1.0 } else { 0.0 }),
+            Some(PropValue::Token(t)) => match doc.tokens.get(t) {
+                Some(Token::Color(c)) => ShaderValue::Color(c.srgb.clone()),
+                Some(Token::Palette(p)) => ShaderValue::Palette(p.srgb.clone()),
+                _ => {
+                    return Err(EvalError::inconsistent(
+                        &path,
+                        "not a color or palette token",
+                    ));
+                }
+            },
+            _ => {
+                return Err(EvalError::new(
+                    EvalCode::CodeRejected,
+                    path,
+                    "a shader takes numbers, colors and palettes (ADR 0071)",
+                ));
+            }
+        };
+        values.push(value);
+    }
+    let start = clock
+        .frame(&format!("{id}.start"))
+        .ok_or_else(|| EvalError::inconsistent("", format!("no anchor {id}.start")))?;
+    let fps = clock.fps();
+    #[expect(clippy::cast_precision_loss, reason = "frame counts far below 2^53")]
+    let seconds = (clock.now() - start) as f64 * fps.den as f64 / fps.num as f64;
+    let (motions, opacity) = motion::evaluate(doc, clock, id, layer, contract)?;
+    Ok(crate::Layer {
+        id: id.clone(),
+        primitive: layer.primitive.clone(),
+        transform: Transform::IDENTITY,
+        opacity,
+        content: Content::Shader {
+            program: atelier_code::shader::program(source, entry),
+            values,
+            seed: atelier_code::shader::frame_seed(seed.unwrap_or(0), clock.now()),
+            seconds,
+        },
+        motions,
     })
 }
 

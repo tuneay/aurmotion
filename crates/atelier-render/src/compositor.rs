@@ -1,8 +1,10 @@
 //! The linear float compositor on wgpu (ADR 0031): the frame is premultiplied RGBA f32 in a
 //! storage buffer; each composite node is one source-over dispatch; the output transform
-//! encodes to sRGB in a last dispatch. Every pixel is computed independently, without atomics,
-//! so the result depends only on the inputs and the backend.
+//! encodes to sRGB in a last dispatch. A supersampled vector node is drawn at its factor and
+//! resolved to one f32 coverage per pixel first (ADR 0069). Every pixel is computed
+//! independently, without atomics, so the result depends only on the inputs and the backend.
 
+use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::sync::mpsc;
 
@@ -10,18 +12,28 @@ use wgpu::util::DeviceExt;
 
 use crate::gpu::Gpu;
 use crate::graph::{NodeId, Op, RenderGraph};
-use crate::vector::{Coverage, VectorBackend};
+use crate::resolve::{self, Resolver, dispatch, entry, settle};
+use crate::vector::{Fill, VectorBackend};
 use crate::{RenderCode, RenderError};
 
 const WORKGROUP: u32 = 8;
 
-/// The compositor's two pipelines.
+/// The compositor's pipelines.
 #[derive(Debug)]
 pub(crate) struct Compositor {
     over: wgpu::ComputePipeline,
     encode: wgpu::ComputePipeline,
+    resolver: Resolver,
+    /// Shader nodes' pipelines by their program's BLAKE3 (ADR 0071): compiled once a renderer.
+    shaders: RefCell<BTreeMap<[u8; 32], wgpu::ComputePipeline>>,
     /// Bound where a composite has no coverage; never read.
     empty: wgpu::TextureView,
+}
+
+/// A vector node's coverage: the rasterizer's own, or resolved from its samples.
+enum Mask {
+    Texture(wgpu::Texture),
+    Resolved(wgpu::Buffer),
 }
 
 /// The frame as the GPU left it.
@@ -69,6 +81,8 @@ impl Compositor {
         Compositor {
             over: pipeline(include_str!("composite.wgsl"), "over"),
             encode: pipeline(include_str!("encode.wgsl"), "encode"),
+            resolver: Resolver::new(gpu),
+            shaders: RefCell::new(BTreeMap::new()),
             empty,
         }
     }
@@ -82,14 +96,29 @@ impl Compositor {
         graph: &RenderGraph,
     ) -> Result<Readback, RenderError> {
         let (w, h) = (graph.width, graph.height);
-        let mut coverage: BTreeMap<&NodeId, Coverage> = BTreeMap::new();
+        let mut coverage: BTreeMap<&NodeId, Mask> = BTreeMap::new();
+        let backend_failed = |e: crate::BackendError| RenderError::new(RenderCode::Backend, e.0);
         for node in &graph.nodes {
-            if let Op::Vector { drawn, .. } = &node.op {
-                let c = backend
-                    .coverage(gpu, drawn, w, h)
-                    .map_err(|e| RenderError::new(RenderCode::Backend, e.0))?;
-                coverage.insert(&node.id, c);
-            }
+            let Op::Vector {
+                drawn,
+                supersample,
+                moments,
+                ..
+            } = &node.op
+            else {
+                continue;
+            };
+            let mask = if supersample.is_none() && moments.is_empty() {
+                Mask::Texture(
+                    backend
+                        .coverage(gpu, drawn, w, h)
+                        .map_err(backend_failed)?
+                        .texture,
+                )
+            } else {
+                Mask::Resolved(self.resolved(gpu, backend, node, (w, h))?)
+            };
+            coverage.insert(&node.id, mask);
         }
         let size = u64::from(w) * u64::from(h) * 16;
         let storage = |label| {
@@ -148,18 +177,180 @@ impl Compositor {
         })
     }
 
+    /// A supersampled vector node's coverage, resolved to one f32 per pixel (ADR 0069): the
+    /// frame's own instant at weight 1, or each instant under the shutter at its share, summed
+    /// in order (ADR 0070).
+    fn resolved(
+        &self,
+        gpu: &Gpu,
+        backend: &mut dyn VectorBackend,
+        node: &crate::graph::Node,
+        (w, h): (u32, u32),
+    ) -> Result<wgpu::Buffer, RenderError> {
+        let Op::Vector {
+            drawn,
+            supersample,
+            moments,
+            ..
+        } = &node.op
+        else {
+            return Err(RenderError::new(
+                RenderCode::Graph,
+                format!("{} is not a vector node", node.id),
+            ));
+        };
+        let backend_failed = |e: crate::BackendError| RenderError::new(RenderCode::Backend, e.0);
+        let (factor, taps) = resolve::resolution(*supersample);
+        let (sw, sh) = (w * factor, h * factor);
+        let side = gpu.device.limits().max_texture_dimension_2d;
+        if sw > side {
+            return Err(RenderError::new(
+                RenderCode::Backend,
+                format!(
+                    "{}: {sw} samples across, the device's textures stop at {side}",
+                    node.id
+                ),
+            ));
+        }
+        let resolved = Resolver::buffer(gpu, (w, h));
+        let rows = Resolver::rows(gpu, (w, h), factor);
+        let band = backend.max_rows(sw).min(side).max(16);
+        let instants: Vec<(&[Fill], f32)> = if moments.is_empty() {
+            vec![(drawn.as_slice(), 1.0)]
+        } else {
+            moments
+                .iter()
+                .map(|m| (m.drawn.as_slice(), m.weight))
+                .collect()
+        };
+        for (i, (drawn, weight)) in instants.into_iter().enumerate() {
+            // The samples in bands the backend can draw at once, each band's lines moved up to
+            // its first row; scaling by a power of two and moving by whole pixels are exact, so
+            // every band sees the same lines.
+            let k = f64::from(factor);
+            let mut first = 0;
+            while first < sh {
+                let height = band.min(sh - first);
+                let up = f64::from(first);
+                let scaled: Vec<Fill> = drawn
+                    .iter()
+                    .map(|f| Fill {
+                        path: f
+                            .path
+                            .iter()
+                            .map(|el| el.map(|p| [k * p[0], k * p[1] - up]))
+                            .collect(),
+                        rule: f.rule,
+                    })
+                    .collect();
+                let samples = backend
+                    .coverage(gpu, &scaled, sw, height)
+                    .map_err(backend_failed)?;
+                self.resolver
+                    .across(gpu, &samples.texture, (w, h), (factor, &taps), &rows, first);
+                drop(samples);
+                settle(gpu)?;
+                first += height;
+            }
+            self.resolver.down(
+                gpu,
+                (w, h),
+                (factor, &taps),
+                &rows,
+                (&resolved, weight, i > 0),
+            );
+        }
+        Ok(resolved)
+    }
+
+    /// A shader node (ADR 0071): its program, compiled once, run over the frame with the ABI's
+    /// inputs; it composites what it returns itself.
+    fn shade(
+        &self,
+        gpu: &Gpu,
+        op: &Op,
+        frame: &wgpu::Buffer,
+        commands: &mut wgpu::CommandEncoder,
+        (w, h): (u32, u32),
+        groups: (u32, u32),
+    ) {
+        let Op::Shader {
+            program,
+            values,
+            seed,
+            seconds,
+            opacity,
+        } = op
+        else {
+            return;
+        };
+        let id = *blake3::hash(program.as_bytes()).as_bytes();
+        let mut shaders = self.shaders.borrow_mut();
+        let pipeline = shaders.entry(id).or_insert_with(|| {
+            let module = gpu
+                .device
+                .create_shader_module(wgpu::ShaderModuleDescriptor {
+                    label: Some("shader node"),
+                    source: wgpu::ShaderSource::Wgsl(program.as_str().into()),
+                });
+            gpu.device
+                .create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+                    label: Some("shader node"),
+                    layout: None,
+                    module: &module,
+                    entry_point: Some("atelier_main"),
+                    compilation_options: wgpu::PipelineCompilationOptions::default(),
+                    cache: None,
+                })
+        });
+        #[expect(clippy::cast_precision_loss, reason = "canvas sides far below 2^24")]
+        let size = [w as f32, h as f32];
+        let mut input = Vec::with_capacity(32 + 16 * values.len());
+        for v in [size[0], size[1], *seconds] {
+            input.extend_from_slice(&v.to_le_bytes());
+        }
+        input.extend_from_slice(&seed.to_le_bytes());
+        input.extend_from_slice(&opacity.to_le_bytes());
+        for v in [w, h, 0] {
+            input.extend_from_slice(&v.to_le_bytes());
+        }
+        for v in values.iter().flatten() {
+            input.extend_from_slice(&v.to_le_bytes());
+        }
+        let uniform = gpu
+            .device
+            .create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("shader input"),
+                contents: &input,
+                usage: wgpu::BufferUsages::UNIFORM,
+            });
+        let bind = gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("shader node"),
+            layout: &pipeline.get_bind_group_layout(0),
+            entries: &[
+                entry(0, uniform.as_entire_binding()),
+                entry(1, frame.as_entire_binding()),
+            ],
+        });
+        dispatch(commands, pipeline, &bind, groups);
+    }
+
     /// One source-over dispatch per composite node, in order.
     fn composites(
         &self,
         gpu: &Gpu,
         graph: &RenderGraph,
-        coverage: &BTreeMap<&NodeId, Coverage>,
+        coverage: &BTreeMap<&NodeId, Mask>,
         frame: &wgpu::Buffer,
         commands: &mut wgpu::CommandEncoder,
         groups: (u32, u32),
     ) -> Result<(), RenderError> {
         let (w, h) = (graph.width, graph.height);
         for node in &graph.nodes {
+            if let Op::Shader { .. } = &node.op {
+                self.shade(gpu, &node.op, frame, commands, (w, h), groups);
+                continue;
+            }
             let Op::Composite {
                 color,
                 coverage: id,
@@ -167,19 +358,10 @@ impl Compositor {
             else {
                 continue;
             };
-            let view = match id {
-                Some(id) => Some(
-                    coverage
-                        .get(id)
-                        .ok_or_else(|| {
-                            RenderError::new(
-                                RenderCode::Graph,
-                                format!("{} reads no node {id}", node.id),
-                            )
-                        })?
-                        .texture
-                        .create_view(&wgpu::TextureViewDescriptor::default()),
-                ),
+            let mask = match id {
+                Some(id) => Some(coverage.get(id).ok_or_else(|| {
+                    RenderError::new(RenderCode::Graph, format!("{} reads no node {id}", node.id))
+                })?),
                 None => None,
             };
             let mut op = Vec::with_capacity(32);
@@ -196,6 +378,26 @@ impl Compositor {
                     contents: &op,
                     usage: wgpu::BufferUsages::UNIFORM,
                 });
+            if let Some(Mask::Resolved(cover)) = mask {
+                let over = self.resolver.over();
+                let bind = gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
+                    label: Some(node.id.as_str()),
+                    layout: &over.get_bind_group_layout(0),
+                    entries: &[
+                        entry(6, uniform.as_entire_binding()),
+                        entry(7, frame.as_entire_binding()),
+                        entry(8, cover.as_entire_binding()),
+                    ],
+                });
+                dispatch(commands, over, &bind, groups);
+                continue;
+            }
+            let view = match mask {
+                Some(Mask::Texture(t)) => {
+                    Some(t.create_view(&wgpu::TextureViewDescriptor::default()))
+                }
+                _ => None,
+            };
             let bind = gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
                 label: Some(node.id.as_str()),
                 layout: &self.over.get_bind_group_layout(0),
@@ -212,25 +414,6 @@ impl Compositor {
         }
         Ok(())
     }
-}
-
-fn entry(binding: u32, resource: wgpu::BindingResource<'_>) -> wgpu::BindGroupEntry<'_> {
-    wgpu::BindGroupEntry { binding, resource }
-}
-
-fn dispatch(
-    encoder: &mut wgpu::CommandEncoder,
-    pipeline: &wgpu::ComputePipeline,
-    bind: &wgpu::BindGroup,
-    (x, y): (u32, u32),
-) {
-    let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
-        label: None,
-        timestamp_writes: None,
-    });
-    pass.set_pipeline(pipeline);
-    pass.set_bind_group(0, bind, &[]);
-    pass.dispatch_workgroups(x, y, 1);
 }
 
 fn read(gpu: &Gpu, buffer: &wgpu::Buffer) -> Result<Vec<f32>, RenderError> {

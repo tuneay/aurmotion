@@ -54,7 +54,7 @@ fn keys_hold_while_nothing_changes_and_move_when_a_value_does() {
 #[test]
 fn the_mark_is_centered_at_its_size() {
     let g = graph(0);
-    let Op::Vector { fills, drawn } = &g.nodes[1].op else {
+    let Op::Vector { fills, drawn, .. } = &g.nodes[1].op else {
         panic!("the mark rasterizes");
     };
     // The sparkle's bounds are [18, 23, 68, 73]: 50 units → 240 px about (640, 360).

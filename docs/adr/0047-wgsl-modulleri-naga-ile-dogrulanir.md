@@ -1,6 +1,6 @@
 # 0047. WGSL modülleri naga ile doğrulanır; yürütme A3.1'in shader düğümünde
 
-- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı) · yürütme ve ABI [0071](0071-shader-dugumu-abi.md)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [0028](0028-primitif-sozlesmesi-ve-hareket-kutuphanesi.md) §4, [0029](0029-kodlu-primitifler-birinci-sinif.md), [0046](0046-mantik-modulu-api-ve-yazim-aninda-derleme.md); [`render-mimarisi.md`](../render-mimarisi.md) §2 ("Shader" satırı); `crates/atelier-code/src/wgsl.rs`
 

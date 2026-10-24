@@ -1,7 +1,8 @@
 //! Media I/O: rendered frames to video files.
 //!
 //! - [`ycbcr`]: 16-bit sRGB codes → limited-range BT.709 Y'CbCr, chroma subsampled; integer
-//!   arithmetic, so the planes depend on nothing but the frame (ADR 0041).
+//!   arithmetic, so the planes depend on nothing but the frame (ADR 0041); 8-bit planes are
+//!   dithered with blue noise at the rounding ([`dither`], ADR 0069).
 //! - [`Encoder`]: an FFmpeg process that compresses and muxes the planes: H.264 High in MP4,
 //!   ProRes 422 HQ in QuickTime, every setting explicit, color tags written (ADR 0040).
 //! - [`VideoRecord`]: the encoder, its version and settings, beside the render record.
@@ -17,6 +18,7 @@
 pub mod avfoundation;
 pub mod color;
 mod decode;
+pub mod dither;
 mod encode;
 mod ycbcr;
 
@@ -26,7 +28,7 @@ pub use decode::{Decoder, Probe};
 pub use encode::{
     Codec, ColorTags, Encoder, Ffmpeg, Rate, TAGS, VideoFormat, VideoRecord, X264_THREADS,
 };
-pub use ycbcr::{Layout, Planes, ycbcr};
+pub use ycbcr::{Layout, Planes, ycbcr, ycbcr_with};
 
 /// Why a video could not be written.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

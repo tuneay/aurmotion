@@ -2,10 +2,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use atelier_doc::{Document, Fps, Id, Layer, PropValue, Role};
+use atelier_doc::{Document, Id, Layer, PropValue, Role};
 use atelier_motion::{Channel, Contract, Param};
-use atelier_solver::{Curve, Solution, ms};
+use atelier_solver::{Curve, ms};
 
+use crate::clock::Clock;
 use crate::{EvalCode, EvalError, MotionState};
 
 /// One motion with its frames and curve.
@@ -30,21 +31,24 @@ pub(crate) struct Progress<'a> {
 /// its channels their values itself (ADR 0046).
 pub(crate) fn progress<'a>(
     doc: &Document,
-    solution: &Solution,
-    fps: Fps,
-    frame: i64,
+    clock: &Clock<'_>,
     id: &Id,
     layer: &'a Layer,
     contract: &'a Contract,
 ) -> Result<Vec<Progress<'a>>, EvalError> {
-    let timed = timed(doc, solution, fps, id, layer, contract)?;
+    let timed = timed(doc, clock, id, layer, contract)?;
     Ok(timed
         .iter()
         .map(|m| Progress {
             slot: m.slot,
             state: MotionState {
                 role: m.role,
-                progress: m.curve.at(m.start, m.end, frame.min(hold(m, &timed)), fps),
+                progress: m.curve.at(
+                    m.start,
+                    m.end,
+                    clock.now().min(hold(m, &timed)),
+                    clock.fps(),
+                ),
             },
             start: m.start,
             end: m.end,
@@ -55,18 +59,21 @@ pub(crate) fn progress<'a>(
 /// The motions of a layer at `frame` and the opacity they give it.
 pub(crate) fn evaluate(
     doc: &Document,
-    solution: &Solution,
-    fps: Fps,
-    frame: i64,
+    clock: &Clock<'_>,
     id: &Id,
     layer: &Layer,
     contract: &Contract,
 ) -> Result<(BTreeMap<Id, MotionState>, f64), EvalError> {
-    let timed = timed(doc, solution, fps, id, layer, contract)?;
+    let timed = timed(doc, clock, id, layer, contract)?;
     let mut states = BTreeMap::new();
     let mut opacity = 1.0;
     for m in &timed {
-        let progress = m.curve.at(m.start, m.end, frame.min(hold(m, &timed)), fps);
+        let progress = m.curve.at(
+            m.start,
+            m.end,
+            clock.now().min(hold(m, &timed)),
+            clock.fps(),
+        );
         for (property, &channel) in &m.animates {
             let path = format!("nodes/{id}/motions/{}", m.slot);
             match (channel, m.role) {
@@ -98,8 +105,7 @@ pub(crate) fn evaluate(
 /// Each motion with its frames, curve and animated properties.
 fn timed<'a>(
     doc: &Document,
-    solution: &Solution,
-    fps: Fps,
+    clock: &Clock<'_>,
     id: &Id,
     layer: &'a Layer,
     contract: &'a Contract,
@@ -108,6 +114,7 @@ fn timed<'a>(
     for (slot, motion) in &layer.motions {
         let path = format!("nodes/{id}/motions/{slot}");
         let anchor = |end: &str| format!("{id}.{slot}.{end}");
+        let solution = clock.solution;
         let ticks = |a: &str| {
             solution
                 .ticks(a)
@@ -122,8 +129,8 @@ fn timed<'a>(
             .and_then(|token| Curve::of(token, duration))
             .ok_or_else(|| EvalError::inconsistent(&path, "the curve is not a motion token"))?;
         let frame_of = |a: &str| {
-            solution
-                .frame(a, fps)
+            clock
+                .frame(a)
                 .ok_or_else(|| EvalError::inconsistent(&path, format!("no anchor {a}")))
         };
         let slot_contract = contract
