@@ -60,3 +60,9 @@
 .fill {
   fill: var(--color-text-tertiary);
 }
+
+.playhead {
+  stroke: var(--color-text);
+  stroke-width: var(--size-icon-stroke);
+  stroke-linecap: round;
+}
