@@ -26,7 +26,7 @@ Kim okur:
 - **Yeni primitif:** dosyayı `primitives/` altına yaz, `registry.rs`'teki listeye ekle. Tutarlılık testi her adın tanımlı ve doğru türde olduğunu denetler. Belgelerde kullanılacaksa `spec/ornekler` testleri onunla da geçmeli.
 - **Sözleşme alanları:** hepsi zorunlu; yalnızca aralık sınırları, `uses`, `repeat` ve `content_change` yazılmayabilir. Belgedeki "varsayılan değer yok" kuralı primitif parametrelerine de uygulanır: isteğe bağlı parametre yoktur.
 - **Ret kodları:** `unknown_primitive` (`nodes/<id>/use`), `unknown_slot` (yuva ya da rol), `prop_schema` (parametre, `text_role`, anahtar kare), `reading_window` (`each` penceresi). Eksik token, varlık ya da düğüm burada değil, doğrulamada (`dangling_reference`) raporlanır.
-- **Kod destekli primitif birinci sınıftır:** `behavior` = `{"code": {"modules": […]}}`. Sözleşmenin geri kalanı veri primitifleriyle aynıdır. Modül baytları hash'le sabittir; kod değişirse yeni sürüm. Çalışma zamanı bu crate'te değildir (ADR 0028 §4).
+- **Kod destekli primitif birinci sınıftır:** `behavior` = `{"code": {"modules": […]}}`. Sözleşmenin geri kalanı veri primitifleriyle aynıdır. Modül baytları hash'le sabittir; kod değişirse yeni sürüm. Çalışma zamanı bu crate'te değildir (ADR 0028 §4, ADR 0029).
 - **Kanal türleri** (`translate`, `depth`, `scale`, `rotate`, `opacity`, `blur`, `color`, `mask`, `content`) azaltılmış hareket kuralının girdisidir; kural yol haritasında ayrı bir adım.
 
 ## Testler

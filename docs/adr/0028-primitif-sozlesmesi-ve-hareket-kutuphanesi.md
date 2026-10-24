@@ -69,7 +69,7 @@ Kısıtlar:
 - **Tekrarlanan yuva:** `repeat` yuvanın kaç kez yinelendiğini ve çapaların hangisini gösterdiğini söyler (`word_swap@1`: n − 1 takas, çapalar ilkini gösterir).
 - **İçerik değişimi:** `content_change: "peak_speed"`, içeriğin yuvanın eğrisinin en hızlı karesinde değiştiğini söyler (T71). `word_swap@1`'in "kesme, takas çıkışının en hızlı karesindedir" kuralı buradadır; uygulaması değerlendiricinin işidir, çözücünün değil.
 
-**4. Kod destekli primitifler birinci sınıftır.** Kullanıcı kararı (2026-10-24): kullanıcının tarif ettiği benzersiz işler için arkada Claude kod yazar, ama kod motorla bütünüyle uyumlu çalışmalıdır. Bu yüzden veri ve kod primitifleri **tek sözleşmeyi** paylaşır: aynı altı yükümlülük, aynı ret kodları, aynı R10 ve R11. Çözücü, linter'lar ve kalite kapıları ikisini ayırt etmez; fark yalnızca `behavior` alanındadır.
+**4. Kod destekli primitifler birinci sınıftır** ([ADR 0029](0029-kodlu-primitifler-birinci-sinif.md)). Kullanıcı kararı (2026-10-24): kullanıcının tarif ettiği benzersiz işler için arkada Claude kod yazar, ama kod motorla bütünüyle uyumlu çalışmalıdır. Bu yüzden veri ve kod primitifleri **tek sözleşmeyi** paylaşır: aynı altı yükümlülük, aynı ret kodları, aynı R10 ve R11. Çözücü, linter'lar ve kalite kapıları ikisini ayırt etmez; fark yalnızca `behavior` alanındadır.
 - `"behavior": "data"`: motor yuvaları kendisi değerlendirir. Bugünkü altı primitifin hepsi böyle.
 - `"behavior": {"code": {"modules": […]}}`: her modül şunları taşır:
   - `kind`: `logic` (kare-saf mantık: parametreler, yuva ilerlemesi, kare ve tohum → özellik değerleri; G/Ç yok, saat yok, rastgelelik yalnızca sözleşmenin tohumundan) ya da `shader` (katmanı özellik değerlerinden çizer).
@@ -79,7 +79,7 @@ Kısıtlar:
   - `entry`: çalışma zamanının çağırdığı giriş noktası.
 - En az bir modül, en fazla bir `logic` modülü. Tutarlılık denetimi dili, yolu ve sayıyı denetler.
 - **Sürüm:** modül baytları hash'le sabitlenir. Kodu değiştirmek, sözleşmeyi değiştirmek gibi yeni primitif sürümüdür (`ad@N+1`); belge eskisine bağlı kalır.
-- **Kapsam dışı:** çalışma zamanı (gömülü JS motoru, kum havuzu, shader yürütme), hash'in dosyayla karşılaştırılması ve yapay zekânın kod yazıp kütüphaneye terfi ettirmesi. Bunlar ayrı bir izde ve A4'te; kod primitifleri kararının kendisi ayrı bir ADR'dir.
+- **Kapsam dışı:** çalışma zamanı (gömülü JS motoru, kum havuzu, shader yürütme), hash'in dosyayla karşılaştırılması ve yapay zekânın kod yazıp kütüphaneye terfi ettirmesi. Bunlar ayrı bir izde ve A4'te; kod primitifleri kararının kendisi [ADR 0029](0029-kodlu-primitifler-birinci-sinif.md)'dur; bu bölüm onun biçimdeki karşılığıdır.
 
 **5. Ret kodları** (`spec/02` §11):
 - `unknown_primitive`: `nodes/<id>/use`.
