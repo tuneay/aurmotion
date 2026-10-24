@@ -43,3 +43,7 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0027](0027-zaman-cozucusu.md) | Zaman çözücüsü: artımlı en uzun yol, çelişki raporu tipi `atelier-doc`'ta, öneriler yazılabilir yollarda | Kabul edildi |
 | [0028](0028-primitif-sozlesmesi-ve-hareket-kutuphanesi.md) | Primitif sözleşmesi ve hareket kütüphanesi veri dosyaları `atelier-motion`'da; linter `atelier-perception`'da | Kabul edildi |
 | [0029](0029-kodlu-primitifler-birinci-sinif.md) | Kodlu primitifler birinci sınıf: Claude her filme özel kod yazar, motorun sözleşmeleri içinde; P5 ve A4.3 | Kabul edildi |
+| [0030](0030-degerlendirici-ve-cozulmus-sahne.md) | Değerlendirici `atelier-eval`'de; çözülmüş sahne, çizim sırası (sonraki kardeş üstte), `solid@1` ve `mark@1`'in en küçük anlamı | Kabul edildi |
+| [0031](0031-render-grafigi-ve-dogrusal-kompozitor.md) | Render grafiği ve kompozitör: Vello yalnızca kapsama çizer; R0 çalışma uzayı doğrusal Rec.709, f32; vektör varlık SVG silueti | Kabul edildi |
+| [0032](0032-png-cikti-ve-render-kaydi.md) | PNG çıktı: 16 bit RGB, sRGB; kodlama GPU'da, niceleme CPU'da; render kaydı | Kabul edildi |
+| [0033](0033-ci-gpu-testleri-yazilimsal-vulkan.md) | CI'da GPU testleri yazılımsal Vulkan'da (Mesa lavapipe) koşar; asla atlanmaz | Kabul edildi |

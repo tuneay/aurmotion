@@ -25,7 +25,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install the toolchain pinned in rust-toolchain.toml
         run: rustup toolchain install
+      # GitHub's runners have no GPU. GPU tests render on software Vulkan (Mesa lavapipe) and
+      # fail without an adapter; they are never skipped (ADR 0033).
+      - name: Install software Vulkan (lavapipe)
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends mesa-vulkan-drivers
       - run: scripts/check.sh rust
+        env:
+          WGPU_ADAPTER_NAME: llvmpipe
 
   typescript:
     name: TypeScript (typecheck, lint)

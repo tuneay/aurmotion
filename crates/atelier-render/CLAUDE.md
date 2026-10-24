@@ -1,0 +1,39 @@
+# atelier-render
+
+Render grafiği, 2D vektör soyutlaması ve doğrusal float wgpu kompozitörü (A2.1). Bağlayıcı tanım [`docs/render-mimarisi.md`](../../docs/render-mimarisi.md). Kararlar: [ADR 0004](../../docs/adr/0004-vello-ve-renderer-soyutlamasi.md), [ADR 0031](../../docs/adr/0031-render-grafigi-ve-dogrusal-kompozitor.md), [ADR 0032](../../docs/adr/0032-png-cikti-ve-render-kaydi.md), [ADR 0033](../../docs/adr/0033-ci-gpu-testleri-yazilimsal-vulkan.md).
+
+## Yapı
+
+| Modül | İş |
+|---|---|
+| `graph` | Çözülmüş sahne (`atelier_eval::Scene`) → `RenderGraph`; düğüm kimlikleri ve önbellek anahtarları; `Assets` (hash'le adreslenen varlık baytları) |
+| `vector` | Kendi yol tipimiz, `VectorBackend` trait'i, SVG silueti (`Shape::from_svg`) |
+| `vello_backend` | `Vello`: trait'in uygulaması, yalnızca kapsama |
+| `compositor` | wgpu hesaplama geçişleri: source-over ve çıktı dönüşümü; geri okuma |
+| `composite.wgsl`, `encode.wgsl` | Gölgelendiriciler |
+| `color` | sRGB kod değeri → doğrusal f32 tablosu |
+| `gpu` | Başsız cihaz; yalnızca Metal, Vulkan, DX12 |
+| `lib` | `Renderer`, `Frame` (16 bit niceleme, PNG), `RenderRecord`, hata kodları |
+
+Akış: `atelier_eval::evaluate` → `compile` → `Renderer::render` → `Frame::png`. Uçtan uca çağrı `atelier_engine::render_frame`'dir.
+
+## Kurallar
+
+- **Vello yalnızca kapsama çizer.** Beyaz şekil, saydam zemin; alfa kenar kapsamasıdır. Renk, opaklık ve karıştırma kompozitörde, f32'de ve doğrusal ışıkta yapılır. Vello'ya renk ya da kompozit görevi verme; 8 bitliği karıştırmaya taşınır.
+- **Trait'te Vello tipi yok.** `VectorBackend` kendi yol tipimizi alır, `wgpu::Texture` döner. Skia (Graphite) yedeği aynı yere oturabilmeli (A2.5).
+- **CPU'da kareye platforma bağlı kayan nokta dokunmaz.** sRGB çözme bir tablodur; kodlama eğrisi GPU'dadır; niceleme yalnızca IEEE-kesin işlemlerle yapılır. `powf`, `exp` ya da `sin`'i kare yoluna koyma.
+- **Kompozitörde her piksel bağımsızdır.** Atomik yok, gruplar arası indirgeme yok. Sonuç yalnızca girdilere ve arka uca bağlı kalmalı.
+- **Yalnızca karenin gerektirdiği düğümler.** Yer tutucu düğüm yazma; yeni bir düğüm türü kendi adımında gelir. Opaklığı 0 olan katman düğüm üretmez.
+- **Düğüm kimliği değerleri değil, katmanı ve işi adlandırır** (`<katman>/vector`). Değişen her değer önbellek anahtarına girer. Yeni bir alan anahtara eklenmezse önbellek bayat kare verir; `keys_hold_while_nothing_changes_and_move_when_a_value_does` bunu sınar.
+- **Desteklenmeyen girdi adıyla reddedilir, sessizce düşürülmez:** SVG'de çizgi, maske, kırpma, filtre, opaklık; bilinmeyen varlık.
+- **Sürümler iki yerde:** `VELLO_VERSION`, `WGPU_VERSION` ve kök `Cargo.toml`. Bir test ikisini karşılaştırır; yükseltme ikisini birlikte değiştirir ve determinizm kaydını yeniler.
+
+## Testler
+
+- **Birim:** renk tablosu formüle karşı; SVG silueti ve retleri; niceleme; sürüm sabitleri.
+- **Uçtan uca**, `crates/atelier-engine/tests/frames/`:
+  - Belge `first-frame.json` ve varlık `sparkle.svg`. Varlığı değiştirirsen belgedeki hash'i de değiştir; test ikisini karşılaştırır.
+  - `graph`: GPU'suz. Yalnızca gereken düğümler, kararlı anahtarlar, işaretin yeri.
+  - `render`: GPU'lu. Üç bağımsız render'ın bit eşitliği; piksellerin anlamı (doğrusal ışıkta source-over); token renginin 16 bit koda dönüşü; PNG başlığı. Son kare ve kayıt `target/tmp/`'ye yazılır.
+- **GPU testleri atlanmaz.** Adaptör yoksa başarısız olur. CI lavapipe kullanır (ADR 0033).
+- **Komut satırı:** `cargo run -p atelier-render-worker -- <belge.json> <kare> <çıktı.png> [varlık…]`, kaydı `<çıktı.png>.render.json` olarak yazar.

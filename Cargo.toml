@@ -12,6 +12,7 @@ publish = false
 atelier-audio = { path = "crates/atelier-audio" }
 atelier-doc = { path = "crates/atelier-doc" }
 atelier-engine = { path = "crates/atelier-engine" }
+atelier-eval = { path = "crates/atelier-eval" }
 atelier-media = { path = "crates/atelier-media" }
 atelier-motion = { path = "crates/atelier-motion" }
 atelier-perception = { path = "crates/atelier-perception" }
@@ -34,6 +35,16 @@ unicode-normalization = "=0.1.24"
 unicode-properties = { version = "=0.1.3", default-features = false, features = ["general-category"] }
 # A1.2 property tests and stable fuzzing (no nightly, no cargo-fuzz).
 proptest = { version = "=1.12.0", default-features = false, features = ["std"] }
+# ADR 0004 / ADR 0031: Vello rasterizes coverage on wgpu; the compositor is our own wgpu code.
+# Vello 0.11 is built on wgpu 30; the two move together.
+vello = "=0.11.0"
+wgpu = "=30.0.1"
+# Headless rendering waits on wgpu's futures.
+pollster = "=1.0.1"
+# ADR 0032: 16-bit PNG stills. The same version Vello already depends on.
+png = "=0.18.1"
+# ADR 0031: vector assets (SVG) for mark@1. No text, no system fonts, no svgz.
+usvg = { version = "=0.48.1", default-features = false }
 
 [workspace.lints.rust]
 unsafe_code = "deny"

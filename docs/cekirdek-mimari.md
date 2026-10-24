@@ -82,7 +82,7 @@ Bu satırların bağlayıcı karşılığı [`spec/03-kisit-dili.md`](../spec/03
 |---|---|---|
 | **Belge** | Sahne grafiği, zaman çizelgesi, niyet/kısıt/anahtar kare, stabil kimlikler, sürüm geçmişi | Rust; kendi tipli, olay kaynaklı operasyon günlüğümüz (§12) |
 | **Zaman çözücü** | Kısıtlardan anahtar kare üretimi, artımlı yeniden çözüm | Rust; fark kısıtları, tam sayı aritmetiği ve en erken çözüm, ardından yalnızca ileri vuruş yapıştırma. Çelişki, en küçük döngüsüyle raporlanır ([ADR 0018](adr/0018-kisit-dili-fark-kisitlari.md)) |
-| **Değerlendirici** | Belge ve t zamanı → çözülmüş sahne; bağımlılık grafiğiyle yalnızca değişeni yeniden hesaplar | Rust |
+| **Değerlendirici** | Belge ve t zamanı → çözülmüş sahne; bağımlılık grafiğiyle yalnızca değişeni yeniden hesaplar | Rust; `atelier-eval` ([ADR 0030](adr/0030-degerlendirici-ve-cozulmus-sahne.md)) |
 | **Renderer** | Render grafiği: vektör, metin, görüntü/video, shader, kompozit, renk yönetimi, gerçek hareket bulanıklığı (ayrıntı: `docs/render-mimarisi.md`) | Rust + wgpu (Metal/Vulkan/DX12/WebGPU); 2D vektör için Vello, soyutlama arkasında Skia yedeği (§12) |
 | **Metin motoru** | Şekillendirme, değişken fontlar, glif bazlı animasyon, satır kırma, çift yönlü metin | HarfBuzz ailesi (rustybuzz) + parley / cosmic-text sınıfı yerleşim |
 | **Ses motoru** | Oynatma senkronu, vuruş/bölüm analizi, SFX yerleşimi, miks, LUFS | Rust: cpal, symphonia ve kendi DSP'miz |

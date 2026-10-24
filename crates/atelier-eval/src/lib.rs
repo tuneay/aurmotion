@@ -1,0 +1,189 @@
+//! Evaluator: a document, its solution and a frame → the resolved scene (ADR 0030).
+//!
+//! The scene is what the renderer draws and what motion telemetry reads without rendering:
+//! every visible layer in paint order with its transform, its opacity, its content and the
+//! progress of each of its motions. Timing is exact (the solution's frames); values are
+//! floating point and bit-identical on one backend (`spec/01` §6.5).
+//!
+//! - Visibility: a layer is in the scene on the frames `[n(start), n(end))` (`spec/01` §6.4).
+//! - Paint order: depth first from `film`, siblings by `order`; a later sibling is drawn on
+//!   top (ADR 0030).
+//! - Motion progress comes from [`atelier_solver::Curve`]; a spring's tail runs until the
+//!   node ends or the next motion on the same property starts, then holds (`spec/02` §5).
+//! - Hand-pinned keyframes take a property over for the node's whole span (`spec/02` §6).
+//! - Channels: only `opacity` has an evaluation meaning in this step. A primitive whose
+//!   meaning is not written yet is a coded error, never a partial frame.
+//!
+//! Architecture: `docs/cekirdek-mimari.md` §4, `docs/render-mimarisi.md` §1.
+
+mod error;
+mod keyframe;
+mod motion;
+mod primitive;
+
+use std::collections::BTreeMap;
+
+use atelier_doc::{ContentHash, Document, Id, Node, PrimitiveRef, Role, Srgb};
+use atelier_solver::Solution;
+
+pub use error::{EvalCode, EvalError};
+
+/// The resolved scene at one frame.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Scene {
+    /// Canvas width in design pixels.
+    pub width_px: u32,
+    /// Canvas height in design pixels.
+    pub height_px: u32,
+    /// The frame, at the film's frame rate.
+    pub frame: i64,
+    /// The canvas's ground: the film's `background` token.
+    pub background: Srgb,
+    /// The visible layers in paint order, bottom first.
+    pub layers: Vec<Layer>,
+}
+
+/// One visible layer.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Layer {
+    /// The layer's node id.
+    pub id: Id,
+    /// Its primitive.
+    pub primitive: PrimitiveRef,
+    /// Where its content sits on the canvas.
+    pub transform: Transform,
+    /// Opacity, 0–1: the product of its opacity channels.
+    pub opacity: f64,
+    /// What it draws.
+    pub content: Content,
+    /// Each motion's progress at this frame, by slot name.
+    pub motions: BTreeMap<Id, MotionState>,
+}
+
+/// A layer's placement: content coordinates are scaled about the origin, then translated.
+/// Rotation joins when a primitive animates it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Transform {
+    /// Translation in design pixels from the canvas's top-left corner.
+    pub translate: [f64; 2],
+    /// Uniform scale.
+    pub scale: f64,
+}
+
+impl Transform {
+    /// No translation, unit scale.
+    pub const IDENTITY: Transform = Transform {
+        translate: [0.0, 0.0],
+        scale: 1.0,
+    };
+}
+
+/// What a layer draws, in its own coordinates.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Content {
+    /// The whole canvas in one color (`solid@1`).
+    Fill {
+        /// The color.
+        color: Srgb,
+    },
+    /// A vector asset filled with one color, centered on the origin, its larger side
+    /// `extent_px` long (`mark@1`).
+    Shape {
+        /// The asset's content hash.
+        asset: ContentHash,
+        /// The larger side of the shape's bounds, in design pixels.
+        extent_px: i64,
+        /// The fill; the asset's own colors are ignored.
+        color: Srgb,
+    },
+}
+
+/// A motion at this frame.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MotionState {
+    /// Its role.
+    pub role: Role,
+    /// The curve's progress: 0 before the motion, 1 after it; a spring may overshoot.
+    pub progress: f64,
+}
+
+/// Evaluates `doc` at `frame` of its film, with `solution` its solution.
+///
+/// # Errors
+///
+/// A frame outside the film, a primitive or channel without an evaluation meaning yet, an
+/// asset asked for but not provided, or a solution that does not belong to the document.
+pub fn evaluate(doc: &Document, solution: &Solution, frame: i64) -> Result<Scene, EvalError> {
+    let Some(Node::Film(film)) = doc.nodes.get("film") else {
+        return Err(EvalError::inconsistent(
+            "nodes/film",
+            "the document has no film",
+        ));
+    };
+    let fps = film.fps;
+    let at = |anchor: &str| {
+        solution
+            .frame(anchor, fps)
+            .ok_or_else(|| EvalError::inconsistent("", format!("no anchor {anchor}")))
+    };
+    let (first, last) = (at("film.start")?, at("film.end")?);
+    if frame < first || frame >= last {
+        return Err(EvalError::new(
+            EvalCode::FrameRange,
+            "",
+            format!("frame {frame} is outside the film's frames [{first}, {last})"),
+        ));
+    }
+    let background = primitive::color(doc, &film.background, "nodes/film/background")?;
+    let mut layers = Vec::new();
+    for id in paint_order(doc) {
+        let Some(Node::Layer(layer)) = doc.nodes.get(id) else {
+            continue;
+        };
+        let (start, end) = (at(&format!("{id}.start"))?, at(&format!("{id}.end"))?);
+        if frame < start || frame >= end {
+            continue;
+        }
+        layers.push(primitive::resolve(doc, solution, fps, frame, id, layer)?);
+    }
+    let side = |px: i64| {
+        u32::try_from(px)
+            .map_err(|_| EvalError::inconsistent("nodes/film/canvas", "a negative side"))
+    };
+    Ok(Scene {
+        width_px: side(film.canvas.width_px)?,
+        height_px: side(film.canvas.height_px)?,
+        frame,
+        background,
+        layers,
+    })
+}
+
+/// Every node depth first from `film`, children in `order`'s byte order: the paint order,
+/// bottom first.
+fn paint_order(doc: &Document) -> Vec<&Id> {
+    let mut children: BTreeMap<&str, Vec<(&str, &Id)>> = BTreeMap::new();
+    for (id, node) in &doc.nodes {
+        if let (Some(parent), Some(order)) = (node.parent(), node.order()) {
+            children
+                .entry(parent.as_str())
+                .or_default()
+                .push((order.as_str(), id));
+        }
+    }
+    for list in children.values_mut() {
+        list.sort_unstable();
+    }
+    let mut out = Vec::new();
+    let mut stack: Vec<&Id> = children
+        .get("film")
+        .map(|c| c.iter().rev().map(|(_, id)| *id).collect())
+        .unwrap_or_default();
+    while let Some(id) = stack.pop() {
+        out.push(id);
+        if let Some(c) = children.get(id.as_str()) {
+            stack.extend(c.iter().rev().map(|(_, id)| *id));
+        }
+    }
+    out
+}

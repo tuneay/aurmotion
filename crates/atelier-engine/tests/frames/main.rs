@@ -1,0 +1,44 @@
+//! The first frame (A2.1): `first-frame.json` is a mark under a color that fades in over it.
+//! Graph tests need no GPU. Render tests need an adapter and fail without one: CI renders on
+//! software Vulkan (ADR 0033).
+
+#![expect(
+    clippy::unwrap_used,
+    reason = "test helpers run outside #[test] fns; a panic is a test failure"
+)]
+
+mod graph;
+mod render;
+
+use atelier_doc::{Document, parse_document};
+use atelier_render::{Assets, RenderGraph, compile};
+
+const DOC: &[u8] = include_bytes!("first-frame.json");
+const SPARKLE: &[u8] = include_bytes!("sparkle.svg");
+
+/// Frame 51 at 30 fps: the fade runs over frames [42, 60) and is half way through its time.
+pub(crate) const MID_FADE: i64 = 51;
+
+pub(crate) fn document() -> Document {
+    parse_document(DOC).unwrap()
+}
+
+pub(crate) fn assets() -> Assets {
+    let mut assets = Assets::new();
+    let hash = assets.insert(SPARKLE.to_vec());
+    let doc = document();
+    let declared = doc.assets["sparkle"].hash.as_ref().unwrap();
+    assert_eq!(
+        declared.as_str(),
+        hash,
+        "first-frame.json must name sparkle.svg's hash"
+    );
+    assets
+}
+
+pub(crate) fn graph(frame: i64) -> RenderGraph {
+    let doc = document();
+    let solution = atelier_solver::solve(&doc).unwrap();
+    let scene = atelier_eval::evaluate(&doc, &solution, frame).unwrap();
+    compile(&scene, &assets()).unwrap()
+}

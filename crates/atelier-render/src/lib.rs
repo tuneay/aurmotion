@@ -1,3 +1,288 @@
 //! Render graph, linear float wgpu compositor and the 2D vector backend abstraction.
 //!
+//! The first slice of the pipeline in `docs/render-mimarisi.md` §1: a resolved scene
+//! ([`atelier_eval::Scene`]) compiles into a [`RenderGraph`] of vector and composite nodes;
+//! vector nodes rasterize coverage behind [`VectorBackend`] (Vello, ADR 0004); the compositor
+//! blends in linear f32 with premultiplied alpha (ADR 0031); the frame leaves as a 16-bit sRGB
+//! PNG (ADR 0032). On one backend the same scene gives the same bits.
+//!
 //! Architecture: `docs/render-mimarisi.md`, `docs/cekirdek-mimari.md` §12.
+
+mod color;
+mod compositor;
+mod gpu;
+mod graph;
+mod vector;
+mod vello_backend;
+
+use std::fmt;
+
+use serde::Serialize;
+
+pub use color::{decode, linear};
+pub use gpu::Gpu;
+pub use graph::{Assets, CacheKey, NODE_KEY_CONTEXT, Node, NodeId, Op, RenderGraph, compile};
+pub use vector::{BackendError, Coverage, Fill, FillRule, PathEl, Shape, VectorBackend};
+pub use vello_backend::{VELLO_VERSION, Vello};
+
+use compositor::Compositor;
+
+/// This engine, as cache keys and render records name it.
+pub const ENGINE: &str = concat!("atelier-render ", env!("CARGO_PKG_VERSION"));
+
+/// The wgpu version the workspace pins; `Cargo.toml` and this must agree (a test checks).
+pub const WGPU_VERSION: &str = "30.0.1";
+
+/// Why a frame could not be rendered.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RenderCode {
+    /// No adapter on Metal, Vulkan or DX12.
+    NoAdapter,
+    /// The device could not be created.
+    Device,
+    /// The vector backend failed.
+    Backend,
+    /// A vector asset's bytes are not supplied.
+    AssetMissing,
+    /// A vector asset is not a silhouette (ADR 0031).
+    UnsupportedVector,
+    /// The graph refers to a node it does not have.
+    Graph,
+    /// The frame could not be read back.
+    Readback,
+    /// The PNG or the record could not be written.
+    Output,
+}
+
+/// A coded render error.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RenderError {
+    /// What went wrong.
+    pub code: RenderCode,
+    /// For people.
+    pub message: String,
+}
+
+impl RenderError {
+    pub(crate) fn new(code: RenderCode, message: impl Into<String>) -> RenderError {
+        RenderError {
+            code,
+            message: message.into(),
+        }
+    }
+}
+
+impl fmt::Display for RenderError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{:?}: {}", self.code, self.message)
+    }
+}
+
+impl std::error::Error for RenderError {}
+
+/// The determinism constants of a render (`cekirdek-mimari.md` §8.1): the same scene on the
+/// same record gives the same bits.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct RenderRecord {
+    /// This engine.
+    pub engine: String,
+    /// The GPU API layer.
+    pub wgpu: String,
+    /// The vector rasterizer.
+    pub vector: String,
+    /// The GPU backend: Metal, Vulkan, DX12.
+    pub backend: String,
+    /// The adapter's name.
+    pub adapter: String,
+    /// PCI vendor id, or the backend's own.
+    pub vendor: u32,
+    /// PCI device id, or the backend's own.
+    pub device: u32,
+    /// Discrete, integrated, CPU…
+    pub device_type: String,
+    /// The driver's name.
+    pub driver: String,
+    /// The driver's version and build. Metal reports neither; there the OS build is the
+    /// driver, and the hash report (A2.4) records it.
+    pub driver_info: String,
+    /// The operating system and architecture the engine was built for.
+    pub os: String,
+    /// The compositor's working space (ADR 0031).
+    pub working_space: String,
+    /// The still format (ADR 0032).
+    pub output: String,
+}
+
+impl RenderRecord {
+    /// As pretty JSON, keys in byte order.
+    ///
+    /// # Errors
+    ///
+    /// A driver string the document's text rules refuse.
+    pub fn to_json(&self) -> Result<String, RenderError> {
+        atelier_doc::to_value(self)
+            .map(|v| atelier_doc::encode_pretty(&v))
+            .map_err(|e| RenderError::new(RenderCode::Output, format!("render record: {e:?}")))
+    }
+}
+
+/// A rendered frame.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Frame {
+    /// Width in pixels.
+    pub width: u32,
+    /// Height in pixels.
+    pub height: u32,
+    /// The compositor's frame: linear premultiplied RGBA f32, rows top to bottom.
+    pub linear: Vec<f32>,
+    /// After the output transform: sRGB-encoded straight RGBA f32, before quantization.
+    pub encoded: Vec<f32>,
+}
+
+impl Frame {
+    /// Quantized to 16 bits per channel, RGB (ADR 0032): `⌊v · 65535 + ½⌋` on `[0, 1]`, with
+    /// only IEEE-exact operations so the CPU adds no platform dependence. The canvas always
+    /// has a ground, so the frame is opaque and alpha is not kept.
+    #[must_use]
+    pub fn rgb16(&self) -> Vec<u16> {
+        self.encoded
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .flat_map(|p| [p[0], p[1], p[2]])
+            .map(quantize)
+            .collect()
+    }
+
+    /// The frame as a 16-bit RGB PNG with an sRGB chunk; fixed compression and filter, so the
+    /// same frame gives the same bytes.
+    ///
+    /// # Errors
+    ///
+    /// The encoder failed.
+    pub fn png(&self) -> Result<Vec<u8>, RenderError> {
+        let failed =
+            |e: png::EncodingError| RenderError::new(RenderCode::Output, format!("png: {e}"));
+        let mut out = Vec::new();
+        let mut encoder = png::Encoder::new(&mut out, self.width, self.height);
+        encoder.set_color(png::ColorType::Rgb);
+        encoder.set_depth(png::BitDepth::Sixteen);
+        encoder.set_source_srgb(png::SrgbRenderingIntent::Perceptual);
+        encoder.set_compression(png::Compression::Balanced);
+        encoder.set_filter(png::Filter::Paeth);
+        let mut writer = encoder.write_header().map_err(failed)?;
+        let samples: Vec<u8> = self.rgb16().iter().flat_map(|s| s.to_be_bytes()).collect();
+        writer.write_image_data(&samples).map_err(failed)?;
+        writer.finish().map_err(failed)?;
+        Ok(out)
+    }
+}
+
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "the value is clamped to [0, 65535.5); truncation of a non-negative value is floor"
+)]
+fn quantize(v: f32) -> u16 {
+    (v.clamp(0.0, 1.0) * 65535.0 + 0.5) as u16
+}
+
+/// A device, its vector backend and the compositor.
+pub struct Renderer {
+    gpu: Gpu,
+    vector: Box<dyn VectorBackend>,
+    compositor: Compositor,
+}
+
+impl fmt::Debug for Renderer {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Renderer")
+            .field("adapter", &self.gpu.info.name)
+            .field("vector", &self.vector.name())
+            .finish_non_exhaustive()
+    }
+}
+
+impl Renderer {
+    /// A fresh device with Vello.
+    ///
+    /// # Errors
+    ///
+    /// No adapter, no device, or Vello could not start on it.
+    pub fn new() -> Result<Renderer, RenderError> {
+        let gpu = Gpu::new()?;
+        let vello = Vello::new(&gpu).map_err(|e| RenderError::new(RenderCode::Backend, e.0))?;
+        Ok(Renderer::with_backend(gpu, Box::new(vello)))
+    }
+
+    /// A renderer on `gpu` with another vector backend behind the same trait.
+    #[must_use]
+    pub fn with_backend(gpu: Gpu, vector: Box<dyn VectorBackend>) -> Renderer {
+        let compositor = Compositor::new(&gpu);
+        Renderer {
+            gpu,
+            vector,
+            compositor,
+        }
+    }
+
+    /// Renders a graph.
+    ///
+    /// # Errors
+    ///
+    /// The vector backend or the readback failed.
+    pub fn render(&mut self, graph: &RenderGraph) -> Result<Frame, RenderError> {
+        let back = self
+            .compositor
+            .run(&self.gpu, self.vector.as_mut(), graph)?;
+        Ok(Frame {
+            width: graph.width,
+            height: graph.height,
+            linear: back.linear,
+            encoded: back.encoded,
+        })
+    }
+
+    /// The determinism constants of this renderer.
+    #[must_use]
+    pub fn record(&self) -> RenderRecord {
+        let info = &self.gpu.info;
+        RenderRecord {
+            engine: ENGINE.into(),
+            wgpu: format!("wgpu {WGPU_VERSION}"),
+            vector: self.vector.name().into(),
+            backend: format!("{:?}", info.backend),
+            adapter: info.name.clone(),
+            vendor: info.vendor,
+            device: info.device,
+            device_type: format!("{:?}", info.device_type),
+            driver: info.driver.clone(),
+            driver_info: info.driver_info.clone(),
+            os: format!("{} {}", std::env::consts::OS, std::env::consts::ARCH),
+            working_space: "linear sRGB/Rec.709 primaries, f32, premultiplied".into(),
+            output: "PNG, RGB 16-bit, sRGB".into(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn quantization_rounds_to_the_nearest_code() {
+        assert_eq!(quantize(0.0), 0);
+        assert_eq!(quantize(1.0), 65535);
+        assert_eq!(quantize(-0.5), 0);
+        assert_eq!(quantize(1.5), 65535);
+        assert_eq!(quantize(0.5 / 65535.0), 1);
+        assert_eq!(quantize(0.49 / 65535.0), 0);
+    }
+
+    #[test]
+    fn pinned_versions_match_the_workspace() {
+        let manifest = include_str!("../../../Cargo.toml");
+        assert!(manifest.contains(&format!("vello = \"={VELLO_VERSION}\"")));
+        assert!(manifest.contains(&format!("wgpu = \"={WGPU_VERSION}\"")));
+    }
+}

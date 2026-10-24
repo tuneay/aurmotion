@@ -9,11 +9,15 @@ publish.workspace = true
 [dependencies]
 atelier-audio.workspace = true
 atelier-doc.workspace = true
+atelier-eval.workspace = true
 atelier-media.workspace = true
 atelier-perception.workspace = true
 atelier-render.workspace = true
 atelier-solver.workspace = true
 atelier-text.workspace = true
+
+[dev-dependencies]
+blake3.workspace = true
 
 [lints]
 workspace = true

@@ -202,6 +202,7 @@ crates/                 Rust
   atelier-doc            belge modeli, şema, operasyon günlüğü, hash
   atelier-solver         zaman çözücü, kısıtlar
   atelier-motion         hareket kütüphanesi ve primitif sözleşmeleri (veri)
+  atelier-eval           değerlendirici: belge + çözüm + kare → çözülmüş sahne
   atelier-render         render grafiği, wgpu, Vello entegrasyonu
   atelier-text           şekillendirme, yerleşim, glif render
   atelier-audio          analiz, miks, loudness

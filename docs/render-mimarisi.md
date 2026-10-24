@@ -67,7 +67,7 @@ Her kare, düğümlerden oluşan bir grafik olarak render edilir. Grafik niyet b
 
 | Konu | Karar |
 |---|---|
-| **Çalışma uzayı** | Sahne-doğrusal, geniş gamlı (ACEScg ya da doğrusal Rec.2020); f16/f32. Son karar renk testlerinden sonra verilecek |
+| **Çalışma uzayı** | Sahne-doğrusal, geniş gamlı (ACEScg ya da doğrusal Rec.2020); f16/f32. Son karar renk testlerinden sonra verilecek. R0: doğrusal sRGB/Rec.709 primerleri, f32, premultiplied ([ADR 0031](adr/0031-render-grafigi-ve-dogrusal-kompozitor.md)) |
 | **Girdiler** | Her varlık bir renk etiketi taşır (sRGB, Display P3, Rec.709, HDR PQ/HLG). Etiketsiz görsel sRGB kabul edilir ve kullanıcı uyarılır |
 | **Marka rengi sadakati** | `#RRGGBB` olarak verilen marka rengi, SDR çıktıda aynı kod değerine geri döner. Çalışma uzayı dönüşümleri bu yüzden tam tersinir tutulur. Test: marka renk kartı her sürümde render edilir, ΔE2000 < 0,5 (öneri) |
 | **Çıktı dönüşümleri** | Rec.709 / BT.1886 (web ve sosyal medya varsayılanı), sRGB, Display P3, Rec.2020 PQ ve HLG (HDR, S2) |

@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "nodes": {
+    "film": {
+      "kind": "film",
+      "genre": "brand",
+      "narrative_contract": "Kullanıcı motoru çalıştırır, motor ilk kareyi çizer, aynı kare her seferinde aynı bitlerle çıkar.",
+      "canvas": { "width_px": 1280, "height_px": 720 },
+      "fps": { "num": 30, "den": 1 },
+      "background": "color.paper",
+      "timing": { "mode": "hug" },
+      "arrange": "parallel"
+    },
+    "mark": {
+      "kind": "layer",
+      "parent": "film",
+      "order": "a",
+      "use": "mark@1",
+      "text_role": "none",
+      "timing": { "mode": "fixed", "duration": { "ms": 2000 } },
+      "props": {
+        "shape": { "asset": "sparkle" },
+        "color": { "token": "color.ink" },
+        "size": { "px": 240 },
+        "scale": { "milli": 1000 },
+        "x": { "px": 640 },
+        "y": { "px": 360 }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "fade": {
+      "kind": "layer",
+      "parent": "film",
+      "order": "b",
+      "use": "solid@1",
+      "text_role": "none",
+      "timing": { "mode": "fixed", "duration": { "ms": 600 } },
+      "props": { "color": { "token": "color.field" } },
+      "motions": {
+        "enter": {
+          "role": "enter",
+          "curve": "ease.glide",
+          "duration": { "ms": 600 },
+          "cause": "Film markanın rengine kapanır",
+          "props": {}
+        }
+      },
+      "keyframes": {}
+    }
+  },
+  "constraints": {
+    "fade_late": {
+      "kind": "order",
+      "from": "film.start",
+      "to": "fade.start",
+      "min_gap": { "ms": 1400 },
+      "cause": "Renk, işaret 1,4 sn göründükten sonra gelir"
+    }
+  },
+  "tokens": {
+    "ease.glide": {
+      "kind": "bezier",
+      "x1_milli": 0,
+      "y1_milli": 250,
+      "x2_milli": 0,
+      "y2_milli": 950,
+      "min_ms": 360,
+      "max_ms": 780,
+      "source": "atelier.motion@1"
+    },
+    "color.paper": { "kind": "color", "srgb": "#f2efe8", "source": "document" },
+    "color.ink": { "kind": "color", "srgb": "#141311", "source": "document" },
+    "color.field": { "kind": "color", "srgb": "#2f4bd8", "source": "document" }
+  },
+  "assets": {
+    "sparkle": {
+      "kind": "vector",
+      "hash": "22343787815f66ea30982aea9587cfc304486c450cd3c4dda95f00b2a6cb7dec",
+      "note": "Anahtar simgesinin sparkle'ı, tests/frames/sparkle.svg"
+    }
+  },
+  "locks": {}
+}
