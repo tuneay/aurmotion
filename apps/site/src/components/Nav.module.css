@@ -9,13 +9,20 @@
 
 .pill {
   pointer-events: auto;
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-xl);
-  width: min(100%, var(--site-max));
-  height: 56px;
+  width: 100%;
   padding: 0 var(--space-s) 0 var(--space-l);
   border-radius: var(--radius-2xl);
+}
+
+.surface {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   background: var(--color-raised);
   box-shadow: var(--shadow-popover);
 }
@@ -35,6 +42,7 @@
 }
 
 .link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   height: 32px;
@@ -45,9 +53,25 @@
   letter-spacing: var(--small-track);
 }
 
-.link:hover {
+.link:hover,
+.link[aria-current] {
   color: var(--color-text);
+}
+
+.link:hover {
   background: var(--color-hover);
+}
+
+/* Slides to the section on screen (motion.move): it moves because the section changed. */
+.indicator {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-selected);
+}
+
+.label {
+  position: relative;
 }
 
 .actions {

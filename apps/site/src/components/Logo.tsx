@@ -1,8 +1,8 @@
 "use client";
 
-import { dark } from "@atelier/tokens";
 import { motion, useReducedMotion } from "motion/react";
 import { useId } from "react";
+import { brand } from "../content/brand.ts";
 import { t } from "../motion/tokens.ts";
 import styles from "./Logo.module.css";
 
@@ -37,10 +37,6 @@ function tier(px: number): Tier {
   if (px >= 48) return "big";
   return px >= 24 ? "mid" : "small";
 }
-
-/** Brand black and the mark on it (ADR 0023); Kutup is the dark theme's AI pair (ADR 0026). */
-const BRAND_BLACK = "#020202";
-const MARK_ON_BLACK = "#fafafa";
 
 interface MarkProps {
   /** Rendered height in CSS pixels; picks the drawing. */
@@ -130,9 +126,9 @@ export function AppIcon({ px, play }: AppIconProps) {
           <path d={SQUIRCLE} />
         </clipPath>
         <radialGradient id={`${id}-light`} gradientUnits="userSpaceOnUse" cx="90" cy="90" r="66">
-          <stop offset="0" stopColor={dark.aiStart} />
-          <stop offset="0.42" stopColor={dark.aiEnd} stopOpacity="0.5" />
-          <stop offset="1" stopColor={dark.aiEnd} stopOpacity="0" />
+          <stop offset="0" stopColor={brand.kutup[0]} />
+          <stop offset="0.42" stopColor={brand.kutup[1]} stopOpacity="0.5" />
+          <stop offset="1" stopColor={brand.kutup[1]} stopOpacity="0" />
         </radialGradient>
         <mask id={`${id}-mark`} maskUnits="userSpaceOnUse" x="-10" y="-10" width="130" height="120">
           <rect x="-10" y="-10" width="130" height="120" fill="#fff" />
@@ -153,7 +149,7 @@ export function AppIcon({ px, play }: AppIconProps) {
           />
         </mask>
       </defs>
-      <path d={SQUIRCLE} fill={BRAND_BLACK} />
+      <path d={SQUIRCLE} fill={brand.black} />
       <rect width="100" height="100" clipPath={`url(#${id}-body)`} fill={`url(#${id}-light)`} />
       <svg
         x={50 - ICON_MARK.width / 2}
@@ -166,7 +162,7 @@ export function AppIcon({ px, play }: AppIconProps) {
       >
         <motion.g
           mask={`url(#${id}-mark)`}
-          fill={MARK_ON_BLACK}
+          fill={brand.markOnBlack}
           initial="out"
           animate={state}
           variants={

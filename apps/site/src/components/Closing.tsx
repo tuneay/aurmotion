@@ -1,8 +1,9 @@
 "use client";
 
-import { useInView } from "motion/react";
+import { motion, useInView } from "motion/react";
 import { useRef } from "react";
 import { site } from "../content/site.ts";
+import { springs, t } from "../motion/tokens.ts";
 import { Button } from "./Button.tsx";
 import styles from "./Closing.module.css";
 import { AppIcon, Lockup } from "./Logo.tsx";
@@ -15,14 +16,24 @@ export function Closing() {
   return (
     <section className={`${section.section} ${styles.closing}`}>
       <div ref={ref} className={styles.inner}>
-        <AppIcon px={128} play={inView} />
+        <div className={styles.icon}>
+          {/* The icon's corner light spills onto the page once the mark has settled (ADR 0023). */}
+          <motion.div
+            className={styles.glow}
+            aria-hidden="true"
+            initial={false}
+            animate={inView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.6 }}
+            transition={{ ...t.calm, delay: inView ? springs.snappy.response : 0 }}
+          />
+          <AppIcon px={128} play={inView} />
+        </div>
         <h2 className={section.title}>Make your first film.</h2>
         <p className={section.lead}>Make it on the Mac, review it anywhere in the browser.</p>
         <div className={styles.actions}>
-          <Button href={site.links.download} kind="primary" size="m">
+          <Button href={site.links.download} kind="primary" size="m" icon="download">
             Download for Mac
           </Button>
-          <Button href={site.links.web} kind="secondary" size="m">
+          <Button href={site.links.web} kind="secondary" size="m" icon="browser">
             Open in browser
           </Button>
         </div>

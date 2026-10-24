@@ -13,77 +13,27 @@
   text-align: center;
 }
 
+/* Relative so letters leaving the word (popLayout) are placed against the line. */
 .line {
+  position: relative;
   display: block;
   white-space: nowrap;
 }
 
-/* The old word: a muted copy underneath, the ink copy on top fades away when it is struck. */
-.old {
+.letter,
+.stop {
   position: relative;
   display: inline-block;
 }
 
-.oldMuted {
-  color: var(--color-text-tertiary);
-}
-
-.oldInk {
-  position: absolute;
-  inset: 0;
-  color: var(--color-text);
-}
-
-.strike {
-  position: absolute;
-  left: -0.03em;
-  right: -0.03em;
-  top: 0.57em;
-  height: 0.055em;
-  border-radius: var(--radius-full);
-  background: var(--color-text-tertiary);
-  transform-origin: left center;
-}
-
-/* The director's thinking line (motion.think) and its sparkle mark at the head. */
-.think {
-  position: absolute;
-  left: 0;
-  top: 0.98em;
-  height: 0.045em;
-  border-radius: var(--radius-full);
-  background: linear-gradient(90deg, var(--color-ai-start), var(--color-ai-end));
-}
-
-.thinkMark {
-  position: absolute;
-  right: -0.11em;
-  top: 50%;
-  width: 0.22em;
-  height: 0.22em;
-  transform: translateY(-50%);
-}
-
-/* The new word grows its own width, so the line re-centres as it slides in. */
-.insert {
-  position: relative;
+/* Ink and light are the same glyph stacked; they cross-fade so no dark edge shows under the light. */
+.ink {
   display: inline-block;
-  vertical-align: top;
-  overflow: hidden;
-  white-space: pre;
 }
 
-.insert[data-settled] {
-  overflow: visible;
-}
-
-.insertAurora {
+.light {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, var(--color-ai-start), var(--color-ai-end));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 .proof {

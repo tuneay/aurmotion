@@ -11,6 +11,33 @@
   margin: 0 auto;
 }
 
+.icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.icon > svg {
+  position: relative;
+}
+
+/* Kutup light from the icon's lower right corner, where the icon itself is lit. */
+.glow {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  translate: 16% 12%;
+  border-radius: var(--radius-full);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklch, var(--kutup-1) 40%, transparent),
+    color-mix(in oklch, var(--kutup-2) 18%, transparent) 55%,
+    transparent
+  );
+  filter: blur(24px);
+  pointer-events: none;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

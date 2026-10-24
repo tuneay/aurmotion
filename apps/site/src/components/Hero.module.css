@@ -7,6 +7,35 @@
   overflow: hidden;
 }
 
+/* Northern lights over the headline: Kutup's two stops as soft curtains of light (ADR 0023). */
+.sky {
+  position: absolute;
+  top: -28%;
+  left: 50%;
+  width: min(1400px, 140vw);
+  height: 78%;
+  translate: -50% 0;
+  transform-origin: 50% 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      42% 52% at 50% 18%,
+      color-mix(in oklch, var(--kutup-1) 42%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      30% 48% at 66% 26%,
+      color-mix(in oklch, var(--kutup-2) 36%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      26% 40% at 34% 30%,
+      color-mix(in oklch, var(--kutup-2) 24%, transparent),
+      transparent 72%
+    );
+  filter: blur(40px);
+}
+
 .copy {
   position: relative;
   z-index: 1;
@@ -15,26 +44,6 @@
   align-items: center;
   max-width: 760px;
   text-align: center;
-}
-
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-s);
-  height: 28px;
-  margin-bottom: var(--space-xl);
-  padding: 0 var(--space-m) 0 var(--space-s);
-  border-radius: var(--radius-full);
-  background: var(--color-raised);
-  box-shadow: var(--shadow-control);
-  color: var(--color-text-secondary);
-  font-size: var(--small-size);
-  letter-spacing: var(--small-track);
-}
-
-.eyebrowMark {
-  width: 14px;
-  height: 14px;
 }
 
 .lead {

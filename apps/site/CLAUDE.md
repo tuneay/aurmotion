@@ -18,7 +18,11 @@ pnpm --filter @atelier/site build      # out/ altına statik HTML; scripts/check
   - Motion'a çıplak `duration`, `ease` ya da `visualDuration` verme.
   - Yeni bir yay gerekiyorsa önce `@atelier/tokens`'a ya da `atelier.motion@1`'e girer.
   - Okunması beklenen metnin bekleme süresi `readMs` ile hesaplanır (`TYP-01`).
-- **Renk anlam taşır:** Kutup (`--color-ai-*`) yalnızca yönetmen çalışırken görünür ve sonra söner. Kişi renkleri küçük işaretlerde kalır, durum renklerinin yanında bir biçim vardır.
+- **Renk anlam taşır:**
+  - Kutup iki biçimde kullanılır. Yapay zekâ anlamında (`--color-ai-*`, temaya göre): yönetmenin ışık dalgası, düşünme çizgisi, "AI-native" hapı. Marka ışığı olarak (`--kutup-*`, `src/content/brand.ts`, ADR 0023): hero gökyüzü, uygulama simgesi ve arkasındaki ışık.
+  - Gökyüzü yönetmen çalışırken parlar, sonra sönük bir ışığa iner.
+  - Düğmeler, menü ve kartlar nötrdür.
+  - Kişi renkleri küçük işaretlerde kalır. Durum renklerinin yanında bir biçim vardır.
 - **Uydurma yok:**
   - Sayfadaki sayılar hesaplanır; örnek `src/content/proof.ts`. Testle sabitlenir.
   - Müşteri logosu, alıntı, metrik ya da "ekran görüntüsü" eklenmez.
@@ -30,6 +34,7 @@ pnpm --filter @atelier/site build      # out/ altına statik HTML; scripts/check
   - Sayfa yazısı `system-ui`'dır; SF Pro dosyası hiçbir yere girmez.
   - Büyük başlık ölçeği `globals.css`'te, apple.com ölçümüyle.
   - Kelime işareti Hanken Grotesk 700, `next/font` ile.
-- **Hover anlıktır:** CSS'te `transition` yazılmaz.
+- **Hover:** Renk değişimi anlıktır; CSS'te `transition` yazılmaz. Yalnızca düğme ikonu eylemi önizleyen bir dönüşüm yapar (`src/content/icons.ts`). Dinlenme ve hover path'leri aynı komutları paylaşır; bunu test denetler.
+- **Başlık dönüşümü:** Harfler `morphLetters` ile eşlenir. Ortak harfler taşınır, kerning canvas ölçümüyle geri verilir.
 - **Azaltılmış hareket:** Konum, ölçek ve dönüş yok; yalnızca solma. Sahneler bitmiş hallerinde durur.
 - **Doğrulama:** Tarayıcı paneli gizliyken WAAPI animasyonları ilerlemez. Görsel kontrolü panel açıkken yap ya da `document.getAnimations().forEach(a => a.finish())` ile son kareye sar.

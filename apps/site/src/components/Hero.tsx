@@ -1,15 +1,16 @@
 "use client";
 
-import { useInView, useReducedMotion } from "motion/react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { site } from "../content/site.ts";
+import { t } from "../motion/tokens.ts";
 import { Button } from "./Button.tsx";
+import { Eyebrow } from "./Eyebrow.tsx";
 import styles from "./Hero.module.css";
-import { HeroHeadline } from "./HeroHeadline.tsx";
+import { HeroHeadline, type Phase } from "./HeroHeadline.tsx";
 import { BeatScene } from "./scene/BeatScene.tsx";
 import { BrandScene } from "./scene/BrandScene.tsx";
 import { CurveScene } from "./scene/CurveScene.tsx";
-import { Sparkle } from "./scene/Marks.tsx";
 import { ReviewScene } from "./scene/ReviewScene.tsx";
 
 const SCENES = [
@@ -18,6 +19,9 @@ const SCENES = [
   { Scene: BrandScene, place: styles.bottomLeft },
   { Scene: ReviewScene, place: styles.bottomRight },
 ] as const;
+
+/** How bright the sky stays once the director has finished, as a share of its working glow. */
+const AFTERGLOW = 0.45;
 
 /** The scenes only fit beside the headline from this width; Hero.module.css hides them below. */
 const WIDE = "(min-width: 1180px)";
@@ -56,7 +60,13 @@ export function Hero() {
   /** The scene whose turn is due; it starts once the hero is on screen. */
   const [due, setDue] = useState<number | null>(null);
 
-  const onSettled = useCallback(() => setDue(0), []);
+  const [phase, setPhase] = useState<Phase>("read");
+  const onPhase = useCallback((p: Phase) => {
+    setPhase(p);
+    if (p === "proof") setDue(0);
+  }, []);
+  // The sky brightens while the director works and settles to an afterglow (ADR 0023's light).
+  const working = phase === "think" || phase === "morph";
 
   useEffect(() => {
     if (due === null || !inView || !wide || !visible || reduce) return;
@@ -66,6 +76,13 @@ export function Hero() {
 
   return (
     <section ref={ref} className={styles.hero}>
+      <motion.div
+        className={styles.sky}
+        aria-hidden="true"
+        initial={false}
+        animate={{ opacity: working ? 1 : AFTERGLOW, scaleY: working ? 1 : 0.92 }}
+        transition={working ? t.think : t.calm}
+      />
       <div className={styles.scenes}>
         {SCENES.map(({ Scene, place }, i) => (
           <Scene
@@ -78,20 +95,17 @@ export function Hero() {
         ))}
       </div>
       <div className={styles.copy}>
-        <p className={styles.eyebrow}>
-          <Sparkle className={styles.eyebrowMark} />
-          The AI-native motion studio
-        </p>
-        <HeroHeadline onSettled={onSettled} />
+        <Eyebrow phase={phase} />
+        <HeroHeadline onPhase={onPhase} />
         <p className={styles.lead}>
           Describe the film. {site.name} builds it in a real motion engine, measures every frame,
           and changes only what you touch.
         </p>
         <div className={styles.actions}>
-          <Button href={site.links.download} kind="primary" size="m">
+          <Button href={site.links.download} kind="primary" size="m" icon="download">
             Download for Mac
           </Button>
-          <Button href={site.links.web} kind="secondary" size="m">
+          <Button href={site.links.web} kind="secondary" size="m" icon="browser">
             Open in browser
           </Button>
         </div>

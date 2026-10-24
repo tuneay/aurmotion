@@ -1,0 +1,11 @@
+.icon {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  flex: none;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--size-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
