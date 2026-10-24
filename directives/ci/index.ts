@@ -24,5 +24,11 @@ export {
   type Pin,
   parseHeader,
 } from "./manifest.ts";
-export { citedCodes, RULE_CODE, researchCodes, unknownCodes } from "./rules.ts";
+export {
+  citedCodes,
+  RULE_CODE,
+  researchCodes,
+  unknownCodes,
+  unsourcedNumbers,
+} from "./rules.ts";
 export { type Diagnostic, typecheck } from "./typecheck.ts";

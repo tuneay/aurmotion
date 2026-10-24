@@ -47,3 +47,26 @@ export function unknownCodes(
   }
   return out.sort();
 }
+
+/** A number with a unit, as a craft handbook writes thresholds: `300 ms`, `0,5 sn`, `−1 dBTP`. */
+const NUMBER_WITH_UNIT =
+  /[−-]?\d+(?:[.,]\d+)?\s?(?:ms|sn|px|%|fps|LUFS|LU|dBTP|dB|em|Hz|kare|BPM|karakter|kelime)\b/;
+/** What makes a number sourced: a rule code, an ADR, a section or a reference id. */
+const SOURCED = /(?:HRK|TYP|GRS|SRK|SES|MRK)-[0-9]{2}|ADR [0-9]{4}|§|\b0[0-9]{3}\b/;
+
+/** Every line of a layer-2 file that gives a number with a unit without naming where it comes
+ * from (FELSEFE, "varsayılana güvenme"; CLAUDE.md, "uydurma yok"). */
+export function unsourcedNumbers(set: DirectiveSet): readonly string[] {
+  const out: string[] = [];
+  for (const file of set.files) {
+    if (file.header.layer !== 2) {
+      continue;
+    }
+    for (const [i, line] of file.body.split("\n").entries()) {
+      if (NUMBER_WITH_UNIT.test(line) && !SOURCED.test(line)) {
+        out.push(`${file.path}:${i + 1}: ${line.trim()}`);
+      }
+    }
+  }
+  return out;
+}

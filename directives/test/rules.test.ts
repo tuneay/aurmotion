@@ -1,7 +1,13 @@
 // Every rule code a directive cites is a row of the research report's tables.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { citedCodes, loadSet, researchCodes, unknownCodes } from "@atelier/directives/ci";
+import {
+  citedCodes,
+  loadSet,
+  researchCodes,
+  unknownCodes,
+  unsourcedNumbers,
+} from "@atelier/directives/ci";
 
 const fixtures = new URL("../fixtures/", import.meta.url);
 const report = new URL("../../docs/arastirma/01-motion-design-ve-ai-slop.md", import.meta.url);
@@ -36,4 +42,11 @@ test("cited codes are collected per file and unknown ones named", async () => {
   assert.deepEqual(unknownCodes(ok, known), []);
   const stale = citedCodes(await loadSet(new URL("set-stale/", fixtures)));
   assert.deepEqual(unknownCodes(stale, known), ["HRK-99 (roles/director.md)"]);
+});
+
+test("a craft number without a source is named by its line", async () => {
+  assert.deepEqual(unsourcedNumbers(await loadSet(new URL("../fixtures/set-ok/", fixtures))), []);
+  assert.deepEqual(unsourcedNumbers(await loadSet(new URL("../fixtures/set-stale/", fixtures))), [
+    "craft/motion.md:2: A hold of 300 ms with no source.",
+  ]);
 });
