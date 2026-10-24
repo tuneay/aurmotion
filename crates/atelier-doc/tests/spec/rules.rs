@@ -115,7 +115,11 @@ const TYPE_CASES: &[Case] = &[
     (ONE, &[Put("nodes/title", "[]")], Some(Code::WrongType)),
     (ONE, &[Drop("nodes/title/use")], Some(Code::MissingField)),
     (ONE, &[Drop("nodes/title/kind")], Some(Code::MissingField)),
-    (ONE, &[Drop("nodes/film/language")], Some(Code::MissingField)),
+    (
+        ONE,
+        &[Drop("nodes/film/language")],
+        Some(Code::MissingField),
+    ),
     (
         ONE,
         &[Put("nodes/title/color", r#"{"token":"color.ink"}"#)],

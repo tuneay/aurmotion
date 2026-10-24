@@ -4,7 +4,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# The font families the Rust tests set text in. Font files stay outside git (ADR 0020); fetch.py
+# downloads the missing ones from their pinned commits and checks each SHA-256, and leaves files
+# already present alone. A test without its font fails; it never skips (ADR 0036).
+TEST_FONTS=(fraunces bodoni-moda newsreader jetbrains-mono)
+
 rust() {
+  python3 -I fonts/_tools/fetch.py "${TEST_FONTS[@]}" >/dev/null
   cargo fmt --all --check
   cargo clippy --workspace --all-targets --locked --quiet -- -D warnings
   cargo test --workspace --locked --quiet

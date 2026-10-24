@@ -4,16 +4,21 @@
 //! - `solid@1`: the whole canvas in `color`.
 //! - `mark@1`: the vector asset `shape` filled with `color`, its larger side `size`, centered
 //!   on (`x`, `y`) from the canvas's top-left corner and scaled by `scale`‰.
+//! - `text@1` (ADR 0036): `text` set in the `style` token's font and values and in the film's
+//!   language, ink `color`, anchored at (`x`, `y`); `align` places each line on x. Its slots
+//!   animate channels that come in A3.3 (blur, translate, scale, mask): a motion on it is
+//!   `unsupported_channel`.
 
-use atelier_doc::{AssetKind, Document, Fps, Id, Layer, PropValue, Srgb, TokenId};
+use atelier_doc::{AssetKind, Document, Fps, Id, Language, Layer, PropValue, Srgb, Token, TokenId};
 use atelier_motion::Behavior;
 use atelier_solver::Solution;
 
-use crate::{Content, EvalCode, EvalError, Transform, keyframe, motion};
+use crate::{Align, Content, EvalCode, EvalError, Transform, TypeSpec, keyframe, motion};
 
 /// One visible layer at `frame`.
 pub(crate) fn resolve(
     doc: &Document,
+    language: &Language,
     solution: &Solution,
     fps: Fps,
     frame: i64,
@@ -104,6 +109,13 @@ pub(crate) fn resolve(
                 },
             )
         }
+        "text@1" => (
+            text(doc, language, id, layer, color_prop("color")?)?,
+            Transform {
+                translate: [animated("x", px("x")?)?, animated("y", px("y")?)?],
+                scale: 1.0,
+            },
+        ),
         _ => return Err(unsupported("has no evaluation meaning in the engine yet")),
     };
     let (motions, opacity) = motion::evaluate(doc, solution, fps, frame, id, layer, contract)?;
@@ -117,10 +129,80 @@ pub(crate) fn resolve(
     })
 }
 
+/// `text@1`'s content: its words in the film's language, its style and alignment, its ink.
+fn text(
+    doc: &Document,
+    language: &Language,
+    id: &Id,
+    layer: &Layer,
+    color: Srgb,
+) -> Result<Content, EvalError> {
+    let prop = |name: &str| {
+        layer.props.get(name).ok_or_else(|| {
+            EvalError::inconsistent(format!("nodes/{id}/props/{name}"), "the prop is missing")
+        })
+    };
+    let PropValue::Text(words) = prop("text")? else {
+        return Err(EvalError::inconsistent(
+            format!("nodes/{id}/props/text"),
+            "not a text value",
+        ));
+    };
+    let style_path = format!("nodes/{id}/props/style");
+    let PropValue::Token(token) = prop("style")? else {
+        return Err(EvalError::inconsistent(&style_path, "not a token"));
+    };
+    let align = match prop("align")? {
+        PropValue::Enum(a) if a.as_str() == "start" => Align::Start,
+        PropValue::Enum(a) if a.as_str() == "center" => Align::Center,
+        PropValue::Enum(a) if a.as_str() == "end" => Align::End,
+        _ => {
+            return Err(EvalError::inconsistent(
+                format!("nodes/{id}/props/align"),
+                "not start, center or end",
+            ));
+        }
+    };
+    Ok(Content::Text {
+        text: words.as_str().to_owned(),
+        language: language.clone(),
+        style: type_spec(doc, token, &style_path)?,
+        align,
+        color,
+    })
+}
+
+/// A `type` token with its font asset's hash.
+fn type_spec(doc: &Document, token: &TokenId, path: &str) -> Result<TypeSpec, EvalError> {
+    let Some(Token::Type(t)) = doc.tokens.get(token) else {
+        return Err(EvalError::inconsistent(path, "not a type token"));
+    };
+    let font_path = format!("tokens/{}/font", token.as_str());
+    let slot = doc
+        .assets
+        .get(&t.font)
+        .filter(|a| a.kind == AssetKind::Font)
+        .ok_or_else(|| EvalError::inconsistent(&font_path, "not a font asset"))?;
+    let font = slot.hash.clone().ok_or_else(|| {
+        EvalError::new(
+            EvalCode::AssetNotProvided,
+            format!("assets/{}", t.font.as_str()),
+            "the font is asked for but not provided",
+        )
+    })?;
+    Ok(TypeSpec {
+        font,
+        size_px: t.size_px,
+        weight: t.weight,
+        tracking_milli_em: t.tracking_milli_em,
+        line_height_milli: t.line_height_milli,
+    })
+}
+
 /// A color token's value.
 pub(crate) fn color(doc: &Document, token: &TokenId, path: &str) -> Result<Srgb, EvalError> {
     match doc.tokens.get(token) {
-        Some(atelier_doc::Token::Color(c)) => Ok(c.srgb.clone()),
+        Some(Token::Color(c)) => Ok(c.srgb.clone()),
         _ => Err(EvalError::inconsistent(path, "not a color token")),
     }
 }

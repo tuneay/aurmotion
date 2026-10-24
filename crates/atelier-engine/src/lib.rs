@@ -6,7 +6,7 @@ use std::fmt;
 
 use atelier_doc::{Document, Unsolvable};
 use atelier_eval::{EvalError, evaluate};
-use atelier_render::{Assets, Frame, RenderError, Renderer, compile};
+use atelier_render::{Assets, Frame, RenderError, RenderRecord, Renderer, compile};
 
 /// Why a frame could not be produced.
 #[derive(Clone, Debug, PartialEq)]
@@ -31,6 +31,15 @@ impl fmt::Display for EngineError {
 
 impl std::error::Error for EngineError {}
 
+/// A rendered frame and the record of how it was made.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Rendered {
+    /// The frame.
+    pub frame: Frame,
+    /// Its determinism constants, the fonts it sets text in among them.
+    pub record: RenderRecord,
+}
+
 /// One frame of `doc`: solve, evaluate, compile the render graph, render.
 ///
 /// # Errors
@@ -41,9 +50,13 @@ pub fn render_frame(
     frame: i64,
     assets: &Assets,
     renderer: &mut Renderer,
-) -> Result<Frame, EngineError> {
+) -> Result<Rendered, EngineError> {
     let solution = atelier_solver::solve(doc).map_err(EngineError::Unsolvable)?;
     let scene = evaluate(doc, &solution, frame).map_err(EngineError::Eval)?;
     let graph = compile(&scene, assets).map_err(EngineError::Render)?;
-    renderer.render(&graph).map_err(EngineError::Render)
+    let frame = renderer.render(&graph).map_err(EngineError::Render)?;
+    Ok(Rendered {
+        frame,
+        record: renderer.record(&graph),
+    })
 }

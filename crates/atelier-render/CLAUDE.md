@@ -1,12 +1,12 @@
 # atelier-render
 
-Render grafiği, 2D vektör soyutlaması ve doğrusal float wgpu kompozitörü (A2.1). Bağlayıcı tanım [`docs/render-mimarisi.md`](../../docs/render-mimarisi.md). Kararlar: [ADR 0004](../../docs/adr/0004-vello-ve-renderer-soyutlamasi.md), [ADR 0031](../../docs/adr/0031-render-grafigi-ve-dogrusal-kompozitor.md), [ADR 0032](../../docs/adr/0032-png-cikti-ve-render-kaydi.md), [ADR 0033](../../docs/adr/0033-ci-gpu-testleri-yazilimsal-vulkan.md).
+Render grafiği, 2D vektör soyutlaması ve doğrusal float wgpu kompozitörü (A2.1). Bağlayıcı tanım [`docs/render-mimarisi.md`](../../docs/render-mimarisi.md). Kararlar: [ADR 0004](../../docs/adr/0004-vello-ve-renderer-soyutlamasi.md), [ADR 0031](../../docs/adr/0031-render-grafigi-ve-dogrusal-kompozitor.md), [ADR 0032](../../docs/adr/0032-png-cikti-ve-render-kaydi.md), [ADR 0033](../../docs/adr/0033-ci-gpu-testleri-yazilimsal-vulkan.md); metin [ADR 0036](../../docs/adr/0036-metin-sekillendirme-ve-text-1.md), [ADR 0037](../../docs/adr/0037-gama-dogru-kapsama-ve-kilcal-cizgi.md).
 
 ## Yapı
 
 | Modül | İş |
 |---|---|
-| `graph` | Çözülmüş sahne (`atelier_eval::Scene`) → `RenderGraph`; düğüm kimlikleri ve önbellek anahtarları; `Assets` (hash'le adreslenen varlık baytları) |
+| `graph` | Çözülmüş sahne (`atelier_eval::Scene`) → `RenderGraph`; düğüm kimlikleri ve önbellek anahtarları; `Assets` (hash'le adreslenen varlık baytları); metin katmanı `atelier-text` ile glif dolgularına; kullanılan fontlar (`FontUse`) |
 | `vector` | Kendi yol tipimiz, `VectorBackend` trait'i, SVG silueti (`Shape::from_svg`) |
 | `vello_backend` | `Vello`: trait'in uygulaması, yalnızca kapsama |
 | `compositor` | wgpu hesaplama geçişleri: source-over ve çıktı dönüşümü; geri okuma |
@@ -15,7 +15,7 @@ Render grafiği, 2D vektör soyutlaması ve doğrusal float wgpu kompozitörü (
 | `gpu` | Başsız cihaz; yalnızca Metal, Vulkan, DX12 |
 | `lib` | `Renderer`, `Frame` (16 bit niceleme, PNG), `RenderRecord`, hata kodları |
 
-Akış: `atelier_eval::evaluate` → `compile` → `Renderer::render` → `Frame::png`. Uçtan uca çağrı `atelier_engine::render_frame`'dir.
+Akış: `atelier_eval::evaluate` → `compile` → `Renderer::render` → `Frame::png`; kayıt `Renderer::record(&graph)`. Uçtan uca çağrı `atelier_engine::render_frame`'dir; kareyi kaydıyla döner.
 
 ## Kurallar
 
@@ -25,7 +25,9 @@ Akış: `atelier_eval::evaluate` → `compile` → `Renderer::render` → `Frame
 - **Kompozitörde her piksel bağımsızdır.** Atomik yok, gruplar arası indirgeme yok. Sonuç yalnızca girdilere ve arka uca bağlı kalmalı.
 - **Yalnızca karenin gerektirdiği düğümler.** Yer tutucu düğüm yazma; yeni bir düğüm türü kendi adımında gelir. Opaklığı 0 olan katman düğüm üretmez.
 - **Düğüm kimliği değerleri değil, katmanı ve işi adlandırır** (`<katman>/vector`). Değişen her değer önbellek anahtarına girer. Yeni bir alan anahtara eklenmezse önbellek bayat kare verir; `keys_hold_while_nothing_changes_and_move_when_a_value_does` bunu sınar.
-- **Desteklenmeyen girdi adıyla reddedilir, sessizce düşürülmez:** SVG'de çizgi, maske, kırpma, filtre, opaklık; bilinmeyen varlık.
+- **Desteklenmeyen girdi adıyla reddedilir, sessizce düşürülmez:** SVG'de çizgi, maske, kırpma, filtre, opaklık; bilinmeyen varlık; dizilemeyen metin (`RenderCode::Text`, mesajında `atelier-text`'in kodu).
+- **Metin, şekil gibi kapsamadır.** Glif konturları bir vektör düğümüne dolgu olur; renk kompozitörde. Kapsamaya gama, kontrast ya da kalınlaştırma eklenmez (ADR 0037).
+- **Render kaydı karenin fontlarını taşır:** her dosyanın BLAKE3'ü ve eksen değerleri, şekillendiricinin sürümü.
 - **Sürümler iki yerde:** `VELLO_VERSION`, `WGPU_VERSION` ve kök `Cargo.toml`. Bir test ikisini karşılaştırır; yükseltme ikisini birlikte değiştirir ve determinizm kaydını yeniler.
 
 ## Testler
@@ -35,5 +37,6 @@ Akış: `atelier_eval::evaluate` → `compile` → `Renderer::render` → `Frame
   - Belge `first-frame.json` ve varlık `sparkle.svg`. Varlığı değiştirirsen belgedeki hash'i de değiştir; test ikisini karşılaştırır.
   - `graph`: GPU'suz. Yalnızca gereken düğümler, kararlı anahtarlar, işaretin yeri.
   - `render`: GPU'lu. Üç bağımsız render'ın bit eşitliği; piksellerin anlamı (doğrusal ışıkta source-over); token renginin 16 bit koda dönüşü; PNG başlığı. Son kare ve kayıt `target/tmp/`'ye yazılır.
+  - `text`: belge `text-frame.json`, font Fraunces (depo dışında; belgedeki hash dosyanın BLAKE3'ü, test karşılaştırır). Grafik, üç render'ın bit eşitliği, glif başına alt piksel kayma, iki kutupta ışığın korunması (gama ölçümü `target/tmp/text-frame.gamma.txt`).
 - **GPU testleri atlanmaz.** Adaptör yoksa başarısız olur. CI lavapipe kullanır (ADR 0033).
 - **Komut satırı:** `cargo run -p atelier-render-worker -- <belge.json> <kare> <çıktı.png> [varlık…]`, kaydı `<çıktı.png>.render.json` olarak yazar.

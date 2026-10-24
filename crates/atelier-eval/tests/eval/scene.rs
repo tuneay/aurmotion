@@ -1,8 +1,8 @@
 //! Visibility, paint order and the scene's ground.
 
-use atelier_eval::{Content, Transform};
+use atelier_eval::{Align, Content, Transform, TypeSpec};
 
-use crate::common::{SHAPE_HASH, at, film, mark, solid};
+use crate::common::{FONT_HASH, SHAPE_HASH, at, film, mark, solid, text};
 
 fn ids(scene: &atelier_eval::Scene) -> Vec<&str> {
     scene.layers.iter().map(|l| l.id.as_str()).collect()
@@ -73,4 +73,37 @@ fn a_mark_is_placed_by_its_props() {
         (asset.as_str(), *extent_px, color.as_str()),
         (SHAPE_HASH, 120, "#141311")
     );
+}
+
+/// `text@1` (ADR 0036): the words, the film's language, the `type` token with its font's hash,
+/// the ink and the anchor; shaping is the renderer's.
+#[test]
+fn a_text_layer_resolves_to_its_words_style_and_anchor() {
+    let doc = film(&text("title", "type.title", "", ""), "");
+    let scene = at(&doc, 0).unwrap();
+    let layer = &scene.layers[0];
+    assert_eq!(
+        layer.content,
+        Content::Text {
+            text: "Dokunulmayan\npiksel değişmez".into(),
+            language: atelier_doc::Language::new("tr").unwrap(),
+            style: TypeSpec {
+                font: atelier_doc::ContentHash::new(FONT_HASH).unwrap(),
+                size_px: 72,
+                weight: 600,
+                tracking_milli_em: -15,
+                line_height_milli: 1050,
+            },
+            align: Align::Center,
+            color: atelier_doc::Srgb::new("#141311").unwrap(),
+        }
+    );
+    assert_eq!(
+        layer.transform,
+        Transform {
+            translate: [320.0, 180.0],
+            scale: 1.0
+        }
+    );
+    assert_eq!(layer.opacity, 1.0);
 }

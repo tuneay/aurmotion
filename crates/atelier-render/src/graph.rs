@@ -1,6 +1,7 @@
 //! The render graph (`render-mimarisi.md` §2): compiled from the resolved scene, never written
-//! by hand. This step has two node kinds, the ones the first frame needs: vector (coverage)
-//! and composite (source-over onto the frame).
+//! by hand. It has two node kinds: vector (coverage) and composite (source-over onto the
+//! frame). A text layer is a vector node of its glyph contours, set by `atelier-text`
+//! (ADR 0036): glyphs are coverage like any shape, and their color is the compositor's.
 //!
 //! Node ids are stable across frames: they name the layer and the node's job, not its values.
 //! Each node also carries a cache key: its resolved values, its inputs' keys and the engine.
@@ -11,10 +12,11 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 use atelier_doc::ContentHash;
-use atelier_eval::{Content, Scene};
+use atelier_eval::{Align, Content, Scene, Transform, TypeSpec};
+use atelier_text::{Seg, Setting};
 
 use crate::color::linear;
-use crate::vector::{Fill, PathEl, Shape};
+use crate::vector::{Fill, FillRule, PathEl, Shape};
 use crate::{ENGINE, RenderCode, RenderError};
 
 /// The cache key domain (`spec/05` §2: every hash kind has its own context string).
@@ -81,9 +83,21 @@ pub struct RenderGraph {
     pub height: u32,
     /// The nodes.
     pub nodes: Vec<Node>,
+    /// Every font instance the frame sets text in, sorted, each once: a determinism constant
+    /// of the render (`cekirdek-mimari.md` §8.1).
+    pub fonts: Vec<FontUse>,
 }
 
-/// Vector assets by content hash, each checked against its hash on the way in.
+/// A font file and the axis values it was set at.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize)]
+pub struct FontUse {
+    /// The file's content hash, plain BLAKE3 (`spec/05` §2).
+    pub hash: String,
+    /// Every axis, in the font's order: `opsz 72, wght 600`.
+    pub axes: String,
+}
+
+/// Vector and font assets by content hash, each hashed on the way in.
 #[derive(Clone, Debug, Default)]
 pub struct Assets(BTreeMap<String, Vec<u8>>);
 
@@ -115,6 +129,7 @@ impl Assets {
 pub fn compile(scene: &Scene, assets: &Assets) -> Result<RenderGraph, RenderError> {
     let (width, height) = (scene.width_px, scene.height_px);
     let mut nodes = Vec::new();
+    let mut fonts = Vec::new();
     let [red, green, blue] = linear(&scene.background);
     let mut below = composite(
         &mut nodes,
@@ -168,14 +183,28 @@ pub fn compile(scene: &Scene, assets: &Assets) -> Result<RenderGraph, RenderErro
                         place.translate[1] - factor * center[1],
                     ],
                 );
-                let node = NodeId(format!("{id}/vector"));
-                let key = vector_key(&fills, (width, height));
-                nodes.push(Node {
-                    id: node.clone(),
-                    key,
-                    op: Op::Vector { fills },
-                });
-                (color, Some((node, key)))
+                (color, Some(vector(&mut nodes, id, fills, (width, height))))
+            }
+            Content::Text {
+                text,
+                language,
+                style,
+                align,
+                color,
+            } => {
+                let (fills, font) = text_fills(
+                    id,
+                    TextContent {
+                        text,
+                        language: language.as_str(),
+                        style,
+                        align: *align,
+                    },
+                    layer.transform,
+                    assets,
+                )?;
+                fonts.push(font);
+                (color, Some(vector(&mut nodes, id, fills, (width, height))))
             }
         };
         let [red, green, blue] = linear(color);
@@ -188,11 +217,114 @@ pub fn compile(scene: &Scene, assets: &Assets) -> Result<RenderGraph, RenderErro
             (width, height),
         );
     }
+    fonts.sort();
+    fonts.dedup();
     Ok(RenderGraph {
         width,
         height,
         nodes,
+        fonts,
     })
+}
+
+/// A layer's vector node: its id and key.
+fn vector(
+    nodes: &mut Vec<Node>,
+    layer: &str,
+    fills: Vec<Fill>,
+    size: (u32, u32),
+) -> (NodeId, CacheKey) {
+    let id = NodeId(format!("{layer}/vector"));
+    let key = vector_key(&fills, size);
+    nodes.push(Node {
+        id: id.clone(),
+        key,
+        op: Op::Vector { fills },
+    });
+    (id, key)
+}
+
+/// A text layer's content, as the evaluator resolved it.
+#[derive(Clone, Copy)]
+struct TextContent<'a> {
+    text: &'a str,
+    language: &'a str,
+    style: &'a TypeSpec,
+    align: Align,
+}
+
+/// A text layer set by `atelier-text` (ADR 0036): one fill per inked glyph, in canvas pixels,
+/// and the font instance it used.
+fn text_fills(
+    id: &str,
+    content: TextContent<'_>,
+    place: Transform,
+    assets: &Assets,
+) -> Result<(Vec<Fill>, FontUse), RenderError> {
+    let style = content.style;
+    let bytes = assets.get(&style.font).ok_or_else(|| {
+        RenderError::new(
+            RenderCode::AssetMissing,
+            format!(
+                "layer {id}: the bytes of font {} are not supplied",
+                style.font.as_str()
+            ),
+        )
+    })?;
+    #[expect(clippy::cast_precision_loss, reason = "px values are far below 2^53")]
+    let size_px = style.size_px as f64;
+    let block = atelier_text::set(
+        bytes,
+        &Setting {
+            text: content.text,
+            language: content.language,
+            size_px,
+            weight: style.weight,
+            tracking_milli_em: style.tracking_milli_em,
+            line_height_milli: style.line_height_milli,
+            align: match content.align {
+                Align::Start => atelier_text::Align::Start,
+                Align::Center => atelier_text::Align::Center,
+                Align::End => atelier_text::Align::End,
+            },
+            // One output pixel is one design pixel in this step.
+            optical_px: size_px * place.scale,
+        },
+    )
+    .map_err(|e| RenderError::new(RenderCode::Text, format!("layer {id}: {e}")))?;
+    let font = FontUse {
+        hash: style.font.as_str().to_owned(),
+        axes: block
+            .axes
+            .iter()
+            .map(|(tag, value)| format!("{tag} {value}"))
+            .collect::<Vec<_>>()
+            .join(", "),
+    };
+    let to_canvas = |p: [f64; 2]| {
+        [
+            place.translate[0] + place.scale * p[0],
+            place.translate[1] + place.scale * p[1],
+        ]
+    };
+    let fills = block
+        .paths()
+        .into_iter()
+        .map(|glyph| Fill {
+            path: glyph
+                .into_iter()
+                .map(|seg| match seg.map(to_canvas) {
+                    Seg::Move(p) => PathEl::MoveTo(p),
+                    Seg::Line(p) => PathEl::LineTo(p),
+                    Seg::Quad(c, p) => PathEl::QuadTo(c, p),
+                    Seg::Cubic(c1, c2, p) => PathEl::CubicTo(c1, c2, p),
+                    Seg::Close => PathEl::Close,
+                })
+                .collect(),
+            rule: FillRule::NonZero,
+        })
+        .collect();
+    Ok((fills, font))
 }
 
 fn composite(

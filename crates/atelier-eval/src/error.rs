@@ -7,7 +7,7 @@ use std::fmt;
 pub enum EvalCode {
     /// The frame is outside the film's frames.
     FrameRange,
-    /// The primitive has no evaluation meaning in the engine yet (text before A2.2).
+    /// The primitive has no evaluation meaning in the engine yet (`word_swap@1`, code-backed).
     UnsupportedPrimitive,
     /// A motion animates a channel that has no evaluation meaning yet.
     UnsupportedChannel,

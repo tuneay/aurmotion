@@ -1,4 +1,6 @@
 //! The first frame (A2.1): `first-frame.json` is a mark under a color that fades in over it.
+//! The text frame (A2.2): `text-frame.json` sets a Turkish pangram and a capitals block in
+//! Fraunces; its font stays outside git (ADR 0020) and a missing file fails the test.
 //! Graph tests need no GPU. Render tests need an adapter and fail without one: CI renders on
 //! software Vulkan (ADR 0033).
 
@@ -9,6 +11,7 @@
 
 mod graph;
 mod render;
+mod text;
 
 use atelier_doc::{Document, parse_document};
 use atelier_render::{Assets, RenderGraph, compile};

@@ -1,14 +1,14 @@
 //! The first frame on the GPU: determinism, what its pixels mean, the PNG.
 
 use atelier_engine::render_frame;
-use atelier_render::{Frame, Renderer, decode};
+use atelier_render::{Frame, RenderRecord, Renderer, decode};
 
 use crate::{MID_FADE, assets, document};
 
-fn render(frame: i64) -> (Frame, Renderer) {
+fn render(frame: i64) -> (Frame, RenderRecord) {
     let mut renderer = Renderer::new().unwrap();
     let out = render_frame(&document(), frame, &assets(), &mut renderer).unwrap();
-    (out, renderer)
+    (out.frame, out.record)
 }
 
 fn pixel(frame: &Frame, x: usize, y: usize) -> [f32; 4] {
@@ -31,9 +31,9 @@ fn bits(v: &[f32]) -> Vec<u32> {
 fn three_independent_renders_are_bit_identical() {
     let runs: Vec<(Frame, Vec<u8>, String)> = (0..3)
         .map(|_| {
-            let (frame, renderer) = render(MID_FADE);
+            let (frame, record) = render(MID_FADE);
             let png = frame.png().unwrap();
-            (frame, png, renderer.record().to_json().unwrap())
+            (frame, png, record.to_json().unwrap())
         })
         .collect();
     let (first, png, record) = &runs[0];

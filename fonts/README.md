@@ -34,6 +34,18 @@ python3 -m venv "$TMPDIR/atelier-fonts" && "$TMPDIR/atelier-fonts/bin/pip" insta
 
 Çıktı deterministiktir: aynı dosyalarla yeniden çalıştırınca `git status` temiz kalır. Fark çıkıyorsa ya font değişmiştir ya da biri üretilen bir dosyayı elle düzenlemiştir.
 
+## Motorda kullanım (A2.2)
+
+- **Testler** fontu `fonts/<aile>/` altından okur; dosya yoksa başarısız olur, atlanmaz. `scripts/check.sh rust` testlerin kullandığı aileleri (`TEST_FONTS`) önce `fetch.py` ile getirir ([ADR 0036](../docs/adr/0036-metin-sekillendirme-ve-text-1.md)).
+- **Belgedeki varlık hash'i** dosyanın düz BLAKE3'üdür. Manifestteki SHA-256 indirmeyi doğrular; render kaydı BLAKE3'ü ve eksen değerlerini yazar.
+- **Statik test föyü** (§7'nin 5. adımı) motorun kendisiyle çizilir:
+
+```bash
+cargo run --release -p atelier-engine --example type_sheet -- <çıktı klasörü> [aile…]
+```
+
+Föyün altında satır başına kılcal çizgi kalınlığı (px, 1,2 px eşiğinin altı işaretli) ve notlar (₺ yok, `locl` TRK yok) yazar.
+
 ## Yeni aile ya da sürüm eklemek
 
 1. Resmi kaynağı belirle (dökümhane ya da tasarımcının deposu); indirme için kullanıcı onayı al.

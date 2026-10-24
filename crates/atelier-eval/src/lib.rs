@@ -11,8 +11,11 @@
 //! - Motion progress comes from [`atelier_solver::Curve`]; a spring's tail runs until the
 //!   node ends or the next motion on the same property starts, then holds (`spec/02` §5).
 //! - Hand-pinned keyframes take a property over for the node's whole span (`spec/02` §6).
-//! - Channels: only `opacity` has an evaluation meaning in this step. A primitive whose
-//!   meaning is not written yet is a coded error, never a partial frame.
+//! - Channels: only `opacity` has an evaluation meaning so far. A primitive whose meaning is
+//!   not written yet is a coded error, never a partial frame.
+//! - Text (`text@1`, ADR 0036) resolves to its words, the film's language, the `type` token's
+//!   font and values, and the anchor (`x`, `y`); shaping happens where the font's bytes are,
+//!   in the renderer (`atelier-text`).
 //!
 //! Architecture: `docs/cekirdek-mimari.md` §4, `docs/render-mimarisi.md` §1.
 
@@ -23,7 +26,7 @@ mod primitive;
 
 use std::collections::BTreeMap;
 
-use atelier_doc::{ContentHash, Document, Id, Node, PrimitiveRef, Role, Srgb};
+use atelier_doc::{ContentHash, Document, Id, Language, Node, PrimitiveRef, Role, Srgb};
 use atelier_solver::Solution;
 
 pub use error::{EvalCode, EvalError};
@@ -96,6 +99,45 @@ pub enum Content {
         /// The fill; the asset's own colors are ignored.
         color: Srgb,
     },
+    /// Set text in one color, its anchor on the origin (`text@1`, ADR 0036).
+    Text {
+        /// The text; U+000A breaks a line.
+        text: String,
+        /// The film's language: shaping reads it.
+        language: Language,
+        /// The style: the `type` token's font and values.
+        style: TypeSpec,
+        /// Where each line sits relative to the anchor's x.
+        align: Align,
+        /// The ink.
+        color: Srgb,
+    },
+}
+
+/// A `type` token resolved to its font file and values (`spec/02` §7).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TypeSpec {
+    /// The font asset's content hash.
+    pub font: ContentHash,
+    /// The em size in design pixels.
+    pub size_px: i64,
+    /// The `wght` axis value.
+    pub weight: i64,
+    /// Thousandths of an em between clusters.
+    pub tracking_milli_em: i64,
+    /// Baseline to baseline, in thousandths of the size.
+    pub line_height_milli: i64,
+}
+
+/// Where each line of a text sits relative to the anchor's x.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Align {
+    /// The line starts at x.
+    Start,
+    /// The line's middle is at x.
+    Center,
+    /// The line ends at x.
+    End,
 }
 
 /// A motion at this frame.
@@ -144,7 +186,15 @@ pub fn evaluate(doc: &Document, solution: &Solution, frame: i64) -> Result<Scene
         if frame < start || frame >= end {
             continue;
         }
-        layers.push(primitive::resolve(doc, solution, fps, frame, id, layer)?);
+        layers.push(primitive::resolve(
+            doc,
+            &film.language,
+            solution,
+            fps,
+            frame,
+            id,
+            layer,
+        )?);
     }
     let side = |px: i64| {
         u32::try_from(px)

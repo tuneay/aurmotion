@@ -91,7 +91,7 @@ Kod klasörlerinin hepsi şu an derlenen iskeletlerdir. Henüz olmayan klasörle
 
 ```bash
 scripts/check.sh all    # CI ile birebir aynı: rust + ts + types + tokens + refs. Commit'ten önce yeşil olmalı
-scripts/check.sh rust   # cargo fmt --check, clippy -D warnings, test
+scripts/check.sh rust   # testlerin fontlarını getirir (fetch.py), cargo fmt --check, clippy -D warnings, test
 scripts/check.sh ts     # pnpm install --frozen-lockfile, biome ci, tsc
 scripts/check.sh types  # packages/types'ı Rust'tan yeniden üretir; bayatsa hata verir
 scripts/check.sh tokens # token'ları tokens.json'dan yeniden üretir; bayatsa hata verir

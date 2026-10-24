@@ -45,6 +45,10 @@ pollster = "=1.0.1"
 png = "=0.18.1"
 # ADR 0031: vector assets (SVG) for mark@1. No text, no system fonts, no svgz.
 usvg = { version = "=0.48.1", default-features = false }
+# ADR 0035: text shaping (HarfBuzz's Rust port) and unhinted glyph outlines, both on the
+# read-fonts 0.41 that Vello 0.11 already uses; the two move together.
+harfrust = "=0.12.0"
+skrifa = "=0.44.0"
 
 [workspace.lints.rust]
 unsafe_code = "deny"

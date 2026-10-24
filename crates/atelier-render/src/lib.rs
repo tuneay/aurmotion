@@ -21,7 +21,9 @@ use serde::Serialize;
 
 pub use color::{decode, linear};
 pub use gpu::Gpu;
-pub use graph::{Assets, CacheKey, NODE_KEY_CONTEXT, Node, NodeId, Op, RenderGraph, compile};
+pub use graph::{
+    Assets, CacheKey, FontUse, NODE_KEY_CONTEXT, Node, NodeId, Op, RenderGraph, compile,
+};
 pub use vector::{BackendError, Coverage, Fill, FillRule, PathEl, Shape, VectorBackend};
 pub use vello_backend::{VELLO_VERSION, Vello};
 
@@ -46,6 +48,8 @@ pub enum RenderCode {
     AssetMissing,
     /// A vector asset is not a silhouette (ADR 0031).
     UnsupportedVector,
+    /// A text could not be set: its message carries `atelier-text`'s code (ADR 0036).
+    Text,
     /// The graph refers to a node it does not have.
     Graph,
     /// The frame could not be read back.
@@ -90,6 +94,10 @@ pub struct RenderRecord {
     pub wgpu: String,
     /// The vector rasterizer.
     pub vector: String,
+    /// The shaper and glyph outline reader.
+    pub text: String,
+    /// The font files the frame sets text in, with their axis values.
+    pub fonts: Vec<FontUse>,
     /// The GPU backend: Metal, Vulkan, DX12.
     pub backend: String,
     /// The adapter's name.
@@ -243,14 +251,16 @@ impl Renderer {
         })
     }
 
-    /// The determinism constants of this renderer.
+    /// The determinism constants of a render of `graph` on this renderer.
     #[must_use]
-    pub fn record(&self) -> RenderRecord {
+    pub fn record(&self, graph: &RenderGraph) -> RenderRecord {
         let info = &self.gpu.info;
         RenderRecord {
             engine: ENGINE.into(),
             wgpu: format!("wgpu {WGPU_VERSION}"),
             vector: self.vector.name().into(),
+            text: atelier_text::SHAPER.into(),
+            fonts: graph.fonts.clone(),
             backend: format!("{:?}", info.backend),
             adapter: info.name.clone(),
             vendor: info.vendor,

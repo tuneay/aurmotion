@@ -39,11 +39,11 @@ fn run(args: &[String]) -> Result<(), String> {
         assets.insert(read(path)?);
     }
     let mut renderer = Renderer::new().map_err(|e| e.to_string())?;
-    let image = atelier_engine::render_frame(&doc, frame, &assets, &mut renderer)
+    let out_frame = atelier_engine::render_frame(&doc, frame, &assets, &mut renderer)
         .map_err(|e| e.to_string())?;
-    let png = image.png().map_err(|e| e.to_string())?;
+    let png = out_frame.frame.png().map_err(|e| e.to_string())?;
     std::fs::write(out, png).map_err(|e| format!("{out}: {e}"))?;
-    let record = renderer.record().to_json().map_err(|e| e.to_string())?;
+    let record = out_frame.record.to_json().map_err(|e| e.to_string())?;
     let record_path = format!("{out}.render.json");
     std::fs::write(&record_path, record).map_err(|e| format!("{record_path}: {e}"))
 }

@@ -89,8 +89,9 @@ Her kare, düğümlerden oluşan bir grafik olarak render edilir. Grafik niyet b
 
 Metin, motion design'ın en görünür kalite işareti. Ayrıntılı tipografi kuralları: `docs/tipografi-stratejisi.md`.
 
-- **Glif konturları:** Hinting yok; hareket halindeki metinde hinting titreme yaratır. Konumlar alt piksel hassasiyetindedir.
-- **Kılcal çizgi koruması:** Yüksek kontrastlı serif fontlarda en ince çizginin çıktı çözünürlüğündeki kalınlığı hesaplanır. Belirli bir eşiğin altına düşerse (ör. 1,2 px, öneri) linter uyarır. Çözüm önerileri: optik boyut eksenini büyütmek, ağırlığı artırmak, puntoyu büyütmek ya da o katmanda süper örneklemeyi artırmak.
+- **Glif konturları:** Hinting yok; hareket halindeki metinde hinting titreme yaratır. Konumlar alt piksel hassasiyetindedir. Konturlar bir vektör düğümünde kapsama olarak çizilir, renk kompozitördedir ([ADR 0036](adr/0036-metin-sekillendirme-ve-text-1.md)).
+- **Gama-doğru kapsama:** Kapsama doğrusal ışıkta karışır; kapsamaya gama eğrisi, kontrast artırımı ya da gövde kalınlaştırması eklenmez. Ölçüldü: aynı metin iki kutupta aynı mürekkebi taşır; sRGB karışımı koyu metni yaklaşık %7 ağırlaştırırdı ([ADR 0037](adr/0037-gama-dogru-kapsama-ve-kilcal-cizgi.md)).
+- **Kılcal çizgi koruması:** Yüksek kontrastlı serif fontlarda en ince çizginin çıktı çözünürlüğündeki kalınlığı hesaplanır (konturdan, em cinsinden; [ADR 0037](adr/0037-gama-dogru-kapsama-ve-kilcal-cizgi.md)). Belirli bir eşiğin altına düşerse (ör. 1,2 px, öneri) linter uyarır. Çözüm önerileri: optik boyut eksenini büyütmek, ağırlığı artırmak, puntoyu büyütmek ya da o katmanda süper örneklemeyi artırmak.
 - **Değişken fontlar:** Eksenler (ağırlık, optik boyut, eğim, fonta özel eksenler) canlandırılabilir. Optik boyut ekseni, ekrandaki gerçek boyuta otomatik bağlanır; ölçek animasyonu sırasında da sürekli güncellenir.
 - **Bulanıklıkla giriş:** Glif bazlı bulanıklık, glif yüksekliğine oranlı tanımlanır (WWDC24: yükseklik ÷ 16). Böylece farklı çözünürlüklerde aynı his elde edilir.
 - **Yerel kurallar:** Büyük/küçük harf dönüşümleri dile göre yapılır (Türkçe: i → İ, ı → I). Satır kırma ve tireleme dile göredir.

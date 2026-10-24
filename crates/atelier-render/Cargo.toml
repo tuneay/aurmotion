@@ -9,6 +9,7 @@ publish.workspace = true
 [dependencies]
 atelier-doc.workspace = true
 atelier-eval.workspace = true
+atelier-text.workspace = true
 blake3.workspace = true
 png.workspace = true
 pollster.workspace = true
