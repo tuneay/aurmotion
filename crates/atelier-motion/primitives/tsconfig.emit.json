@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "noCheck": true,
+    "noResolve": true,
+    "rootDir": ".",
+    "outDir": ".",
+    "newLine": "lf"
+  },
+  "exclude": []
+}

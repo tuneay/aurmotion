@@ -8,6 +8,7 @@ Değerlendirici (A2.1): belge + çözüm + kare → çözülmüş sahne. Bağlay
 |---|---|
 | `lib` | `evaluate`, `Scene`, `Layer`, `Transform`, `Content`, `TypeSpec`, `Align`; çizim sırası |
 | `primitive` | Veri primitiflerinin anlamı (`solid@1`, `mark@1`, `text@1`) |
+| `code` | Kodlu primitifler: girdiyi kurar, `atelier-code`'da çalıştırır; `Content::Vector` ya da `Content::Nothing` (ADR 0046) |
 | `motion` | Hareket ilerlemesi, yay kuyruğu, `opacity` kanalı |
 | `keyframe` | Elle anahtar kareler |
 | `error` | Kodlu hatalar |
@@ -18,6 +19,7 @@ Kim okur: `atelier-render` (render grafiği), ileride `atelier-perception` (rend
 
 - **Eğri yeniden yazılmaz.** İlerleme `atelier_solver::Curve::at`'ten, kareler çözümden gelir.
 - **Kısmi kare yok.** Anlamı yazılmamış primitif, kanal ya da sağlanmamış varlık kodlu hatadır, sessizce atlanmaz.
+- **Kodlu primitifin anlamı kendi kodudur.** Yuva ilerlemesi burada hesaplanır ama kanal anlamı uygulanmaz; değerleri mantık verir. Ret `code_rejected`'tır, mesajı `atelier-code`'un kodunu taşır.
 - **Primitif anlamı bu crate'te Rust kodudur** (`"behavior": "data"`). Yeni bir veri primitifinin anlamı `primitive`'e, kanalın anlamı `motion`'a yazılır ve ADR'ye bağlanır. Taslak primitiflerin anlamı A3.3'te kesinleşir.
 - **Çizim sırası** derinlik önceliklidir, kardeşler `order`'ın bayt sırasıyla, sonraki kardeş üstte (ADR 0030). Şartnamede değildir.
 - **Değerler `f64`; sıra ve kareler tam sayı.** Sırasız koleksiyon kullanma.

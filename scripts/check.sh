@@ -25,20 +25,42 @@ ts() {
   pnpm --filter @atelier/site --silent build >/dev/null
 }
 
-# packages/types is generated from atelier-doc (ADR 0016): Rust writes the JSON Schema,
+# packages/types is generated from atelier-doc and atelier-code (ADR 0016): Rust writes the JSON Schema,
 # json-schema-to-typescript writes the TypeScript, Biome formats both. If regenerating changes
 # them, the committed files were stale.
 types() {
-  local generated=(packages/types/schema/atelier.schema.json packages/types/src/index.ts)
+  local generated=(
+    packages/types/schema/atelier.schema.json packages/types/src/index.ts
+    packages/types/schema/code.schema.json packages/types/src/code.ts
+  )
   local before after
   before=$(git hash-object "${generated[@]}")
   pnpm install --frozen-lockfile --reporter=silent
   cargo run --locked --quiet -p atelier-doc --bin atelier-doc-schema -- "${generated[0]}"
+  cargo run --locked --quiet -p atelier-code --bin atelier-code-schema -- "${generated[2]}"
   pnpm --filter @atelier/types --silent run generate
   pnpm exec biome format --write "${generated[@]}" >/dev/null
   after=$(git hash-object "${generated[@]}")
   if [[ "$before" != "$after" ]]; then
     echo "error: packages/types was stale; commit the regenerated files" >&2
+    return 1
+  fi
+}
+
+# A code-backed primitive's TypeScript is checked against the generated logic API and compiled to
+# the JavaScript the engine runs (ADR 0046); the contract pins both by hash. If compiling changes
+# the committed JavaScript, it was stale.
+primitives() {
+  local dir=crates/atelier-motion/primitives
+  local tsc=packages/types/node_modules/.bin/tsc
+  local before after
+  pnpm install --frozen-lockfile --reporter=silent
+  before=$(git hash-object "$dir"/*/*.js)
+  "$tsc" -p "$dir/tsconfig.json"
+  "$tsc" -p "$dir/tsconfig.emit.json"
+  after=$(git hash-object "$dir"/*/*.js)
+  if [[ "$before" != "$after" ]]; then
+    echo "error: compiled primitive logic was stale; commit the JavaScript and its new hash" >&2
     return 1
   fi
 }
@@ -78,7 +100,10 @@ refs() {
 case "${1:-all}" in
   rust) rust ;;
   ts) ts ;;
-  types) types ;;
+  types)
+    types
+    primitives
+    ;;
   tokens) tokens ;;
   refs) refs ;;
   # Separate statements, not `rust && ts && refs`: bash ignores `set -e` inside a function
@@ -87,6 +112,7 @@ case "${1:-all}" in
     rust
     ts
     types
+    primitives
     tokens
     refs
     ;;

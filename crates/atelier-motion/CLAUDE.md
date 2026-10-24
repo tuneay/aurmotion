@@ -8,8 +8,9 @@ Motorun hareket kütüphanesi (`atelier.motion@N`) ve primitif sözleşmeleri (A
 |---|---|
 | `library/atelier.motion@1.json` | Hareket kütüphanesi. Her token belgedeki yazımının aynısıdır, `source` dahil |
 | `primitives/<ad>@<sürüm>.json` | Bir primitifin sözleşmesi: parametreler, yuvalar, canlandırılabilir özellikler, okuma penceresi, R11 kuralları, rastgelelik, `behavior` (veri ya da kod) |
+| `primitives/<ad>@<sürüm>/` | Kodlu primitifin modülleri: `logic.ts` ve derlenmiş `logic.js` (ADR 0046); `tsconfig.json` denetler, `tsconfig.emit.json` derler |
 | `src/contract.rs` | Sözleşme dosyasının tipleri |
-| `src/registry.rs` | Gömülü sözleşmeler ve tutarlılık denetimi |
+| `src/registry.rs` | Gömülü sözleşmeler, kodlu primitiflerin modül dosyaları (`module_file`) ve tutarlılık denetimi |
 | `src/library.rs` | Gömülü kütüphane sürümleri |
 | `src/check.rs` | `Contracts`: kabul hattının `PrimitiveContracts` kancası |
 
@@ -26,7 +27,8 @@ Kim okur:
 - **Yeni primitif:** dosyayı `primitives/` altına yaz, `registry.rs`'teki listeye ekle. Tutarlılık testi her adın tanımlı ve doğru türde olduğunu denetler. Belgelerde kullanılacaksa `spec/ornekler` testleri onunla da geçmeli.
 - **Sözleşme alanları:** hepsi zorunlu; yalnızca aralık sınırları, `uses`, `repeat` ve `content_change` yazılmayabilir. Belgedeki "varsayılan değer yok" kuralı primitif parametrelerine de uygulanır: isteğe bağlı parametre yoktur.
 - **Ret kodları:** `unknown_primitive` (`nodes/<id>/use`), `unknown_slot` (yuva ya da rol), `prop_schema` (parametre, `text_role`, anahtar kare), `reading_window` (`each` penceresi). Eksik token, varlık ya da düğüm burada değil, doğrulamada (`dangling_reference`) raporlanır.
-- **Kod destekli primitif birinci sınıftır:** `behavior` = `{"code": {"modules": […]}}`. Sözleşmenin geri kalanı veri primitifleriyle aynıdır. Modül baytları hash'le sabittir; kod değişirse yeni sürüm. Çalışma zamanı bu crate'te değildir (ADR 0028 §4, ADR 0029).
+- **Kod destekli primitif birinci sınıftır:** `behavior` = `{"code": {"modules": […]}}`. Sözleşmenin geri kalanı veri primitifleriyle aynıdır. Modül baytları hash'le sabittir; kod değişirse yeni sürüm. TypeScript modülü `compiled: {path, hash}` ile çalışan JavaScript'i de sabitler (ADR 0046). Çalışma zamanı ve hash karşılaştırması `atelier-code`'dadır (ADR 0045). İlk kodlu primitif `burst@1`.
+- **Bir özellik tek kanalda hareket eder:** `ambient`, yuva ve enum sembolü bildirimleri aynı adı farklı kanala bağlayamaz.
 - **Kanal türleri** (`translate`, `depth`, `scale`, `rotate`, `opacity`, `blur`, `color`, `mask`, `content`) azaltılmış hareket kuralının girdisidir; kural yol haritasında ayrı bir adım.
 
 ## Testler

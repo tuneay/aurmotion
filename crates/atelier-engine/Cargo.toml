@@ -17,6 +17,7 @@ atelier-solver.workspace = true
 atelier-text.workspace = true
 
 [dev-dependencies]
+atelier-motion.workspace = true
 blake3.workspace = true
 
 [lints]

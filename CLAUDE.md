@@ -64,7 +64,7 @@ Kararları yeniden tartışma; uygula. Bir karar yanlış görünüyorsa ya da i
 ## 3. Depo haritası
 
 ```
-crates/atelier-{doc,solver,motion,eval,render,text,audio,media,perception,engine}   Rust motor
+crates/atelier-{doc,solver,motion,eval,code,render,text,audio,media,perception,engine}   Rust motor
 crates/atelier-tokens    packages/tokens'tan üretilen arayüz token'ları (Rust)
 services/sync            Rust senkron sunucusu (atelier-doc)
 services/render-worker   Rust başsız render işçisi (atelier-engine)

@@ -10,6 +10,7 @@ use crate::contract::{Contract, Param, Point, Reading, Slot};
 
 /// Every published primitive. A published file never changes; a change is a new version.
 const PRIMITIVES: &[(&str, &str)] = &[
+    ("burst@1", include_str!("../primitives/burst@1.json")),
     (
         "grain_gradient@1",
         include_str!("../primitives/grain_gradient@1.json"),
@@ -21,6 +22,21 @@ const PRIMITIVES: &[(&str, &str)] = &[
     (
         "word_swap@1",
         include_str!("../primitives/word_swap@1.json"),
+    ),
+];
+
+/// The module files of code-backed primitives: primitive, path relative to the contract file,
+/// bytes. A published file never changes; its hash is in the contract.
+const MODULES: &[(&str, &str, &[u8])] = &[
+    (
+        "burst@1",
+        "burst@1/logic.ts",
+        include_bytes!("../primitives/burst@1/logic.ts"),
+    ),
+    (
+        "burst@1",
+        "burst@1/logic.js",
+        include_bytes!("../primitives/burst@1/logic.js"),
     ),
 ];
 
@@ -39,6 +55,15 @@ static CONTRACTS: LazyLock<BTreeMap<&'static str, Contract>> = LazyLock::new(|| 
 #[must_use]
 pub fn contract(primitive: &str) -> Option<&'static Contract> {
     CONTRACTS.get(primitive)
+}
+
+/// A module file of a published code-backed primitive, by its path in the contract.
+#[must_use]
+pub fn module_file(primitive: &str, path: &str) -> Option<&'static [u8]> {
+    MODULES
+        .iter()
+        .find(|&&(p, f, _)| p == primitive && f == path)
+        .map(|&(_, _, bytes)| bytes)
 }
 
 /// Every published contract, by reference.
@@ -94,6 +119,7 @@ pub fn read_contract(id: &str, bytes: &str) -> Result<Contract, Issue> {
             list_param(&c, list, &format!("{p}/bound/times_len"))?;
         }
     }
+    channels(&c)?;
     if let crate::Behavior::Code(code) = &c.behavior {
         self::code(code)?;
     }
@@ -238,22 +264,89 @@ fn code(code: &crate::Code) -> Result<(), Issue> {
             (ModuleKind::Shader, Language::Wgsl) => {}
             _ => return Err(bad(p, "logic is TypeScript, a shader is WGSL")),
         }
-        let inside = !m.path.is_empty()
-            && !m.path.starts_with('/')
-            && m.path
-                .split('/')
-                .all(|seg| !seg.is_empty() && seg != "." && seg != "..");
-        if !inside {
-            return Err(bad(
-                format!("{p}/path"),
-                "a relative path inside the primitive's folder",
-            ));
+        inside(&m.path, &format!("{p}/path"))?;
+        match (m.language, &m.compiled) {
+            (Language::Typescript, Some(js)) => {
+                if extension(&m.path) != Some("ts") || extension(&js.path) != Some("js") {
+                    return Err(bad(p, "TypeScript source is .ts, its compiled form .js"));
+                }
+                inside(&js.path, &format!("{p}/compiled/path"))?;
+            }
+            (Language::Typescript, None) => {
+                return Err(bad(
+                    format!("{p}/compiled"),
+                    "TypeScript runs as its compiled JavaScript",
+                ));
+            }
+            (Language::Wgsl, None) if extension(&m.path) == Some("wgsl") => {}
+            (Language::Wgsl, None) => return Err(bad(format!("{p}/path"), "a .wgsl file")),
+            (Language::Wgsl, Some(_)) => {
+                return Err(bad(format!("{p}/compiled"), "a shader is not compiled"));
+            }
         }
     }
     if logic > 1 {
         return Err(bad("behavior/code/modules", "at most one logic module"));
     }
     Ok(())
+}
+
+/// A property moves on one channel, wherever it is declared: `ambient`, a slot's `animates`
+/// or an enum symbol's. Code-backed output is checked against this one map (ADR 0046).
+fn channels(c: &Contract) -> Result<(), Issue> {
+    let mut declared: Vec<(String, &Id, crate::Channel)> = c
+        .ambient
+        .iter()
+        .map(|(n, &ch)| ("ambient".to_owned(), n, ch))
+        .collect();
+    for (slot_name, slot) in &c.slots {
+        let at = format!("slots/{slot_name}");
+        declared.extend(
+            slot.animates
+                .iter()
+                .map(|(n, &ch)| (format!("{at}/animates"), n, ch)),
+        );
+        for (param, p) in &slot.props {
+            if let Param::Enum(variants) = p {
+                for (symbol, v) in variants {
+                    let at = format!("{at}/props/{param}/enum/{symbol}/animates");
+                    declared.extend(v.animates.iter().map(|(n, &ch)| (at.clone(), n, ch)));
+                }
+            }
+        }
+    }
+    let mut seen: BTreeMap<&Id, crate::Channel> = BTreeMap::new();
+    for (at, name, channel) in declared {
+        match seen.insert(name, channel) {
+            Some(other) if other != channel => {
+                return Err(bad(
+                    format!("{at}/{name}"),
+                    format!("animated as {other:?} elsewhere"),
+                ));
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
+/// A file's extension, exactly as written: published files use lowercase ones.
+fn extension(path: &str) -> Option<&str> {
+    path.rsplit_once('.').map(|(_, e)| e)
+}
+
+/// A relative path inside the primitive's folder.
+fn inside(path: &str, at: &str) -> Result<(), Issue> {
+    let ok = !path.is_empty()
+        && !path.starts_with('/')
+        && path
+            .split('/')
+            .all(|seg| !seg.is_empty() && seg != "." && seg != "..");
+    if ok {
+        Ok(())
+    } else {
+        Err(bad(at, "a relative path inside the primitive's folder"))
+    }
 }
 
 fn point_ok(c: &Contract, point: &Point, path: &str) -> Result<(), Issue> {
@@ -289,9 +382,16 @@ mod tests {
         assert!(contract("text@2").is_none());
     }
 
-    fn code_behavior(kind: &str, language: &str, path: &str) -> String {
+    fn code_behavior(kind: &str, language: &str, path: &str, compiled: &str) -> String {
         format!(
-            r#""behavior": {{ "code": {{ "modules": [{{ "kind": "{kind}", "language": "{language}", "path": "{path}", "hash": "{}", "entry": "evaluate" }}] }} }}"#,
+            r#""behavior": {{ "code": {{ "modules": [{{ "kind": "{kind}", "language": "{language}", "path": "{path}", "hash": "{h}", "entry": "evaluate"{compiled} }}] }} }}"#,
+            h = "0".repeat(64)
+        )
+    }
+
+    fn compiled(path: &str) -> String {
+        format!(
+            r#", "compiled": {{ "path": "{path}", "hash": "{}" }}"#,
             "0".repeat(64)
         )
     }
@@ -301,7 +401,7 @@ mod tests {
     fn a_code_backed_contract_reads() {
         let text = PRIMITIVES.iter().find(|p| p.0 == "text@1").unwrap().1;
         let behavior = format!(
-            r#""behavior": {{ "code": {{ "modules": [{{ "kind": "logic", "language": "typescript", "path": "text/logic.ts", "hash": "{h}", "entry": "evaluate" }}, {{ "kind": "shader", "language": "wgsl", "path": "text/draw.wgsl", "hash": "{h}", "entry": "fragment" }}] }} }}"#,
+            r#""behavior": {{ "code": {{ "modules": [{{ "kind": "logic", "language": "typescript", "path": "text/logic.ts", "hash": "{h}", "entry": "evaluate", "compiled": {{ "path": "text/logic.js", "hash": "{h}" }} }}, {{ "kind": "shader", "language": "wgsl", "path": "text/draw.wgsl", "hash": "{h}", "entry": "fragment" }}] }} }}"#,
             h = "0".repeat(64)
         );
         let code = text.replace(r#""behavior": "data""#, &behavior);
@@ -350,7 +450,7 @@ mod tests {
                 "text@1",
                 text.replace(
                     r#""behavior": "data""#,
-                    &code_behavior("shader", "typescript", "text.ts"),
+                    &code_behavior("shader", "typescript", "text.ts", &compiled("text.js")),
                 ),
             ),
             // A module outside the primitive's folder.
@@ -358,7 +458,47 @@ mod tests {
                 "text@1",
                 text.replace(
                     r#""behavior": "data""#,
-                    &code_behavior("logic", "typescript", "../x.ts"),
+                    &code_behavior("logic", "typescript", "../x.ts", &compiled("x.js")),
+                ),
+            ),
+            // Compiled JavaScript outside the primitive's folder.
+            (
+                "text@1",
+                text.replace(
+                    r#""behavior": "data""#,
+                    &code_behavior("logic", "typescript", "x.ts", &compiled("../x.js")),
+                ),
+            ),
+            // TypeScript without the JavaScript it runs as (ADR 0046).
+            (
+                "text@1",
+                text.replace(
+                    r#""behavior": "data""#,
+                    &code_behavior("logic", "typescript", "x.ts", ""),
+                ),
+            ),
+            // A compiled shader.
+            (
+                "text@1",
+                text.replace(
+                    r#""behavior": "data""#,
+                    &code_behavior("shader", "wgsl", "x.wgsl", &compiled("x.js")),
+                ),
+            ),
+            // Logic whose compiled form is not JavaScript.
+            (
+                "text@1",
+                text.replace(
+                    r#""behavior": "data""#,
+                    &code_behavior("logic", "typescript", "x.ts", &compiled("x.ts")),
+                ),
+            ),
+            // One property on two channels.
+            (
+                "text@1",
+                text.replace(
+                    r#""offset": "translate", "scale": "scale" }"#,
+                    r#""offset": "scale", "scale": "scale" }"#,
                 ),
             ),
             // A text primitive that may be `none`.

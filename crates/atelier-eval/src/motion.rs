@@ -18,6 +18,40 @@ struct Timed<'a> {
     animates: BTreeMap<&'a Id, Channel>,
 }
 
+/// One motion of a layer at a frame, as a code-backed primitive's logic reads it.
+pub(crate) struct Progress<'a> {
+    pub(crate) slot: &'a Id,
+    pub(crate) state: MotionState,
+    pub(crate) start: i64,
+    pub(crate) end: i64,
+}
+
+/// The motions of a layer at `frame`, without channel meanings: a code-backed primitive gives
+/// its channels their values itself (ADR 0046).
+pub(crate) fn progress<'a>(
+    doc: &Document,
+    solution: &Solution,
+    fps: Fps,
+    frame: i64,
+    id: &Id,
+    layer: &'a Layer,
+    contract: &'a Contract,
+) -> Result<Vec<Progress<'a>>, EvalError> {
+    let timed = timed(doc, solution, fps, id, layer, contract)?;
+    Ok(timed
+        .iter()
+        .map(|m| Progress {
+            slot: m.slot,
+            state: MotionState {
+                role: m.role,
+                progress: m.curve.at(m.start, m.end, frame.min(hold(m, &timed)), fps),
+            },
+            start: m.start,
+            end: m.end,
+        })
+        .collect())
+}
+
 /// The motions of a layer at `frame` and the opacity they give it.
 pub(crate) fn evaluate(
     doc: &Document,
@@ -28,6 +62,48 @@ pub(crate) fn evaluate(
     layer: &Layer,
     contract: &Contract,
 ) -> Result<(BTreeMap<Id, MotionState>, f64), EvalError> {
+    let timed = timed(doc, solution, fps, id, layer, contract)?;
+    let mut states = BTreeMap::new();
+    let mut opacity = 1.0;
+    for m in &timed {
+        let progress = m.curve.at(m.start, m.end, frame.min(hold(m, &timed)), fps);
+        for (property, &channel) in &m.animates {
+            let path = format!("nodes/{id}/motions/{}", m.slot);
+            match (channel, m.role) {
+                (Channel::Opacity, Role::Enter) => opacity *= progress,
+                (Channel::Opacity, Role::Exit) => opacity *= 1.0 - progress,
+                _ => {
+                    return Err(EvalError::new(
+                        EvalCode::UnsupportedChannel,
+                        path,
+                        format!(
+                            "{property} ({channel:?}, {:?}) has no evaluation meaning yet",
+                            m.role
+                        ),
+                    ));
+                }
+            }
+        }
+        states.insert(
+            m.slot.clone(),
+            MotionState {
+                role: m.role,
+                progress,
+            },
+        );
+    }
+    Ok((states, opacity.clamp(0.0, 1.0)))
+}
+
+/// Each motion with its frames, curve and animated properties.
+fn timed<'a>(
+    doc: &Document,
+    solution: &Solution,
+    fps: Fps,
+    id: &Id,
+    layer: &'a Layer,
+    contract: &'a Contract,
+) -> Result<Vec<Timed<'a>>, EvalError> {
     let mut timed = Vec::new();
     for (slot, motion) in &layer.motions {
         let path = format!("nodes/{id}/motions/{slot}");
@@ -77,36 +153,7 @@ pub(crate) fn evaluate(
         });
     }
 
-    let mut states = BTreeMap::new();
-    let mut opacity = 1.0;
-    for m in &timed {
-        let progress = m.curve.at(m.start, m.end, frame.min(hold(m, &timed)), fps);
-        for (property, &channel) in &m.animates {
-            let path = format!("nodes/{id}/motions/{}", m.slot);
-            match (channel, m.role) {
-                (Channel::Opacity, Role::Enter) => opacity *= progress,
-                (Channel::Opacity, Role::Exit) => opacity *= 1.0 - progress,
-                _ => {
-                    return Err(EvalError::new(
-                        EvalCode::UnsupportedChannel,
-                        path,
-                        format!(
-                            "{property} ({channel:?}, {:?}) has no evaluation meaning yet",
-                            m.role
-                        ),
-                    ));
-                }
-            }
-        }
-        states.insert(
-            m.slot.clone(),
-            MotionState {
-                role: m.role,
-                progress,
-            },
-        );
-    }
-    Ok((states, opacity.clamp(0.0, 1.0)))
+    Ok(timed)
 }
 
 /// The frame from which a spring's tail holds: the start of the next motion on one of its

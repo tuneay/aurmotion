@@ -13,12 +13,15 @@
 //! - Hand-pinned keyframes take a property over for the node's whole span (`spec/02` §6).
 //! - Channels: only `opacity` has an evaluation meaning so far. A primitive whose meaning is
 //!   not written yet is a coded error, never a partial frame.
+//! - Code-backed primitives (ADR 0046) run their logic in `atelier-code`'s sandbox; their
+//!   channels and vector content come from it.
 //! - Text (`text@1`, ADR 0036) resolves to its words, the film's language, the `type` token's
 //!   font and values, and the anchor (`x`, `y`); shaping happens where the font's bytes are,
 //!   in the renderer (`atelier-text`).
 //!
 //! Architecture: `docs/cekirdek-mimari.md` §4, `docs/render-mimarisi.md` §1.
 
+mod code;
 mod error;
 mod keyframe;
 mod motion;
@@ -29,6 +32,7 @@ use std::collections::BTreeMap;
 use atelier_doc::{ContentHash, Document, Id, Language, Node, PrimitiveRef, Role, Srgb};
 use atelier_solver::Solution;
 
+pub use atelier_code::{ENGINE as CODE_ENGINE, FillRule, Path, Seg};
 pub use error::{EvalCode, EvalError};
 
 /// The resolved scene at one frame.
@@ -82,8 +86,17 @@ impl Transform {
 }
 
 /// What a layer draws, in its own coordinates.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum Content {
+    /// Nothing at this frame: a code-backed primitive's logic returned no content.
+    Nothing,
+    /// Filled paths in one color, from a code-backed primitive's logic (ADR 0046).
+    Vector {
+        /// The paths; their coverage is united.
+        paths: Vec<Path>,
+        /// The ink: a color token of the layer.
+        color: Srgb,
+    },
     /// The whole canvas in one color (`solid@1`).
     Fill {
         /// The color.
@@ -189,6 +202,7 @@ pub fn evaluate(doc: &Document, solution: &Solution, frame: i64) -> Result<Scene
         layers.push(primitive::resolve(
             doc,
             &film.language,
+            film.canvas,
             solution,
             fps,
             frame,

@@ -53,3 +53,6 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0037](0037-gama-dogru-kapsama-ve-kilcal-cizgi.md) | Gama-doğru kapsama: doğrusal ışıkta karışım, kapsamaya hile yok; kılcal çizgi konturdan, em cinsinden ölçülür | Kabul edildi |
 | [0038](0038-tanitim-sitesi.md) | Tanıtım sitesi `apps/site`: statik Next.js ve Motion; yaylar token'lardan, yazı işletim sisteminden, uydurma ekran ve sayı yok | Kabul edildi |
 | [0039](0039-vello-kapsama-toplami-sabit-noktada.md) | Vello'nun kapsama toplamı sabit noktada: `vello_shaders` 0.11.0 yamalı olarak `vendor/`'da; karo parçalarının sırası bitleri değiştirmez | Kabul edildi |
+| [0045](0045-js-motoru-quickjs-ve-kum-havuzu.md) | JS motoru QuickJS-ng (rquickjs 0.14.0); her çağrı taze çalışma zamanı, belirlenimci yakıt, zehirli adlar, kodlu retler; NDEBUG | Kabul edildi |
+| [0046](0046-mantik-modulu-api-ve-yazim-aninda-derleme.md) | Mantık modülü API'si; TypeScript yazım anında derlenir, sözleşmede `compiled`; `content` kanalında vektör çizim; `burst@1` | Kabul edildi |
+| [0047](0047-wgsl-modulleri-naga-ile-dogrulanir.md) | WGSL modülleri naga ile doğrulanır; yürütme A3.1'in shader düğümünde | Kabul edildi |

@@ -1,0 +1,45 @@
+# atelier-code
+
+Kodlu primitif çalışma zamanı (P5): TypeScript mantığı, derlenmiş JavaScript olarak QuickJS-ng'de, kum havuzunda çalışır; WGSL naga ile doğrulanır. Kararlar: [ADR 0045](../../docs/adr/0045-js-motoru-quickjs-ve-kum-havuzu.md) (motor, kum havuzu, sınırlar), [ADR 0046](../../docs/adr/0046-mantik-modulu-api-ve-yazim-aninda-derleme.md) (mantık API'si, yazım anında derleme, `compiled`, `content` çizimi), [ADR 0047](../../docs/adr/0047-wgsl-modulleri-naga-ile-dogrulanir.md) (WGSL); üst karar [ADR 0029](../../docs/adr/0029-kodlu-primitifler-birinci-sinif.md).
+
+## Yapı
+
+| Modül | İş |
+|---|---|
+| `lib` | `evaluate` (pinli modül, `LIMITS`), `run` (pinsiz: aday kod ve testler), `resolve` (kanal anlamları), `verify` (sözleşmenin modülleri), `ENGINE`, `Limits` |
+| `api` | `LogicInput`, `Prop`, `SlotState`, `LogicOutput`, `ChannelValue`, `Drawing`, `Path`, `Seg`, `FillRule`, `Resolved` |
+| `sandbox` | QuickJS çalışma zamanı ve context, zehirli adlar, tohumlu `Math.random`, yakıt, emniyet, istisna sınıflandırması |
+| `wgsl` | `validate_wgsl` |
+| `schema` | Mantık API'sinin JSON Schema'sı → `packages/types/src/code.ts` |
+| `error` | `CodeCode`, `CodeError` |
+
+Kim okur: `atelier-eval` (kodlu katmanı değerlendirir, hatayı `code_rejected` yapar), `atelier-render` (kayıttaki `code` alanı, `atelier_eval::CODE_ENGINE` üzerinden).
+
+## Kurallar
+
+- **Her çağrı taze çalışma zamanı.** Modül durumu kareden kareye taşınmaz. Önbellek ya da yeniden kullanım eklenecekse kare-saflık testi (`module_state_does_not_leak_between_frames`) geçmeye devam etmeli.
+- **Yalnızca pinli baytlar çalışır.** `evaluate`, sözleşmedeki `compiled.hash` ile eşleşmeyen baytı `module_hash` ile reddeder. Kod değişirse yeni primitif sürümü (`ad@N+1`).
+- **İhlal host tarafında kaydedilir.** Zehirli bir ada dokunmak ya da tohumsuz `Math.random` istisnayı yutsa da ret verir. Yeni bir host fonksiyonu eklenirse aynı kalıp kullanılır.
+- **Sınırlar belirlenimcidir.** Yakıt yoklama sayısıdır, bellek çalışma zamanının sayımıdır. Duvar saati emniyeti yalnızca canlılık içindir ve yakıtın çok üstündedir. Bir sınırı değiştirmek ölçümle ve ADR 0045'te yapılır.
+- **Context'e yeni yerleşik eklemek kararlıdır.** Saati, çöp toplayıcıyı ya da dış dünyayı gözlenebilir kılan bir şey (`Date`, `WeakRef`, `Atomics`…) eklenmez. `the_global_scope_is_the_language_alone` kapsamı denetler.
+- **NDEBUG açık** (`disable-assertions`): QuickJS-ng 0.16.2'nin `JSON.stringify` OOM sızıntısı yüzünden. `running_out_of_memory_anywhere_does_not_crash_the_engine` bu özellik kapatılırsa SIGABRT ile düşer.
+- **Renk her zaman token'dan gelir.** `content` çiziminin `ink`'i, katmanın renk token'ı parametresinin adıdır.
+- **Tipler Rust'ta.** `api.rs` değişirse `scripts/check.sh types` `packages/types/src/code.ts`'i yeniden üretir; primitiflerin TypeScript'i ona karşı denetlenir.
+
+## Kodlu primitif yazmak
+
+1. `crates/atelier-motion/primitives/<ad>@<sürüm>.json`: sözleşme; `behavior.code.modules[]`, TypeScript için `compiled`.
+2. `primitives/<ad>@<sürüm>/logic.ts`: `export function evaluate(input: LogicInput): LogicOutput`; tipler `@atelier/types/code`'dan `import type` ile.
+3. Derle: `scripts/check.sh types` (denetim + derleme + tazelik). `logic.js` commit edilir.
+4. Hash'ler: iki dosyanın BLAKE3'ü sözleşmeye yazılır. `every_code_backed_primitive_verifies` uyuşmazlığı gerçek hash'le birlikte söyler.
+5. `atelier-motion`'da `registry.rs`: `PRIMITIVES` ve `MODULES` listeleri.
+
+## Testler
+
+- **Birim:** tohumlu üreteç; WGSL doğrulaması ve retleri; sürüm sabiti.
+- **Entegrasyon**, `tests/code/`:
+  - `escape`: dosya, ağ, saat, rastgelelik, sonsuz döngü (düzenli ifade dahil), bellek bombası, yığın, kapsam, asenkron iş, bozuk modüller, OOM taraması.
+  - `purity`: modül durumu sızmaz; aynı girdi aynı bitleri verir.
+  - `output`: kanalların birleşimi, çıktı retleri.
+  - `library`: yayımlanmış her kodlu primitif doğrulanır; değişmiş bayt reddedilir.
+- **Uçtan uca:** `crates/atelier-engine/tests/frames/burst.rs` (burst@1: kabul, hareketler, tohum, üç render'ın bit eşitliği, pikseller).

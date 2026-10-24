@@ -1,4 +1,5 @@
-// Generates src/index.ts from schema/atelier.schema.json, which atelier-doc writes (ADR 0016).
+// Generates src/index.ts from schema/atelier.schema.json, which atelier-doc writes, and src/code.ts
+// from schema/code.schema.json, which atelier-code writes: the logic module's API (ADR 0016, 0046).
 // Run through `scripts/check.sh types`, which also formats both files and checks they are fresh.
 import { readFile, writeFile } from "node:fs/promises";
 import { compile } from "json-schema-to-typescript";
@@ -14,3 +15,14 @@ const ts = await compile(schema, "Document", {
   format: false,
 });
 await writeFile(new URL("src/index.ts", root), ts);
+
+const codeSchema = JSON.parse(await readFile(new URL("schema/code.schema.json", root), "utf8"));
+const code = await compile(codeSchema, "LogicInput", {
+  bannerComment:
+    "// Generated from the Rust types in crates/atelier-code (ADR 0016, ADR 0046). Do not edit;\n// run scripts/check.sh types.",
+  additionalProperties: false,
+  unreachableDefinitions: true,
+  strictIndexSignatures: true,
+  format: false,
+});
+await writeFile(new URL("src/code.ts", root), code);
