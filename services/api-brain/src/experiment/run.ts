@@ -4,12 +4,18 @@
 // far) and never the document. Per step it measures the attempts until the pipeline accepts, the
 // patch's size with the real tokenizer, whether the edit did what was asked and stayed in its
 // scope, the plans' timing diff, the wall clock and the cost.
+//
+// The second measurement (ADR 0076, the founder's fourth option) changes the harness in two ways,
+// both arms alike where both have the part: claims are stated with their own tool (`claims`), so
+// the authoring tools carry only the script, the revision or the operation; and `revise` reads a
+// `\uXXXX` escape as its letter when the text as given does not address the script
+// (`FilmSession.revise`). The criterion and the ten edits are the same.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { DirectiveSet } from "@atelier/directives/ci";
 import type { Envelope } from "@atelier/sdk/node";
-import type { Claim, Look, ShotList, Submission } from "@atelier/types/agent";
+import type { Claim, Look, ShotList } from "@atelier/types/agent";
 import {
   type Brief,
   briefSection,
@@ -39,6 +45,9 @@ export interface Step {
   readonly attempts: number;
   /** Submissions to the accept pipeline. */
   readonly applies: number;
+  /** Calls of the claims tool: not authoring, counted apart (ADR 0076's second measurement;
+   * absent from the runs before it, whose authoring tools carried the claims). */
+  readonly claimCalls?: number;
   readonly turns: number;
   /** Turns cut at the output ceiling (paid, unread, asked again). */
   readonly cuts: number;
@@ -81,19 +90,54 @@ const EDIT_SCHEMA = (() => {
   return { claimDefs: { ...($defs ?? {}), Claim: body } };
 })();
 
-/** The authoring tool's input schema for an arm: its payload and the claims, from the generated
- * Claim schema. The payload is the brain's transport (text), not a domain type. */
+/** An authoring tool's input schema: its payload alone. The payload is the brain's transport
+ * (text), not a domain type. */
 function authoringSchema(payload: Record<string, unknown>): Record<string, unknown> {
   return {
     type: "object",
-    properties: {
-      ...payload,
-      claims: { type: "array", items: { $ref: "#/$defs/Claim" } },
-    },
-    required: [...Object.keys(payload), "claims"],
+    properties: payload,
+    required: Object.keys(payload),
     additionalProperties: false,
-    $defs: EDIT_SCHEMA.claimDefs,
   };
+}
+
+/** The claims tool of an arm: the claims from the generated Claim schema, read by their Rust type
+ * and held by `hold`. */
+function claimsTool(hold: (claims: readonly Claim[]) => string): Tool {
+  return {
+    name: "claims",
+    description:
+      "States claims about the film: each names what must hold and why, in the film's language. They are read by their type and held; telemetry reads them against the accepted document. Claims do not change the document.",
+    schema: {
+      type: "object",
+      properties: { claims: { type: "array", items: { $ref: "#/$defs/Claim" } } },
+      required: ["claims"],
+      additionalProperties: false,
+      $defs: EDIT_SCHEMA.claimDefs,
+    },
+    run: (raw) => hold((raw as { claims: Claim[] }).claims),
+  };
+}
+
+/** The SDK arm's birth tools: `compile` takes the script alone; the rest are the film's. */
+function sdkBirthTools(session: FilmSession): Tool[] {
+  return [
+    {
+      name: "compile",
+      description:
+        "Return 1. Typechecks your script with tsc and compiles it with the SDK in the engine's sandbox; keeps it as the film's current script. Give the whole script; state its claims with `claims`.",
+      schema: authoringSchema({ script: { type: "string" } }),
+      run: (raw) =>
+        say.compile(
+          session.compile({
+            script: (raw as { script: string }).script,
+            claims: [...session.claims],
+          }),
+        ),
+    },
+    claimsTool((claims) => say.claim(session.claim(claims))),
+    ...filmTools(session).filter((t) => t.name !== "compile"),
+  ];
 }
 
 /** The view of an accepted document. */
@@ -135,7 +179,7 @@ export async function sdkArm(input: ArmInput): Promise<Step[]> {
   const birthTask = [
     briefSection(brief),
     shotListSection(list),
-    `Write this film as one script with its claims. Copy the director's words verbatim. Give each shot the director's id and each layer the id the plans name. ${ENGINE_FACTS}\nSubmit with \`compile\`, then call \`apply\`, \`lint\` and \`telemetry\`; you may call all four in one turn, they run in that order. The film is done when \`apply\` accepts it and \`lint\` has no error; then stop calling tools.`,
+    `Write this film as one script, and state its claims with \`claims\`. Copy the director's words verbatim. Give each shot the director's id and each layer the id the plans name. ${ENGINE_FACTS}\nSubmit with \`compile\`, then call \`apply\`, \`lint\` and \`telemetry\`; you may call them in one turn, they run in that order. The film is done when \`apply\` accepts it and \`lint\` has no error; then stop calling tools.`,
   ].join("\n\n");
   if (input.start?.script === undefined)
     steps.push(
@@ -146,7 +190,7 @@ export async function sdkArm(input: ArmInput): Promise<Step[]> {
           purpose: "sdk birth",
           system: system(set, "motion-designer"),
           messages: [opening(context, birthTask)],
-          tools: filmTools(session),
+          tools: sdkBirthTools(session),
           pending: () => pendingFilm(session),
           maxTurns: MAX_TURNS,
         });
@@ -154,7 +198,7 @@ export async function sdkArm(input: ArmInput): Promise<Step[]> {
           end,
           authored: end.calls
             .filter((c) => c.tool === "compile")
-            .map((c) => (c.input as Submission).script),
+            .map((c) => (c.input as { script: string }).script),
           accepted: session.baseline?.script ?? "",
           state: () => ({
             done: pendingFilm(session) === undefined,
@@ -172,7 +216,7 @@ export async function sdkArm(input: ArmInput): Promise<Step[]> {
   const revise: Tool = {
     name: "revise",
     description:
-      "Return 1 for a patch. Applies your edits to the current script (each `find` must occur exactly once and becomes `replace`), typechecks it with tsc and compiles it in the sandbox. Give the claims your patch establishes.",
+      "Return 1 for a patch. Applies your edits to the current script (each `find` must occur exactly once and becomes `replace`), typechecks it with tsc and compiles it in the sandbox. State the claims your patch establishes with `claims`.",
     schema: authoringSchema({
       edits: {
         type: "array",
@@ -185,8 +229,8 @@ export async function sdkArm(input: ArmInput): Promise<Step[]> {
       },
     }),
     run: (raw) => {
-      const input = raw as { edits: Array<{ find: string; replace: string }>; claims: Claim[] };
-      return say.compile(session.revise(input.edits, input.claims));
+      const input = raw as { edits: Array<{ find: string; replace: string }> };
+      return say.compile(session.revise(input.edits, []));
     },
   };
   for (const edit of input.edits) {
@@ -198,9 +242,13 @@ export async function sdkArm(input: ArmInput): Promise<Step[]> {
     const startAttempts = { ...session.attempts };
     const task = [
       section("current-script", base.script),
-      `The user asks: «${edit.request}»\nYou see the film's script, not its document. Make the smallest change that does what was asked, with \`revise\`, and the claim it establishes with the user's reason; then call \`apply\`, \`lint\` and \`telemetry\` (all in one turn if you like; they run in order). ${ENGINE_FACTS} The edit is done when \`apply\` accepts it and \`lint\` has no error; then stop calling tools.`,
+      `The user asks: «${edit.request}»\nYou see the film's script, not its document. Make the smallest change that does what was asked, with \`revise\`, and state the claim it establishes, with the user's reason, with \`claims\`; then call \`apply\`, \`lint\` and \`telemetry\` (all in one turn if you like; they run in order). ${ENGINE_FACTS} The edit is done when \`apply\` accepts it and \`lint\` has no error; then stop calling tools.`,
     ].join("\n\n");
-    const tools = [revise, ...filmTools(session).filter((t) => t.name !== "compile")];
+    const tools = [
+      revise,
+      claimsTool((claims) => say.claim(session.claim(claims))),
+      ...filmTools(session).filter((t) => t.name !== "compile"),
+    ];
     steps.push(
       await measure(model, core, dir, edit.id, async () => {
         const startHash = session.baseline?.hash;
@@ -232,6 +280,7 @@ export async function sdkArm(input: ArmInput): Promise<Step[]> {
           attempts: () => ({
             compile: session.attempts.compile - startAttempts.compile,
             apply: session.attempts.apply - startAttempts.apply,
+            claims: session.attempts.claims - startAttempts.claims,
           }),
           before,
           edit,
@@ -256,13 +305,11 @@ export async function rawArm(input: ArmInput): Promise<Step[]> {
     {
       name: "apply_ops",
       description:
-        "Returns 1 and 2. Submits one operation (JSON text: an object with `type` and `payload`; a `batch` for several) after the operations already accepted, through the engine's accept pipeline: accepted, or the rejection with its document paths. Give the claims it establishes.",
+        "Returns 1 and 2. Submits one operation (JSON text: an object with `type` and `payload`; a `batch` for several) after the operations already accepted, through the engine's accept pipeline: accepted, or the rejection with its document paths. State the claims it establishes with `claims`.",
       schema: authoringSchema({ ops: { type: "string" } }),
-      run: (raw) => {
-        const input = raw as { ops: string; claims: Claim[] };
-        return say.apply(session.applyOps(input.ops, input.claims));
-      },
+      run: (raw) => say.apply(session.applyOps((raw as { ops: string }).ops, [])),
     },
+    claimsTool((claims) => say.claim(session.claim(claims))),
     {
       name: "lint",
       description: "Return 3. The linter's findings on the accepted document, by document path.",
@@ -290,7 +337,7 @@ export async function rawArm(input: ArmInput): Promise<Step[]> {
   const birthTask = [
     briefSection(brief),
     shotListSection(list),
-    `Write this film as one \`batch\` operation that builds the document from nothing, with its claims. Copy the director's words verbatim. Give each shot the director's id and each layer the id the plans name. The document carries the values of the library tokens it uses. ${ENGINE_FACTS.replace("Do not call `f.lock`", "Do not write a lock")}\nSubmit with \`apply_ops\`, then call \`lint\` and \`telemetry\`; you may call all three in one turn, they run in that order. The film is done when \`apply_ops\` is accepted and \`lint\` has no error; then stop calling tools.`,
+    `Write this film as one \`batch\` operation that builds the document from nothing, and state its claims with \`claims\`. Copy the director's words verbatim. Give each shot the director's id and each layer the id the plans name. The document carries the values of the library tokens it uses. ${ENGINE_FACTS.replace("Do not call `f.lock`", "Do not write a lock")}\nSubmit with \`apply_ops\`, then call \`lint\` and \`telemetry\`; you may call all three in one turn, they run in that order. The film is done when \`apply_ops\` is accepted and \`lint\` has no error; then stop calling tools.`,
   ].join("\n\n");
   for (const text of input.start?.ops ?? []) {
     if (session.applyOps(text, []).kind !== "accepted") {
@@ -337,7 +384,7 @@ export async function rawArm(input: ArmInput): Promise<Step[]> {
     const startLog = session.written.length;
     const task = [
       section("operations-so-far", session.written.map((w, i) => `#${i + 1}\n${w}`).join("\n\n")),
-      `The user asks: «${edit.request}»\nYou see the operations written so far, not the document. Make the smallest change that does what was asked, as operations applied after them, with \`apply_ops\`, and the claim it establishes with the user's reason; then call \`lint\` and \`telemetry\` (all in one turn if you like). ${ENGINE_FACTS.replace("Do not call `f.lock`", "Do not write a lock")} The edit is done when \`apply_ops\` is accepted and \`lint\` has no error; then stop calling tools.`,
+      `The user asks: «${edit.request}»\nYou see the operations written so far, not the document. Make the smallest change that does what was asked, as operations applied after them, with \`apply_ops\`, and state the claim it establishes, with the user's reason, with \`claims\`; then call \`lint\` and \`telemetry\` (all in one turn if you like). ${ENGINE_FACTS.replace("Do not call `f.lock`", "Do not write a lock")} The edit is done when \`apply_ops\` is accepted and \`lint\` has no error; then stop calling tools.`,
     ].join("\n\n");
     steps.push(
       await measure(model, core, dir, edit.id, async () => {
@@ -372,6 +419,7 @@ export async function rawArm(input: ArmInput): Promise<Step[]> {
           attempts: () => ({
             compile: session.attempts.compile - startAttempts.compile,
             apply: session.attempts.apply - startAttempts.apply,
+            claims: session.attempts.claims - startAttempts.claims,
           }),
           before,
           edit,
@@ -411,7 +459,7 @@ async function measure(
     accepted: string;
     state: () => { done: boolean; canonical: string | undefined };
     planMissed: () => number;
-    attempts: () => { compile: number; apply: number };
+    attempts: () => { compile: number; apply: number; claims: number };
     before?: View;
     edit?: Edit;
   }>,
@@ -442,6 +490,7 @@ async function measure(
     done,
     attempts: attempts.compile,
     applies: attempts.apply,
+    claimCalls: attempts.claims,
     turns: r.end.turns,
     cuts: r.end.cuts,
     patch: await size(model, r.accepted === "" ? [] : [r.accepted]),

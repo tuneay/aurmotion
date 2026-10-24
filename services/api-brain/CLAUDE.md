@@ -9,7 +9,7 @@ Yapay zekâ beyni v1 (A4.2): yönetmen, sanat yönetmeni ve hareket tasarımcıs
 | `src/engine/core.ts` | `atelier-core.wasm`'ı yükler; `birth`, `log`, `lint`, `timeline`, `check`, `diff`, `claim`, `hash` |
 | `src/engine/bundle.ts` | SDK ile betiği kum havuzunun tek modülüne bağlar; tipler yerinde silinir, satırlar korunur |
 | `src/engine/sandbox.ts` | Betiği `atelier-code-run` sürecinde derler: batch ve kaynak haritası, ya da satırına konmuş hata |
-| `src/tools/session.ts` | Bir filmin oturumu: `compile`, `revise`, `apply`, `lint`, `telemetry` (dört dönüş) ve model metinleri |
+| `src/tools/session.ts` | Bir filmin oturumu: `compile`, `revise` (kaçışlı harfi harf olarak da okur), `apply`, `lint`, `telemetry` (dört dönüş), deneyin ikinci ölçümü için ayrı `claim`; model metinleri |
 | `src/tools/measure.ts` | Telemetri gelene kadar ölçümün zaman tarafı: çözülmüş zaman çizelgesinden olaylar |
 | `src/model/client.ts` | Tek model (`claude-opus-5-5`), rol başına effort, akış, defter ve liste fiyatıyla maliyet, `count_tokens` |
 | `src/model/prompt.ts` | Katmanlar: 1–2 tek sistem bloğu (bütün roller aynı bayt), 3 ikinci blok, 4–6 ilk kullanıcı bloğu; her biri bir saatlik önbellek kesiti |

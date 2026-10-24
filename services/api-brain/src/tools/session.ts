@@ -45,6 +45,27 @@ export type ApplyReturn =
   | { readonly kind: "invalid"; readonly detail: string }
   | { readonly kind: "nothing"; readonly detail: string };
 
+/** What `claims` gives. */
+export type ClaimReturn =
+  | { readonly kind: "held"; readonly count: number }
+  | { readonly kind: "invalid"; readonly detail: string };
+
+/** Why `claims` cannot be held, each by its index and field, or `undefined`. */
+export function readClaims(core: Core, claims: readonly Claim[]): string | undefined {
+  for (const [i, claim] of claims.entries()) {
+    const checked = core.check({ claim });
+    if ("invalid" in checked) {
+      return checked.invalid
+        .map((x) => `${x.code} at claims/${i}/${x.path.replace(/^claim\/?/, "")}: ${x.detail}`)
+        .join("; ");
+    }
+    if ("gate" in checked) {
+      return `claims/${i}: ${checked.gate}`;
+    }
+  }
+  return undefined;
+}
+
 /** What `lint` gives. */
 export type LintReturn =
   | {
@@ -92,7 +113,7 @@ export class FilmSession {
         readonly claims: readonly Claim[];
       }
     | undefined;
-  readonly attempts = { compile: 0, apply: 0 };
+  readonly attempts = { compile: 0, apply: 0, claims: 0 };
 
   constructor(core: Core, dir: string, envelope: Envelope) {
     this.core = core;
@@ -169,20 +190,37 @@ export class FilmSession {
       return { kind: "invalid", detail: "there is no script to revise yet" };
     }
     let script = base;
-    for (const [i, edit] of edits.entries()) {
-      const at = script.indexOf(edit.find);
-      if (edit.find === "" || at < 0 || script.indexOf(edit.find, at + 1) >= 0) {
+    for (const [i, raw] of edits.entries()) {
+      const edit = addressed(script, raw);
+      if (edit === undefined) {
         this.attempts.compile += 1;
         return {
           kind: "invalid",
-          detail: `edit ${i + 1}: \`find\` must occur exactly once in the working script, which already has your earlier revisions of this edit; it occurs ${count(script, edit.find)} times`,
+          detail: `edit ${i + 1}: \`find\` must occur exactly once in the working script, which already has your earlier revisions of this edit; it occurs ${count(script, raw.find)} times`,
         };
       }
+      const at = script.indexOf(edit.find);
       script = script.slice(0, at) + edit.replace + script.slice(at + edit.find.length);
     }
     const kept = this.baseline?.claims ?? [];
     const result = this.compile({ script, claims: [...kept, ...claims] });
     return result.kind === "compiled" ? { ...result, lines: changedLines(base, script) } : result;
+  }
+
+  /** Claims stated apart from a script (ADR 0076's second measurement): each read by its Rust
+   * type before it is held; then held with the current claims, the accepted state's too, since a
+   * claim does not change the document. The fourth return reads them. */
+  claim(claims: readonly Claim[]): ClaimReturn {
+    this.attempts.claims += 1;
+    const refused = readClaims(this.core, claims);
+    if (refused !== undefined) {
+      return { kind: "invalid", detail: refused };
+    }
+    this.claims = [...this.claims, ...claims];
+    if (this.baseline !== undefined) {
+      this.baseline = { ...this.baseline, claims: [...this.baseline.claims, ...claims] };
+    }
+    return { kind: "held", count: claims.length };
   }
 
   /** Return 2: the last batch through the accept pipeline as a birth, in the engine core. */
@@ -296,6 +334,26 @@ function count(text: string, find: string): number {
   return find === "" ? 0 : text.split(find).length - 1;
 }
 
+/** The edit as it addresses `script`: its `find` occurs there exactly once. A model that writes
+ * a letter as a `\uXXXX` escape inside the tool's JSON string leaves the escape in the text, and
+ * the script holds the letter (ADR 0076: six misses in two repetitions); when the text as given
+ * does not occur once, the escapes are read as the letters they name, in `find` and `replace`
+ * alike, and that text must occur once. */
+export function addressed(
+  script: string,
+  edit: { readonly find: string; readonly replace: string },
+): { readonly find: string; readonly replace: string } | undefined {
+  if (count(script, edit.find) === 1) {
+    return edit;
+  }
+  const letters = (text: string): string =>
+    text.replace(/\\u([0-9a-fA-F]{4})/g, (_, hex: string) =>
+      String.fromCharCode(parseInt(hex, 16)),
+    );
+  const read = { find: letters(edit.find), replace: letters(edit.replace) };
+  return read.find !== edit.find && count(script, read.find) === 1 ? read : undefined;
+}
+
 function countOps(op: Op): number {
   return op.type === "batch" ? op.payload.ops.length : 1;
 }
@@ -334,6 +392,11 @@ export const say = {
       case "refused":
         return `the sandbox refused the script (${r.code}): ${r.message}`;
     }
+  },
+  claim(r: ClaimReturn): string {
+    return r.kind === "held"
+      ? `claims held: ${r.count}; telemetry reads them against the accepted document`
+      : `the claims are not readable: ${r.detail}`;
   },
   apply(r: ApplyReturn): string {
     switch (r.kind) {

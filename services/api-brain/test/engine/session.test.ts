@@ -121,6 +121,40 @@ test("an unreadable revision leaves the working script as it was", () => {
   assert.ok(ok.lines?.some((l) => l.includes("Film yeniden kurulur")));
 });
 
+test("claims stated apart are read by their type, held, and kept through a revision", () => {
+  const s = session();
+  assert.equal(s.compile({ script: read("02-kart-basliktan-sonra"), claims: [] }).kind, "compiled");
+  assert.equal(s.apply().kind, "accepted");
+  const claim = {
+    id: "c",
+    shot: "s2",
+    origin: "correction" as const,
+    because: "",
+    relation: {
+      a: { element: "closing", edge: "start" as const },
+      b: { element: "card", edge: "end" as const },
+      bound: "at_least" as const,
+      offset_ms: { num: 0, den: 1 },
+    },
+  };
+  const refused = s.claim([claim]);
+  assert.ok(
+    refused.kind === "invalid" && refused.detail.includes("claims/0/"),
+    JSON.stringify(refused),
+  );
+  assert.equal(s.claims.length, 0, "nothing held");
+  assert.equal(s.claim([{ ...claim, because: "Kapanış karttan sonra" }]).kind, "held");
+  // A revision without claims keeps them; the escaped letter still addresses the script.
+  const edit = [
+    { find: '"Film kendini yeniden \\u00e7\\u00f6zer"', replace: '"Film yeniden kurulur"' },
+  ];
+  const revised = s.revise(edit, []);
+  assert.ok(revised.kind === "compiled", JSON.stringify(revised));
+  assert.equal(s.apply().kind, "accepted");
+  const t = s.telemetry();
+  assert.ok(t.kind === "timing" && t.claims.some((c) => c.id === "c"), JSON.stringify(t));
+});
+
 test("the raw arm holds its claims as the SDK arm does", async () => {
   const { RawSession } = await import("../../src/experiment/raw.ts");
   const raw = new RawSession(core, envelopeFor("c".repeat(64), "editor@1"));
@@ -144,4 +178,26 @@ test("the raw arm holds its claims as the SDK arm does", async () => {
   assert.equal(refused.kind, "invalid");
   assert.equal(raw.log.length, 0, "nothing applied");
   assert.equal(raw.applyOps(op, [{ ...claim, because: "Kapanış karttan sonra" }]).kind, "accepted");
+});
+
+test("the raw arm states claims apart as the SDK arm does", async () => {
+  const { RawSession } = await import("../../src/experiment/raw.ts");
+  const raw = new RawSession(core, envelopeFor("d".repeat(64), "editor@1"));
+  const claim = {
+    id: "c",
+    shot: "s2",
+    origin: "script" as const,
+    because: "",
+    relation: {
+      a: { element: "closing", edge: "start" as const },
+      b: { element: "card", edge: "end" as const },
+      bound: "at_least" as const,
+      offset_ms: { num: 0, den: 1 },
+    },
+  };
+  assert.equal(raw.claim([claim]).kind, "invalid");
+  assert.equal(raw.claims.length, 0);
+  assert.equal(raw.claim([{ ...claim, because: "Kapanış karttan sonra" }]).kind, "held");
+  assert.equal(raw.claims.length, 1);
+  assert.equal(raw.attempts.compile, 0, "a claim is not an authoring attempt");
 });

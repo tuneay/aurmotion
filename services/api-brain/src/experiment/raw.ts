@@ -10,7 +10,9 @@ import type { Claim, MotionSpec } from "@atelier/types/agent";
 import type { Core } from "../engine/core.ts";
 import {
   type ApplyReturn,
+  type ClaimReturn,
   type LintReturn,
+  readClaims,
   readPlans,
   type TelemetryReturn,
 } from "../tools/session.ts";
@@ -27,7 +29,7 @@ export class RawSession {
   claims: Claim[] = [];
   plans: readonly MotionSpec[] = [];
   accepted: { readonly canonical: string; readonly hash: string } | undefined;
-  readonly attempts = { compile: 0, apply: 0 };
+  readonly attempts = { compile: 0, apply: 0, claims: 0 };
 
   constructor(core: Core, envelope: Envelope) {
     this.core = core;
@@ -38,16 +40,9 @@ export class RawSession {
   applyOps(text: string, claims: readonly Claim[]): ApplyReturn {
     this.attempts.compile += 1;
     // The claims are held as in the SDK arm: read with their Rust type before anything is applied.
-    for (const [i, claim] of claims.entries()) {
-      const checked = this.core.check({ claim });
-      if ("invalid" in checked) {
-        return {
-          kind: "invalid",
-          detail: checked.invalid
-            .map((x) => `${x.code} at claims/${i}/${x.path.replace(/^claim\/?/, "")}: ${x.detail}`)
-            .join("; "),
-        };
-      }
+    const refused = readClaims(this.core, claims);
+    if (refused !== undefined) {
+      return { kind: "invalid", detail: refused };
     }
     let op: Op;
     try {
@@ -91,6 +86,18 @@ export class RawSession {
         .map((i) => `${i.code} at ${i.path || "(root)"}: ${i.detail}`)
         .join("; "),
     };
+  }
+
+  /** Claims stated apart from the operations (ADR 0076's second measurement), held as the SDK
+   * arm holds them. */
+  claim(claims: readonly Claim[]): ClaimReturn {
+    this.attempts.claims += 1;
+    const refused = readClaims(this.core, claims);
+    if (refused !== undefined) {
+      return { kind: "invalid", detail: refused };
+    }
+    this.claims = [...this.claims, ...claims];
+    return { kind: "held", count: claims.length };
   }
 
   lint(): LintReturn {
