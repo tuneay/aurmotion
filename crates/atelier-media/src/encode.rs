@@ -222,9 +222,32 @@ impl Encoder {
     /// [`MediaCode::Size`]: the codec's layout cannot carry the size. [`MediaCode::Encoder`]:
     /// FFmpeg would not start.
     pub fn start(ffmpeg: &Ffmpeg, format: VideoFormat, out: &Path) -> Result<Encoder, MediaError> {
+        Encoder::start_with(ffmpeg, format, out, arguments(format))
+    }
+
+    /// As [`Encoder::start`], with x264 options set on top of the product's (`-x264-params`):
+    /// a measurement's knob (ADR 0069's sweep). The record names them with the rest.
+    ///
+    /// # Errors
+    ///
+    /// As [`Encoder::start`]; [`MediaCode::Encoder`] for a codec other than H.264.
+    pub fn start_tuned(
+        ffmpeg: &Ffmpeg,
+        format: VideoFormat,
+        out: &Path,
+        x264: &str,
+    ) -> Result<Encoder, MediaError> {
+        Encoder::start_with(ffmpeg, format, out, tuned(format, x264)?)
+    }
+
+    fn start_with(
+        ffmpeg: &Ffmpeg,
+        format: VideoFormat,
+        out: &Path,
+        arguments: Vec<String>,
+    ) -> Result<Encoder, MediaError> {
         check_size(format.width, format.height, format.codec.layout())?;
         Rate::new(format.rate.num.into(), format.rate.den.into())?;
-        let arguments = arguments(format);
         let mut command = Command::new(&ffmpeg.program);
         command
             .args(&arguments)
@@ -386,6 +409,20 @@ impl Drop for Encoder {
 /// FFmpeg's arguments for `format`, up to the output path; the input is `pipe:0`, the raw
 /// frames on standard input. The tags are given twice: on the input they describe the raw frames, on the output
 /// they are what the encoder and the muxer write.
+/// The product's arguments with x264 options on top, before the output's last flag.
+fn tuned(format: VideoFormat, x264: &str) -> Result<Vec<String>, MediaError> {
+    if format.codec != Codec::H264 {
+        return Err(MediaError::new(
+            MediaCode::Encoder,
+            format!("x264 options for a {:?} video", format.codec),
+        ));
+    }
+    let mut a = arguments(format);
+    let at = a.len() - 1;
+    a.splice(at..at, ["-x264-params".to_owned(), x264.to_owned()]);
+    Ok(a)
+}
+
 fn arguments(format: VideoFormat) -> Vec<String> {
     let VideoFormat {
         width,
@@ -541,6 +578,18 @@ mod tests {
         }
         let a = arguments(format(Codec::ProRes422Hq)).join(" ");
         assert!(a.contains("-c:v prores_ks -profile:v hq -pix_fmt yuv422p10le"));
+    }
+
+    #[test]
+    fn a_measurement_tunes_x264_on_top_of_the_product() {
+        // Every product setting stays, the options come last before `-y`: x264 reads them
+        // after the preset, and the record names them with the rest.
+        let product = arguments(format(Codec::H264));
+        let a = tuned(format(Codec::H264), "qpmax=13").unwrap();
+        let n = product.len();
+        assert_eq!(a[..n - 1], product[..n - 1]);
+        assert_eq!(a[n - 1..], ["-x264-params", "qpmax=13", "-y"]);
+        assert!(tuned(format(Codec::ProRes422Hq), "qpmax=13").is_err());
     }
 
     #[test]
