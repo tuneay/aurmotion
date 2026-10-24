@@ -1,4 +1,4 @@
-# 0051. CPU referans render'ı kendi analitik kapsamamız, f64; kenar doğruluğu doğrusal ışıkta ölçülür; eşik 8 bit kapsamanın sınırı; Vello eğrilerde geçmiyor; CRF 10 kalır
+# 0055. CPU referans render'ı kendi analitik kapsamamız, f64; kenar doğruluğu doğrusal ışıkta ölçülür; eşik 8 bit kapsamanın sınırı; Vello eğrilerde geçmiyor; CRF 10 kalır
 
 - **Durum:** Önerildi
 - **Tarih:** 2026-10-24
@@ -37,7 +37,7 @@ render-mimarisi §12'nin ilk kapısı kenar doğruluğu: altın karelerde, yüks
 **3. Eşik (öneri):** 8 bit kapsamanın kendi sınırından.
 - En büyük doğrusal hata ≤ **1/255**: bir kapsama düzeyi. Kusursuz 8 bit kapsama, kontrast 1'de en çok yarım düzey yanılır.
 - Ortalama ≤ **0,5/255**. Kusursuz 8 bit kapsamanın ortalaması çeyrek düzeydir.
-- Kapı altın karelerde ölçülür ([0052](0052-altin-kareler.md)); her filmde değil, çünkü filmi değil render'ı yargılar.
+- Kapı altın karelerde ölçülür ([0056](0056-altin-kareler.md)); her filmde değil, çünkü filmi değil render'ı yargılar.
 
 **4. CRF 10 kalır** ([0040](0040-video-kodlama-ffmpeg-sureci.md)'ın kalibrasyonu). Kodlayıcı, kenarların büyük hatası değil; rasterleştirici öyle. Bir test bunu nöbet olarak tutar: kodlayıcının kenar hatası rasterleştiricininkini geçerse CRF yeniden ölçülür.
 
@@ -60,7 +60,7 @@ render-mimarisi §12'nin ilk kapısı kenar doğruluğu: altın karelerde, yüks
   - Düz kenarlı yıldızda Vello'nun hatası kusursuz 8 bit kapsamanınkiyle aynı: ortalama 0,00097, en büyük 0,00174. Kapsamanın 8 bitliği ([0031](0031-render-grafigi-ve-dogrusal-kompozitor.md)'in yeniden açma koşulu) kapıyı geçiyor.
   - Eğrilerde hata yüzlerce kat büyük. Kaynak Vello'nun düzleştirmesi: `vendor/vello_shaders/shader/flatten.wgsl`'de tolerans sabit `0.25` px. Eğri en çok çeyrek piksel kayıyor.
   - Kayma yönlü: işaretin GPU'daki mürekkebi referanstan 52 px² fazla (16 966,8'e karşı 16 914,8; referans aynı şeklin poligon alanıyla 0,02 px² içinde aynı). Kenar ortalama ~0,05 px dışarı taşıyor.
-  - Kayma metinde hareketle de değişiyor: kılcal titreme Vello'da 0,178, kusursuz 8 bit kapsamada 0,084 ([0053](0053-kalite-kapilari-ilk-set.md)).
+  - Kayma metinde hareketle de değişiyor: kılcal titreme Vello'da 0,178, kusursuz 8 bit kapsamada 0,084 ([0057](0057-kalite-kapilari-ilk-set.md)).
 - **Referansın kendi hatası:** 256'ya karşı 1024 örnek satırı, `first-frame 0`'da doğrusal en çok 8,9 × 10⁻⁵ (test, eşik 2 × 10⁻⁴). Eşiğin (1/255 = 3,9 × 10⁻³) kırkta biri. Birim testleri: dikdörtgenin ve üçgenin alanı tam, iç içe karelerde iki kural, örtüşen dolgular bir kez, kübik dairenin alanı. İşaretin referans alanı poligon alanıyla 0,02 px² içinde.
 - **CRF ölçümü** (`text-frame.json`, 150 kare, kareler 0, 30 ve 120'nin kenar pikselleri, 8 bit sRGB kodu; tek seferlik ölçüm):
 
@@ -81,7 +81,7 @@ render-mimarisi §12'nin ilk kapısı kenar doğruluğu: altın karelerde, yüks
   - A2.5'in kararı ölçüme dayanıyor: Vello'nun 8 bit kapsaması yeterli, düzleştirme toleransı değil.
   - Eşik teoriden: kusursuz bir 8 bit rasterleştirici geçer, test bunu her altın karede doğrular.
 - **Bedel:**
-  - Referans yavaş: `text-sheet` optimize derlemede 0,15 sn, debug'da 3,6 sn. `atelier-engine` test profilinde optimize derlenir ([0053](0053-kalite-kapilari-ilk-set.md)).
+  - Referans yavaş: `text-sheet` optimize derlemede 0,15 sn, debug'da 3,6 sn. `atelier-engine` test profilinde optimize derlenir ([0057](0057-kalite-kapilari-ilk-set.md)).
   - Kenar kapısı bugün eğri içeren her altın karede geçmiyor. Bu bir hata değil, A2.5'in girdisidir; testler kapının sonucunu değil, ölçümün doğruluğunu sınar.
 - **Yeniden açma koşulu:**
   - A2.5'in kararı rasterleştiriciyi değiştirince eşik ve ölçüm yeniden okunur; nöbet testi CRF'yi yeniden açabilir.

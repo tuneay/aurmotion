@@ -1,8 +1,8 @@
-# 0053. Kalite kapılarının ilk seti `atelier-engine`'in `gate` modülünde; her kapı bir ölçüm, bir eşik, bir rapor satırı; çözme ve renk ölçümü `atelier-media`'da
+# 0057. Kalite kapılarının ilk seti `atelier-engine`'in `gate` modülünde; her kapı bir ölçüm, bir eşik, bir rapor satırı; çözme ve renk ölçümü `atelier-media`'da
 
 - **Durum:** Önerildi
 - **Tarih:** 2026-10-24
-- **Kaynak:** [`render-mimarisi.md`](../render-mimarisi.md) §0 (kural 5, 6, 7), §3, §12, §14 (R0); [0040](0040-video-kodlama-ffmpeg-sureci.md), [0041](0041-video-renk-hatti.md), [0050](0050-kare-hashi-ve-hash-raporu.md), [0051](0051-cpu-referansi-ve-kenar-dogrulugu.md), [0052](0052-altin-kareler.md); `crates/atelier-engine/src/gate/`, `crates/atelier-media/src/{decode,color,avfoundation}.rs`
+- **Kaynak:** [`render-mimarisi.md`](../render-mimarisi.md) §0 (kural 5, 6, 7), §3, §12, §14 (R0); [0040](0040-video-kodlama-ffmpeg-sureci.md), [0041](0041-video-renk-hatti.md), [0050](0050-kare-hashi-ve-hash-raporu.md), [0055](0055-cpu-referansi-ve-kenar-dogrulugu.md), [0056](0056-altin-kareler.md); `crates/atelier-engine/src/gate/`, `crates/atelier-media/src/{decode,color,avfoundation}.rs`
 
 ## Bağlam
 
@@ -30,7 +30,7 @@ A2.3'ün testleri bu ölçümlerin bir kısmını zaten yapıyordu (çözme, eti
 
 **2. İki tür kapı:**
 - **Final render'ın** (`gate::final_video`): her final videoda koşar. `atelier-render-worker` video yazarken bunu kullanır; bir kapı geçemezse çalışma başarısız olur.
-- **Motorun** (`edge_line`, `flicker_line`): render'ı yargılar, filmi değil. Altın karelerde ölçülür ([0052](0052-altin-kareler.md)).
+- **Motorun** (`edge_line`, `flicker_line`): render'ı yargılar, filmi değil. Altın karelerde ölçülür ([0056](0056-altin-kareler.md)).
 
 **3. Final render'ın kapıları:**
 
@@ -60,7 +60,7 @@ A2.3'ün testleri bu ölçümlerin bir kısmını zaten yapıyordu (çözme, eti
 - **Sadeleştirme, WCAG'den katı:** Alan tek bir 10° alanda değil, bütün karede sayılır.
 
 **6. Motorun kapıları (eşikler öneri):**
-- **Kenar doğruluğu:** Doğrusal ışıkta en büyük ≤ 1/255, ortalama ≤ 0,5/255 ([0051](0051-cpu-referansi-ve-kenar-dogrulugu.md)).
+- **Kenar doğruluğu:** Doğrusal ışıkta en büyük ≤ 1/255, ortalama ≤ 0,5/255 ([0055](0055-cpu-referansi-ve-kenar-dogrulugu.md)).
 - **Kılcal titreme:** Yatay kayan metinde her satırın toplam ışığı korunmalı; alan kapsaması mürekkebi sütunlar arasında taşır, satırlar arasında değil. Ölçüm, ardışık iki karede bir satırın ışığının en büyük değişimi (parlaklık × px). Eşik ≤ 0,1: kusursuz 8 bit kapsama `text-frame.json`'da 0,084 ölçüyor. Dikey harekette aynı ölçüm sütunlarda; başka hareket, hareketin kendisini ister (A3.2'nin telemetrisi).
 
 **7. Test süresi:** CPU referansı, kapıların piksel döngüleri ve kare hash'i debug'da 40 kat yavaş. Kök `Cargo.toml`'da `atelier-engine`, `atelier-render` ve `blake3` debug profilinde de optimize derlenir. Bitler değişmez: Rust kayan noktayı birleştirmez, yeniden sıralamaz.
@@ -71,7 +71,7 @@ A2.3'ün testleri bu ölçümlerin bir kısmını zaten yapıyordu (çözme, eti
   - İlk film (`first-frame.json`, 60 kare), H.264 ve ProRes: dokuz satırın dokuzu geçiyor. Üç render'da 60 kare aynı; 0 gradyan koşusu; flaş 0; H.264'te marka rengi en kötü #f2efe8 → #f2eee8 (0,850), ProRes'te üç token birebir (en kötü ΔE2000 0,238). İkisi de ADR 0041'in ölçümüyle aynı.
   - Sentetik koyu rampa (#101418 → #2a3440, 640 px): 8 bit H.264'te basamak 1,16 kod, plato 24 px, üç karede 4 992 görünür bant (ΔE2000 0,372). ProRes'te en geniş plato 6 px, bant yok. Dithersiz 8 bit bantlaşıyor: beklenen sonuç, A3.1'in girdisi.
   - Kılcal titreme, `text-frame.json` (1 px / 4 sn, 121 kare): Vello 0,178 (geçmiyor), kusursuz 8 bit kapsama 0,084, tam kapsama 0,000004.
-  - Kenar doğruluğu: [0051](0051-cpu-referansi-ve-kenar-dogrulugu.md).
+  - Kenar doğruluğu: [0055](0055-cpu-referansi-ve-kenar-dogrulugu.md).
 - **Süre:** İlk filmin kapıları iki codec'te debug'da 115 sn'den 18 sn'ye indi (optimize profil). Bütün Rust testleri 85 sn (245 test; önceki 220). Motorun kare testleri 19 sn. CI'daki lavapipe süresi ilk push'ta görülecek; yazılımsal render, üç kat render eden determinizm kapısıyla orada uzun sürebilir.
 - **Kazanç:**
   - §12'nin R0 seti otomatik koşuyor; render işçisi geçemeyen videoyu başarısız sayıyor.

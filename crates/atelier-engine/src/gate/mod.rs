@@ -1,4 +1,4 @@
-//! Quality gates (`render-mimarisi.md` §12, ADR 0053): each a measurement, a threshold and one
+//! Quality gates (`render-mimarisi.md` §12, ADR 0057): each a measurement, a threshold and one
 //! line of the report.
 //!
 //! Two kinds, by what they measure:
@@ -6,7 +6,7 @@
 //!   decodability, color tags, banding after encoding, flashes, brand color. They run on every
 //!   final video; a film that fails one is not delivered.
 //! - **The engine's** ([`edge_line`], [`flicker_line`]): edge accuracy against the CPU
-//!   reference and hairline flicker. They are measured on the golden frames (ADR 0052), because
+//!   reference and hairline flicker. They are measured on the golden frames (ADR 0056), because
 //!   they judge the renderer, not the film.
 
 mod banding;
@@ -34,16 +34,16 @@ pub use flicker::{Flicker, RowLight};
 pub use frames::{Decoded, DecodedFrames, Shown, cadence_break, decoded_flat};
 
 /// Edge accuracy, largest error in linear light: one level of 8-bit coverage. An exact
-/// rasterizer behind an 8-bit coverage target is within half of it (öneri, ADR 0051).
+/// rasterizer behind an 8-bit coverage target is within half of it (öneri, ADR 0055).
 pub const EDGE_MAX: f64 = 1.0 / 255.0;
 
 /// Edge accuracy, mean error over the edge pixels in linear light: half a level of 8-bit
-/// coverage. Exact coverage rounded to 8 bits averages a quarter (öneri, ADR 0051).
+/// coverage. Exact coverage rounded to 8 bits averages a quarter (öneri, ADR 0055).
 pub const EDGE_MEAN: f64 = 0.5 / 255.0;
 
 /// Hairline flicker: the largest change of a row's light between consecutive frames,
 /// luminance × px. Exact coverage rounded to 8 bits measures 0.084 on `text-frame.json`
-/// (öneri, ADR 0053).
+/// (öneri, ADR 0057).
 pub const FLICKER_MAX: f64 = 0.1;
 
 /// Independent renders the determinism gate compares (`render-mimarisi.md` §12).

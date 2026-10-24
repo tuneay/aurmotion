@@ -1,4 +1,4 @@
-//! Brand color (`render-mimarisi.md` §3, §12; ADR 0041, ADR 0053): the document's color tokens
+//! Brand color (`render-mimarisi.md` §3, §12; ADR 0041, ADR 0057): the document's color tokens
 //! on a card, through the renderer to the PNG codes and through the encoder and a decoder
 //! that is not ours to the video's colors.
 //!

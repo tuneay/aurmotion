@@ -56,6 +56,6 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0040](0040-video-kodlama-ffmpeg-sureci.md) | Video kodlama: FFmpeg ayrı bir süreç; H.264 libx264, ProRes prores_ks; her ayar açık; çözücüler libavcodec ve AVFoundation | Kabul edildi |
 | [0041](0041-video-renk-hatti.md) | Video renk hattı: kodlar sRGB, matris BT.709, sınırlı aralık, etiketler 1-13-1; dönüşüm tamsayıyla; H.264'te marka rengi 8 bitin ölçülmüş sınırında | Kabul edildi |
 | [0050](0050-kare-hashi-ve-hash-raporu.md) | Kare hash'i karenin 16 bit kodlarından; hash raporu bir render'ın bütün kare hash'leri ve determinizm sabitleri; Metal'in sürücüsü işletim sisteminin derlemesi | Önerildi |
-| [0051](0051-cpu-referansi-ve-kenar-dogrulugu.md) | CPU referans render'ı kendi analitik kapsamamız, f64; kenar doğruluğu doğrusal ışıkta, eşik 8 bit kapsamanın sınırı; Vello eğrilerde geçmiyor; CRF 10 kalır | Önerildi |
-| [0052](0052-altin-kareler.md) | Altın kareler: yedi kare, arka uç başına hash olarak; yenileme bilinçli bir işlem | Önerildi |
-| [0053](0053-kalite-kapilari-ilk-set.md) | Kalite kapılarının ilk seti `atelier-engine`'in `gate` modülünde; çözme ve renk ölçümü `atelier-media`'da | Önerildi |
+| [0055](0055-cpu-referansi-ve-kenar-dogrulugu.md) | CPU referans render'ı kendi analitik kapsamamız, f64; kenar doğruluğu doğrusal ışıkta, eşik 8 bit kapsamanın sınırı; Vello eğrilerde geçmiyor; CRF 10 kalır | Önerildi |
+| [0056](0056-altin-kareler.md) | Altın kareler: yedi kare, arka uç başına hash olarak; yenileme bilinçli bir işlem | Önerildi |
+| [0057](0057-kalite-kapilari-ilk-set.md) | Kalite kapılarının ilk seti `atelier-engine`'in `gate` modülünde; çözme ve renk ölçümü `atelier-media`'da | Önerildi |

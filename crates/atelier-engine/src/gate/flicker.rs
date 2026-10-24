@@ -1,4 +1,4 @@
-//! Hairline flicker (`render-mimarisi.md` §12, ADR 0053): brightness that changes from frame to
+//! Hairline flicker (`render-mimarisi.md` §12, ADR 0057): brightness that changes from frame to
 //! frame in text that only moves.
 //!
 //! Text sliding horizontally on a flat ground keeps the light of each of its rows: area

@@ -1,4 +1,4 @@
-//! The final-render gates on the first film (ADR 0053): every gate runs, every gate passes, and
+//! The final-render gates on the first film (ADR 0057): every gate runs, every gate passes, and
 //! the report has one line for each. FFmpeg must be installed, and on macOS `swiftc`.
 
 use std::path::Path;

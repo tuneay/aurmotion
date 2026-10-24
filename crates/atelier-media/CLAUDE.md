@@ -1,6 +1,6 @@
 # atelier-media
 
-Render edilmiş karelerden video dosyası (A2.3). Bağlayıcı tanım [`docs/render-mimarisi.md`](../../docs/render-mimarisi.md) §3, §10, §12. Kararlar: [ADR 0040](../../docs/adr/0040-video-kodlama-ffmpeg-sureci.md) (FFmpeg süreci, codec'ler, ayarlar, belirlenimcilik, çözücüler, lisans ve patent), [ADR 0041](../../docs/adr/0041-video-renk-hatti.md) (renk hattı, etiketler, marka rengi eşikleri), [ADR 0053](../../docs/adr/0053-kalite-kapilari-ilk-set.md) (kalite kapılarının çözme ve ölçüm yardımcıları).
+Render edilmiş karelerden video dosyası (A2.3). Bağlayıcı tanım [`docs/render-mimarisi.md`](../../docs/render-mimarisi.md) §3, §10, §12. Kararlar: [ADR 0040](../../docs/adr/0040-video-kodlama-ffmpeg-sureci.md) (FFmpeg süreci, codec'ler, ayarlar, belirlenimcilik, çözücüler, lisans ve patent), [ADR 0041](../../docs/adr/0041-video-renk-hatti.md) (renk hattı, etiketler, marka rengi eşikleri), [ADR 0057](../../docs/adr/0057-kalite-kapilari-ilk-set.md) (kalite kapılarının çözme ve ölçüm yardımcıları).
 
 ## Yapı
 

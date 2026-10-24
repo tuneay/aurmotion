@@ -54,13 +54,13 @@ Açık iki iş daha vardı:
 - **Ölçüldü** (Apple M5 Pro, Metal, macOS 27.0.1 (26A434), 2026-10-24):
   - FFmpeg'in PNG'den çözdüğü 16 bit örnekler, boyutla birlikte, motorun kare hash'ini veriyor (test).
   - `first-frame.json`'da kapanan katmanın (`fade`) renginin değişmesi: 60 karenin hash raporunda yalnızca 43–59 değişiyor. Kare 42'de katman opaklık 0'da, düğüm üretmiyor; 0–42'nin hash'leri aynı (test).
-  - İlk film: üç bağımsız render'da 60 karenin 60'ı aynı hash (determinizm kapısı, [0053](0053-kalite-kapilari-ilk-set.md)).
+  - İlk film: üç bağımsız render'da 60 karenin 60'ı aynı hash (determinizm kapısı, [0057](0057-kalite-kapilari-ilk-set.md)).
 - **Kazanç:**
   - FELSEFE ilke 7'nin kanıtı artık bir veri yapısı: hangi kareler değişti, hangileri aynı kaldı.
   - Hash bağımsız bir araçla doğrulanabilir (`spec/05` §2'deki komut).
   - Metal'de kayıt eksiksiz: sürücü işletim sistemidir ve derlemesi yazılıdır.
 - **Bedel:**
-  - Kare başına bir tam hash (1280 × 720'de 5,5 MB). Debug derlemede yavaş olduğu için `atelier-render` ve `blake3` test profilinde optimize derlenir ([0053](0053-kalite-kapilari-ilk-set.md)).
+  - Kare başına bir tam hash (1280 × 720'de 5,5 MB). Debug derlemede yavaş olduğu için `atelier-render` ve `blake3` test profilinde optimize derlenir ([0057](0057-kalite-kapilari-ilk-set.md)).
   - Hash arka uca bağlıdır; ev sahipleri arasında karşılaştırma algısal eşikle yapılır (`cekirdek-mimari.md` §7).
   - `b3sum` kurulu değil; `spec/05`'teki komut henüz elle koşulmadı, testte aynı baytlar crate'le hash'leniyor.
 - **Yeniden açma koşulu:**

@@ -1,4 +1,4 @@
-//! Edge accuracy (`render-mimarisi.md` §12, ADR 0051): a frame against its CPU reference.
+//! Edge accuracy (`render-mimarisi.md` §12, ADR 0055): a frame against its CPU reference.
 
 use atelier_render::Frame;
 use serde::Serialize;

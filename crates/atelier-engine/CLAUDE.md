@@ -1,6 +1,6 @@
 # atelier-engine
 
-Motorun API'si: belge, çözücü, değerlendirici, renderer ve kodlayıcı tek çağrıda; hash raporu ve kalite kapıları (A2.4). Bağlayıcı tanım [`docs/render-mimarisi.md`](../../docs/render-mimarisi.md) §12, [`spec/05`](../../spec/05-hash-ve-surumleme.md) §2. Kararlar: [ADR 0050](../../docs/adr/0050-kare-hashi-ve-hash-raporu.md) (kare hash'i, hash raporu), [ADR 0051](../../docs/adr/0051-cpu-referansi-ve-kenar-dogrulugu.md) (CPU referansı, kenar doğruluğu), [ADR 0052](../../docs/adr/0052-altin-kareler.md) (altın kareler), [ADR 0053](../../docs/adr/0053-kalite-kapilari-ilk-set.md) (kapıların ilk seti).
+Motorun API'si: belge, çözücü, değerlendirici, renderer ve kodlayıcı tek çağrıda; hash raporu ve kalite kapıları (A2.4). Bağlayıcı tanım [`docs/render-mimarisi.md`](../../docs/render-mimarisi.md) §12, [`spec/05`](../../spec/05-hash-ve-surumleme.md) §2. Kararlar: [ADR 0050](../../docs/adr/0050-kare-hashi-ve-hash-raporu.md) (kare hash'i, hash raporu), [ADR 0055](../../docs/adr/0055-cpu-referansi-ve-kenar-dogrulugu.md) (CPU referansı, kenar doğruluğu), [ADR 0056](../../docs/adr/0056-altin-kareler.md) (altın kareler), [ADR 0057](../../docs/adr/0057-kalite-kapilari-ilk-set.md) (kapıların ilk seti).
 
 ## Yapı
 

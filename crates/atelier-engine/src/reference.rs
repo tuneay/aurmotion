@@ -1,4 +1,4 @@
-//! The CPU reference render (ADR 0051): the same render graph as the GPU, rasterized and
+//! The CPU reference render (ADR 0055): the same render graph as the GPU, rasterized and
 //! composited on the CPU in f64, independent of the GPU, Vello and the compositor. It is the
 //! yardstick the edge accuracy gate measures against (`render-mimarisi.md` §12), not a gate
 //! itself.

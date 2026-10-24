@@ -1,5 +1,5 @@
-//! Golden frames (ADR 0052) and the engine's gates measured on them: edge accuracy against the
-//! CPU reference (ADR 0051) and hairline flicker (ADR 0053).
+//! Golden frames (ADR 0056) and the engine's gates measured on them: edge accuracy against the
+//! CPU reference (ADR 0055) and hairline flicker (ADR 0057).
 //!
 //! The golden frames' hashes are kept per backend in `golden.txt`. A hash that changes fails;
 //! recording is a deliberate act (`ATELIER_BLESS=1`), never a threshold loosened. The edge and
@@ -39,7 +39,7 @@ impl Golden {
     }
 }
 
-/// The golden set (ADR 0052):
+/// The golden set (ADR 0056):
 /// - `first-frame`: a curved mark on paper; the fade's first, middle and last frames.
 /// - `polygon-frame`: the same film with a star of straight edges: nothing to flatten.
 /// - `text-frame`: two lines of Fraunces, at rest and a quarter pixel on.
@@ -146,7 +146,7 @@ fn golden_frames_keep_their_hashes_on_this_backend() {
     assert!(
         !recorded.is_empty(),
         "no golden frames for `{key}` in {}; record them deliberately with \
-         `ATELIER_BLESS=1 cargo test -p atelier-engine --test frames golden_frames` (ADR 0052)",
+         `ATELIER_BLESS=1 cargo test -p atelier-engine --test frames golden_frames` (ADR 0056)",
         path.display()
     );
     let changed: Vec<String> = hashes
@@ -157,7 +157,7 @@ fn golden_frames_keep_their_hashes_on_this_backend() {
     assert!(
         changed.is_empty() && recorded.len() == hashes.len(),
         "golden frames changed on `{key}` ({recorded_on}):\n{}\nIf the change is meant, \
-         re-record with ATELIER_BLESS=1 and say why in the commit (ADR 0052).",
+         re-record with ATELIER_BLESS=1 and say why in the commit (ADR 0056).",
         changed.join("\n")
     );
 }
@@ -270,7 +270,7 @@ fn luma_error(a: &atelier_media::Planes, b: &atelier_media::Planes, edge: &[bool
     (sum / f64::from(n.max(1)), max)
 }
 
-/// CRF 10's calibration (ADR 0040, ADR 0051): `text-frame.json`'s first second through both
+/// CRF 10's calibration (ADR 0040, ADR 0055): `text-frame.json`'s first second through both
 /// codecs, its first frame decoded and its luma measured on the edge pixels, against our
 /// frame's luma (the codec's error) and against the CPU reference's (all of it). The codec must
 /// not be the edges' larger error: while it is not, CRF 10 stands. Luma, because chroma's

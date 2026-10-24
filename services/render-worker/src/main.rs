@@ -11,7 +11,7 @@
 //!
 //! Beside the output it writes `<out>.render.json`: the hash report (every frame's hash and the
 //! render record, ADR 0050), and for a video the encoder's record with it. A video is a final
-//! render: it goes through the quality gates (ADR 0053), their report is `<out>.gates.json`, and
+//! render: it goes through the quality gates (ADR 0057), their report is `<out>.gates.json`, and
 //! a failing gate fails the run.
 //!
 //! Architecture: `docs/render-mimarisi.md` §11, `docs/teknoloji-yigini.md` §2.

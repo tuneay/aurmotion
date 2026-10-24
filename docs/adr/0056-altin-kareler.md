@@ -1,14 +1,14 @@
-# 0052. Altın kareler: yedi kare, arka uç başına hash olarak; yenileme bilinçli bir işlem
+# 0056. Altın kareler: yedi kare, arka uç başına hash olarak; yenileme bilinçli bir işlem
 
 - **Durum:** Önerildi
 - **Tarih:** 2026-10-24
-- **Kaynak:** [`render-mimarisi.md`](../render-mimarisi.md) §12; [`cekirdek-mimari.md`](../cekirdek-mimari.md) §7 ("Uygunluk testleri", "Dürüst not"); [0033](0033-ci-gpu-testleri-yazilimsal-vulkan.md), [0050](0050-kare-hashi-ve-hash-raporu.md), [0051](0051-cpu-referansi-ve-kenar-dogrulugu.md); `crates/atelier-engine/tests/frames/golden.rs`, `golden.txt`
+- **Kaynak:** [`render-mimarisi.md`](../render-mimarisi.md) §12; [`cekirdek-mimari.md`](../cekirdek-mimari.md) §7 ("Uygunluk testleri", "Dürüst not"); [0033](0033-ci-gpu-testleri-yazilimsal-vulkan.md), [0050](0050-kare-hashi-ve-hash-raporu.md), [0055](0055-cpu-referansi-ve-kenar-dogrulugu.md); `crates/atelier-engine/tests/frames/golden.rs`, `golden.txt`
 
 ## Bağlam
 
 Altın kareler iki iş görür:
 - **Gerileme bekçisi:** Motorun bu belgeler için verdiği kareler, bilinçli bir karar olmadan değişmez.
-- **Ölçüm seti:** Kenar doğruluğu ve kılcal titreme bu karelerde ölçülür ([0051](0051-cpu-referansi-ve-kenar-dogrulugu.md), [0053](0053-kalite-kapilari-ilk-set.md)).
+- **Ölçüm seti:** Kenar doğruluğu ve kılcal titreme bu karelerde ölçülür ([0055](0055-cpu-referansi-ve-kenar-dogrulugu.md), [0057](0057-kalite-kapilari-ilk-set.md)).
 
 Determinizm sözü arka uç başınadır ([0033](0033-ci-gpu-testleri-yazilimsal-vulkan.md), `cekirdek-mimari.md` §7): Metal'in ve lavapipe'ın kareleri birbirinden farklı olabilir. Üç soru: hangi kareler, nasıl saklanır, nasıl yenilenir.
 

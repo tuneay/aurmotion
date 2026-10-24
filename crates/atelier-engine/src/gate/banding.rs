@@ -1,4 +1,4 @@
-//! Banding after encoding (`render-mimarisi.md` §0 rule 6, §12; ADR 0053).
+//! Banding after encoding (`render-mimarisi.md` §0 rule 6, §12; ADR 0057).
 //!
 //! Two halves, because the encoded frame is only seen after the encoder:
 //! - **Gradient runs** in the rendered frame: rows and columns along which the 16-bit codes

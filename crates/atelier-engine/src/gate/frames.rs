@@ -1,4 +1,4 @@
-//! Black or empty frames, and frame cadence (`render-mimarisi.md` §12, ADR 0053).
+//! Black or empty frames, and frame cadence (`render-mimarisi.md` §12, ADR 0057).
 
 use atelier_media::Planes;
 use atelier_render::{Frame, Op, RenderGraph};

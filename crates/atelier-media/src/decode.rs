@@ -1,4 +1,4 @@
-//! Our files read back by decoders that are not ours (ADR 0040, ADR 0053): FFmpeg's libavcodec
+//! Our files read back by decoders that are not ours (ADR 0040, ADR 0057): FFmpeg's libavcodec
 //! decodes, ffprobe reads the container and the stream. The quality gates measure through these;
 //! nothing here touches a frame on its way out.
 
