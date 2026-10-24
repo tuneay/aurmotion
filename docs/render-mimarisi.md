@@ -210,9 +210,9 @@ Her final render bu kapılardan geçer. Geçemeyen çıktı teslim edilmez; sist
 
 | Kapı | Ölçüm | Eşik |
 |---|---|---|
-| **Kenar doğruluğu** | Altın karelerde, yüksek örneklemli CPU referans render'ına karşı ortalama ve en büyük hata | Kalibre edilecek (öneri) |
-| **Kılcal titreme** | Hareket halindeki metinde kareler arası parlaklık varyansı | Kalibre edilecek (öneri) |
-| **Bantlaşma** | Kodlama **sonrası** gradyan bölgelerinde basamak tespiti | Sıfır görünür bant |
+| **Kenar doğruluğu** | Altın karelerde, yüksek örneklemli CPU referans render'ına karşı ortalama ve en büyük hata, doğrusal ışıkta ([ADR 0051](adr/0051-cpu-referansi-ve-kenar-dogrulugu.md)) | En büyük ≤ 1/255, ortalama ≤ 0,5/255: 8 bit kapsamanın sınırı (öneri) |
+| **Kılcal titreme** | Hareket halindeki metinde kareler arası parlaklık varyansı: yatay kayan metinde bir satırın toplam ışığının değişimi ([ADR 0053](adr/0053-kalite-kapilari-ilk-set.md)) | ≤ 0,1 parlaklık × px (öneri) |
+| **Bantlaşma** | Kodlama **sonrası** gradyan bölgelerinde basamak tespiti ([ADR 0053](adr/0053-kalite-kapilari-ilk-set.md)) | Sıfır görünür bant: en az 8 px'lik iki plato arasında bir 8 bit kodluk basamak, kaynak orada her pikselde değişirken (ev kuralı) |
 | **Marka rengi** | Marka renk kartı, SDR çıktıda | ΔE2000 < 0,5 (öneri) |
 | **Renk etiketleri** | Çıktı dosyasında birincil renkler, aktarım, matris, aralık | Eksiksiz ve doğru |
 | **Flaş** | Herhangi bir saniyedeki flaş sayısı | ≤ 3 (WCAG 2.3.1) |
@@ -220,8 +220,10 @@ Her final render bu kapılardan geçer. Geçemeyen çıktı teslim edilmez; sist
 | **Siyah / boş kare** | Beklenmeyen boş kare | Sıfır |
 | **Ses-görüntü** | Multipleks sonrası senkron | Ses en fazla 20 ms önde, 60 ms geride |
 | **Loudness** | AAC kodlamasından sonra | Seçilen profil ±1 LU; true peak ≤ −1,0 dBTP |
-| **Determinizm** | Aynı arka uçta üç bağımsız render'ın kare hash'leri | Bit-bit aynı |
+| **Determinizm** | Aynı arka uçta üç bağımsız render'ın kare hash'leri ([ADR 0050](adr/0050-kare-hashi-ve-hash-raporu.md)) | Bit-bit aynı |
 | **Çözülebilirlik** | Çıktının bağımsız bir çözücüyle baştan sona çözülmesi | Hatasız |
+
+R0'ın seti (ses-görüntü ve loudness dışında) otomatik koşar ([ADR 0053](adr/0053-kalite-kapilari-ilk-set.md)): final videonun kapıları `atelier_engine::gate::final_video`'da, her final render'da; kenar doğruluğu ve kılcal titreme render'ı yargıladığı için altın karelerde ([ADR 0052](adr/0052-altin-kareler.md)).
 
 ---
 
