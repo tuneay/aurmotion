@@ -13,27 +13,59 @@
   text-align: center;
 }
 
-/* Relative so letters leaving the word (popLayout) are placed against the line. */
 .line {
-  position: relative;
   display: block;
   white-space: nowrap;
 }
 
-.letter,
-.stop {
-  position: relative;
-  display: inline-block;
+/* Both words share one cell, centred on each other; the cell's width glides between them. The
+   track follows the cell's width, and a word wider than the cell overflows both sides evenly. */
+.swap {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
 }
 
-/* Ink and light are the same glyph stacked; they cross-fade so no dark edge shows under the light. */
-.ink {
-  display: inline-block;
+@supports (justify-items: unsafe center) {
+  .swap {
+    justify-items: unsafe center;
+  }
+}
+
+.word {
+  grid-area: 1 / 1;
+  position: relative;
+}
+
+/* The old word is ink with one band of Kutup light in its paint; moving the paint sweeps the band
+   across the letters without splitting them (motion.think). */
+.old {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-text) 0 35%,
+    var(--color-ai-start) 45%,
+    var(--color-ai-end) 55%,
+    var(--color-text) 65% 100%
+  );
+  background-size: 300% 100%;
+  background-position: 100% 0%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Hidden until the edit; under reduced motion the new word is set alone instead. */
+.new {
+  opacity: 0;
 }
 
 .light {
   position: absolute;
   inset: 0;
+  background-image: linear-gradient(90deg, var(--color-ai-start), var(--color-ai-end));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .proof {

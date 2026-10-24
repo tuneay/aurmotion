@@ -1,73 +1,58 @@
 "use client";
 
 import { scaleFrom, motion as ui } from "@atelier/tokens";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { type Letter, morphLetters } from "../content/morph.ts";
 import { glowMs, readMs, springs, t } from "../motion/tokens.ts";
 import styles from "./HeroHeadline.module.css";
 
 const LEAD = "Direct motion with";
 const OLD = "keyframes";
 const NEW = "words";
-const STOP = ".";
 
 /** Words the edit leaves alone; the proof counts them. */
 const UNTOUCHED = LEAD.split(" ").length;
 
-const LETTERS = morphLetters(OLD, NEW);
-
 /**
- * The director's edit, staged on the headline (tasarim-sistemi.md §3.3). The line is read; a wave
- * of Kutup light passes over the old word; its letters morph into the new word, the shared ones
- * carried across; the light holds for `motion.glow` and turns into proof.
+ * The director's edit, staged on the headline (tasarim-sistemi.md §3.3). The line is read; one
+ * band of Kutup light reads the old word; the old word exhales (its tracking opens as it blurs
+ * away) while the new one breathes in (its tracking closes as it comes into focus), and the space
+ * between them glides to the new width. The new word holds its light for `motion.glow`, then the
+ * light turns into proof. Whole words, so the font keeps its own kerning.
  */
 export const PHASES = ["read", "think", "morph", "proof"] as const;
 export type Phase = (typeof PHASES)[number];
 
 /** When each phase starts, in ms from the moment the page is visible. */
 const SCHEDULE: Record<Exclude<Phase, "read">, number> = (() => {
-  const think = readMs(`${LEAD} ${OLD}${STOP}`);
+  const think = readMs(`${LEAD} ${OLD}.`);
   const morph = think + ui.think.ms;
-  return { think, morph, proof: morph + springs.snappy.response * 1000 + glowMs };
+  return { think, morph, proof: morph + springs.smooth.response * 1000 + glowMs };
 })();
 
-/** The light wave crosses the word in the first 60% of the thinking time. */
-const WAVE_S = (ui.think.ms / 1000) * 0.6;
-/** Arriving letters follow each other over 120 ms, ordered by position (HRK-03). */
-const SPREAD_S = 0.12;
+/** How far the tracking opens while a word is out of focus, and how much it blurs, in em. */
+const OPEN_EM = 0.08;
+const BLUR_EM = 0.1;
+/** The new word starts while the old one is a fifth of the way out, so the two overlap. */
+const OVERLAP_S = springs.smooth.response / 5;
 
-/**
- * Letters set one by one lose the font's kerning. Each pair's kerning is measured once with the
- * page's own font (canvas measureText kerns) and given back as a right margin, in em.
- */
-function measureKerning(el: HTMLElement): Map<string, number> {
-  const kerns = new Map<string, number>();
-  const ctx = document.createElement("canvas").getContext("2d");
-  if (!ctx) return kerns;
-  const style = getComputedStyle(el);
+interface Metrics {
+  /** The headline's tracking, in em, at the size it is set. */
+  track: number;
+  oldWidth: number;
+  newWidth: number;
+}
+
+/** Widths and tracking in em, so the glide holds at every breakpoint's size. */
+function measure(old: HTMLElement, next: HTMLElement): Metrics {
+  const style = getComputedStyle(old);
   const size = Number.parseFloat(style.fontSize);
-  ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-  ctx.fontKerning = "normal";
-  const width = (s: string) => ctx.measureText(s).width;
-  for (const word of [OLD, NEW]) {
-    const chars = [...word, STOP];
-    for (let i = 0; i < chars.length - 1; i++) {
-      const pair = `${chars[i]}${chars[i + 1]}`;
-      kerns.set(pair, (width(pair) - width(chars[i] ?? "") - width(chars[i + 1] ?? "")) / size);
-    }
-  }
-  return kerns;
-}
-
-function kernAfter(kerns: Map<string, number>, letters: Letter[], i: number): string {
-  const next = letters[i + 1]?.ch ?? STOP;
-  return `${kerns.get(`${letters[i]?.ch ?? ""}${next}`) ?? 0}em`;
-}
-
-/** Each letter's light is its place on the Kutup gradient. */
-function lightOf(letter: Letter): string {
-  return `color-mix(in oklch, var(--color-ai-start), var(--color-ai-end) ${Math.round(letter.at * 100)}%)`;
+  const spacing = Number.parseFloat(style.letterSpacing);
+  return {
+    track: Number.isFinite(spacing) ? spacing / size : 0,
+    oldWidth: old.getBoundingClientRect().width / size,
+    newWidth: next.getBoundingClientRect().width / size,
+  };
 }
 
 interface HeroHeadlineProps {
@@ -78,11 +63,12 @@ interface HeroHeadlineProps {
 export function HeroHeadline({ onPhase }: HeroHeadlineProps) {
   const reduce = useReducedMotion() ?? false;
   const [phase, setPhase] = useState<Phase>("read");
-  const [kerns, setKerns] = useState<Map<string, number>>(() => new Map());
-  const ref = useRef<HTMLHeadingElement>(null);
+  const [metrics, setMetrics] = useState<Metrics | null>(null);
+  const oldRef = useRef<HTMLSpanElement>(null);
+  const newRef = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
-    if (ref.current) setKerns(measureKerning(ref.current));
+    if (oldRef.current && newRef.current) setMetrics(measure(oldRef.current, newRef.current));
   }, []);
 
   useEffect(() => {
@@ -119,84 +105,73 @@ export function HeroHeadline({ onPhase }: HeroHeadlineProps) {
     };
   }, [reduce, onPhase]);
 
-  // The light comes on one frame after the word is split, so the wave starts from unlit letters.
-  const [lit, setLit] = useState(false);
-  useEffect(() => {
-    if (phase === "think") {
-      const frame = requestAnimationFrame(() => setLit(true));
-      return () => cancelAnimationFrame(frame);
-    }
-    if (phase === "proof") setLit(false);
-    return undefined;
-  }, [phase]);
-
-  // Until the light reaches it, the old word is one run of text with the font's own kerning.
-  const split = phase !== "read";
-  const letters = phase === "read" || phase === "think" ? LETTERS.from : LETTERS.to;
+  const changed = phase === "morph" || phase === "proof";
+  const track = metrics?.track ?? 0;
+  const focused = { opacity: 1, filter: "blur(0em)", letterSpacing: `${track}em` };
+  const unfocused = {
+    opacity: 0,
+    filter: `blur(${BLUR_EM}em)`,
+    letterSpacing: `${track + OPEN_EM}em`,
+  };
 
   return (
     <div className={styles.wrap} data-phase={phase}>
-      <h1 ref={ref} className={styles.headline} aria-label={`${LEAD} ${NEW}, not ${OLD}.`}>
+      <h1 className={styles.headline} aria-label={`${LEAD} ${NEW}, not ${OLD}.`}>
         <span aria-hidden="true" className={styles.line}>
           {LEAD}
         </span>
         <span aria-hidden="true" className={styles.line}>
-          {!split && OLD}
-          {split && (
-            <AnimatePresence mode="popLayout" initial={false}>
-              {letters.map((letter, i) => (
+          {reduce ? (
+            <span>{NEW}</span>
+          ) : (
+            <motion.span
+              className={styles.swap}
+              initial={false}
+              animate={
+                metrics ? { width: `${changed ? metrics.newWidth : metrics.oldWidth}em` } : {}
+              }
+              transition={t.move}
+              data-changed={changed || undefined}
+            >
+              <motion.span
+                ref={oldRef}
+                className={`${styles.word} ${styles.old}`}
+                initial={false}
+                animate={
+                  metrics
+                    ? {
+                        ...(changed ? unfocused : focused),
+                        backgroundPosition: phase === "read" ? "100% 0%" : "0% 0%",
+                      }
+                    : {}
+                }
+                transition={{
+                  default: t.smooth,
+                  backgroundPosition: phase === "read" ? { duration: 0 } : t.think,
+                }}
+              >
+                {OLD}
+              </motion.span>
+              <motion.span
+                ref={newRef}
+                className={`${styles.word} ${styles.new}`}
+                initial={false}
+                animate={metrics ? (changed ? focused : unfocused) : {}}
+                transition={{ ...t.smooth, delay: changed ? OVERLAP_S : 0 }}
+              >
+                {NEW}
                 <motion.span
-                  key={letter.key}
-                  layout="position"
-                  className={styles.letter}
-                  style={{ marginRight: kernAfter(kerns, letters, i) }}
-                  initial={{ opacity: 0, y: "0.32em", filter: "blur(0.12em)" }}
-                  animate={{
-                    opacity: 1,
-                    y: "0em",
-                    filter: "blur(0em)",
-                    transition: { ...t.move, delay: letter.at * SPREAD_S },
-                  }}
-                  exit={{
-                    opacity: 0,
-                    y: "-0.32em",
-                    filter: "blur(0.12em)",
-                    transition: { ...t.quick, delay: letter.at * SPREAD_S * 0.5 },
-                  }}
-                  transition={t.move}
+                  className={styles.light}
+                  initial={false}
+                  animate={{ opacity: phase === "morph" ? 1 : 0 }}
+                  transition={phase === "morph" ? { duration: 0 } : t.smooth}
                 >
-                  <motion.span
-                    className={styles.ink}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: lit ? 0 : 1 }}
-                    transition={
-                      lit
-                        ? { ...t.quick, delay: letter.at * WAVE_S }
-                        : { ...t.smooth, delay: letter.at * SPREAD_S }
-                    }
-                  >
-                    {letter.ch}
-                  </motion.span>
-                  <motion.span
-                    className={styles.light}
-                    style={{ color: lightOf(letter) }}
-                    initial={{ opacity: 1 }}
-                    animate={{ opacity: lit ? 1 : 0 }}
-                    transition={
-                      lit
-                        ? { ...t.quick, delay: letter.at * WAVE_S }
-                        : { ...t.smooth, delay: letter.at * SPREAD_S }
-                    }
-                  >
-                    {letter.ch}
-                  </motion.span>
+                  {NEW}
                 </motion.span>
-              ))}
-            </AnimatePresence>
+              </motion.span>
+            </motion.span>
           )}
-          <motion.span layout="position" className={styles.stop} transition={t.move}>
-            {STOP}
-          </motion.span>
+          .
         </span>
       </h1>
       <motion.p
