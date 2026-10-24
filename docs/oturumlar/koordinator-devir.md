@@ -62,6 +62,8 @@ Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar A
 
 **Oturumlar (2026-10-24):** A2.5 `local_c5b0aa23-f917-4998-a691-e94024ca589f`, A4.0 `local_249984b2-aca2-468a-ab04-617d5632eaf4`, A6.5 `local_99d39a9d-7981-4910-829b-6664035ca94b`. A6.5'in galeri sunucusu (3200) açık kalmış olabilir.
 
+**Gece notu (2026-10-25):** Kurucu uyudu; bu koordinatör oturumuyla yarın kaldığı yerden, yol haritasındaki sırayla devam edilecek. Sabah bekleyen kararlar: A3.1b'nin ADR 0077 (üçüncü Vello yaması, final 4×4) ve 0078 (x264 ayarı); A4.2'nin ikinci ölçümü ve ADR 0076'nın akıbeti; A7.2'nin dört kararı; A3.2'nin önerisi. Oturumlara "yeni iş başlatma, bekle" dendi.
+
 ## 4. ADR numaraları
 
 - **`main`'de:** 0001–0043 ve 0045–0073. **0044 kullanılmadı** (dizinde notu var).
