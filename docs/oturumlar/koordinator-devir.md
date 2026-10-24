@@ -45,7 +45,7 @@
 
 | Dal | İş | Bekleyen |
 |---|---|---|
-| `claude/hopeful-leavitt-7e1108` | A2.5 · Vello kapı kararı: eğriler CPU'da düzleşir, `fine.wgsl` dikey kenar yaması, altın kareler yenilendi, M1 tanımı 4K ProRes'te ölçüldü (20,7 sn, dokuz kapı); 282 test | ADR 0060 ve 0061 "Önerildi". Deneme birleştirmesi hazır: `.claude/worktrees/coord-merge-a40`, dal `coord/merge-a40`, commit 853fead (`main` + A2.5, dizin çözülmüş); `check.sh all` bu commit üstünde koşuldu, sonucu `main`'e almadan önce yeniden doğrula ya da koş |
+| `claude/hopeful-leavitt-7e1108` | A2.5 · Vello kapı kararı: eğriler CPU'da düzleşir, `fine.wgsl` dikey kenar yaması, altın kareler yenilendi, M1 tanımı 4K ProRes'te ölçüldü (20,7 sn, dokuz kapı); 282 test | ADR 0060 ve 0061 "Önerildi". Deneme birleştirmesi hazır: `.claude/worktrees/coord-merge-a40`, dal `coord/merge-a40`, commit afdc200 (`main` 8dd4883 + A2.5, dizin çözülmüş). `check.sh all` aynı içerikte (tek fark bu belge) yeşil: 282 Rust testi; `main`'e almadan önce `git merge-base --is-ancestor main coord/merge-a40` ile ff'nin mümkün olduğunu doğrula |
 
 A2.5b başlamadan kullanıcıdan üç karar daha: örtüşen konturlar için `i_overlay` 9.1.0 (MIT OR Apache-2.0) mı bağımlılıksız melez yol mu; teslim formatı ProRes 422 HQ mı 4444 mü (CRF nöbeti açıldı, ADR 0060); iki gölgelendirici yamasının Vello'ya yukarı bildirimi (dış hizmete veri gönderir).
 
