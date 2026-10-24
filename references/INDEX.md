@@ -11,3 +11,4 @@
 | [0005](promo-short/0005-langease-live-action/breakdown.md) | LangEase — Under 30 Seconds (canlı çekim + UI) | `promo-short` | **B** | 31.73 sn | light | 23 |
 | [0006](feature-launch/0006-elevenlabs-image-video/breakdown.md) | ElevenLabs — Image & Video özellik lansmanı | `feature-launch` | **B** | 48.1 sn | light | 24 |
 | [0007](launch-film/0007-openai-introducing-gpt5/breakdown.md) | OpenAI — Introducing GPT-5 lansman filmi | `launch-film` | **A** | 89.4 sn | light | 16 |
+| [0008](feature-launch/0008-claude-cowork/breakdown.md) | Anthropic — Claude Cowork özellik filmi (zamanlanmış görevler) | `feature-launch` | **A** | 80.67 sn | mixed | 22 |
