@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   CHANGE,
   changedFrames,
+  describeFrame,
   FILM,
   FRAMES,
   identicalFrames,
@@ -33,4 +34,12 @@ test("the counts the page prints are pinned", () => {
   assert.equal(changedFrames.length, 22);
   assert.equal(identicalFrames, 218);
   assert.deepEqual([changedFrames[0], changedFrames.at(-1)], [121, 142]);
+});
+
+test("the scrubber describes frames from the same model", () => {
+  assert.deepEqual(describeFrame(0), { frame: 0, time: "0:00.00", changed: false });
+  assert.deepEqual(describeFrame(121), { frame: 121, time: "0:05.04", changed: true });
+  assert.deepEqual(describeFrame(FRAMES - 1), { frame: 239, time: "0:09.96", changed: false });
+  const described = Array.from({ length: FRAMES }, (_, f) => describeFrame(f).changed);
+  assert.equal(described.filter(Boolean).length, changedFrames.length);
 });

@@ -1,13 +1,30 @@
 "use client";
 
 import { motion as ui } from "@atelier/tokens";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import {
+  animate,
+  motion,
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
-import { CHANGE, changedFrames, FILM, FRAMES, identicalFrames } from "../content/proof.ts";
+import {
+  CHANGE,
+  changedFrames,
+  describeFrame,
+  FILM,
+  FRAMES,
+  identicalFrames,
+} from "../content/proof.ts";
 import { glowMs, t } from "../motion/tokens.ts";
 import styles from "./Proof.module.css";
 import section from "./Section.module.css";
 import { OkMark, Sparkle } from "./scene/Marks.tsx";
+
+/** The frame label keeps clear of the card's edges: its anchor stays within 8–92% of the strip. */
+const LABEL_RANGE = [8, 92] as const;
 
 type Phase = "idle" | "think" | "glow" | "proof";
 
@@ -31,6 +48,26 @@ export function Proof() {
   const gradient = useId();
   const [run, setRun] = useState(0);
   const [phase, setPhase] = useState<Phase>("idle");
+  // The scrubbed frame, while a pointer hovers the strip or the slider has focus.
+  const [scrub, setScrub] = useState<number | null>(null);
+  const [focused, setFocused] = useState(false);
+  const head = useMotionValue(0);
+  const headLeft = useTransform(head, (v) => `${v}%`);
+  const labelLeft = useTransform(
+    head,
+    (v) => `${Math.min(LABEL_RANGE[1], Math.max(LABEL_RANGE[0], v))}%`,
+  );
+  const scrubTo = (frame: number) => {
+    const f = Math.max(0, Math.min(FRAMES - 1, frame));
+    setScrub(f);
+    // The playhead follows the hand with the drag spring (motion.drag).
+    animate(head, ((f + 0.5) / FRAMES) * 100, reduce ? { duration: 0 } : t.drag);
+  };
+  const frameAt = (clientX: number, el: HTMLElement) => {
+    const box = el.getBoundingClientRect();
+    return Math.floor(((clientX - box.left) / box.width) * FRAMES);
+  };
+  const described = scrub === null ? null : describeFrame(scrub);
 
   useEffect(() => {
     if (inView) setRun((n) => (n === 0 ? 1 : n));
@@ -95,6 +132,69 @@ export function Proof() {
               ))}
             </div>
             <div className={styles.track}>
+              {/* A native range input: keyboard, drag and screen readers come for free. */}
+              <input
+                type="range"
+                className={styles.scrubber}
+                min={0}
+                max={FRAMES - 1}
+                step={1}
+                value={scrub ?? 0}
+                aria-label="Scrub through the film's frames"
+                aria-valuetext={
+                  described
+                    ? `Frame ${described.frame}, ${described.time}${phase === "proof" ? (described.changed ? ", changed" : ", identical") : ""}`
+                    : undefined
+                }
+                onChange={(e) => scrubTo(Number(e.currentTarget.value))}
+                onPointerMove={(e) => scrubTo(frameAt(e.clientX, e.currentTarget))}
+                onPointerLeave={() => {
+                  if (!focused) setScrub(null);
+                }}
+                onFocus={() => {
+                  setFocused(true);
+                  if (scrub === null) scrubTo(0);
+                }}
+                onBlur={() => {
+                  setFocused(false);
+                  setScrub(null);
+                }}
+              />
+              <motion.span
+                className={styles.playhead}
+                style={{ left: headLeft }}
+                initial={false}
+                animate={{ opacity: described ? 1 : 0 }}
+                transition={described ? t.quick : t.exit}
+                aria-hidden="true"
+              />
+              <motion.span
+                className={styles.frameLabel}
+                style={{ left: labelLeft }}
+                initial={false}
+                animate={{ opacity: described ? 1 : 0 }}
+                transition={described ? t.quick : t.exit}
+                aria-hidden="true"
+              >
+                {described && (
+                  <>
+                    <span className={styles.frameNumber}>{described.frame}</span>
+                    <span>{described.time}</span>
+                    {phase === "proof" &&
+                      (described.changed ? (
+                        <span className={styles.frameState}>
+                          <Sparkle className={styles.sparkle} />
+                          changed
+                        </span>
+                      ) : (
+                        <span className={styles.frameState}>
+                          <OkMark className={styles.okSmall} />
+                          identical
+                        </span>
+                      ))}
+                  </>
+                )}
+              </motion.span>
               <motion.span
                 key={run}
                 className={styles.think}

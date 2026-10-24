@@ -33,3 +33,15 @@ export const changedFrames: readonly number[] = Array.from({ length: FRAMES }, (
 );
 
 export const identicalFrames = FRAMES - changedFrames.length;
+
+const changedSet = new Set(changedFrames);
+
+/** What the scrubber says about one frame: its time, and whether the change touched it. */
+export function describeFrame(frame: number): { frame: number; time: string; changed: boolean } {
+  const seconds = frame / FILM.fps;
+  return {
+    frame,
+    time: `0:${seconds.toFixed(2).padStart(5, "0")}`,
+    changed: changedSet.has(frame),
+  };
+}
