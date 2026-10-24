@@ -1,6 +1,6 @@
 # 0061. Örtüşen konturlar: Vello işaretli alanı toplayıp örtüşmeyi çift sayar; birleşim CPU'da, ayrı glif başına ve önbellekli alınır; bağımlılık kurucu kararı
 
-- **Durum:** Önerildi (uygulama kurucunun bağımlılık kararını bekler)
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı); bağımlılık seçimi (`i_overlay` ya da melez yol) A2.5b başlarken kurucuya sorulur
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`render-mimarisi.md`](../render-mimarisi.md) §4, §12; [0036](0036-metin-sekillendirme-ve-text-1.md), [0055](0055-cpu-referansi-ve-kenar-dogrulugu.md), [0060](0060-vello-kalir-egriler-cpu-da-duzlesir.md); `crates/atelier-engine/tests/frames/golden.rs` (`overlapping_subpaths_are_where_the_edge_gate_still_fails`)
 

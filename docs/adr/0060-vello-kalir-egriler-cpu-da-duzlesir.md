@@ -1,6 +1,6 @@
 # 0060. Vello kalır: eğriler CPU'da 0,001 px içinde düzleşir, `fine` gölgelendiricisinin dikey kenarı onarılır; Skia yedeği ölçülmez; işaret ve çokgen kenar kapısını, kayan metin titreme kapısını geçer
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`render-mimarisi.md`](../render-mimarisi.md) §0, §4, §12; [0004](0004-vello-ve-renderer-soyutlamasi.md), [0031](0031-render-grafigi-ve-dogrusal-kompozitor.md), [0039](0039-vello-kapsama-toplami-sabit-noktada.md), [0055](0055-cpu-referansi-ve-kenar-dogrulugu.md), [0056](0056-altin-kareler.md), [0057](0057-kalite-kapilari-ilk-set.md); `crates/atelier-render/src/{flatten,vello_backend}.rs`, `vendor/vello_shaders/shader/fine.wgsl`, `crates/atelier-engine/examples/flatten_gate.rs`, `crates/atelier-engine/tests/frames/golden.rs`
 
