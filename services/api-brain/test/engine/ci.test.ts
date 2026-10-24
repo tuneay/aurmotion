@@ -5,7 +5,7 @@
 // needs `build:engine`.
 
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -20,7 +20,7 @@ import { message, scripted, text } from "../unit/fake.ts";
 const root = new URL("../../../../", import.meta.url);
 const read = (path: string): string => readFileSync(new URL(path, root), "utf8");
 
-test("the model author's scripts run through the harness and count as acceptances", async () => {
+test("the model author's scripts run through the harness and count as acceptances", async (t) => {
   const list = (
     JSON.parse(read("crates/atelier-perception/tests/agent/shot-list.json")) as {
       shot_list: unknown;
@@ -38,6 +38,7 @@ test("the model author's scripts run through the harness and count as acceptance
   const runs = fileURLToPath(new URL("../../runs/", import.meta.url));
   await mkdir(runs, { recursive: true });
   const dir = mkdtempSync(join(runs, "ci-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
   const authored: Authored[] = [];
   const set = await loadSet(new URL("directives/", root));
   const report = await evaluate(

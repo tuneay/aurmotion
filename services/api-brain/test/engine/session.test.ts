@@ -4,9 +4,9 @@
 // Needs `build:engine`.
 
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { test } from "node:test";
+import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import type { MotionSpec } from "@atelier/types/agent";
 import { Core } from "../../src/engine/core.ts";
@@ -18,11 +18,19 @@ const examples = new URL("../../packages/sdk/examples/", brain);
 const core = Core.load();
 const read = (name: string): string => readFileSync(new URL(`${name}.ts`, examples), "utf8");
 
+const made: string[] = [];
+after(() => {
+  for (const dir of made) {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 function session(): FilmSession {
   // Inside the package, so the script's `@atelier/sdk` import resolves for tsc.
   const runs = fileURLToPath(new URL("runs/", brain));
   mkdirSync(runs, { recursive: true });
   const dir = mkdtempSync(join(runs, "test-"));
+  made.push(dir);
   return new FilmSession(core, dir, envelopeFor("a".repeat(64), "motion-designer@1"));
 }
 

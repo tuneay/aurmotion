@@ -3,7 +3,7 @@
 // document, an animatic and a provenance record. No network; needs `build:engine`.
 
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -21,7 +21,7 @@ const fixture = <T>(name: string, key: string): T =>
     key
   ] as T;
 
-test("a scripted brief becomes a document, an animatic and a provenance record", async () => {
+test("a scripted brief becomes a document, an animatic and a provenance record", async (t) => {
   const route = (id: string, typicality: string) => ({
     id,
     premise: "Bir kural yazılır",
@@ -63,6 +63,7 @@ test("a scripted brief becomes a document, an animatic and a provenance record",
   const runs = fileURLToPath(new URL("../../runs/", import.meta.url));
   await mkdir(runs, { recursive: true });
   const dir = mkdtempSync(join(runs, "pipeline-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
   const set = await loadSet(new URL("directives/", root));
   const model = new Model(api);
   const provenance = await makeFilm({
