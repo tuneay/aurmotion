@@ -376,7 +376,9 @@ Karar: [ADR 0042](adr/0042-bilesen-kutuphanesi-packages-ui.md). Kod: [`packages/
 
 Karar: [ADR 0043](adr/0043-tuval-ustu-ogeler-motor-ve-alt-pencere.md). Bu öğeler HTML değildir (0019 kural 4). Belirtim çizimleri galerinin son bölümündedir. Uygulama A7'nindir; değerler `atelier-tokens`'tan, ikonlar `icons.json`'dan gelir.
 
-**A2.6 (2026-10-24):** Görüntüleyici bu tablonun tuval yaprağını, zaman kodunu, cetveli ve etiketlerini, vuruş ızgarasını ve oynatma kafasını etiketiyle motorun yüzeyinde çiziyor; metin CoreText'le sistem fontundan ([ADR 0068](adr/0068-sunum-yolu-ve-bit-esitligi-sozlesmesi.md)). Yaprakta kare 1:1 ya da tam sayı ölçekle gösterilir, ara ölçek yoktur. Kalan öğeler A7.1'indir.
+**A2.6 (2026-10-24):** Görüntüleyici bu tablonun tuval yaprağını, zaman kodunu, cetveli ve etiketlerini, vuruş ızgarasını ve oynatma kafasını etiketiyle motorun yüzeyinde çiziyor; metin CoreText'le sistem fontundan ([ADR 0068](adr/0068-sunum-yolu-ve-bit-esitligi-sozlesmesi.md)). Yaprakta kare 1:1 ya da tam sayı ölçekle gösterilir, ara ölçek yoktur.
+
+**A7.1 (2026-10-25):** Tablonun her öğesi yerli: motor çizer (sunum hattına gradyan, gölge, çizgi parçası, karo, dama ve halka türleri eklendi; Kutup gradyanı panellerin CSS'i gibi Oklab'da karışır), ipucu, öneri kartı, tuval üstü komut paleti ve zemin menüsü token'larla çizilen `NSPanel`'dir; ikonlar `icons.json`'dan CoreGraphics'le ([ADR 0072](adr/0072-yerli-zaman-cizelgesi-tuval-ve-alt-pencereler.md)). Araç hapı şimdilik seç ve el, yakınlaştırma ve zemin taşır; metin, şekil ve kalem doğrudan düzenlemeyle (A7.3) gelir. Öneri kartında "Dal olarak dene" öneri dallarıyla (A7.4) gelir. Motorun denetimleri NSAccessibility öğesidir. Ölçümler [`a7.1-zaman-cizelgesi-ve-tuval-raporu.md`](a7.1-zaman-cizelgesi-ve-tuval-raporu.md).
 
 **Çizim yolu:**
 
