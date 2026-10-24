@@ -9,6 +9,7 @@ BAĞLAM:
 - aurmotion bir motion üretim stüdyosu. Kullanıcı ne istediğini anlatır.
 - Claude, API'miz üzerinden niyet belgesi yazar ve motorun sözleşmeleri içinde kod yazar (kodlu primitif, shader). Böylece benzersiz filmler üretir (ADR 0002, 0029). Yüklenen her varlık ustalaştırılır (ADR 0034).
 - Taban çizgisi Claude Motion: Claude'un serbest kodla video üretmesi.
+- Kurucunun yönlendirmesi (2026-10-24): Claude Motion'dan farklı bir paradigma istemiyoruz. Claude, tıpkı Claude Motion'da olduğu gibi, kod yazarak film üretecek. Hedef, bunun motion için baştan sona özelleşmiş, kat kat gelişmiş halini kurmak.
 - Hedef: aynı brief'le kör testte hem onu hem stüdyo işlerini yenmek (yol haritası M3, M5).
 - Bugün hazır olanlar: belge modeli, zaman çözücü, hareket kütüphanesi, primitif sözleşmeleri, render (PNG, H.264, ProRes), metin, ses çekirdeği, tasarım sistemi.
 - Yapay zekâ beyni (A4) henüz yazılmadı; yalnızca kâğıtta duruyor. En büyük kaldıraç burada.
@@ -31,7 +32,32 @@ SORU: aurmotion'ı 5–10 kat ileri taşıyacak şey ne?
 - markalar arası benzersizlik
 - kullanıcının bir düzeltmeyi yalnızca bir kez söylemesi
 
+MERKEZ SORU: Claude'un film yazarken yazdığı kod ne olmalı?
+- Bugünkü mimari: Claude niyet belgesine tipli operasyonlar yazar; gerektiğinde kodlu primitif yazar (ADR 0002, 0029). Burada kod ikinci yoldur.
+- Alternatif: Claude, motion'a özel bir TypeScript SDK'sı ya da diliyle film yazar. Bu kod niyet belgesine ve kodlu primitiflere derlenir.
+  - Kısıtlar, token'lar ve primitifler birer API'dir.
+  - Çözücü hataları derleme hatası gibi döner.
+  - Render ve ölçüm test çıktısı gibi döner.
+- Karma yollar.
+Bu yolları şu ölçütlerle karşılaştır:
+- Claude'un en iyi olduğu biçimde yazması
+- cerrahi düzenleme ve hash kanıtı
+- determinizm
+- ölçülebilirlik
+- kütüphanenin her filmle büyümesi
+Taban eşitliği şart: Claude Motion'ın bugün kodla yapabildiği her şeyi bizim yapımız da yapabilmeli; hiçbir yetenek kaybı olmamalı. Boşlukları ve nasıl kapanacaklarını göster.
+
+Claude Motion'ı doğrudan incele. Herkese açık belgelerinden ve araştırma raporundaki bilgilerden şunları çıkar: ne yapıyor, nasıl bir kod yazıyor, nerede takılıyor.
+
 İNCELENECEK ALANLAR (en az bunlar; etkiye göre sırala):
+0. Özelleşmiş kod ortamı: Kod yazan bir modeli motion'da kat kat iyi yapan ortam özellikleri neler?
+   - anında görsel geri bildirim: kare, telemetri, kısa video
+   - hareket, tipografi ve ses için alan API'leri
+   - emsallerden çıkan tarifler
+   - marka kimliği kilidi
+   - eleştirmen döngüsü
+   - kod parçalarının sürümlü kütüphanesi
+   Her özellik Claude'un hangi yetersizliğini (cozumler.md Y1–Y13) kapatıyor ve ne kadar?
 1. Yapay zekâ yönetmenliği protokolü (A4): Claude'un API'mizle film yazma döngüsü.
    - Araç yüzeyi: tipli operasyonlar, çözücü geri bildirimi, çelişki raporları, render edip ölçen araçlar.
    - Planlama, çekim ajanları, kodlu primitif yazımı.
@@ -57,7 +83,8 @@ SORU: aurmotion'ı 5–10 kat ileri taşıyacak şey ne?
 ÇIKTI:
 - docs/oneriler/2026-10-mimari-sicrama.md (Türkçe).
   - Başta tek sayfalık bir yönetici özeti.
-  - En fazla 7 öneri, etkiye göre sıralı. Her öneri için:
+  - Merkez sorunun cevabı: önerdiğin kod yolu ve gerekçesi.
+- En fazla 7 öneri, etkiye göre sıralı. En yüksek etki, Claude'un kod yazma gücünü motora en sıkı bağlayan fikirden gelmeli. Her öneri için:
     - fikir
     - neden 5–10 kat: hangi ölçütte, ne kadar, kanıt düzeyi
     - mevcut mimariyle ilişkisi: neyi değiştiriyor, neyi ekliyor
