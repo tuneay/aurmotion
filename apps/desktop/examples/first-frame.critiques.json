@@ -1,0 +1,19 @@
+[
+  {
+    "rule": "end_hold",
+    "level": "warning",
+    "evidence": "house_rule",
+    "start_ms": { "num": 1400, "den": 1 },
+    "end_ms": { "num": 2000, "den": 1 },
+    "elements": ["fade"],
+    "measured": { "what": "hold", "value": { "num": 0, "den": 1 }, "unit": "ms" },
+    "expected": { "what": "hold", "value": { "num": 400, "den": 1 }, "unit": "ms" },
+    "suggestion": {
+      "text": "Film, renk alanının girişi biter bitmez kesiliyor: son renk hiç tutulmuyor. Alanı 1000 ms'ye uzat; renk 2,0 sn'de oturur, 400 ms tutulur.",
+      "fix": {
+        "path": "nodes/fade/timing",
+        "change": { "set": { "mode": "fixed", "duration": { "ms": 1000 } } }
+      }
+    }
+  }
+]

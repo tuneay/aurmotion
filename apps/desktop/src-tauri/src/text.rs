@@ -97,6 +97,32 @@ impl TextCache {
     }
 }
 
+thread_local! {
+    static WIDTHS: std::cell::RefCell<HashMap<String, f64>> = std::cell::RefCell::new(HashMap::new());
+}
+
+/// A one-color run's width in points as `AppKit` sets it in the system font: what the surface's
+/// layout reads before it rasterizes (the pill's zoom, a track's name cut to its column).
+pub(crate) fn measure(text: &str, style: TypeStyle) -> f64 {
+    let segments = [Segment {
+        text: text.to_owned(),
+        color: Oklch::new(0.0, 0.0, 0.0, 1.0),
+    }];
+    let k = key(&segments, style, 1.0);
+    WIDTHS.with(|w| {
+        if let Some(v) = w.borrow().get(&k) {
+            return *v;
+        }
+        let width = attributed(&segments, style, 1.0).size().width;
+        let mut map = w.borrow_mut();
+        if map.len() > 4096 {
+            map.clear();
+        }
+        map.insert(k, width);
+        width
+    })
+}
+
 fn key(segments: &[Segment], style: TypeStyle, scale: f64) -> String {
     let mut key = format!(
         "{:?}|{}|{}|{}|{}|",
@@ -123,7 +149,7 @@ fn key(segments: &[Segment], style: TypeStyle, scale: f64) -> String {
 }
 
 /// The system font for a style at `scale`: SF Pro or SF Mono, through the operating system.
-fn font(style: TypeStyle, scale: f64) -> Retained<NSFont> {
+pub(crate) fn font(style: TypeStyle, scale: f64) -> Retained<NSFont> {
     // SAFETY: reading AppKit's font weight constants.
     let weight = unsafe {
         match style.weight {
@@ -140,13 +166,17 @@ fn font(style: TypeStyle, scale: f64) -> Retained<NSFont> {
     }
 }
 
-fn color(c: Oklch) -> Retained<NSColor> {
+pub(crate) fn color(c: Oklch) -> Retained<NSColor> {
     let [r, g, b] = c.to_srgb();
     NSColor::colorWithSRGBRed_green_blue_alpha(r, g, b, f64::from(c.alpha))
 }
 
 /// The attributed string of a run: the font, the tracking and each segment's color.
-fn attributed(segments: &[Segment], style: TypeStyle, scale: f64) -> Retained<NSAttributedString> {
+pub(crate) fn attributed(
+    segments: &[Segment],
+    style: TypeStyle,
+    scale: f64,
+) -> Retained<NSAttributedString> {
     let whole = NSMutableAttributedString::from_nsstring(&NSString::from_str(""));
     let font = font(style, scale);
     let kern = NSNumber::new_f64(f64::from(style.tracking) * scale);

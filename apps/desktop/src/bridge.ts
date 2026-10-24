@@ -81,4 +81,7 @@ export function useLayout(): Layout {
 const EMPTY: Projection = {
   playback: { playing: false, frame: 0, timecode: "00:00:00", clock: "0:00,0" },
   cached: { frames: 0, bytes: 0 },
+  edit: { can_undo: false, can_redo: false, entries: 0, seq: 0, proof: { state: "none" } },
+  canvas: { ground: "black", tool: "select", zoom: "%100", fit: true, role_tints: true },
+  findings: [],
 };

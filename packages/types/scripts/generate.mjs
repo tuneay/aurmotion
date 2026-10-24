@@ -34,6 +34,13 @@ const agentSchema = JSON.parse(await readFile(new URL("schema/agent.schema.json"
 const agent = await compile(agentSchema, "AgentOutput", {
   bannerComment:
     "// Generated from the Rust types in crates/atelier-perception (ADR 0016, ADR 0065). Do not edit;\n// run scripts/check.sh types.",
+  additionalProperties: false,
+  unreachableDefinitions: true,
+  strictIndexSignatures: true,
+  format: false,
+});
+await writeFile(new URL("src/agent.ts", root), agent);
+
 const desktopSchema = JSON.parse(
   await readFile(new URL("schema/desktop.schema.json", root), "utf8"),
 );
@@ -45,5 +52,4 @@ const desktop = await compile(desktopSchema, "DesktopBridge", {
   strictIndexSignatures: true,
   format: false,
 });
-await writeFile(new URL("src/agent.ts", root), agent);
 await writeFile(new URL("src/desktop.ts", root), desktop);

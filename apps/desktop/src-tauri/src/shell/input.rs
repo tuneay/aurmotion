@@ -1,0 +1,556 @@
+//! The surface's input: presses, drags, hover and its tips, the scroll wheel, keys; what the
+//! child windows ask; the command palette's commands. Selection and hover are instant
+//! (`motion.instant`); the playhead follows a scrub on `motion.drag`.
+
+use objc2_foundation::NSPoint;
+
+use super::{Drag, Shell, with};
+use crate::chrome::{self, Action, CardSpec, Command as PaletteCommand, Item};
+use crate::draw::{Ground, Tool, What};
+use crate::layout::Scale;
+use crate::session::Source;
+use crate::time::{float, round_frame};
+use crate::view::{Key, Pointer};
+
+/// Arrow keys arrive as `AppKit`'s private-use characters; Home and End too.
+const LEFT: char = '\u{f702}';
+const RIGHT: char = '\u{f703}';
+const HOME: char = '\u{f729}';
+const END: char = '\u{f72b}';
+const ESCAPE: char = '\u{1b}';
+
+/// A press in the surface.
+pub(crate) fn pointer_down(p: Pointer) {
+    with(|s| s.pointer_down(p));
+}
+
+/// A drag in the surface.
+pub(crate) fn pointer_drag(p: Pointer) {
+    with(|s| s.pointer_drag(p));
+}
+
+/// A release in the surface.
+pub(crate) fn pointer_up(p: Pointer) {
+    with(|s| s.pointer_up(p));
+}
+
+/// The pointer moved over the surface.
+pub(crate) fn pointer_move(p: Pointer) {
+    with(|s| s.pointer_move(p));
+}
+
+/// The pointer left the surface.
+pub(crate) fn pointer_exit() {
+    with(|s| {
+        s.pointer = None;
+        if s.hover.take().is_some() {
+            s.dirty = true;
+        }
+        let now = Shell::now();
+        chrome::with(|c| c.hide_tip(now));
+    });
+}
+
+/// The scroll wheel or two fingers over the surface: the tracks scroll, a zoomed sheet moves.
+pub(crate) fn scroll(p: Pointer, dx: f64, dy: f64) {
+    with(|s| s.scroll(p, dx, dy));
+}
+
+/// A key in the surface; `false` when the shell leaves it to the responder chain.
+pub(crate) fn key_down(key: &Key) -> bool {
+    with(|s| s.key_down(key)).unwrap_or(false)
+}
+
+/// The words of a marker's suggestion for its card.
+fn card_of(s: &crate::session::Session, i: usize) -> Option<CardSpec> {
+    let sug = s.suggestions.get(i)?;
+    let director = matches!(sug.source, Source::Director(_));
+    Some(CardSpec {
+        suggestion: i,
+        director,
+        title: if director { "Yönetmen" } else { "Uyarı" }.into(),
+        body: sug.text(),
+        apply: sug.writes.as_ref().map(|_| {
+            if director {
+                "Uygula".to_owned()
+            } else {
+                "Kütüphanenin değerine döndür".to_owned()
+            }
+        }),
+    })
+}
+
+impl Shell {
+    fn hit(&self, x: f64, y: f64) -> Option<What> {
+        self.targets
+            .iter()
+            .find(|t| t.rect.contains(x, y))
+            .map(|t| t.what)
+    }
+
+    pub(super) fn note_input(&mut self, kind: &'static str, timestamp: f64) {
+        if self.pending_input.is_none() {
+            self.pending_input = Some((kind, timestamp));
+        }
+    }
+
+    fn pointer_down(&mut self, p: Pointer) {
+        let now = Self::now();
+        chrome::with(|c| {
+            c.input(false);
+            c.hide_tip(now);
+            c.close_card(now);
+        });
+        let Some(what) = self.hit(p.x, p.y) else {
+            return;
+        };
+        self.note_input("press", p.timestamp);
+        match what {
+            What::Tool(t) => {
+                self.canvas.tool = t;
+            }
+            What::Zoom => {
+                // The zoom toggles the scale that fits and one to one.
+                self.canvas.zoom = match self.canvas.zoom {
+                    None => Some(Scale::Up(1)),
+                    Some(_) => None,
+                };
+                self.canvas.pan = [0, 0];
+            }
+            What::Ground => self.open_ground_menu(now),
+            What::Marker(i) => self.open_card(i, now),
+            What::Key(i, k) => {
+                if let Some(film) = &mut self.film {
+                    let id = film.session.track_id(i);
+                    film.session.select(id.clone());
+                    if let (Some(id), Some(key)) =
+                        (id, film.session.tracks.get(i).and_then(|t| t.keys.get(k)))
+                    {
+                        film.session.key = Some((id, key.id.clone()));
+                    }
+                }
+            }
+            What::Clip(i) | What::Name(i) => {
+                if let Some(film) = &mut self.film {
+                    let id = film.session.track_id(i);
+                    film.session.select(id);
+                }
+            }
+            What::Ruler | What::Lanes => {
+                self.drag = Drag::Scrub;
+                if self.film.as_ref().is_some_and(|f| f.playback.playing()) {
+                    self.pause(now);
+                }
+                self.note_input("scrub", p.timestamp);
+                self.scrub_to(p.x, now);
+            }
+            What::Canvas => self.press_canvas(p, now),
+            What::Transport => {}
+        }
+        self.dirty = true;
+    }
+
+    /// A press on the canvas: the hand moves the sheet; the pointer selects the topmost layer
+    /// under it, or none on the ground, once the frame's layer bounds are in.
+    fn press_canvas(&mut self, p: Pointer, _now: f64) {
+        if self.canvas.tool == Tool::Hand {
+            self.drag = Drag::Pan {
+                x: p.x,
+                y: p.y,
+                pan: self.canvas.pan,
+            };
+            return;
+        }
+        let scale = self.view.scale();
+        let Some(sheet) = self.sheet else {
+            return;
+        };
+        let Some(film) = &mut self.film else {
+            return;
+        };
+        let k = match sheet.scale {
+            Scale::Up(n) => f64::from(n),
+            Scale::Down(n) => 1.0 / f64::from(n.max(1)),
+        };
+        let fx = (p.x * scale - float(sheet.film.x)) / k;
+        let fy = (p.y * scale - float(sheet.film.y)) / k;
+        if fx < 0.0 || fy < 0.0 || fx >= f64::from(film.width) || fy >= f64::from(film.height) {
+            film.session.select(None);
+            return;
+        }
+        let shown = film.shown();
+        let ready = film
+            .session
+            .bounds
+            .as_ref()
+            .is_some_and(|b| b.state == film.session.state && b.frame == shown);
+        if ready {
+            let layer = film.session.layer_at(fx, fy);
+            film.session.select(layer);
+        } else {
+            film.click = Some([fx, fy]);
+            self.sync_engine();
+        }
+    }
+
+    fn pointer_drag(&mut self, p: Pointer) {
+        match self.drag {
+            Drag::Scrub => {
+                self.note_input("scrub", p.timestamp);
+                self.scrub_to(p.x, Self::now());
+            }
+            Drag::Pan { x, y, pan } => {
+                let scale = self.view.scale();
+                self.canvas.pan = [
+                    pan[0] + crate::draw::px((p.x - x) * scale),
+                    pan[1] + crate::draw::px((p.y - y) * scale),
+                ];
+                if self.canvas.zoom.is_none() {
+                    self.canvas.zoom = self.sheet.map(|s| s.scale);
+                }
+                self.note_input("pan", p.timestamp);
+                self.dirty = true;
+            }
+            Drag::None => {}
+        }
+    }
+
+    fn pointer_up(&mut self, _p: Pointer) {
+        self.drag = Drag::None;
+        if let Some(film) = &mut self.film {
+            film.session.editor.end_run();
+        }
+    }
+
+    /// Hover is instant; a tip opens after `motion.hint`, or at once while one is open.
+    fn pointer_move(&mut self, p: Pointer) {
+        self.pointer = Some((p.x, p.y));
+        let what = self.hit(p.x, p.y);
+        if what != self.hover {
+            self.hover = what;
+            self.dirty = true;
+            let now = Self::now();
+            let tip = what.and_then(|w| {
+                self.targets
+                    .iter()
+                    .find(|t| t.what == w)
+                    .filter(|_| {
+                        matches!(
+                            w,
+                            What::Tool(_) | What::Zoom | What::Ground | What::Marker(_)
+                        )
+                    })
+                    .map(|t| (t.label.clone(), t.rect))
+            });
+            chrome::with(|c| match tip {
+                Some((label, _rect)) => {
+                    let immediate = c.tip_open();
+                    c.show_tip(&label, NSPoint::new(p.x, p.y), now, immediate);
+                }
+                None => c.hide_tip(now),
+            });
+        }
+    }
+
+    fn scroll(&mut self, p: Pointer, dx: f64, dy: f64) {
+        match self.hit(p.x, p.y) {
+            Some(What::Lanes | What::Clip(_) | What::Name(_) | What::Key(..)) => {
+                let n = self.film.as_ref().map_or(0, |f| f.session.tracks.len());
+                let room = self.timeline.map_or(0.0, |t| t.lanes.h);
+                let content =
+                    float(i64::try_from(n).unwrap_or(0)) * f64::from(atelier_tokens::size::TRACK);
+                self.scroll = (self.scroll - dy).clamp(0.0, (content - room).max(0.0));
+                self.dirty = true;
+            }
+            Some(What::Canvas) if self.canvas.zoom.is_some() => {
+                let scale = self.view.scale();
+                self.canvas.pan[0] += crate::draw::px(dx * scale);
+                self.canvas.pan[1] += crate::draw::px(dy * scale);
+                self.dirty = true;
+            }
+            _ => {}
+        }
+    }
+
+    /// Scrubs to the frame under `x`: the clock goes there at once, the drawn playhead follows.
+    pub(super) fn scrub_to(&mut self, x: f64, now: f64) {
+        let frame = self.timeline().x_to_frame(x);
+        let reduced = self.reduced_motion;
+        if let Some(film) = &mut self.film {
+            let target = film.clamp(round_frame(frame));
+            film.playback.seek(target, now);
+            film.follower.to(float(target), reduced, now);
+            self.dirty = true;
+        }
+    }
+
+    fn key_down(&mut self, key: &Key) -> bool {
+        let now = Self::now();
+        chrome::with(|c| c.input(true));
+        let step = if key.shift { 10 } else { 1 };
+        let c = key.chars.chars().next();
+        match c {
+            Some(' ') if !key.command => self.toggle_play(now),
+            Some(LEFT) => self.step(-step, now),
+            Some(RIGHT) => self.step(step, now),
+            Some(HOME) => {
+                if let Some(first) = self.film.as_ref().map(|f| f.session.frames.start) {
+                    self.seek(first, true, now);
+                }
+            }
+            Some(END) => {
+                if let Some(last) = self.film.as_ref().map(|f| f.session.frames.end - 1) {
+                    self.seek(last, true, now);
+                }
+            }
+            Some(ESCAPE) => {
+                if let Some(film) = &mut self.film {
+                    film.session.select(None);
+                }
+            }
+            Some('o' | 'O') if key.command => self.handle(crate::bridge::Command::OpenDialog),
+            Some('k' | 'K') if key.command => self.open_palette(now),
+            Some('z' | 'Z') if key.command && key.shift => {
+                self.handle(crate::bridge::Command::Redo);
+            }
+            Some('z' | 'Z') if key.command => self.handle(crate::bridge::Command::Undo),
+            Some('=' | '+') if key.command => self.zoom(1),
+            Some('-') if key.command => self.zoom(-1),
+            Some('0') if key.command => self.zoom(0),
+            _ => return false,
+        }
+        self.note_input("key", key.timestamp);
+        self.dirty = true;
+        true
+    }
+
+    /// Opens a marker's card under it, `space.xs` below the ruler.
+    fn open_card(&mut self, marker: usize, now: f64) {
+        let Some(film) = &self.film else {
+            return;
+        };
+        let markers = film.session.markers();
+        let Some((i, m)) = markers.get(marker) else {
+            return;
+        };
+        let Some(spec) = card_of(&film.session, *i) else {
+            return;
+        };
+        let t = self.timeline();
+        let x = t.frame_to_x(float(m.frame));
+        let width = self.size().width;
+        let card = f64::from(atelier_tokens::size::CARD);
+        let room = f64::from(atelier_tokens::space::M);
+        let left =
+            (x - f64::from(atelier_tokens::size::ROW) / 2.0 - f64::from(atelier_tokens::space::XS))
+                .clamp(room, (width - card - room).max(room));
+        let top = t.ruler.bottom() + f64::from(atelier_tokens::space::XS);
+        // The playhead goes to the marker, as the panels' card does.
+        let frame = m.frame;
+        self.seek(frame, true, now);
+        chrome::with(|c| c.open_card(spec, NSPoint::new(left, top), now));
+    }
+
+    fn open_ground_menu(&mut self, now: f64) {
+        let Some(t) = self.targets.iter().find(|t| t.what == What::Ground) else {
+            return;
+        };
+        let at = NSPoint::new(t.rect.x, t.rect.y);
+        let items = Ground::ALL
+            .iter()
+            .map(|g| Item {
+                id: g.name().into(),
+                label: g.label().into(),
+                checked: *g == self.canvas.ground,
+            })
+            .collect();
+        chrome::with(|c| c.open_menu(items, at, now));
+    }
+
+    /// Opens the command palette over the window.
+    pub(super) fn open_palette(&mut self, now: f64) {
+        let commands = self.palette_commands();
+        chrome::with(|c| c.open_palette(commands, now));
+    }
+
+    /// Every command the palette offers now (`tasarim-sistemi.md` §14.3: suggestions, edit,
+    /// playback, view, file).
+    #[expect(
+        clippy::too_many_lines,
+        reason = "the palette's commands, group by group"
+    )]
+    fn palette_commands(&self) -> Vec<PaletteCommand> {
+        let mut out = Vec::new();
+        let c = |id: String, label: String, group, icon, shortcut| PaletteCommand {
+            id,
+            label,
+            group,
+            icon,
+            shortcut,
+        };
+        if let Some(film) = &self.film {
+            for (marker, (i, _)) in film.session.markers().iter().enumerate() {
+                let s = &film.session.suggestions[*i];
+                let label: String = s.text().chars().take(72).collect();
+                let icon = if matches!(s.source, Source::Director(_)) {
+                    "sparkle"
+                } else {
+                    "warning"
+                };
+                out.push(c(format!("card:{marker}"), label, "Öneriler", icon, &[]));
+            }
+            let e = &film.session.editor;
+            if e.can_undo() {
+                out.push(c(
+                    "undo".into(),
+                    "Geri al".into(),
+                    "Düzenle",
+                    "undo",
+                    &["⌘", "Z"],
+                ));
+            }
+            if e.can_redo() {
+                out.push(c(
+                    "redo".into(),
+                    "Yinele".into(),
+                    "Düzenle",
+                    "undo",
+                    &["⇧", "⌘", "Z"],
+                ));
+            }
+            let playing = film.playback.playing();
+            out.push(c(
+                "play".into(),
+                if playing { "Durdur" } else { "Oynat" }.into(),
+                "Oynat",
+                if playing { "pause" } else { "play" },
+                &["␣"],
+            ));
+            out.push(c(
+                "start".into(),
+                "Başa dön".into(),
+                "Oynat",
+                "start",
+                &["↖"],
+            ));
+            out.push(c(
+                "tints".into(),
+                if self.role_tints {
+                    "Rol tonlarını kapat"
+                } else {
+                    "Rol tonlarını aç"
+                }
+                .into(),
+                "Görünüm",
+                "media",
+                &[],
+            ));
+            for g in Ground::ALL {
+                out.push(c(
+                    format!("ground:{}", g.name()),
+                    format!("Tuval zemini: {}", g.label().to_lowercase()),
+                    "Görünüm",
+                    "shape",
+                    &[],
+                ));
+            }
+            out.push(c(
+                "zoom-in".into(),
+                "Yakınlaştır".into(),
+                "Görünüm",
+                "plus",
+                &["⌘", "+"],
+            ));
+            out.push(c(
+                "zoom-out".into(),
+                "Uzaklaştır".into(),
+                "Görünüm",
+                "minus",
+                &["⌘", "−"],
+            ));
+            out.push(c(
+                "fit".into(),
+                "Sığdır".into(),
+                "Görünüm",
+                "search",
+                &["⌘", "0"],
+            ));
+            out.push(c(
+                "assets".into(),
+                "Varlık ekle…".into(),
+                "Dosya",
+                "plus",
+                &[],
+            ));
+        }
+        out.push(c(
+            "open".into(),
+            "Belge aç…".into(),
+            "Dosya",
+            "scenes",
+            &["⌘", "O"],
+        ));
+        out
+    }
+
+    fn run(&mut self, id: &str, now: f64) {
+        use crate::bridge::Command as C;
+        if let Some(marker) = id
+            .strip_prefix("card:")
+            .and_then(|n| n.parse::<usize>().ok())
+        {
+            self.open_card(marker, now);
+            return;
+        }
+        if let Some(g) = id.strip_prefix("ground:").and_then(Ground::of) {
+            self.canvas.ground = g;
+            self.dirty = true;
+            return;
+        }
+        match id {
+            "undo" => self.handle(C::Undo),
+            "redo" => self.handle(C::Redo),
+            "play" => self.toggle_play(now),
+            "start" => self.handle(C::Home),
+            "tints" => {
+                self.role_tints = !self.role_tints;
+                self.dirty = true;
+            }
+            "zoom-in" => self.zoom(1),
+            "zoom-out" => self.zoom(-1),
+            "fit" => self.zoom(0),
+            "assets" => self.handle(C::AddAssetsDialog),
+            "open" => self.handle(C::OpenDialog),
+            _ => {}
+        }
+    }
+
+    /// What the child windows asked since the last tick.
+    pub(super) fn act(&mut self, now: f64) {
+        let actions = chrome::with(chrome::Chrome::drain).unwrap_or_default();
+        for action in actions {
+            match action {
+                Action::Apply(i) => {
+                    let reduced = self.reduced_motion;
+                    if let Some(film) = &mut self.film
+                        && !film.session.apply(i, reduced, now)
+                    {
+                        chrome::with(|c| c.close_card(now));
+                    }
+                }
+                Action::Dismiss(i) => {
+                    if let Some(film) = &mut self.film {
+                        film.session.dismiss(i);
+                    }
+                }
+                Action::Run(id) => self.run(&id, now),
+                Action::Choose(id) => {
+                    if let Some(g) = Ground::of(&id) {
+                        self.canvas.ground = g;
+                    }
+                }
+            }
+            self.dirty = true;
+        }
+    }
+}

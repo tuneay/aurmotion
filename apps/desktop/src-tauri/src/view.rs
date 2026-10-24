@@ -15,10 +15,15 @@ use objc2::{
     AnyThread, DefinedClass, MainThreadMarker, MainThreadOnly, Message, define_class, msg_send, sel,
 };
 use objc2_app_kit::{
-    NSEvent, NSEventModifierFlags, NSResponder, NSTrackingArea, NSTrackingAreaOptions, NSView,
+    NSAccessibility as _, NSAccessibilityButtonRole, NSAccessibilityElement,
+    NSAccessibilityGroupRole, NSAccessibilityImageRole, NSAccessibilityLayoutChangedNotification,
+    NSAccessibilityPostNotification, NSAccessibilitySliderRole, NSEvent, NSEventModifierFlags,
+    NSResponder, NSTrackingArea, NSTrackingAreaOptions, NSView,
 };
 use objc2_core_graphics::{CGColorSpace, kCGColorSpaceSRGB};
-use objc2_foundation::{NSPoint, NSRect, NSRunLoop, NSRunLoopCommonModes, NSSize};
+use objc2_foundation::{
+    NSArray, NSCopying as _, NSPoint, NSRect, NSRunLoop, NSRunLoopCommonModes, NSSize, NSString,
+};
 use objc2_metal::{MTLCommandBuffer, MTLCommandQueue, MTLDrawable, MTLPixelFormat, MTLTextureType};
 use objc2_quartz_core::{
     CADisplayLink, CAFrameRateRange, CALayer, CAMetalDrawable, CAMetalLayer, kCAGravityTopLeft,
@@ -90,6 +95,24 @@ pub(crate) struct Ivars {
     /// Frames presented.
     frames: Cell<u64>,
 }
+
+define_class!(
+    /// An accessibility element for one of the surface's own controls: a tool, a marker, a
+    /// clip, a key, the ruler; pressing it presses the control.
+    #[unsafe(super(NSAccessibilityElement))]
+    #[thread_kind = MainThreadOnly]
+    #[name = "AtelierSurfaceElement"]
+    #[ivars = Cell<usize>]
+    pub(crate) struct SurfaceElement;
+
+    impl SurfaceElement {
+        #[unsafe(method(accessibilityPerformPress))]
+        fn accessibility_perform_press(&self) -> bool {
+            shell::press(self.ivars().get());
+            true
+        }
+    }
+);
 
 define_class!(
     #[unsafe(super(NSView, NSResponder))]
@@ -208,6 +231,37 @@ define_class!(
         #[unsafe(method(mouseMoved:))]
         fn mouse_moved(&self, event: &NSEvent) {
             shell::pointer_move(self.pointer(event));
+        }
+
+        #[unsafe(method(mouseExited:))]
+        fn mouse_exited(&self, _event: &NSEvent) {
+            shell::pointer_exit();
+        }
+
+        #[unsafe(method(scrollWheel:))]
+        fn scroll_wheel(&self, event: &NSEvent) {
+            shell::scroll(self.pointer(event), event.scrollingDeltaX(), event.scrollingDeltaY());
+        }
+
+        #[unsafe(method(isAccessibilityElement))]
+        fn is_accessibility_element(&self) -> bool {
+            true
+        }
+
+        #[unsafe(method_id(accessibilityRole))]
+        fn accessibility_role(&self) -> Option<Retained<NSString>> {
+            // SAFETY: AppKit's role constant.
+            Some(unsafe { NSAccessibilityGroupRole }.copy())
+        }
+
+        #[unsafe(method_id(accessibilityLabel))]
+        fn accessibility_label(&self) -> Option<Retained<NSString>> {
+            Some(NSString::from_str("Tuval ve zaman çizelgesi"))
+        }
+
+        #[unsafe(method_id(accessibilityChildren))]
+        fn accessibility_children(&self) -> Option<Retained<NSArray>> {
+            Some(self.elements())
         }
 
         #[unsafe(method(keyDown:))]
@@ -365,6 +419,7 @@ impl SurfaceView {
                 NSTrackingArea::alloc(),
                 NSRect::ZERO,
                 NSTrackingAreaOptions::MouseMoved
+                    | NSTrackingAreaOptions::MouseEnteredAndExited
                     | NSTrackingAreaOptions::ActiveAlways
                     | NSTrackingAreaOptions::InVisibleRect,
                 Some(self),
@@ -382,6 +437,50 @@ impl SurfaceView {
         // SAFETY: the main run loop and a standard mode constant.
         unsafe { link.addToRunLoop_forMode(&NSRunLoop::mainRunLoop(), NSRunLoopCommonModes) };
         let _ = self.ivars().link.set(link);
+    }
+
+    /// The surface's controls as accessibility elements, from the shell's targets: their frames
+    /// in this view's coordinates, their roles and the panels' names for them.
+    fn elements(&self) -> Retained<NSArray> {
+        let Some(mtm) = MainThreadMarker::new() else {
+            return NSArray::new();
+        };
+        let height = self.bounds().size.height;
+        let elements: Vec<Retained<SurfaceElement>> = shell::accessibility()
+            .into_iter()
+            .map(|e| {
+                let element = SurfaceElement::alloc(mtm).set_ivars(Cell::new(e.index));
+                // SAFETY: NSAccessibilityElement's initializer on a freshly allocated instance.
+                let element: Retained<SurfaceElement> = unsafe { msg_send![super(element), init] };
+                // SAFETY: AppKit's role constants.
+                let role = unsafe {
+                    match e.role {
+                        "AXSlider" => NSAccessibilitySliderRole,
+                        "AXImage" => NSAccessibilityImageRole,
+                        _ => NSAccessibilityButtonRole,
+                    }
+                };
+                element.setAccessibilityRole(Some(role));
+                element.setAccessibilityLabel(Some(&NSString::from_str(&e.label)));
+                // The parent's space has its origin at the bottom-left.
+                element.setAccessibilityFrameInParentSpace(NSRect::new(
+                    NSPoint::new(e.rect.x, height - e.rect.y - e.rect.h),
+                    NSSize::new(e.rect.w, e.rect.h),
+                ));
+                // SAFETY: the parent is this live view, which outlives the elements it hands out.
+                unsafe { element.setAccessibilityParent(Some(self)) };
+                element
+            })
+            .collect();
+        let array = NSArray::from_retained_slice(&elements);
+        // SAFETY: an array of NSAccessibilityElement subclasses is an array of objects.
+        unsafe { Retained::cast_unchecked(array) }
+    }
+
+    /// The controls changed: assistive technology reads the children again.
+    pub(crate) fn accessibility_changed(&self) {
+        // SAFETY: AppKit's notification name; the element is this live view.
+        unsafe { NSAccessibilityPostNotification(self, NSAccessibilityLayoutChangedNotification) };
     }
 
     /// Stops the display link; no tick fires after this.

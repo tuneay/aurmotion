@@ -42,6 +42,94 @@ pub struct Projection {
     /// What last went wrong, for the status bar; cleared by the next command that succeeds.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
+    /// The selection, the history and the proof of the last change.
+    pub edit: EditView,
+    /// The canvas's view state: ground, tool, zoom, role tints.
+    pub canvas: CanvasState,
+    /// The linters' findings and the director's open suggestions, for the status bar.
+    pub findings: Vec<FindingView>,
+}
+
+/// The selection, the history and the proof (ADR 0073).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct EditView {
+    /// The selected layer.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub selected: Option<String>,
+    /// Whether an entry can be undone.
+    pub can_undo: bool,
+    /// Whether an entry can be redone.
+    pub can_redo: bool,
+    /// History entries that can be undone.
+    pub entries: usize,
+    /// Records in the branch's log.
+    pub seq: i64,
+    /// The proof of the last change.
+    pub proof: ProofView,
+}
+
+/// The proof of the last change (FELSEFE, ilke 7): computed from the engine's frame hashes.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(tag = "state", rename_all = "snake_case", deny_unknown_fields)]
+pub enum ProofView {
+    /// No change yet.
+    #[default]
+    None,
+    /// The frames of both states are being rendered and hashed.
+    Computing {
+        /// What the change was.
+        label: String,
+        /// Frames hashed.
+        done: usize,
+        /// Frames needed: every frame of both states.
+        total: usize,
+    },
+    /// The proof.
+    Ready {
+        /// What the change was.
+        label: String,
+        /// `edit`, `undo` or `redo`.
+        kind: String,
+        /// Frames whose hash changed.
+        changed: usize,
+        /// Frames in both states with the same hash.
+        unchanged: usize,
+        /// Changed frames outside the change's scope: the proof failed if any.
+        mismatched: usize,
+    },
+}
+
+/// The canvas's view state.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct CanvasState {
+    /// `checker`, `black`, `white` or `gray`.
+    pub ground: String,
+    /// `select` or `hand`.
+    pub tool: String,
+    /// The scale the sheet is shown at: `"%100"`.
+    pub zoom: String,
+    /// Whether the scale is the one that fits.
+    pub fit: bool,
+    /// Role tints on.
+    pub role_tints: bool,
+}
+
+/// A finding or an open suggestion.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct FindingView {
+    /// `director` or `lint`.
+    pub source: String,
+    /// The rule code.
+    pub rule: String,
+    /// `info`, `warning` or `error`.
+    pub level: String,
+    /// What it says.
+    pub text: String,
+    /// The frame it points at.
+    pub frame: i64,
 }
 
 /// The frame cache, for the status bar.
@@ -72,6 +160,18 @@ pub struct DocumentView {
     pub layers: Vec<LayerView>,
     /// The asset slots and whether their files were supplied.
     pub assets: Vec<AssetView>,
+    /// The document's tokens: what a token parameter or a motion's curve can be.
+    pub tokens: Vec<TokenView>,
+}
+
+/// A token of the document.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct TokenView {
+    /// Its id.
+    pub id: String,
+    /// `spring`, `bezier`, `exp_in`, `linear`, `color`, `palette` or `type`.
+    pub kind: String,
 }
 
 /// The film node (`spec/02` §1.1) and its solved range.
@@ -141,6 +241,8 @@ pub struct LayerView {
     pub id: String,
     /// The primitive at its version.
     pub primitive: String,
+    /// `text`, `shape`, `media` or `audio`: the panels' icon and the role tint.
+    pub role: String,
     /// The parent node.
     pub parent: String,
     /// `read`, `texture` or `none`.
@@ -151,8 +253,40 @@ pub struct LayerView {
     pub end_frame: i64,
     /// The primitive's parameters, as the document writes them.
     pub props: BTreeMap<String, PropValue>,
+    /// Each parameter's schema from the primitive's contract: what the inspector may write.
+    pub params: BTreeMap<String, ParamView>,
+    /// The time size.
+    pub timing: TimingView,
     /// The motion intents.
     pub motions: Vec<MotionView>,
+}
+
+/// A parameter's schema (`spec/02` §10.1), as the inspector reads it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ParamView {
+    /// `text`, `int`, `bool`, `enum`, `px`, `milli`, `mdeg`, `time`, `token`, `asset`, `node` or
+    /// `list`.
+    pub kind: String,
+    /// The least value, if bounded.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min: Option<i64>,
+    /// The greatest value, if bounded.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max: Option<i64>,
+    /// An enum's symbols; a token's choices: the document's tokens of the kinds it takes.
+    pub options: Vec<String>,
+}
+
+/// A node's time size (`spec/02` §2).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct TimingView {
+    /// `hug`, `fill` or `fixed`.
+    pub mode: String,
+    /// A fixed duration in milliseconds; absent for a beat duration or another mode.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub duration_ms: Option<i64>,
 }
 
 /// A motion intent of a layer.
@@ -167,6 +301,13 @@ pub struct MotionView {
     pub curve: String,
     /// Why.
     pub cause: String,
+    /// The motion's first frame.
+    pub start_frame: i64,
+    /// Its end frame.
+    pub end_frame: i64,
+    /// Its duration in milliseconds as written; a spring's is its T.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub duration_ms: Option<i64>,
 }
 
 /// An asset slot and whether its file came with the document.
@@ -319,6 +460,71 @@ pub enum Command {
     Home,
     /// Go to the last frame.
     End,
+    /// Select a layer, or none.
+    Select {
+        /// The layer.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        layer: Option<String>,
+    },
+    /// Write a parameter of a layer (`nodes/<layer>/props/<prop>`).
+    SetProp {
+        /// The layer.
+        layer: String,
+        /// The parameter.
+        prop: String,
+        /// The value, as the document writes it.
+        value: PropValue,
+    },
+    /// Make a node's timing fixed at `ms` (`nodes/<node>/timing`).
+    SetDuration {
+        /// The node.
+        node: String,
+        /// Milliseconds.
+        ms: i64,
+    },
+    /// Change a motion's curve token (`nodes/<layer>/motions/<slot>/curve`).
+    SetCurve {
+        /// The layer.
+        layer: String,
+        /// The motion slot.
+        slot: String,
+        /// The token.
+        curve: String,
+    },
+    /// Undo the last history entry: its inverse as a new record.
+    Undo,
+    /// Redo the last undone entry.
+    Redo,
+    /// Open the command palette over the window (a native child window, ADR 0043).
+    OpenPalette,
+    /// The canvas ground: `checker`, `black`, `white` or `gray`.
+    SetGround {
+        /// The ground.
+        ground: String,
+    },
+    /// The canvas tool: `select` or `hand`.
+    SetTool {
+        /// The tool.
+        tool: String,
+    },
+    /// Role tints on or off.
+    SetRoleTints {
+        /// On.
+        on: bool,
+    },
+    /// Zoom the sheet by whole-number steps (positive larger), or back to the scale that fits.
+    Zoom {
+        /// Steps; 0 fits.
+        by: i64,
+    },
+    /// The panel's latency probe: an input's timestamp and when the panel painted its answer,
+    /// both on the page's clock (`performance.now()`), for the report (§14.4).
+    Latency {
+        /// What the input was.
+        what: String,
+        /// Input to the paint after the answer, milliseconds.
+        ms: f64,
+    },
     /// The panel's own measurement for the report: its first animation frame at a size.
     Report {
         /// What was measured.
@@ -458,7 +664,7 @@ impl DocumentView {
                 }
                 Node::Layer(layer) => {
                     let (a, b) = range(id.as_str())?;
-                    layers.push(layer_view(id.as_str(), layer, a, b));
+                    layers.push(layer_view(doc, solution, fps, id.as_str(), layer, a, b));
                 }
                 Node::Film(_) | Node::Group(_) => {}
             }
@@ -474,7 +680,16 @@ impl DocumentView {
                 thumbnail: None,
             });
         }
+        let tokens = doc
+            .tokens
+            .iter()
+            .map(|(id, token)| TokenView {
+                id: id.to_string(),
+                kind: token_kind(token).to_owned(),
+            })
+            .collect();
         Ok(DocumentView {
+            tokens,
             path: path.display().to_string(),
             name: path
                 .file_name()
@@ -504,10 +719,86 @@ impl DocumentView {
     }
 }
 
-fn layer_view(id: &str, layer: &atelier_doc::Layer, first: i64, end: i64) -> LayerView {
+/// A token's kind as the document writes it.
+fn token_kind(token: &atelier_doc::Token) -> &'static str {
+    match token {
+        atelier_doc::Token::Spring(_) => "spring",
+        atelier_doc::Token::Bezier(_) => "bezier",
+        atelier_doc::Token::ExpIn(_) => "exp_in",
+        atelier_doc::Token::Linear(_) => "linear",
+        atelier_doc::Token::Color(_) => "color",
+        atelier_doc::Token::Palette(_) => "palette",
+        atelier_doc::Token::Type(_) => "type",
+    }
+}
+
+/// A parameter's schema with the document's choices for it.
+fn param_view(param: &atelier_motion::Param, doc: &Document) -> ParamView {
+    use atelier_motion::Param;
+    let (min, max) = match param {
+        Param::Int(r) | Param::Px(r) | Param::Milli(r) | Param::Mdeg(r) => (r.min, r.max),
+        Param::Time(r) => (r.min_ms, r.max_ms),
+        _ => (None, None),
+    };
+    let options = match param {
+        Param::Enum(variants) => variants.keys().map(ToString::to_string).collect(),
+        Param::Token(kinds) => doc
+            .tokens
+            .iter()
+            .filter(|(_, t)| kinds.kinds.contains(&atelier_motion::TokenKind::of(t)))
+            .map(|(id, _)| id.to_string())
+            .collect(),
+        _ => Vec::new(),
+    };
+    ParamView {
+        kind: param.name().to_owned(),
+        min,
+        max,
+        options,
+    }
+}
+
+fn layer_view(
+    doc: &Document,
+    solution: &Solution,
+    fps: Fps,
+    id: &str,
+    layer: &atelier_doc::Layer,
+    first: i64,
+    end: i64,
+) -> LayerView {
+    let contract = atelier_motion::contract(layer.primitive.as_str());
+    let params = contract
+        .map(|c| {
+            c.props
+                .iter()
+                .map(|(k, p)| (k.to_string(), param_view(p, doc)))
+                .collect()
+        })
+        .unwrap_or_default();
+    let timing = match &layer.timing {
+        atelier_doc::Timing::Hug => TimingView {
+            mode: "hug".into(),
+            duration_ms: None,
+        },
+        atelier_doc::Timing::Fill => TimingView {
+            mode: "fill".into(),
+            duration_ms: None,
+        },
+        atelier_doc::Timing::Fixed(f) => TimingView {
+            mode: "fixed".into(),
+            duration_ms: match f.duration {
+                atelier_doc::Time::Ms(ms) => Some(ms.ms),
+                atelier_doc::Time::Beats(_) => None,
+            },
+        },
+    };
     LayerView {
         id: id.to_owned(),
         primitive: layer.primitive.to_string(),
+        role: crate::tracks::Role::of(layer.primitive.as_str())
+            .name()
+            .to_owned(),
         parent: layer.parent.to_string(),
         text_role: name(&layer.text_role),
         first_frame: first,
@@ -517,14 +808,31 @@ fn layer_view(id: &str, layer: &atelier_doc::Layer, first: i64, end: i64) -> Lay
             .iter()
             .map(|(k, v)| (k.to_string(), v.clone()))
             .collect(),
+        params,
+        timing,
         motions: layer
             .motions
             .iter()
-            .map(|(slot, m)| MotionView {
-                slot: slot.to_string(),
-                role: name(&m.role),
-                curve: m.curve.to_string(),
-                cause: m.cause.to_string(),
+            .map(|(slot, m)| {
+                let at = |edge: &str| {
+                    solution
+                        .frame(&format!("{id}.{slot}.{edge}"), fps)
+                        .unwrap_or(first)
+                };
+                let duration_ms = match (&m.duration, doc.tokens.get(&m.curve)) {
+                    (Some(atelier_doc::Time::Ms(ms)), _) => Some(ms.ms),
+                    (None, Some(atelier_doc::Token::Spring(s))) => Some(s.duration_ms),
+                    _ => None,
+                };
+                MotionView {
+                    slot: slot.to_string(),
+                    role: name(&m.role),
+                    curve: m.curve.to_string(),
+                    cause: m.cause.to_string(),
+                    start_frame: at("start"),
+                    end_frame: at("end"),
+                    duration_ms,
+                }
             })
             .collect(),
     }
@@ -578,10 +886,29 @@ mod tests {
         assert_eq!(mark.text_role, "none");
         assert_eq!((mark.first_frame, mark.end_frame), (0, 60));
         assert_eq!(mark.props["size"], PropValue::Px(240));
+        assert_eq!(mark.role, "shape");
+        assert_eq!(mark.params["size"].kind, "px");
+        assert_eq!(mark.params["size"].min, Some(1));
+        assert_eq!(
+            mark.params["color"].options,
+            ["color.field", "color.ink", "color.paper"]
+        );
+        assert_eq!(mark.timing.mode, "fixed");
+        assert_eq!(mark.timing.duration_ms, Some(2000));
         let fade = &view.layers[0];
         assert_eq!((fade.first_frame, fade.end_frame), (42, 60));
         assert_eq!(fade.motions[0].role, "enter");
         assert_eq!(fade.motions[0].curve, "ease.glide");
+        assert_eq!(
+            (fade.motions[0].start_frame, fade.motions[0].end_frame),
+            (42, 60)
+        );
+        assert_eq!(fade.motions[0].duration_ms, Some(600));
+        assert!(
+            view.tokens
+                .iter()
+                .any(|t| t.id == "ease.glide" && t.kind == "bezier")
+        );
         assert_eq!(view.assets.len(), 1);
         assert!(view.assets[0].supplied);
         assert_eq!(view.assets[0].kind, "vector");
@@ -620,5 +947,29 @@ mod tests {
             serde_json::from_str::<Command>(r#"{"kind":"step","frames":-10}"#).unwrap(),
             Command::Step { frames: -10 }
         );
+        assert_eq!(
+            serde_json::from_str::<Command>(
+                r#"{"kind":"set_prop","layer":"mark","prop":"size","value":{"px":300}}"#
+            )
+            .unwrap(),
+            Command::SetProp {
+                layer: "mark".into(),
+                prop: "size".into(),
+                value: PropValue::Px(300)
+            }
+        );
+        assert_eq!(
+            serde_json::from_str::<Command>(r#"{"kind":"select"}"#).unwrap(),
+            Command::Select { layer: None }
+        );
+        let ready = serde_json::to_value(ProofView::Ready {
+            label: "mark: size".into(),
+            kind: "edit".into(),
+            changed: 60,
+            unchanged: 0,
+            mismatched: 0,
+        })
+        .unwrap();
+        assert_eq!(ready["state"], "ready");
     }
 }

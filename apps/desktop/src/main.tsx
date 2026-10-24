@@ -8,6 +8,7 @@ import { I18nProvider } from "react-aria-components";
 import { createRoot } from "react-dom/client";
 import { App } from "./app";
 import { reportErrors, send } from "./bridge";
+import { startProbe } from "./latency";
 
 /** A render error is shown in words and sent to the shell's log, never a blank panel. */
 class Boundary extends Component<{ readonly children: ReactNode }, { error: string | null }> {
@@ -36,6 +37,7 @@ class Boundary extends Component<{ readonly children: ReactNode }, { error: stri
 }
 
 reportErrors();
+startProbe();
 const root = document.getElementById("root");
 if (root) {
   createRoot(root).render(

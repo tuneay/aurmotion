@@ -1,13 +1,17 @@
-//! The macOS shell (ADR 0067, ADR 0068): the Tauri window, the engine's surface installed over
-//! it, the playhead and its clock, the frame cache, the projection the panels subscribe to and
-//! the commands they send. All of this lives on the main thread; the engine renders on its own
-//! thread and the panels run in the web view.
+//! The macOS shell (ADR 0067, ADR 0068, ADR 0072, ADR 0073): the Tauri window, the engine's
+//! surface installed over it, the child windows, the playhead and its clock, the frame cache,
+//! the open film's session (its branch, its proof, its markers, the director moment), the
+//! projection the panels subscribe to and the commands they send. All of this lives on the main
+//! thread; the engine renders on its own thread and the panels run in the web view.
+
+mod input;
+mod paint;
 
 use std::cell::RefCell;
 use std::path::PathBuf;
-use std::rc::Rc;
 use std::sync::Arc;
 
+use atelier_doc::StateHash;
 use atelier_tokens::{DARK, LIGHT, Motion, Palette, Spring, motion};
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
@@ -24,45 +28,82 @@ use serde_json::json;
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 
 use crate::bridge::{
-    CacheView, Command, LAYOUT_EVENT, Layout, PROJECTION_EVENT, PlaybackView, Projection,
-    RecordView, ShownFrame,
+    CacheView, CanvasState, Command, EditView, FindingView, LAYOUT_EVENT, Layout, PROJECTION_EVENT,
+    PlaybackView, Projection, ProofView, RecordView, ShownFrame,
 };
 use crate::cache::{Cached, FrameCache};
-use crate::draw::{self, Anchor, Film, Text, View};
+use crate::compose::Composer;
+use crate::draw::{Ground, Target, Tool};
 use crate::engine::{Engine, OpenRequest, Opened, Reply};
-use crate::layout::{Hit, PxRect, Regions, Size, Timeline};
-use crate::present::{Batch, Presenter, Quad};
-use crate::text::{Raster, TextCache};
+use crate::layout::{Regions, Scale, Sheet, Size, Timeline};
+use crate::present::Presenter;
+use crate::session::{MomentView, Session, Source};
 use crate::time::{self, Follower, Playback, float, round_frame};
-use crate::view::{Cause, FORMAT, Key, Pointer, SurfaceView};
-use crate::{dialog, telemetry};
+use crate::view::{Cause, SurfaceView};
+use crate::{chrome, dialog, telemetry};
+
+pub(crate) use input::{
+    key_down, pointer_down, pointer_drag, pointer_exit, pointer_move, pointer_up, scroll,
+};
+pub(crate) use paint::{accessibility, press};
 
 thread_local! {
     static SHELL: RefCell<Option<Shell>> = const { RefCell::new(None) };
 }
 
+/// The frame on the sheet: its state and number, its texture and the cached frame.
+struct Uploaded {
+    state: StateHash,
+    n: i64,
+    texture: wgpu::Texture,
+    cached: Arc<Cached>,
+}
+
 /// The open film and its playhead.
 struct OpenFilm {
-    generation: u64,
-    opened: Opened,
+    session: Session,
+    width: u32,
+    height: u32,
     playback: Playback,
     /// The drawn playhead, following the pointer on `motion.drag`.
     follower: Follower,
-    /// The frame on the sheet: its number, its texture and the cached frame.
-    uploaded: Option<(i64, wgpu::Texture, Arc<Cached>)>,
+    uploaded: Option<Uploaded>,
     /// How long the last upload took, in milliseconds.
     upload_ms: f64,
     /// The document's path and its asset files, for adding assets.
     paths: (PathBuf, Vec<PathBuf>),
+    /// What the engine was last told: the states it keeps, the proof's frames, the bounds.
+    states_sent: Vec<StateHash>,
+    proof_sent: Vec<(StateHash, i64)>,
+    bounds_sent: Option<(StateHash, i64)>,
+    /// A click on the canvas waiting for the frame's layer bounds: film pixels.
+    click: Option<[f64; 2]>,
 }
 
 impl OpenFilm {
     fn len(&self) -> i64 {
-        (self.opened.frames.end - self.opened.frames.start).max(1)
+        (self.session.frames.end - self.session.frames.start).max(1)
     }
 
     fn clamp(&self, frame: i64) -> i64 {
-        frame.clamp(self.opened.frames.start, self.opened.frames.end - 1)
+        frame.clamp(self.session.frames.start, self.session.frames.end - 1)
+    }
+
+    /// The frame on the sheet: the uploaded one, or the playhead's while none is.
+    fn shown(&self) -> i64 {
+        self.uploaded
+            .as_ref()
+            .map_or_else(|| round_frame(self.follower.target()), |u| u.n)
+    }
+
+    /// The drawn playhead's value now: the follower's position, the clock's frame while playing.
+    fn follower_value_now(&self) -> f64 {
+        if self.playback.playing() {
+            float(self.playback.frame_at(telemetry::now()))
+        } else {
+            let mut f = self.follower.clone();
+            f.at(telemetry::now())
+        }
     }
 }
 
@@ -130,10 +171,30 @@ impl Script {
     }
 }
 
+/// What a press-and-drag on the surface does.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Drag {
+    /// Nothing.
+    None,
+    /// Scrubbing the playhead.
+    Scrub,
+    /// Moving the sheet: where the drag began (points) and the pan then (pixels).
+    Pan { x: f64, y: f64, pan: [i64; 2] },
+}
+
+/// The canvas's view state: not the document's.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct CanvasModel {
+    ground: Ground,
+    tool: Tool,
+    zoom: Option<Scale>,
+    pan: [i64; 2],
+}
+
 /// The shell's state, on the main thread.
 #[expect(
     clippy::struct_excessive_bools,
-    reason = "independent flags: the motion setting, a drag, a redraw, the window, a quit"
+    reason = "independent flags: the motion setting, a redraw, the window, a quit, the panel, the tints"
 )]
 struct Shell {
     window: WebviewWindow,
@@ -141,18 +202,20 @@ struct Shell {
     view: Retained<SurfaceView>,
     engine: Engine,
     presenter: Presenter,
-    text: TextCache,
+    composer: Composer,
     cache: FrameCache,
     film: Option<OpenFilm>,
     /// An open in flight: its generation and paths.
     pending: Option<(u64, PathBuf, Vec<PathBuf>)>,
+    /// The critiques given with the open in flight, if not beside the document.
+    critiques: Option<PathBuf>,
     /// The open came from the picker: a document with missing assets asks for them at once.
     picked: bool,
     projection: Projection,
     emitted: Option<Projection>,
     palette: &'static Palette,
     reduced_motion: bool,
-    scrubbing: bool,
+    drag: Drag,
     /// The oldest input not yet on screen: its kind and `NSEvent.timestamp`.
     pending_input: Option<(&'static str, f64)>,
     dirty: bool,
@@ -174,6 +237,22 @@ struct Shell {
     panel_ready: bool,
     /// When the shell was installed, for the cap on waiting for the panel.
     installed_at: f64,
+    canvas: CanvasModel,
+    role_tints: bool,
+    /// What the pointer is over, and where (points).
+    hover: Option<crate::draw::What>,
+    pointer: Option<(f64, f64)>,
+    /// The last drawing's targets, sheet and timeline: what the pointer and the accessibility
+    /// elements act on.
+    targets: Vec<Target>,
+    sheet: Option<Sheet>,
+    timeline: Option<Timeline>,
+    /// How far the tracks are scrolled, in points.
+    scroll: f64,
+    /// What the director moment shows now.
+    moment: MomentView,
+    /// The chrome is animating: present every tick.
+    animating: bool,
 }
 
 /// Runs `f` on the shell unless the shell is busy (a re-entrant `AppKit` call) or not installed.
@@ -186,12 +265,6 @@ fn with<R>(f: impl FnOnce(&mut Shell) -> R) -> Option<R> {
         .ok()
         .flatten()
 }
-
-/// Arrow keys arrive as `AppKit`'s private-use characters; Home and End too.
-const LEFT: char = '\u{f702}';
-const RIGHT: char = '\u{f703}';
-const HOME: char = '\u{f729}';
-const END: char = '\u{f72b}';
 
 /// The drag spring for the playhead: `motion.drag`.
 fn drag_spring() -> Spring {
@@ -208,9 +281,9 @@ fn drag_spring() -> Spring {
 /// cache holds beside the frame on the sheet and the next, so prefetching does not evict what
 /// it just rendered.
 fn prefetch(film: &OpenFilm) -> i64 {
-    let fps = film.opened.fps;
+    let fps = film.session.fps;
     let second = ((fps.num + fps.den - 1) / fps.den).clamp(8, 120);
-    let frame_bytes = u64::from(film.opened.width) * u64::from(film.opened.height) * 8;
+    let frame_bytes = u64::from(film.width) * u64::from(film.height) * 8;
     let fit = i64::try_from(crate::cache::BUDGET as u64 / frame_bytes.max(1)).unwrap_or(i64::MAX);
     second.min((fit - 2).max(1))
 }
@@ -266,6 +339,7 @@ fn command(app: AppHandle, command: Command) {
 /// # Safety
 ///
 /// `webview` is the window's `WKWebView` and `window` its `NSWindow`.
+#[expect(clippy::too_many_lines, reason = "the shell's state, field by field")]
 unsafe fn install(
     webview: *mut AnyObject,
     window: *mut AnyObject,
@@ -298,7 +372,7 @@ unsafe fn install(
             std::process::exit(1);
         }
     };
-    let presenter = Presenter::new(&engine.device, FORMAT);
+    let presenter = Presenter::new(&engine.device, crate::view::FORMAT);
     view.start(&engine.device);
     let app = NSApplication::sharedApplication(mtm);
     if let Some(icon) = NSImage::initWithData(
@@ -309,22 +383,31 @@ unsafe fn install(
         unsafe { app.setApplicationIconImage(Some(&icon)) };
     }
     log_install(&ns_window, &view, &engine.adapter, seam, args);
+    let reduced = reduced_motion();
+    chrome::install(
+        mtm,
+        ns_window.clone(),
+        palette,
+        crate::draw::popover(palette),
+        reduced,
+    );
     let mut shell = Shell {
         window: tauri_window,
         ns_window,
         view,
         engine,
         presenter,
-        text: TextCache::new(),
+        composer: Composer::default(),
         cache: FrameCache::new(),
         film: None,
         pending: None,
+        critiques: None,
         picked: false,
         projection: Projection::default(),
         emitted: None,
         palette,
-        reduced_motion: reduced_motion(),
-        scrubbing: false,
+        reduced_motion: reduced,
+        drag: Drag::None,
         pending_input: None,
         dirty: true,
         shown: false,
@@ -338,6 +421,21 @@ unsafe fn install(
         pending_frame: None,
         panel_ready: false,
         installed_at: telemetry::now(),
+        canvas: CanvasModel {
+            ground: Ground::Black,
+            tool: Tool::Select,
+            zoom: None,
+            pan: [0, 0],
+        },
+        role_tints: true,
+        hover: None,
+        pointer: None,
+        targets: Vec::new(),
+        sheet: None,
+        timeline: None,
+        scroll: 0.0,
+        moment: MomentView::default(),
+        animating: false,
     };
     let held = match args.split_first() {
         Some((doc, assets)) => {
@@ -539,7 +637,11 @@ fn reduced_motion() -> bool {
 
 /// Whether `(x, y)` (points, top-left origin) is the surface's: the canvas or the timeline.
 pub(crate) fn is_native(x: f64, y: f64) -> bool {
-    with(|s| s.hit(x, y) != Hit::Panel).unwrap_or(false)
+    with(|s| {
+        let regions = Regions::of(s.size());
+        regions.canvas.contains(x, y) || regions.timeline.contains(x, y)
+    })
+    .unwrap_or(false)
 }
 
 /// Whether the shell is installed and can present.
@@ -562,31 +664,10 @@ pub(crate) fn appearance_changed() {
             s.palette = palette(mtm);
         }
         s.reduced_motion = reduced_motion();
+        let (p, r) = (s.palette, s.reduced_motion);
+        chrome::with(|c| c.set_theme(p, crate::draw::popover(p), r));
         s.dirty = true;
     });
-}
-
-/// A press in the surface.
-pub(crate) fn pointer_down(p: Pointer) {
-    with(|s| s.pointer_down(p));
-}
-
-/// A drag in the surface.
-pub(crate) fn pointer_drag(p: Pointer) {
-    with(|s| s.pointer_drag(p));
-}
-
-/// A release in the surface.
-pub(crate) fn pointer_up(p: Pointer) {
-    with(|s| s.pointer_up(p));
-}
-
-/// The pointer moved over the surface.
-pub(crate) fn pointer_move(_p: Pointer) {}
-
-/// A key in the surface; `false` when the shell leaves it to the responder chain.
-pub(crate) fn key_down(key: &Key) -> bool {
-    with(|s| s.key_down(key)).unwrap_or(false)
 }
 
 /// A display link tick. A scripted quit tears the shell down here, outside its borrow: the
@@ -635,18 +716,14 @@ impl Shell {
         Size { width, height }
     }
 
+    /// The timeline's geometry for the window's size and the open film.
     fn timeline(&self) -> Timeline {
         let regions = Regions::of(self.size());
         let (first, end) = self
             .film
             .as_ref()
-            .map_or((0, 1), |f| (f.opened.frames.start, f.opened.frames.end));
+            .map_or((0, 1), |f| (f.session.frames.start, f.session.frames.end));
         Timeline::of(regions.timeline, first, end)
-    }
-
-    fn hit(&self, x: f64, y: f64) -> Hit {
-        let regions = Regions::of(self.size());
-        crate::layout::hit(&regions, &self.timeline(), x, y)
     }
 
     /// The window's visible size to the panel, when it changed (ADR 0019, rule 2).
@@ -675,8 +752,12 @@ impl Shell {
         }
     }
 
-    /// Opens a document with its asset files.
-    fn open(&mut self, doc: PathBuf, assets: Vec<PathBuf>) {
+    /// Opens a document with its asset files; a `*.critiques.json` among them is the director's
+    /// critiques of it (A4.1's schema) rather than an asset.
+    fn open(&mut self, doc: PathBuf, mut assets: Vec<PathBuf>) {
+        let is_critiques = |p: &PathBuf| p.to_string_lossy().ends_with(".critiques.json");
+        self.critiques = assets.iter().find(|p| is_critiques(p)).cloned();
+        assets.retain(|p| !is_critiques(p));
         let generation = self.engine.open(OpenRequest {
             path: doc.clone(),
             assets: assets.clone(),
@@ -688,6 +769,14 @@ impl Shell {
         self.projection.document = None;
         self.projection.shown = None;
         self.projection.error = None;
+        self.scroll = 0.0;
+        self.canvas.zoom = None;
+        self.canvas.pan = [0, 0];
+        chrome::with(|c| {
+            let now = Self::now();
+            c.close_card(now);
+            c.hide_tip(now);
+        });
         self.dirty = true;
     }
 
@@ -699,6 +788,7 @@ impl Shell {
         let Some(index) = paths.iter().position(|p| {
             p.extension()
                 .is_some_and(|e| e.eq_ignore_ascii_case("json"))
+                && !p.to_string_lossy().ends_with(".critiques.json")
         }) else {
             self.projection.error = Some("belge seçilmedi: niyet belgesi .json dosyasıdır".into());
             self.dirty = true;
@@ -787,14 +877,55 @@ impl Shell {
             Command::GoTo { frame } => self.seek(frame, true, now),
             Command::Step { frames } => self.step(frames, now),
             Command::Home => {
-                if let Some(first) = self.film.as_ref().map(|f| f.opened.frames.start) {
+                if let Some(first) = self.film.as_ref().map(|f| f.session.frames.start) {
                     self.seek(first, true, now);
                 }
             }
             Command::End => {
-                if let Some(last) = self.film.as_ref().map(|f| f.opened.frames.end - 1) {
+                if let Some(last) = self.film.as_ref().map(|f| f.session.frames.end - 1) {
                     self.seek(last, true, now);
                 }
+            }
+            Command::Select { layer } => {
+                if let Some(film) = &mut self.film {
+                    film.session.select(layer);
+                    self.dirty = true;
+                }
+            }
+            Command::SetProp { layer, prop, value } => {
+                self.edit(|s, now| s.set_prop(&layer, &prop, &value, now));
+            }
+            Command::SetDuration { node, ms } => {
+                self.edit(|s, now| s.set_duration(&node, ms, now));
+            }
+            Command::SetCurve { layer, slot, curve } => {
+                self.edit(|s, now| s.set_curve(&layer, &slot, &curve, now));
+            }
+            Command::Undo => self.edit(|s, _| s.undo()),
+            Command::Redo => self.edit(|s, _| s.redo()),
+            Command::OpenPalette => self.open_palette(now),
+            Command::SetGround { ground } => {
+                if let Some(g) = Ground::of(&ground) {
+                    self.canvas.ground = g;
+                    self.dirty = true;
+                }
+            }
+            Command::SetTool { tool } => {
+                if let Some(t) = Tool::of(&tool) {
+                    self.canvas.tool = t;
+                    self.dirty = true;
+                }
+            }
+            Command::SetRoleTints { on } => {
+                self.role_tints = on;
+                self.dirty = true;
+            }
+            Command::Zoom { by } => self.zoom(by),
+            Command::Latency { what, ms } => {
+                telemetry::event(
+                    "panel_latency",
+                    json!({ "what": what, "ms": ms, "playing": self.film.as_ref().is_some_and(|f| f.playback.playing()) }),
+                );
             }
             Command::Report {
                 what,
@@ -802,6 +933,56 @@ impl Shell {
                 height,
             } => telemetry::event("web_raf", json!({ "what": what, "w": width, "h": height })),
         }
+    }
+
+    /// Runs an edit on the session: the projection and the engine follow; a refusal is said in
+    /// the status bar; a value that is already there writes nothing.
+    fn edit(&mut self, f: impl FnOnce(&mut Session, f64) -> Result<(), crate::edit::EditError>) {
+        let now = Self::now();
+        let Some(film) = &mut self.film else {
+            return;
+        };
+        match f(&mut film.session, now) {
+            Ok(()) => {
+                self.projection.document = Some(film.session.view.clone());
+                self.projection.error = None;
+                let thumbnails = film
+                    .session
+                    .view
+                    .scenes
+                    .iter()
+                    .map(|s| (s.id.clone(), s.first_frame))
+                    .collect();
+                self.engine.want_thumbnails(thumbnails);
+                telemetry::event(
+                    "edit",
+                    json!({
+                        "label": film.session.last.as_ref().map(|l| l.label.clone()),
+                        "state": film.session.state.to_hex(),
+                        "seq": film.session.editor.seq(),
+                    }),
+                );
+            }
+            Err(crate::edit::EditError::Unchanged) => {}
+            Err(e) => self.projection.error = Some(e.words()),
+        }
+        self.dirty = true;
+    }
+
+    /// Zooms the sheet by whole-number steps, or fits it.
+    fn zoom(&mut self, by: i64) {
+        if by == 0 {
+            self.canvas.zoom = None;
+            self.canvas.pan = [0, 0];
+        } else {
+            let current = self
+                .canvas
+                .zoom
+                .or_else(|| self.sheet.map(|s| s.scale))
+                .unwrap_or(Scale::Up(1));
+            self.canvas.zoom = Some(current.step(by));
+        }
+        self.dirty = true;
     }
 
     fn play(&mut self, now: f64) {
@@ -854,144 +1035,34 @@ impl Shell {
         }
     }
 
-    fn pointer_down(&mut self, p: Pointer) {
-        match self.hit(p.x, p.y) {
-            Hit::Ruler | Hit::Lanes => {
-                self.scrubbing = true;
-                let now = Self::now();
-                if self.film.as_ref().is_some_and(|f| f.playback.playing()) {
-                    self.pause(now);
-                }
-                self.note_input("scrub", p.timestamp);
-                self.scrub_to(p.x, now);
-            }
-            _ => {}
-        }
-    }
-
-    fn pointer_drag(&mut self, p: Pointer) {
-        if self.scrubbing {
-            self.note_input("scrub", p.timestamp);
-            self.scrub_to(p.x, Self::now());
-        }
-    }
-
-    fn pointer_up(&mut self, _p: Pointer) {
-        self.scrubbing = false;
-    }
-
-    /// Scrubs to the frame under `x`: the clock goes there at once, the drawn playhead follows.
-    fn scrub_to(&mut self, x: f64, now: f64) {
-        let frame = self.timeline().x_to_frame(x);
-        let reduced = self.reduced_motion;
-        if let Some(film) = &mut self.film {
-            let target = film.clamp(round_frame(frame));
-            film.playback.seek(target, now);
-            film.follower.to(float(target), reduced, now);
-            self.dirty = true;
-        }
-    }
-
-    fn note_input(&mut self, kind: &'static str, timestamp: f64) {
-        if self.pending_input.is_none() {
-            self.pending_input = Some((kind, timestamp));
-        }
-    }
-
-    fn key_down(&mut self, key: &Key) -> bool {
-        let now = Self::now();
-        let step = if key.shift { 10 } else { 1 };
-        match key.chars.chars().next() {
-            Some(' ') => self.toggle_play(now),
-            Some(LEFT) => self.step(-step, now),
-            Some(RIGHT) => self.step(step, now),
-            Some(HOME) => {
-                if let Some(first) = self.film.as_ref().map(|f| f.opened.frames.start) {
-                    self.seek(first, true, now);
-                }
-            }
-            Some(END) => {
-                if let Some(last) = self.film.as_ref().map(|f| f.opened.frames.end - 1) {
-                    self.seek(last, true, now);
-                }
-            }
-            Some('o' | 'O') if key.command => self.handle(Command::OpenDialog),
-            _ => return false,
-        }
-        self.note_input("key", key.timestamp);
-        true
-    }
-
     /// Takes in what the engine sent.
     fn drain(&mut self) {
         for reply in self.engine.poll() {
             match reply {
-                Reply::Opened(Ok(opened)) => {
-                    let Some((generation, doc, mut assets)) = self.pending.take() else {
-                        continue;
-                    };
-                    if generation != opened.generation {
-                        continue;
-                    }
-                    assets.extend(opened.found.iter().cloned());
-                    telemetry::event(
-                        "open",
-                        json!({
-                            "path": doc.display().to_string(),
-                            "frames": [opened.frames.start, opened.frames.end],
-                            "size": [opened.width, opened.height],
-                            "open_ms": opened.open_ms,
-                            "found": opened.found.iter().map(|p| p.display().to_string()).collect::<Vec<_>>(),
-                        }),
-                    );
-                    let first = opened.frames.start;
-                    let thumbnails: Vec<(String, i64)> = opened
-                        .view
-                        .scenes
-                        .iter()
-                        .map(|s| (s.id.clone(), s.first_frame))
-                        .collect();
-                    self.projection.document = Some(opened.view.clone());
-                    self.projection.error = missing_assets(&opened.view);
-                    let prompt = self.picked && self.projection.error.is_some();
-                    self.picked = false;
-                    let fps = opened.fps;
-                    let end = opened.frames.end;
-                    self.film = Some(OpenFilm {
-                        generation,
-                        opened: *opened,
-                        playback: Playback::new(first, end, fps),
-                        follower: Follower::new(drag_spring(), float(first)),
-                        uploaded: None,
-                        upload_ms: 0.0,
-                        paths: (doc, assets),
-                    });
-                    self.engine.want_thumbnails(thumbnails);
-                    self.dirty = true;
-                    if prompt {
-                        self.prompt_assets();
-                    }
-                }
+                Reply::Opened(Ok(opened)) => self.opened(&opened),
                 Reply::Opened(Err(e)) => {
                     self.pending = None;
                     self.projection.error = Some(e);
                     self.dirty = true;
                 }
                 Reply::Frame(Ok(cached)) => {
-                    if let Some(film) = &self.film
-                        && film.generation == cached.generation
+                    if let Some(film) = &mut self.film
+                        && film.session.generation == cached.generation
                     {
+                        film.session.hashed(cached.state, cached.n, cached.hash);
                         let playhead = round_frame(film.follower.target());
-                        let state = cached.state;
-                        self.cache.insert(cached, state, playhead);
+                        let current = film.session.state;
+                        if cached.state == current
+                            || film.session.hashes.contains_key(&cached.state)
+                        {
+                            self.cache.insert(cached, current, playhead);
+                        }
                     }
                 }
-                Reply::Frame(Err((generation, _, n, e))) => {
-                    if self
-                        .film
-                        .as_ref()
-                        .is_some_and(|f| f.generation == generation)
-                    {
+                Reply::Frame(Err((generation, state, n, e))) => {
+                    if self.film.as_ref().is_some_and(|f| {
+                        f.session.generation == generation && f.session.state == state
+                    }) {
                         let missing = self.projection.document.as_ref().and_then(missing_assets);
                         if missing.is_some() {
                             // The words already say which file is missing; the code adds nothing.
@@ -1005,19 +1076,144 @@ impl Shell {
                         }
                     }
                 }
-                Reply::Bounds(_) => {}
-                Reply::Thumbnail(t) => {
-                    if self
-                        .film
-                        .as_ref()
-                        .is_some_and(|f| f.generation == t.generation)
-                        && let Some(doc) = &mut self.projection.document
-                        && let Some(scene) = doc.scenes.iter_mut().find(|s| s.id == t.id)
+                Reply::Bounds(b) => {
+                    if let Some(film) = &mut self.film
+                        && film.session.generation == b.generation
+                        && film.session.state == b.state
                     {
-                        scene.thumbnail = Some(t.data_url);
+                        let frame = b.frame;
+                        film.session.bounds = Some(b);
+                        if let Some([x, y]) = film.click.take()
+                            && frame == film.shown()
+                        {
+                            let layer = film.session.layer_at(x, y);
+                            film.session.select(layer);
+                        }
+                        self.dirty = true;
+                    }
+                }
+                Reply::Thumbnail(t) => {
+                    if let Some(film) = &mut self.film
+                        && film.session.generation == t.generation
+                    {
+                        if let Some(scene) =
+                            film.session.view.scenes.iter_mut().find(|s| s.id == t.id)
+                        {
+                            scene.thumbnail = Some(t.data_url.clone());
+                        }
+                        if let Some(doc) = &mut self.projection.document
+                            && let Some(scene) = doc.scenes.iter_mut().find(|s| s.id == t.id)
+                        {
+                            scene.thumbnail = Some(t.data_url);
+                        }
                     }
                 }
             }
+        }
+    }
+
+    /// A document opened: its session, its critiques, its first frames.
+    fn opened(&mut self, opened: &Opened) {
+        let Some((generation, doc, mut assets)) = self.pending.take() else {
+            return;
+        };
+        if generation != opened.generation {
+            return;
+        }
+        assets.extend(opened.found.iter().cloned());
+        telemetry::event(
+            "open",
+            json!({
+                "path": doc.display().to_string(),
+                "frames": [opened.frames.start, opened.frames.end],
+                "size": [opened.width, opened.height],
+                "open_ms": opened.open_ms,
+                "found": opened.found.iter().map(|p| p.display().to_string()).collect::<Vec<_>>(),
+            }),
+        );
+        let critiques_path = self.critiques.take();
+        let (critiques, critique_error) =
+            match crate::session::critiques(critiques_path.as_deref(), &doc) {
+                Ok(c) => (c, None),
+                Err(e) => (Vec::new(), Some(format!("eleştiriler okunamadı: {e}"))),
+            };
+        let session = match Session::open(opened, &doc, critiques) {
+            Ok(s) => s,
+            Err(e) => {
+                self.projection.error = Some(e);
+                self.dirty = true;
+                return;
+            }
+        };
+        let first = opened.frames.start;
+        let thumbnails: Vec<(String, i64)> = opened
+            .view
+            .scenes
+            .iter()
+            .map(|s| (s.id.clone(), s.first_frame))
+            .collect();
+        self.projection.document = Some(opened.view.clone());
+        self.projection.error = missing_assets(&opened.view).or(critique_error);
+        let prompt = self.picked && self.projection.error.is_some();
+        self.picked = false;
+        self.film = Some(OpenFilm {
+            playback: Playback::new(first, opened.frames.end, opened.fps),
+            follower: Follower::new(drag_spring(), float(first)),
+            width: opened.width,
+            height: opened.height,
+            session,
+            uploaded: None,
+            upload_ms: 0.0,
+            paths: (doc, assets),
+            states_sent: Vec::new(),
+            proof_sent: Vec::new(),
+            bounds_sent: None,
+            click: None,
+        });
+        self.sync_engine();
+        self.engine.want_thumbnails(thumbnails);
+        self.dirty = true;
+        if prompt {
+            self.prompt_assets();
+        }
+    }
+
+    /// Tells the engine the states it keeps, the proof's frames and the bounds the sheet needs,
+    /// each when it changed.
+    fn sync_engine(&mut self) {
+        let Some(film) = &mut self.film else {
+            return;
+        };
+        let (current, others) = film.session.states();
+        let keys: Vec<StateHash> = std::iter::once(current.0)
+            .chain(others.iter().map(|o| o.0))
+            .collect();
+        if keys != film.states_sent {
+            self.engine.states(current, others);
+            film.states_sent = keys;
+            // The frames wanted were of the old state.
+            self.wanted = (None, Vec::new());
+        }
+        let proof = film.session.proof_frames();
+        if proof != film.proof_sent {
+            self.engine.want_proof(proof.clone());
+            film.proof_sent = proof;
+        }
+        let shown = film.shown();
+        let want = (film.session.selected.is_some() || film.click.is_some())
+            .then_some((film.session.state, shown))
+            .filter(|&(state, frame)| {
+                !film
+                    .session
+                    .bounds
+                    .as_ref()
+                    .is_some_and(|b| b.state == state && b.frame == frame)
+            });
+        if let Some(w) = want
+            && film.bounds_sent != Some(w)
+        {
+            self.engine.want_bounds(w.0, w.1);
+            film.bounds_sent = Some(w);
         }
     }
 
@@ -1047,27 +1243,34 @@ impl Shell {
         let Some(film) = &self.film else {
             return;
         };
-        let (first, len) = (film.opened.frames.start, film.len());
+        let state = film.session.state;
+        let (first, len) = (film.session.frames.start, film.len());
         let ahead: Vec<i64> = (1..=prefetch(film))
             .map(|k| first + (frame - first + k).rem_euclid(len))
-            .filter(|n| !self.cache.has(film.opened.state, *n))
+            .filter(|n| !self.cache.has(state, *n))
             .collect();
-        let target = (!self.cache.has(film.opened.state, frame)).then_some(frame);
+        let target = (!self.cache.has(state, frame)).then_some(frame);
         if (target, &ahead) != (self.wanted.0, &self.wanted.1) {
             self.engine.want(target, ahead.clone());
             self.wanted = (target, ahead);
         }
     }
 
-    /// Puts the playhead's frame on the sheet if it is cached and not there yet.
+    /// Puts the playhead's frame of the current state on the sheet if it is cached and not
+    /// there yet; until it is, the sheet keeps the frame it has.
     fn upload(&mut self, frame: i64) {
         let Some(film) = &mut self.film else {
             return;
         };
-        if film.uploaded.as_ref().is_some_and(|(n, _, _)| *n == frame) {
+        let state = film.session.state;
+        if film
+            .uploaded
+            .as_ref()
+            .is_some_and(|u| u.n == frame && u.state == state)
+        {
             return;
         }
-        let Some(cached) = self.cache.get(film.opened.state, frame) else {
+        let Some(cached) = self.cache.get(state, frame) else {
             return;
         };
         let started = Self::now();
@@ -1077,34 +1280,111 @@ impl Shell {
                 .texture_rgba16(cached.width, cached.height, &cached.texels)
         {
             film.upload_ms = (Self::now() - started) * 1e3;
-            film.uploaded = Some((frame, texture, Arc::clone(cached)));
+            film.uploaded = Some(Uploaded {
+                state,
+                n: frame,
+                texture,
+                cached: Arc::clone(cached),
+            });
             self.dirty = true;
         }
     }
 
+    #[expect(clippy::too_many_lines, reason = "the projection, part by part")]
     fn update_projection(&mut self) {
         if let Some(film) = &self.film {
-            let frame = film
-                .uploaded
-                .as_ref()
-                .map_or_else(|| round_frame(film.follower.target()), |(n, _, _)| *n);
-            let fps = film.opened.fps;
+            let frame = film.shown();
+            let fps = film.session.fps;
             self.projection.playback = PlaybackView {
                 playing: film.playback.playing(),
                 frame,
                 timecode: time::timecode(frame, fps),
                 clock: time::clock(frame, fps),
             };
-            self.projection.shown = film.uploaded.as_ref().map(|(n, _, c)| ShownFrame {
-                frame: *n,
-                hash: c.hash.to_string(),
-                record: RecordView::of(&c.record),
-                render_ms: c.render_ms,
+            self.projection.shown = film.uploaded.as_ref().map(|u| ShownFrame {
+                frame: u.n,
+                hash: u.cached.hash.to_string(),
+                record: RecordView::of(&u.cached.record),
+                render_ms: u.cached.render_ms,
             });
+            let s = &film.session;
+            let proof = match &s.last {
+                None => ProofView::None,
+                Some(last) => match &last.proof {
+                    None => {
+                        let (done, total) = s.proof_progress();
+                        ProofView::Computing {
+                            label: last.label.clone(),
+                            done,
+                            total,
+                        }
+                    }
+                    Some(p) => ProofView::Ready {
+                        label: last.label.clone(),
+                        kind: match last.kind {
+                            crate::edit::ChangeKind::Edit => "edit",
+                            crate::edit::ChangeKind::Undo => "undo",
+                            crate::edit::ChangeKind::Redo => "redo",
+                        }
+                        .into(),
+                        changed: p.changed,
+                        unchanged: p.unchanged,
+                        mismatched: p.mismatched,
+                    },
+                },
+            };
+            self.projection.edit = EditView {
+                selected: s.selected.clone(),
+                can_undo: s.editor.can_undo(),
+                can_redo: s.editor.can_redo(),
+                entries: s.editor.history().len(),
+                seq: s.editor.seq(),
+                proof,
+            };
+            self.projection.findings = s
+                .suggestions
+                .iter()
+                .filter(|x| x.status == crate::session::Status::Open)
+                .map(|x| match &x.source {
+                    Source::Director(c) => FindingView {
+                        source: "director".into(),
+                        rule: c.rule.clone(),
+                        level: match c.level {
+                            atelier_perception::agent::Level::Info => "info",
+                            atelier_perception::agent::Level::Warning => "warning",
+                            atelier_perception::agent::Level::Error => "error",
+                        }
+                        .into(),
+                        text: x.text(),
+                        frame: x.frame,
+                    },
+                    Source::Lint(f) => FindingView {
+                        source: "lint".into(),
+                        rule: f.rule.into(),
+                        level: match f.level {
+                            atelier_perception::Level::Warning => "warning",
+                            atelier_perception::Level::Error => "error",
+                        }
+                        .into(),
+                        text: f.detail.clone(),
+                        frame: x.frame,
+                    },
+                })
+                .collect();
         } else {
             self.projection.playback = PlaybackView::default();
             self.projection.shown = None;
+            self.projection.edit = EditView::default();
+            self.projection.findings = Vec::new();
         }
+        let zoom = self.sheet.map_or(100.0, |s| s.scale.percent());
+        self.projection.canvas = CanvasState {
+            ground: self.canvas.ground.name().into(),
+            tool: self.canvas.tool.name().into(),
+            zoom: format!("%{}", crate::draw::px(zoom)),
+            fit: self.canvas.zoom.is_none(),
+            role_tints: self.role_tints,
+        };
         self.projection.cached = CacheView {
             frames: self.cache.len(),
             bytes: self.cache.bytes(),
@@ -1143,16 +1423,72 @@ impl Shell {
         let now = Self::now();
         self.log_environment();
         self.drain();
+        self.act(now);
         self.send_layout();
+        self.step_moment(now);
+        self.sync_engine();
         if let Some(frame) = self.playhead(target, now) {
             self.want(frame);
             self.upload(frame);
         }
         self.update_projection();
-        if self.dirty {
+        let moving = chrome::with(|c| c.tick(now)).unwrap_or(false);
+        let moment = self
+            .film
+            .as_ref()
+            .is_some_and(|f| f.session.moment.is_some());
+        if self.dirty || moving || moment || self.animating {
+            self.animating = moving;
             self.present(Cause::Tick);
         }
         self.script(now);
+    }
+
+    /// Steps the director moment: the card's close, the line, the move, the glow.
+    fn step_moment(&mut self, now: f64) {
+        let Some(film) = &mut self.film else {
+            self.moment = MomentView::default();
+            return;
+        };
+        if film.session.moment.is_none() {
+            self.moment = MomentView::default();
+            return;
+        }
+        let before = film.session.state;
+        match film.session.tick_moment(now) {
+            Ok(view) => {
+                if let Some(open) = view.card {
+                    chrome::with(|c| c.card_closing(open));
+                } else if film
+                    .session
+                    .moment
+                    .as_ref()
+                    .is_some_and(|m| m.phase != crate::session::Phase::Closing)
+                {
+                    chrome::with(|c| c.card_closing(0.0));
+                }
+                self.moment = view;
+            }
+            Err(e) => {
+                self.projection.error = Some(e.words());
+                self.moment = MomentView::default();
+                chrome::with(|c| c.card_closing(0.0));
+            }
+        }
+        if film.session.state != before {
+            self.projection.document = Some(film.session.view.clone());
+            self.projection.error = None;
+            telemetry::event(
+                "edit",
+                json!({
+                    "label": film.session.last.as_ref().map(|l| l.label.clone()),
+                    "state": film.session.state.to_hex(),
+                    "seq": film.session.editor.seq(),
+                    "moment": true,
+                }),
+            );
+        }
+        self.dirty = true;
     }
 
     /// Before the window shows: the first frame, drawn and presented in a transaction (ADR
@@ -1162,7 +1498,8 @@ impl Shell {
         let started = Self::now();
         loop {
             self.drain();
-            if let Some(frame) = self.film.as_ref().map(|f| f.opened.frames.start) {
+            self.sync_engine();
+            if let Some(frame) = self.film.as_ref().map(|f| f.session.frames.start) {
                 self.want(frame);
                 self.upload(frame);
             }
@@ -1215,120 +1552,6 @@ impl Shell {
                 "after_install_ms": waited * 1e3,
             }),
         );
-    }
-
-    /// Draws and presents the surface.
-    fn present(&mut self, cause: Cause) {
-        self.dirty = false;
-        let size = self.size();
-        let scale = self.view.scale();
-        let strings = self.film.as_ref().map(|f| {
-            let frame = f
-                .uploaded
-                .as_ref()
-                .map_or_else(|| round_frame(f.follower.target()), |(n, _, _)| *n);
-            (
-                time::timecode(frame, f.opened.fps),
-                f.opened.view.film.duration.clone(),
-                time::clock(round_frame(f.follower_value_now()), f.opened.fps),
-            )
-        });
-        let (timecode, duration, clock) = strings.unwrap_or_default();
-        let film = self.film.as_ref().map(|f| Film {
-            width: f.opened.width,
-            height: f.opened.height,
-            texture: f.uploaded.as_ref().map(|(_, t, _)| t),
-        });
-        let (first, end, fps, beats) =
-            self.film
-                .as_ref()
-                .map_or((0, 1, atelier_doc::Fps { num: 30, den: 1 }, &[][..]), |f| {
-                    (
-                        f.opened.frames.start,
-                        f.opened.frames.end,
-                        f.opened.fps,
-                        f.opened.beats.as_slice(),
-                    )
-                });
-        let playhead = self.film.as_ref().map_or(0.0, OpenFilm::follower_value_now);
-        let view = View {
-            window: size,
-            scale,
-            palette: self.palette,
-            film,
-            playhead,
-            first,
-            end,
-            fps,
-            beats,
-            timecode: &timecode,
-            duration: &duration,
-            clock: &clock,
-        };
-        let drawing = draw::draw(&view);
-        let rasters = rasters(
-            &mut self.text,
-            &self.engine.device,
-            &self.engine.queue,
-            &drawing.texts,
-            scale,
-        );
-        let (chips, overlays) = place_texts(&rasters);
-        let mut batches = vec![Batch::of(drawing.solids)];
-        if let Some((texture, quad)) = drawing.film {
-            batches.push(Batch {
-                clip: None,
-                frame: Some(texture),
-                overlay: None,
-                quads: vec![quad],
-            });
-        }
-        batches.push(Batch::of(drawing.lines));
-        // Each run's chip right before the run, so a chip covers what is under it.
-        for (chip, (texture, quad)) in chips.iter().zip(&overlays) {
-            if let Some(chip) = chip {
-                batches.push(Batch::of(vec![*chip]));
-            }
-            batches.push(Batch {
-                clip: None,
-                frame: None,
-                overlay: Some(texture),
-                quads: vec![*quad],
-            });
-        }
-        let input = self.pending_input.take();
-        let scale_name = drawing.sheet.map(|s| draw::scale_name(s.scale));
-        let details = self.details(scale_name.as_deref());
-        let presenter = &self.presenter;
-        let (device, queue) = (&self.engine.device, &self.engine.queue);
-        let clear = drawing.clear;
-        self.view
-            .present(device, queue, cause, input, details, |target, size| {
-                presenter.draw(device, queue, target, size, clear, &batches);
-            });
-    }
-
-    /// What a present line carries about the film.
-    fn details(&self, scale: Option<&str>) -> serde_json::Map<String, serde_json::Value> {
-        let mut details = serde_json::Map::new();
-        if let Some(f) = &self.film {
-            details.insert("n".into(), json!(f.uploaded.as_ref().map(|(n, _, _)| *n)));
-            details.insert(
-                "clock".into(),
-                json!(f.playback.frame_at(self.view.target_timestamp())),
-            );
-            details.insert("playing".into(), json!(f.playback.playing()));
-            details.insert(
-                "render_ms".into(),
-                json!(f.uploaded.as_ref().map(|(_, _, c)| c.render_ms)),
-            );
-            details.insert("upload_ms".into(), json!(f.upload_ms));
-            details.insert("cached".into(), json!(self.cache.len()));
-            details.insert("scale".into(), json!(scale));
-        }
-        details.insert("emits".into(), json!(self.emits));
-        details.insert("emit_bytes".into(), json!(self.emit_bytes));
-        details
     }
 
     /// Drives the scripted run, one stage after another.
@@ -1403,86 +1626,6 @@ impl Shell {
             );
             self.script.index += 1;
             self.script.started = None;
-        }
-    }
-}
-
-/// The text runs rasterized through `AppKit`, paired with their runs.
-fn rasters<'a>(
-    cache: &mut TextCache,
-    device: &wgpu::Device,
-    queue: &wgpu::Queue,
-    texts: &'a [Text],
-    scale: f64,
-) -> Vec<(Rc<Raster>, &'a Text)> {
-    texts
-        .iter()
-        .filter_map(|text| {
-            cache
-                .raster(device, queue, &text.segments, text.style, scale)
-                .map(|r| (r, text))
-        })
-        .collect()
-}
-
-/// Places rasterized runs by their anchors: the chips behind them and the overlay quads.
-fn place_texts<'a>(
-    rasters: &'a [(Rc<Raster>, &Text)],
-) -> (Vec<Option<Quad>>, Vec<(&'a wgpu::Texture, Quad)>) {
-    let mut chips = Vec::new();
-    let mut overlays = Vec::new();
-    for (raster, text) in rasters {
-        let mut chip_quad = None;
-        let (w, h) = (f64::from(raster.width), f64::from(raster.height));
-        let mut x = match text.anchor {
-            Anchor::Left => text.x,
-            Anchor::Center => text.x - w / 2.0,
-        };
-        let mut y = text.y - h / 2.0;
-        if let Some((lo, hi)) = text.within {
-            x = x.clamp(lo, (hi - w).max(lo));
-        }
-        if let Some(chip) = text.chip {
-            let (lo, hi) = chip.within;
-            x = x.clamp(lo + chip.pad_x, (hi - chip.pad_x - w).max(lo + chip.pad_x));
-            y = y.round();
-            chip_quad = Some(Quad::solid(
-                PxRect {
-                    x: draw::px(x - chip.pad_x),
-                    y: draw::px(y - chip.pad_y),
-                    w: draw::px(w + 2.0 * chip.pad_x),
-                    h: draw::px(h + 2.0 * chip.pad_y),
-                },
-                draw::rgba(chip.fill),
-                chip.radius,
-            ));
-        }
-        chips.push(chip_quad);
-        overlays.push((
-            &raster.texture,
-            Quad::overlay(
-                PxRect {
-                    x: draw::px(x),
-                    y: draw::px(y),
-                    w: raster.width.into(),
-                    h: raster.height.into(),
-                },
-                0,
-                0,
-            ),
-        ));
-    }
-    (chips, overlays)
-}
-
-impl OpenFilm {
-    /// The drawn playhead's value now: the follower's position, the clock's frame while playing.
-    fn follower_value_now(&self) -> f64 {
-        if self.playback.playing() {
-            float(self.playback.frame_at(telemetry::now()))
-        } else {
-            let mut f = self.follower.clone();
-            f.at(telemetry::now())
         }
     }
 }

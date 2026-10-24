@@ -170,6 +170,44 @@ pub enum Scale {
     Down(u32),
 }
 
+impl Scale {
+    /// Device pixels a film pixel, as a percentage: `Up(1)` is 100, `Down(3)` is 33⅓.
+    #[must_use]
+    pub fn percent(self) -> f64 {
+        match self {
+            Scale::Up(n) => 100.0 * f64::from(n),
+            Scale::Down(n) => 100.0 / f64::from(n.max(1)),
+        }
+    }
+
+    /// The scales the canvas steps through, smallest first: whole numbers only (ADR 0068).
+    pub const STEPS: [Scale; 11] = [
+        Scale::Down(8),
+        Scale::Down(6),
+        Scale::Down(4),
+        Scale::Down(3),
+        Scale::Down(2),
+        Scale::Up(1),
+        Scale::Up(2),
+        Scale::Up(3),
+        Scale::Up(4),
+        Scale::Up(6),
+        Scale::Up(8),
+    ];
+
+    /// The next step larger (`by` > 0) or smaller (`by` < 0), clamped to the steps.
+    #[must_use]
+    pub fn step(self, by: i64) -> Scale {
+        let here = Scale::STEPS
+            .iter()
+            .position(|s| s.percent() >= self.percent())
+            .unwrap_or(Scale::STEPS.len() - 1);
+        let at = i64::try_from(here).unwrap_or(0) + by;
+        let last = i64::try_from(Scale::STEPS.len() - 1).unwrap_or(0);
+        Scale::STEPS[usize::try_from(at.clamp(0, last)).unwrap_or(0)]
+    }
+}
+
 /// The sheet: where the film's frame sits on the canvas, in device pixels, and at what scale.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Sheet {
@@ -211,6 +249,39 @@ pub fn sheet(canvas: PxRect, scale: f64, frame_w: u32, frame_h: u32) -> Option<S
             h,
         },
         scale,
+    })
+}
+
+/// The sheet at a chosen scale, centered on the canvas and moved by `pan` pixels: it may be
+/// larger than the canvas, which clips it. Without a scale, the scale that fits ([`sheet`]).
+#[must_use]
+pub fn sheet_at(
+    canvas: PxRect,
+    scale: f64,
+    frame_w: u32,
+    frame_h: u32,
+    zoom: Option<Scale>,
+    pan: [i64; 2],
+) -> Option<Sheet> {
+    let Some(zoom) = zoom else {
+        return sheet(canvas, scale, frame_w, frame_h);
+    };
+    if frame_w == 0 || frame_h == 0 || canvas.w < 1 || canvas.h < 1 {
+        return None;
+    }
+    let (fw, fh) = (i64::from(frame_w), i64::from(frame_h));
+    let (w, h) = match zoom {
+        Scale::Up(n) => (fw * i64::from(n), fh * i64::from(n)),
+        Scale::Down(n) => (ceil_div(fw, i64::from(n)), ceil_div(fh, i64::from(n))),
+    };
+    Some(Sheet {
+        film: PxRect {
+            x: canvas.x + (canvas.w - w) / 2 + pan[0],
+            y: canvas.y + (canvas.h - h) / 2 + pan[1],
+            w,
+            h,
+        },
+        scale: zoom,
     })
 }
 
@@ -431,6 +502,38 @@ mod tests {
             None
         );
         assert_eq!(sheet(canvas, 2.0, 0, 16), None);
+    }
+
+    #[test]
+    fn zoom_steps_are_whole_numbers_and_a_chosen_scale_may_overflow() {
+        assert_eq!(Scale::Up(1).percent(), 100.0);
+        assert!((Scale::Down(3).percent() - 100.0 / 3.0).abs() < 1e-12);
+        assert_eq!(Scale::Up(1).step(1), Scale::Up(2));
+        assert_eq!(Scale::Up(1).step(-1), Scale::Down(2));
+        assert_eq!(Scale::Up(8).step(1), Scale::Up(8));
+        assert_eq!(Scale::Down(8).step(-3), Scale::Down(8));
+        // A scale between steps steps from the next one up.
+        assert_eq!(Scale::Down(5).step(1), Scale::Down(3));
+        let canvas = PxRect {
+            x: 464,
+            y: 88,
+            w: 1400,
+            h: 924,
+        };
+        let s = sheet_at(canvas, 2.0, 1280, 720, Some(Scale::Up(2)), [10, -4]).unwrap();
+        assert_eq!(
+            s.film,
+            PxRect {
+                x: 464 + (1400 - 2560) / 2 + 10,
+                y: 88 + (924 - 1440) / 2 - 4,
+                w: 2560,
+                h: 1440
+            }
+        );
+        assert_eq!(
+            sheet_at(canvas, 2.0, 1280, 720, None, [0, 0]),
+            sheet(canvas, 2.0, 1280, 720)
+        );
     }
 
     #[test]

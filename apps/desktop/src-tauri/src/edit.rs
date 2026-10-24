@@ -97,6 +97,7 @@ struct Run {
 }
 
 /// The open document's branch, its history and the ids its records carry.
+#[derive(Clone)]
 pub struct Editor {
     branch: Branch,
     document_id: Uuid,
@@ -192,6 +193,14 @@ impl Editor {
     #[must_use]
     pub fn history(&self) -> &[Entry] {
         &self.undo
+    }
+
+    /// Whether the pipeline would accept `writes` on the current state, and they would change
+    /// it: a suggestion's fix is offered only then. Nothing changes here.
+    #[must_use]
+    pub fn accepts(&self, writes: &[(String, Value)]) -> bool {
+        let mut probe = self.clone();
+        probe.set_all("probe", writes.to_vec(), 0.0).is_ok()
     }
 
     /// Ends the current run: the next edit starts a new entry even on the same path.
