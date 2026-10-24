@@ -15,6 +15,7 @@ atelier-perception.workspace = true
 atelier-render.workspace = true
 atelier-solver.workspace = true
 atelier-text.workspace = true
+serde.workspace = true
 
 [dev-dependencies]
 blake3.workspace = true

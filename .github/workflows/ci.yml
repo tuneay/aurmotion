@@ -27,11 +27,25 @@ jobs:
         run: rustup toolchain install
       # GitHub's runners have no GPU. GPU tests render on software Vulkan (Mesa lavapipe) and
       # fail without an adapter; they are never skipped (ADR 0033).
-      - name: Install software Vulkan (lavapipe)
-        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends mesa-vulkan-drivers
+      # Video tests encode through FFmpeg and decode with it (ADR 0040); without it they fail.
+      - name: Install software Vulkan (lavapipe) and FFmpeg
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends mesa-vulkan-drivers ffmpeg
       - run: scripts/check.sh rust
         env:
           WGPU_ADAPTER_NAME: llvmpipe
+
+  # Apple's decoder (AVFoundation) checks our H.264 and ProRes files: decoding, tags, brand
+  # color as a color-managed player shows it (ADR 0040). These tests need no GPU.
+  media-macos:
+    name: Media on macOS (AVFoundation decodes)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the toolchain pinned in rust-toolchain.toml
+        run: rustup toolchain install
+      - name: Install FFmpeg
+        run: brew install ffmpeg
+      - run: scripts/check.sh media
 
   typescript:
     name: TypeScript (typecheck, lint)

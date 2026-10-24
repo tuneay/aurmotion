@@ -69,8 +69,8 @@ Her kare, düğümlerden oluşan bir grafik olarak render edilir. Grafik niyet b
 |---|---|
 | **Çalışma uzayı** | Sahne-doğrusal, geniş gamlı (ACEScg ya da doğrusal Rec.2020); f16/f32. Son karar renk testlerinden sonra verilecek. R0: doğrusal sRGB/Rec.709 primerleri, f32, premultiplied ([ADR 0031](adr/0031-render-grafigi-ve-dogrusal-kompozitor.md)) |
 | **Girdiler** | Her varlık bir renk etiketi taşır (sRGB, Display P3, Rec.709, HDR PQ/HLG). Etiketsiz görsel sRGB kabul edilir ve kullanıcı uyarılır |
-| **Marka rengi sadakati** | `#RRGGBB` olarak verilen marka rengi, SDR çıktıda aynı kod değerine geri döner. Çalışma uzayı dönüşümleri bu yüzden tam tersinir tutulur. Test: marka renk kartı her sürümde render edilir, ΔE2000 < 0,5 (öneri) |
-| **Çıktı dönüşümleri** | Rec.709 / BT.1886 (web ve sosyal medya varsayılanı), sRGB, Display P3, Rec.2020 PQ ve HLG (HDR, S2) |
+| **Marka rengi sadakati** | `#RRGGBB` olarak verilen marka rengi, SDR çıktıda aynı kod değerine geri döner. Çalışma uzayı dönüşümleri bu yüzden tam tersinir tutulur. Test: marka renk kartı her sürümde render edilir, ΔE2000 < 0,5 (öneri). 8 bit sınırlı aralık Y'CbCr her kodu taşıyamaz: H.264'te eşik bu sınırın ölçülmüş değeri, ≤ 1,56; ProRes 10 bitte < 0,5 ve kod birebir ([ADR 0041](adr/0041-video-renk-hatti.md)) |
+| **Çıktı dönüşümleri** | Rec.709 / BT.1886 (web ve sosyal medya varsayılanı), sRGB, Display P3, Rec.2020 PQ ve HLG (HDR, S2). R0'ın videosu: kodlar karenin sRGB kodları, birincil renkler ve matris BT.709, aktarım sRGB, sınırlı aralık; etiketler 1-13-1 ([ADR 0041](adr/0041-video-renk-hatti.md)) |
 | **Dosya etiketleri** | Her çıktı birincil renkleri, aktarım fonksiyonunu, matrisi ve aralığı (full/limited) **açıkça** yazar. Etiket eksikliği, oynatıcılarda soluk ya da kaymış renklerin en yaygın nedeni; kodlama sonrası kontrolde doğrulanır |
 | **HDR** (S2) | Grafik beyazı için referans parlaklık (ör. 203 nit, öneri), SDR'a ton eşleme, HDR ve SDR versiyonlarının aynı belgeden üretilmesi |
 
@@ -174,7 +174,7 @@ Profiller aynı belgeden aynı görüntüyü üretir; aralarındaki fark yalnız
 | Tür | Formatlar | Not |
 |---|---|---|
 | **Web / sosyal** | H.264 High (8-bit), HEVC Main10, AV1 | Platform ön ayarları: bit hızı, ses, kapak karesi |
-| **Profesyonel** | ProRes 422 HQ, ProRes 4444 (alfa), ProRes 4444 XQ | macOS'ta sistem kodlayıcısı |
+| **Profesyonel** | ProRes 422 HQ, ProRes 4444 (alfa), ProRes 4444 XQ | macOS'ta sistem kodlayıcısı. R0: H.264 ve ProRes 422 HQ, FFmpeg süreciyle ([ADR 0040](adr/0040-video-kodlama-ffmpeg-sureci.md)) |
 | **Alfa kanallı** | ProRes 4444, WebM (VP9 alfa), PNG dizisi | Başka bir kurgu yazılımında üstüne bindirmek için |
 | **Görüntü dizisi** | PNG 16-bit, OpenEXR (half/float) | Kompozit ve renk düzeltme için |
 | **Hareketli görsel** | GIF, APNG, animasyonlu WebP | Palet ve dither optimizasyonu |
