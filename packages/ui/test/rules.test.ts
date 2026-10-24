@@ -5,12 +5,44 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import icons from "../icons.json";
 
-const source = readFileSync(new URL("../src/ui.css", import.meta.url), "utf8");
-const css = source.replace(/\/\*[\s\S]*?\*\//g, "");
-const declarations = [...css.matchAll(/([a-z-]+)\s*:\s*([^;{}]+);/g)].map(([, prop, value]) => ({
-  prop: prop ?? "",
-  value: value ?? "",
-}));
+function parse(path: string) {
+  const source = readFileSync(new URL(path, import.meta.url), "utf8");
+  const css = source.replace(/\/\*[\s\S]*?\*\//g, "");
+  const declarations = [...css.matchAll(/([a-z-]+)\s*:\s*([^;{}]+);/g)].map(([, prop, value]) => ({
+    prop: prop ?? "",
+    value: value ?? "",
+  }));
+  return { css, declarations };
+}
+
+const { css, declarations } = parse("../src/ui.css");
+
+// The screens page's own layout styles follow the same rule: tokens only (the window's size
+// and scale arrive as --stage-* variables from main.tsx).
+describe("gallery/screens/screens.css", () => {
+  const screens = parse("../gallery/screens/screens.css");
+
+  it("has no raw lengths, durations or colors", () => {
+    const raw = screens.declarations.filter(
+      (d) =>
+        /(?<![\w-])\d*\.?\d+(px|ms|s|vh|vw|em|rem|ch)\b/.test(d.value) ||
+        /#[0-9a-f]{3,8}\b|\b(rgb|rgba|hsl|oklch|oklab)\(/i.test(d.value),
+    );
+    expect(raw).toEqual([]);
+  });
+
+  it("animates only with motion tokens", () => {
+    for (const d of screens.declarations.filter((x) =>
+      /^(transition|animation)(-|$)/.test(x.prop),
+    )) {
+      expect(d.value, `${d.prop}: ${d.value}`).toMatch(/var\(--(motion|ui)-/);
+    }
+  });
+
+  it("never uppercases text", () => {
+    expect(screens.css).not.toMatch(/text-transform\s*:\s*(uppercase|capitalize)/);
+  });
+});
 
 describe("ui.css", () => {
   it("has no raw lengths or durations", () => {
