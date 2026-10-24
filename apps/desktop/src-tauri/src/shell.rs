@@ -927,12 +927,13 @@ impl Shell {
         for reply in self.engine.poll() {
             match reply {
                 Reply::Opened(Ok(opened)) => {
-                    let Some((generation, doc, assets)) = self.pending.take() else {
+                    let Some((generation, doc, mut assets)) = self.pending.take() else {
                         continue;
                     };
                     if generation != opened.generation {
                         continue;
                     }
+                    assets.extend(opened.found.iter().cloned());
                     telemetry::event(
                         "open",
                         json!({
@@ -940,6 +941,7 @@ impl Shell {
                             "frames": [opened.frames.start, opened.frames.end],
                             "size": [opened.width, opened.height],
                             "open_ms": opened.open_ms,
+                            "found": opened.found.iter().map(|p| p.display().to_string()).collect::<Vec<_>>(),
                         }),
                     );
                     let first = opened.frames.start;

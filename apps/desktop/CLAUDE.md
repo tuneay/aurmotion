@@ -7,7 +7,7 @@ Masaüstü uygulaması (A2.6 görüntüleyicisi): Tauri 2 kabuğu, motorun tek M
 | Yer | İş |
 |---|---|
 | `src-tauri/src/bridge.rs` | Köprünün tipleri: `Projection`, `Command`, `Layout`; JSON Schema. `packages/types/src/desktop.ts` bundan üretilir |
-| `src-tauri/src/engine.rs` | Motor iş parçacığı: belge açma (varlıklar BLAKE3 ile eşlenir), istenen kareler `render_frame` ile, küçük resimler |
+| `src-tauri/src/engine.rs` | Motor iş parçacığı: belge açma (varlıklar BLAKE3 ile eşlenir; verilmeyenler belgenin yanında ve üst klasörlerdeki `fonts/` altında hash'le aranır), istenen kareler `render_frame` ile, küçük resimler |
 | `src-tauri/src/cache.rs` | Kare önbelleği: kodlar, hash, kayıt; 1 GiB bütçe |
 | `src-tauri/src/time.rs` | Zaman kodları, oynatma saati, `motion.drag` izleyicisi, vuruş kareleri |
 | `src-tauri/src/layout.rs` | Pencere bölgeleri (§9), yaprağın tam sayı ölçeği, zaman çizelgesi geometrisi (§12.2), vuruş testi |
@@ -38,6 +38,7 @@ python3 -I apps/desktop/measure/analyze.py run.jsonl     # bir günlüğü özet
 
 ## Kurallar
 
+- **Varlıklar hash'le bulunur, adla değil.** Verilen dosya belgedeki bir hash'e eşleşmezse adıyla reddedilir; verilmeyen varlık belgenin klasöründe ve üst klasörlerdeki `fonts/` altında (üç kat derin, gizli girdiler ve 64 MB üstü atlanır) hash'le aranır; bulunamayan sözle söylenir ve seçiciden açılan belge için seçici yeniden açılır. Tahmin yok.
 - **Karenin tek kaynağı motordur.** Tuvaldeki kare `atelier_engine::render_frame`'in verdiği karedir; önbellek de odur. Önizleme için ayrı çizim yolu yazma. Bit eşitliği testi (`presented.rs`) cırcırdır.
 - **Dört kural** (ADR 0019, ADR 0067): boyutlandırmada yüzey aynı Core Animation işleminde çizer; web görünümü ekran boyutunda ve sol üste sabit, iki eksende de boyutlanmaz, görünen boyut `layout` olayıyla panele gider ve panel `--visible-width`/`--visible-height`'a göre yerleşir; pencere ilk kare sunulup panel `ready` diyene kadar gizli; tuvalin üstüne HTML çıkmaz (yüzey panellerin üstündedir ve onların sütunlarında saydamdır).
 - **Yeniden giren AppKit çağrıları:** kabuğun durumu borçken `with` atlar. Pencereyi kabuğun içinden boyutlandırma (betikli stres) `pending_frame` ile tick'in dışında yapılır; yoksa boyutlandırmanın eşzamanlı sunumu kabuğa ulaşmaz ve kare bayat kalır (ilk dikiş kaydı bunu gösterdi).

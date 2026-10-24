@@ -46,6 +46,9 @@ pub struct Opened {
     pub height: u32,
     /// The beat grid's frames.
     pub beats: Vec<i64>,
+    /// Asset files the open found by hash beside the document or under a `fonts` folder above
+    /// it, besides those given.
+    pub found: Vec<PathBuf>,
     /// Reading, parsing and solving, in milliseconds.
     pub open_ms: f64,
 }
@@ -345,6 +348,18 @@ fn open_document(request: &OpenRequest, generation: u64) -> Result<(Open, Opened
             refused.join(", ")
         ));
     }
+    // What was not given is looked for by hash: beside the document, and under a `fonts`
+    // folder in the document's ancestors (the repository's font library, ADR 0020). Only a
+    // file whose BLAKE3 the document names is taken; nothing is guessed.
+    let mut found = Vec::new();
+    let missing: BTreeSet<String> = declared.difference(&supplied).cloned().collect();
+    if !missing.is_empty() {
+        for (hash, path, bytes) in discover(&request.path, &missing) {
+            assets.insert(bytes);
+            supplied.insert(hash);
+            found.push(path);
+        }
+    }
     let solution =
         atelier_solver::solve(&doc).map_err(|e| format!("çözülemedi: {:?}", e.issues))?;
     let view = DocumentView::of(&doc, &solution, &request.path, &supplied)?;
@@ -366,6 +381,7 @@ fn open_document(request: &OpenRequest, generation: u64) -> Result<(Open, Opened
         width,
         height,
         beats,
+        found,
         open_ms: 0.0,
     };
     Ok((
@@ -376,6 +392,67 @@ fn open_document(request: &OpenRequest, generation: u64) -> Result<(Open, Opened
         },
         opened,
     ))
+}
+
+/// Files larger than this are not hashed while looking for assets.
+const DISCOVER_LIMIT: u64 = 64 << 20;
+
+/// The files beside `doc`, and under a `fonts` folder in any of its ancestors, whose BLAKE3
+/// is one of `wanted`: `(hash, path, bytes)`, each hash once, in path order.
+fn discover(doc: &Path, wanted: &BTreeSet<String>) -> Vec<(String, PathBuf, Vec<u8>)> {
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Some(dir) = doc.parent() {
+        files_in(dir, 0, &mut candidates);
+        for ancestor in dir.ancestors() {
+            let fonts = ancestor.join("fonts");
+            if fonts.is_dir() {
+                files_in(&fonts, 3, &mut candidates);
+            }
+        }
+    }
+    candidates.sort();
+    candidates.dedup();
+    let mut left = wanted.clone();
+    let mut out = Vec::new();
+    for path in candidates {
+        if left.is_empty() {
+            break;
+        }
+        let Ok(bytes) = std::fs::read(&path) else {
+            continue;
+        };
+        let hash = blake3::hash(&bytes).to_hex().to_string();
+        if left.remove(&hash) {
+            out.push((hash, path, bytes));
+        }
+    }
+    out
+}
+
+/// The regular files under `dir`, `depth` folders deep, skipping hidden entries and large files.
+fn files_in(dir: &Path, depth: u32, out: &mut Vec<PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let hidden = path
+            .file_name()
+            .is_some_and(|n| n.to_string_lossy().starts_with('.'));
+        if hidden {
+            continue;
+        }
+        let Ok(kind) = entry.file_type() else {
+            continue;
+        };
+        if kind.is_dir() {
+            if depth > 0 {
+                files_in(&path, depth - 1, out);
+            }
+        } else if kind.is_file() && entry.metadata().is_ok_and(|m| m.len() <= DISCOVER_LIMIT) {
+            out.push(path);
+        }
+    }
 }
 
 /// The thumbnail's width in pixels: `size.thumb` at the display's 2× scale.
