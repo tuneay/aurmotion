@@ -27,7 +27,7 @@ Ne okuyacağını görev belirler. Her şeyi okumak zaman ve token yakar: bölü
 | Algı ve linter'lar (A3.2) | `mimari.md` §3.5 · `cozumler.md` Y1 · araştırma raporu §8 |
 | Ses (P3, A5) | `mimari.md` §3.4 · `cozumler.md` Y2 · FELSEFE ilke 6 |
 | Yapay zekâ beyni ve direktifler (A4) | `mimari.md` §3–§4 · `direktif-mimarisi.md` · `cozumler.md` · FELSEFE |
-| Masaüstü ve arayüz (P1, A6, A7) | `tasarim-sistemi.md` · `teknoloji-yigini.md` §3–§4 · `urun-akisi.md` §2 · ADR 0006, 0019, 0025 |
+| Masaüstü ve arayüz (P1, A2.6, A6, A7) | `tasarim-sistemi.md` · `teknoloji-yigini.md` §3–§4 · `urun-akisi.md` §2 · ADR 0006, 0019, 0025 |
 | Bulut, veri, kredi (A8) | `teknoloji-yigini.md` §1–§2 · `veri-mimarisi.md` · ADR 0009, 0010 |
 | Ürün akışları (A9) | `urun-akisi.md` |
 | Referans işleme ("inbox'ı işle") | `../references/README.md` · `../references/techniques.md` (grep) |
@@ -85,7 +85,7 @@ Kod klasörlerinin hepsi şu an derlenen iskeletlerdir. Henüz olmayan klasörle
 - `directives/`: A4.1
 - `evals/`: A4.4
 - `packages/ui`: A6.4
-- `apps/desktop`: P1 kararı + A7
+- `apps/desktop`: A2.6 (görüntüleyici), ardından A7
 - `apps/web`: A9
 - `infra/`: A8.1
 
