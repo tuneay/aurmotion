@@ -95,7 +95,7 @@ Her başlık şu yapıda: **Sorun → Kök neden → Çözüm → Nasıl ölçer
 **Çözüm: "Derleyici mimarisi".**
 
 1. **IR tek doğruluk kaynağıdır.** Ben tüm filmin kodunu asla aynı anda görmem; bağlamım çekim düzeyindedir.
-2. **IR → Remotion derleyicisi** bizim deterministik kodumuzdur. Ben derleyici yazmam, IR yazarım.
+2. **IR → motor** (çözücü ve render grafiği) bizim deterministik kodumuzdur; ara renderer yoktur ([ADR 0005](adr/0005-ara-renderer-yok.md)). Ben motoru değil, IR'ı ve gerektiğinde sözleşmeli kodlu primitifleri yazarım ([ADR 0030](adr/0030-kodlu-primitifler-birinci-sinif.md)).
 3. **Şemaya bağlı yamalar:** Değişiklikler `strict` araç ve JSON Schema ile doğrulanır. Geçersiz bir yama motora hiç ulaşmaz.
 4. **Özel bileşen kum havuzu:** Tipli prop'lar, birim testleri ve görsel regresyon için "altın kareler".
 5. **İçerik adresli render önbelleği:** Her çekimin IR'ından bir hash üretilir ve kareler bu hash'le önbelleğe alınır. Değişmeyen çekim yeniden render edilmez. Bu aynı zamanda "dokunulmayan piksel değişmez" sözünün **matematiksel kanıtıdır**: hash aynıysa kareler de aynıdır.

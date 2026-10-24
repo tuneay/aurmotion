@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-**aurmotion:** yapay zekâ yerli bir motion design stüdyosu, "After Effects'in yapay zekâ yerli halefi". Kodda ürün adı geçmez; nötr kod adı **`atelier`**'dir ([ADR 0012](docs/adr/0012-kod-adi-ve-dil-kurallari.md)). Ad her yerde küçük harfle yazılır ([ADR 0015](docs/adr/0015-urun-adi-aurmotion.md)).
+**aurmotion:** yapay zekâ yerli bir motion üretim stüdyosu. Kullanıcı ne istediğini anlatır; Claude niyet belgesi ve motorun sözleşmeleri içinde kod yazarak benzersiz işler üretir. Hedef, Claude'un tek başına yapabildiğinin ve After Effects tarzı işlerin ötesi ([ADR 0030](docs/adr/0030-kodlu-primitifler-birinci-sinif.md)). Kodda ürün adı geçmez; nötr kod adı **`atelier`**'dir ([ADR 0012](docs/adr/0012-kod-adi-ve-dil-kurallari.md)). Ad her yerde küçük harfle yazılır ([ADR 0015](docs/adr/0015-urun-adi-aurmotion.md)).
 
 Bu dosya her oturumda otomatik yüklenir; bu yüzden kısa tutulur. Ayrıntı bağlantılı belgelerdedir.
 
@@ -19,6 +19,7 @@ Ne okuyacağını görev belirler. Her şeyi okumak zaman ve token yakar: bölü
 |---|---|
 | Niyet belgesi, çözücü, operasyon günlüğü (A1) | `cekirdek-mimari.md` §2–§4, §8.1 · `veri-mimarisi.md` §3 · ADR 0002, 0003 |
 | Hareket token'ları ve primitifler (A1.4, A3.3) | `mimari.md` §3.2–§3.3 · `cekirdek-mimari.md` §8.1 · FELSEFE |
+| Kodlu primitifler ve çalışma zamanı (P5, A4.3) | `cekirdek-mimari.md` §4 · `../spec/02-belge-modeli.md` §10 · ADR 0002, 0030 |
 | Render, renk, kalite kapıları (A2, A3.1) | `render-mimarisi.md`, ilgili bölüm · ADR 0004, 0005 |
 | Metin ve font (A2.2, P2) | `tipografi-stratejisi.md` · `render-mimarisi.md` §5 · ADR 0011 |
 | Algı ve linter'lar (A3.2) | `mimari.md` §3.5 · `cozumler.md` Y1 · araştırma raporu §8 |
@@ -76,7 +77,7 @@ scripts/check.sh         CI'ın çalıştırdığı kontrollerin aynısı
 
 Kod klasörlerinin hepsi şu an derlenen iskeletlerdir. Henüz olmayan klasörler, adımları gelince açılır:
 - `directives/`: A4.1
-- `evals/`: A4.3
+- `evals/`: A4.4
 - `packages/ui`: A6
 - `apps/desktop`: P1 kararı + A7
 - `apps/web`: A9
@@ -169,6 +170,7 @@ Ayrıntı: [`docs/yol-haritasi.md`](docs/yol-haritasi.md) §4–§5.
 | vuruş ızgarası / vuruşa yapıştırma / elle sabitleme | tempo / snap / pin |
 | en erken çözüm / çelişki döngüsü | least solution / conflict cycle |
 | toplu operasyon / yol / kilit | batch / path / lock |
+| kodlu primitif / kum havuzu | code primitive / sandbox |
 
 ## 9. Yapma
 

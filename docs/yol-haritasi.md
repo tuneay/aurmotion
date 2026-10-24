@@ -33,6 +33,8 @@ A0 Zemin ─▶ A1 Belge + çözücü ─▶ A2 Başsız render (R0) ─▶ A3 H
                                                               A9 S1 akışları ─▶ A10 Kapalı beta ─▶ S1
 ```
 
+**P5 · Kodlu primitif çalışma zamanı** A1.4 ve A2.1'den sonra başlar ve A4.3'ü besler (§3, [ADR 0030](adr/0030-kodlu-primitifler-birinci-sinif.md)).
+
 **Kilometre taşları:**
 
 | Taş | Ne kanıtlanır |
@@ -93,8 +95,9 @@ Boyut: **K** küçük · **O** orta · **B** büyük (göreli; takvim değil).
 |---|---|---|---|
 | 4.1 | Direktifler v1 (`directives/`): anayasa, zanaat el kitabı, rol direktifleri; şemalar Rust tiplerinden üretiliyor | Direktif CI'ının ilk hali: değişiklikler eval setinde koşuyor | O |
 | 4.2 | Beyin servisi (TypeScript): yönetmen, sanat yönetmeni, hareket tasarımcısı ajanları; yapılandırılmış çıktıyla IR üretimi | Bir brief'ten geçerli bir niyet belgesi ve animatik | B |
-| 4.3 | Eleştirmenler, ikili karşılaştırma, şampiyon/rakip döngüsü; altın set | Eleştirmen sıralaması altın sette insan sıralamasıyla tutarlı | B |
-| 4.4 | Kuzey yıldızı testleri (yapay zekâ ile 0001 bölümü; Claude Motion'a karşı kör A/B) | Sonuçlar ve farklar raporlandı | O |
+| 4.3 | **Yapay zekâ kod yazar:** brief'ten markaya özel kodlu primitif, shader ve geçiş üretimi ([ADR 0030](adr/0030-kodlu-primitifler-birinci-sinif.md)); sözleşme ve kalite kapılarından geçiş; kazananın sürümlü olarak kütüphaneye terfisi | Bir brief'ten en az bir imza anı kodla yazılıyor, sözleşme ve kapılardan geçiyor ve filmde kullanılıyor; terfi eden primitif sonraki filmde kütüphaneden seçilebiliyor | B |
+| 4.4 | Eleştirmenler, ikili karşılaştırma, şampiyon/rakip döngüsü; altın set | Eleştirmen sıralaması altın sette insan sıralamasıyla tutarlı | B |
+| 4.5 | Kuzey yıldızı testleri (yapay zekâ ile 0001 bölümü; Claude Motion'a karşı kör A/B) | Sonuçlar ve farklar raporlandı | O |
 | ⏸🏁 | **M3 · Yapay zekâ kanıtı** (demo) | Kullanıcı onayı | |
 
 ### A5 · Ses motoru
@@ -158,9 +161,10 @@ A0 bittikten sonra şu kollar ayrı oturumlarda yürüyebilir:
 | **P1** | Pencere kompozisyonu deneyi: Tauri 2 penceresinde yerli Metal görünümü + React paneli; yeniden boyutlandırma, odak, girdi, katman sırası | A0 | Ölçümlü rapor ve **Mac kabuğu kararı** (ADR) |
 | **P2** | Font doğrulama: çekirdek serif kütüphanesinin resmi kaynaklardan alınması (indirme onayıyla), lisans, Türkçe glif kapsamı, eksen envanteri, yazı ailesi kartları | A0 | Doğrulanmış aileler ve kartları; A2.2 bunları kullanır |
 | **P3** | Ses analizi çekirdeği (`atelier-audio`): çözme, loudness (EBU R 128), tempo ve vuruş tespiti; referans kütüphanesindeki ölçümlerle doğrulama | A0 | 0001 ve 0007'deki ölçümler motorla yeniden üretiliyor |
+| **P5** | Kodlu primitif çalışma zamanı: kum havuzlu TypeScript mantığı (kare-saf, tohumlu; dosya, ağ ve saat yok; bellek ve süre sınırlı) ve WGSL; sözleşme doğrulaması; içerik hash'iyle sürümleme; JS motoru seçimi (ADR) | A1.4 (primitif formatı), A2.1 (render grafiği) | El yazımı bir kodlu primitif sözleşmeden geçiyor ve aynı arka uçta bit bit aynı render ediliyor; kum havuzundan kaçış testleri başarısız oluyor |
 | **P4** | Referans kütüphanesi büyütme: araştırmanın §9'undaki Apple ve Linear filmlerinden seçilenlerin kırılımı (videoları kullanıcı sağlar) | Yok | Yeni A çıtalı emsaller |
 
-A1.2'den sonra A2 ile A1.3 paralel yürür. A4 başladığında A5 paralel yürür. A7 ve A8 paraleldir.
+A1.2'den sonra A2 ile A1.3 paralel yürür. P5, A1.4 ve A2.1'den sonra başlar ve A4.3'ten önce biter. A4 başladığında A5 paralel yürür. A7 ve A8 paraleldir.
 
 ---
 
@@ -192,6 +196,7 @@ Her adımın promptu, oturum başlamadan [`oturumlar/`](oturumlar/) klasörüne 
 | P2 · Font doğrulama | ✅ tamamlandı (§7'nin 1–4. adımları) | P2 oturumu, 2026-10-23. 16 aile (8 serif, 5 sans, 3 mono): kaynak, OFL 1.1 lisans hash'i, Türkçe ve Latin Gen.-A kapsamı, eksenler; kart taslakları [`fonts/`](../fonts/INDEX.md). Türkçe 16/16 tam. Font dosyaları depo dışında ([ADR 0020](adr/0020-font-dosyalari-depo-disinda.md)). 5–7. adımlar A2.2'de |
 | P3 · Ses analizi çekirdeği | ✅ tamamlandı | 2026-10-23. `atelier-audio`: MP4/AAC çözme (symphonia 0.6.1), BS.1770 loudness, gerçek tepe, tempo ve vuruş ızgarası ([ADR 0021](adr/0021-ses-cozme-ve-kendi-dsp.md)). 0007: −17,58 LUFS, LRA 8,52 LU, −2,32 dBTP, 94,00 BPM. 0001'in 6 geçişinde yükseliş kesmeye ±120 ms içinde, kırılımdan en fazla 40 ms farklı; çukur seviyeleri kırılımdan en fazla 2,0 dB farklı. Sapma: çukur-vuruş farkı 16,1–22,7 dB, yani iki geçiş kırılımın 20 dB üst sınırını aşıyor; çevreye (önceki 2 sn medyanı) göre derinlik 5,2–12,3 dB |
 | P4 · Referans kütüphanesi büyütme | ⬜ | Videolar kullanıcıdan |
+| P5 · Kodlu primitif çalışma zamanı | ⬜ | A1.4 ve A2.1'den sonra ([ADR 0030](adr/0030-kodlu-primitifler-birinci-sinif.md)) |
 | A1 · Belge ve çözücü | ⬜ | |
 | A1.1 · Niyet belgesi şartnamesi | ✅ tamamlandı | A1.1 oturumu, 2026-10-23; kullanıcı onayı 2026-10-24. [`spec/`](../spec/README.md) şema 1: beş bölüm ve beş örnek belge (M2 bölümü dahil), beklenen çözümleriyle. ADR 0016–0018 kabul edildi; `cekirdek-mimari.md` v0.4'e güncellendi. M2 kopyası ve yer tutucular (renk, işaret, font) onaylı taslak. Sıradaki: A1.2 |
 | A1.2 · `atelier-doc` | ✅ tamamlandı | A1.2 oturumu, 2026-10-24. Spec/01, 02, 04 ve 05'in uygulaması: katı JSON okuyucu ve kanonik yazıcı ([ADR 0022](adr/0022-niyet-belgesi-ayristiricisi.md)), Unicode 16.0.0 tabloları, bütün tipler, yapısal doğrulama, yedi operasyon, kilitler, kabul hattı, dal günlüğü, anlık görüntü, BLAKE3 durum hash'i. ADR 0016 kabul testi geçti; `packages/types` Rust'tan üretiliyor, CI tazeliğini denetliyor (`scripts/check.sh types`). Beş örneğin altın baytları ve hash'leri sabit (spec/05 §1); her biri tek doğuş batch'iyle kuruluyor. 51 Rust testi (özellik tabanlı testler ve kararlı proptest fuzzing dahil) ve 3 şema testi. Şartnamedeki boşluklar kullanıcı onayıyla kapatıldı (`wrong_type`, derinlik 64, yol ve UUID dilbilgisi). Çözülebilirlik (A1.3) ve primitif sözleşmesi (A1.4) birer trait. Sıradaki: A1.3 ve A2 |
