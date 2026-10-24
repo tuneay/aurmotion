@@ -5,15 +5,15 @@ use atelier_doc::{Document, parse_document};
 use atelier_engine::render_frame;
 use atelier_render::{Assets, Frame, Op, RenderRecord, Renderer, compile, decode};
 
-const DOC: &[u8] = include_bytes!("text-frame.json");
-const SHEET: &[u8] = include_bytes!("text-sheet.json");
+pub(crate) const DOC: &[u8] = include_bytes!("text-frame.json");
+pub(crate) const SHEET: &[u8] = include_bytes!("text-sheet.json");
 const FONT: &str = "fraunces/Fraunces[SOFT,WONK,opsz,wght].ttf";
 
 /// Frame 30 at 30 fps: the line's x keyframes run 640 → 641 px over 4 s, so it sits 0.25 px
 /// right of frame 0.
 const QUARTER_PX: i64 = 30;
 
-fn font() -> Vec<u8> {
+pub(crate) fn font() -> Vec<u8> {
     let path = format!("{}/../../fonts/{FONT}", env!("CARGO_MANIFEST_DIR"));
     std::fs::read(&path).unwrap_or_else(|e| {
         panic!("{path}: {e}; fetch it with `python3 -I fonts/_tools/fetch.py fraunces`")

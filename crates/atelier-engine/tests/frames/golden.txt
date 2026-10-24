@@ -1,0 +1,8 @@
+# Metal | Apple M5 Pro: recorded with driver "" "", macOS 27.0.1 (26A434)
+Metal | Apple M5 Pro | first-frame 0 | 82ab655070995203353d8fe97c6f0367b7baddea9e3aba82de6afbf317170678
+Metal | Apple M5 Pro | first-frame 51 | 16a79af6b3864bedb748f55a40859c39c95f4be87cd69f746cb8a92361cb299f
+Metal | Apple M5 Pro | first-frame 59 | b3e0f36a35af62be00283991626774ecd7324f7ed05bf4c4ca5b93b9bff656f9
+Metal | Apple M5 Pro | polygon-frame 0 | 8f751c630e75edc95a916b66dde0136b94e88a7f673039d9bdce55d52bc9a5d3
+Metal | Apple M5 Pro | text-frame 0 | a5f400089aed6cf6c83171ebca0d185831e90cd4807ea6c2416349c375f3a135
+Metal | Apple M5 Pro | text-frame 30 | 4c4148f744d6bf9d84cbe13fe3bd8c3b1fa4a9e5f2657db054de6c25b01bb191
+Metal | Apple M5 Pro | text-sheet 0 | 4d791a7219c737a1a28d158fcd572d5da538778f039fbd81cb366e91dd2929c8

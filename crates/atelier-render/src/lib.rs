@@ -10,6 +10,7 @@
 
 mod color;
 mod compositor;
+mod frame_hash;
 mod gpu;
 mod graph;
 mod vector;
@@ -20,6 +21,7 @@ use std::fmt;
 use serde::Serialize;
 
 pub use color::{decode, linear};
+pub use frame_hash::{FRAME_HASH_CONTEXT, FrameHash, os_build};
 pub use gpu::Gpu;
 pub use graph::{
     Assets, CacheKey, FontUse, NODE_KEY_CONTEXT, Node, NodeId, Op, RenderGraph, compile,
@@ -111,10 +113,12 @@ pub struct RenderRecord {
     /// The driver's name.
     pub driver: String,
     /// The driver's version and build. Metal reports neither; there the OS build is the
-    /// driver, and the hash report (A2.4) records it.
+    /// driver.
     pub driver_info: String,
     /// The operating system and architecture the engine was built for.
     pub os: String,
+    /// The OS release and build it runs on (ADR 0050): Metal's driver.
+    pub os_build: String,
     /// The compositor's working space (ADR 0031).
     pub working_space: String,
     /// The still format (ADR 0032).
@@ -269,6 +273,7 @@ impl Renderer {
             driver: info.driver.clone(),
             driver_info: info.driver_info.clone(),
             os: format!("{} {}", std::env::consts::OS, std::env::consts::ARCH),
+            os_build: os_build(),
             working_space: "linear sRGB/Rec.709 primaries, f32, premultiplied".into(),
             output: "PNG, RGB 16-bit, sRGB".into(),
         }

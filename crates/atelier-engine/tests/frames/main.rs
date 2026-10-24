@@ -4,14 +4,20 @@
 //! Graph tests need no GPU. Render tests need an adapter and fail without one: CI renders on
 //! software Vulkan (ADR 0033).
 //! The first film (A2.3): `first-frame.json` whole, as H.264 and ProRes; FFmpeg decodes it.
+//! The quality gates (A2.4): the final-render gates on the first film and on a synthetic
+//! gradient; the golden frames' hashes, and edge accuracy and hairline flicker against the CPU
+//! reference.
 
 #![expect(
     clippy::unwrap_used,
     reason = "test helpers run outside #[test] fns; a panic is a test failure"
 )]
 
+mod gates;
+mod golden;
 mod graph;
 mod render;
+mod report;
 mod text;
 mod video;
 

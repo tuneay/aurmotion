@@ -1,0 +1,518 @@
+//! The CPU reference render (ADR 0051): the same render graph as the GPU, rasterized and
+//! composited on the CPU in f64, independent of the GPU, Vello and the compositor. It is the
+//! yardstick the edge accuracy gate measures against (`render-mimarisi.md` §12), not a gate
+//! itself.
+//!
+//! Coverage is the exact area inside the fills, up to two approximations whose error the tests
+//! measure:
+//! - **Curves** are flattened to lines that stay within [`TOLERANCE`] px of the curve.
+//! - **Rows** are integrated over [`SUBROWS`] horizontal lines per pixel row (the midpoint
+//!   rule). Along each line, the inside of the fills is found exactly, as intervals in x, and
+//!   the union of the node's fills is taken interval by interval; each pixel takes the exact
+//!   length of the intervals over it.
+//!
+//! The midpoint rule is exact while a pixel's covered width changes linearly within one
+//! subrow, which holds everywhere but where an edge has a vertex or crosses a pixel's side.
+//!
+//! The output transform is the IEC 61966-2-1 curve in f64 with `powf`. The reference's bits may
+//! therefore differ from platform to platform by an ulp; it never decides a pixel of a frame.
+
+use std::collections::BTreeMap;
+
+use atelier_render::{Fill, FillRule, Frame, NodeId, Op, PathEl, RenderGraph};
+
+/// The flattening tolerance, px: a flattened curve stays this close to the curve.
+pub const TOLERANCE: f64 = 1e-4;
+
+/// Sample lines per pixel row.
+pub const SUBROWS: u32 = 256;
+
+/// A frame rendered on the CPU.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Reference {
+    /// Width in pixels.
+    pub width: u32,
+    /// Height in pixels.
+    pub height: u32,
+    /// Linear premultiplied RGBA, rows top to bottom.
+    pub linear: Vec<f64>,
+    /// Per pixel: some composited vector node covers it partly, neither 0 nor 1. These are the
+    /// edge pixels.
+    pub edge: Vec<bool>,
+}
+
+impl Reference {
+    /// Quantized as `atelier_render::Frame::rgb16` quantizes: sRGB-encoded straight RGB,
+    /// `⌊v · 65535 + ½⌋`.
+    #[must_use]
+    pub fn rgb16(&self) -> Vec<u16> {
+        self.linear
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .flat_map(|p| {
+                let a = p[3];
+                let straight = |c: f64| if a > 0.0 { c / a } else { c };
+                [p[0], p[1], p[2]].map(|c| quantize(oetf(straight(c))))
+            })
+            .collect()
+    }
+
+    /// As a frame, in the GPU frame's f32: to measure one reference against another with the
+    /// gates that take frames.
+    #[must_use]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "the frame's precision is f32"
+    )]
+    pub fn frame(&self) -> Frame {
+        let encoded = self
+            .linear
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .flat_map(|p| {
+                let a = p[3];
+                let straight = |c: f64| if a > 0.0 { c / a } else { c };
+                [
+                    oetf(straight(p[0])),
+                    oetf(straight(p[1])),
+                    oetf(straight(p[2])),
+                    a,
+                ]
+            })
+            .map(|v| v as f32)
+            .collect();
+        Frame {
+            width: self.width,
+            height: self.height,
+            linear: self.linear.iter().map(|&v| v as f32).collect(),
+            encoded,
+        }
+    }
+}
+
+/// Renders `graph` on the CPU at [`SUBROWS`] lines per row.
+#[must_use]
+pub fn reference(graph: &RenderGraph) -> Reference {
+    reference_at(graph, SUBROWS, None)
+}
+
+/// Renders `graph` on the CPU at `subrows` lines per row (at least 1). With `levels`, coverage
+/// is rounded to `levels` steps before compositing, as an 8-bit coverage target (`Some(255)`)
+/// stores it: what an exact rasterizer behind such a target would give.
+#[must_use]
+pub fn reference_at(graph: &RenderGraph, subrows: u32, levels: Option<u32>) -> Reference {
+    let (w, h) = (graph.width, graph.height);
+    let pixels = w as usize * h as usize;
+    let mut linear = vec![0.0f64; pixels * 4];
+    let mut edge = vec![false; pixels];
+    let mut coverage: BTreeMap<&NodeId, Vec<f64>> = BTreeMap::new();
+    for node in &graph.nodes {
+        match &node.op {
+            Op::Vector { fills } => {
+                let mut c = rasterize(fills, w, h, subrows.max(1));
+                if let Some(levels) = levels {
+                    let n = f64::from(levels.max(1));
+                    for v in &mut c {
+                        *v = (*v * n).round() / n;
+                    }
+                }
+                coverage.insert(&node.id, c);
+            }
+            Op::Composite {
+                color,
+                coverage: mask,
+            } => {
+                let color = color.map(f64::from);
+                let mask = mask.as_ref().and_then(|id| coverage.get(id));
+                for (i, dst) in linear.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+                    let c = mask.map_or(1.0, |m| m[i]);
+                    if c > 0.0 && c < 1.0 {
+                        edge[i] = true;
+                    }
+                    let keep = 1.0 - color[3] * c;
+                    for (d, s) in dst.iter_mut().zip(color) {
+                        *d = s * c + *d * keep;
+                    }
+                }
+            }
+        }
+    }
+    Reference {
+        width: w,
+        height: h,
+        linear,
+        edge,
+    }
+}
+
+/// The sRGB transfer function on `[0, 1]`.
+fn oetf(v: f64) -> f64 {
+    let x = v.clamp(0.0, 1.0);
+    if x <= 0.003_130_8 {
+        12.92 * x
+    } else {
+        1.055 * x.powf(1.0 / 2.4) - 0.055
+    }
+}
+
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "the value is clamped to [0, 65535.5); truncation of a non-negative value is floor"
+)]
+fn quantize(v: f64) -> u16 {
+    (v.clamp(0.0, 1.0) * 65535.0 + 0.5) as u16
+}
+
+/// A line of a flattened fill, `y0 < y1`, its winding `+1` downward, `−1` upward.
+#[derive(Clone, Copy, Debug)]
+struct Edge {
+    fill: usize,
+    x0: f64,
+    y0: f64,
+    x1: f64,
+    y1: f64,
+    winding: i32,
+}
+
+/// The union coverage of `fills` in a `width × height` frame.
+#[expect(
+    clippy::float_cmp,
+    reason = "exactly horizontal lines cross no sample line"
+)]
+fn rasterize(fills: &[Fill], width: u32, height: u32, subrows: u32) -> Vec<f64> {
+    let (w, h) = (width as usize, height);
+    let mut edges = Vec::new();
+    for (i, fill) in fills.iter().enumerate() {
+        flatten(&fill.path, &mut |a, b| {
+            if a[1] != b[1] {
+                let (top, bottom, winding) = if a[1] < b[1] { (a, b, 1) } else { (b, a, -1) };
+                edges.push(Edge {
+                    fill: i,
+                    x0: top[0],
+                    y0: top[1],
+                    x1: bottom[0],
+                    y1: bottom[1],
+                    winding,
+                });
+            }
+        });
+    }
+    edges.sort_by(|a, b| a.y0.total_cmp(&b.y0));
+    let mut out = vec![0.0f64; w * h as usize];
+    let weight = 1.0 / f64::from(subrows);
+    let mut next = 0;
+    let mut active: Vec<Edge> = Vec::new();
+    let mut crossings: Vec<(usize, f64, i32)> = Vec::new();
+    let mut spans: Vec<(f64, f64)> = Vec::new();
+    for row in 0..h {
+        for k in 0..subrows {
+            let line_y = f64::from(row) + (f64::from(k) + 0.5) * weight;
+            while next < edges.len() && edges[next].y0 <= line_y {
+                active.push(edges[next]);
+                next += 1;
+            }
+            // Half open: an edge spans [y0, y1), so a vertex on the line counts once.
+            active.retain(|e| e.y1 > line_y);
+            if active.is_empty() {
+                continue;
+            }
+            crossings.clear();
+            crossings.extend(active.iter().map(|e| {
+                let x = e.x0 + (line_y - e.y0) * (e.x1 - e.x0) / (e.y1 - e.y0);
+                (e.fill, x, e.winding)
+            }));
+            crossings.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.total_cmp(&b.1)));
+            spans.clear();
+            for group in crossings.chunk_by(|a, b| a.0 == b.0) {
+                let rule = fills[group[0].0].rule;
+                let mut winding = 0;
+                for pair in group.windows(2) {
+                    winding += pair[0].2;
+                    let inside = match rule {
+                        FillRule::NonZero => winding != 0,
+                        FillRule::EvenOdd => winding % 2 != 0,
+                    };
+                    if inside && pair[1].1 > pair[0].1 {
+                        spans.push((pair[0].1, pair[1].1));
+                    }
+                }
+            }
+            spans.sort_by(|a, b| a.0.total_cmp(&b.0));
+            let line = &mut out[row as usize * w..(row as usize + 1) * w];
+            let mut open: Option<(f64, f64)> = None;
+            for &(a, b) in &spans {
+                match open {
+                    Some((s, e)) if a <= e => open = Some((s, e.max(b))),
+                    Some(done) => {
+                        add_span(line, done, weight);
+                        open = Some((a, b));
+                    }
+                    None => open = Some((a, b)),
+                }
+            }
+            if let Some(done) = open {
+                add_span(line, done, weight);
+            }
+        }
+    }
+    for c in &mut out {
+        // Sums of 64 weights of exactly representable lengths can land an ulp past 1.
+        *c = c.clamp(0.0, 1.0);
+    }
+    out
+}
+
+/// Adds `weight ×` the length of `[a, b]` over each pixel of `line`.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "clamped to the line's pixels before the cast"
+)]
+fn add_span(line: &mut [f64], (a, b): (f64, f64), weight: f64) {
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "a frame's width is far below 2^53"
+    )]
+    let width = line.len() as f64;
+    let (a, b) = (a.clamp(0.0, width), b.clamp(0.0, width));
+    if b <= a {
+        return;
+    }
+    let first = a.floor() as usize;
+    let last = (b.ceil() as usize).min(line.len());
+    for (x, c) in line.iter_mut().enumerate().take(last).skip(first) {
+        #[expect(
+            clippy::cast_precision_loss,
+            reason = "a frame's width is far below 2^53"
+        )]
+        let left = x as f64;
+        let overlap = b.min(left + 1.0) - a.max(left);
+        if overlap > 0.0 {
+            *c += weight * overlap;
+        }
+    }
+}
+
+/// Calls `line` for each line of `path` flattened within [`TOLERANCE`]; every subpath closed.
+#[expect(
+    clippy::float_cmp,
+    reason = "a subpath is closed unless it ends exactly at its start"
+)]
+fn flatten(path: &[PathEl], line: &mut impl FnMut([f64; 2], [f64; 2])) {
+    let (mut start, mut at) = ([0.0; 2], [0.0; 2]);
+    let mut open = false;
+    for el in path {
+        match *el {
+            PathEl::MoveTo(p) => {
+                if open && at != start {
+                    line(at, start);
+                }
+                (start, at, open) = (p, p, true);
+            }
+            PathEl::LineTo(p) => {
+                line(at, p);
+                at = p;
+            }
+            PathEl::QuadTo(ctrl, end) => {
+                // B'' = 2(p0 − 2c + p): chords over n even steps stay within |B''| / (8n²).
+                let n = steps(2.0 * norm(second(at, ctrl, end)));
+                let from = at;
+                curve(n, at, line, |t| {
+                    let u = 1.0 - t;
+                    mix(&[(u * u, from), (2.0 * u * t, ctrl), (t * t, end)])
+                });
+                at = end;
+            }
+            PathEl::CubicTo(c1, c2, end) => {
+                // |B''| ≤ 6 · max(|p0 − 2c1 + c2|, |c1 − 2c2 + p|).
+                let bound = norm(second(at, c1, c2)).max(norm(second(c1, c2, end)));
+                let n = steps(6.0 * bound);
+                let from = at;
+                curve(n, at, line, |t| {
+                    let u = 1.0 - t;
+                    mix(&[
+                        (u * u * u, from),
+                        (3.0 * u * u * t, c1),
+                        (3.0 * u * t * t, c2),
+                        (t * t * t, end),
+                    ])
+                });
+                at = end;
+            }
+            PathEl::Close => {
+                if at != start {
+                    line(at, start);
+                }
+                at = start;
+            }
+        }
+    }
+    if open && at != start {
+        line(at, start);
+    }
+}
+
+/// Steps so chords stay within [`TOLERANCE`] of a curve whose second derivative is at most
+/// `bound`: `bound / (8n²) ≤ TOLERANCE`.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "a positive count, far below u32::MAX for any canvas"
+)]
+fn steps(bound: f64) -> u32 {
+    ((bound / (8.0 * TOLERANCE)).sqrt().ceil() as u32).max(1)
+}
+
+fn curve(
+    n: u32,
+    from: [f64; 2],
+    line: &mut impl FnMut([f64; 2], [f64; 2]),
+    at: impl Fn(f64) -> [f64; 2],
+) {
+    let mut prev = from;
+    for i in 1..=n {
+        let p = at(f64::from(i) / f64::from(n));
+        line(prev, p);
+        prev = p;
+    }
+}
+
+fn second(a: [f64; 2], b: [f64; 2], c: [f64; 2]) -> [f64; 2] {
+    [a[0] - 2.0 * b[0] + c[0], a[1] - 2.0 * b[1] + c[1]]
+}
+
+fn norm(v: [f64; 2]) -> f64 {
+    v[0].hypot(v[1])
+}
+
+/// `Σ weight · point`, in order.
+fn mix(terms: &[(f64, [f64; 2])]) -> [f64; 2] {
+    terms.iter().fold([0.0, 0.0], |acc, (k, p)| {
+        [acc[0] + k * p[0], acc[1] + k * p[1]]
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rect(x0: f64, y0: f64, x1: f64, y1: f64) -> Fill {
+        Fill {
+            path: vec![
+                PathEl::MoveTo([x0, y0]),
+                PathEl::LineTo([x1, y0]),
+                PathEl::LineTo([x1, y1]),
+                PathEl::LineTo([x0, y1]),
+                PathEl::Close,
+            ],
+            rule: FillRule::NonZero,
+        }
+    }
+
+    fn total(c: &[f64]) -> f64 {
+        c.iter().sum()
+    }
+
+    #[test]
+    fn a_rectangle_covers_its_exact_area() {
+        let c = rasterize(&[rect(1.25, 2.5, 4.75, 5.0)], 8, 8, SUBROWS);
+        assert!((total(&c) - 3.5 * 2.5).abs() < 1e-12, "{}", total(&c));
+        // Row 2 is half covered, from x = 1.25: pixel 1 a quarter of it.
+        assert!((c[2 * 8 + 1] - 0.75 * 0.5).abs() < 1e-12);
+        assert!((c[3 * 8 + 2] - 1.0).abs() < 1e-12);
+        assert_eq!(c[3 * 8 + 5], 0.0);
+    }
+
+    #[test]
+    fn a_triangle_is_exact_away_from_its_vertices() {
+        // A slanted edge through pixels: the midpoint rule is exact for its linear width.
+        let tri = Fill {
+            path: vec![
+                PathEl::MoveTo([0.0, 0.0]),
+                PathEl::LineTo([8.0, 0.0]),
+                PathEl::LineTo([0.0, 8.0]),
+                PathEl::Close,
+            ],
+            rule: FillRule::NonZero,
+        };
+        let c = rasterize(&[tri], 8, 8, SUBROWS);
+        assert!((total(&c) - 32.0).abs() < 1e-9);
+        // Diagonal pixels are half covered.
+        for i in 0..8 {
+            assert!(
+                (c[i * 8 + (7 - i)] - 0.5).abs() < 1e-9,
+                "{i}: {}",
+                c[i * 8 + 7 - i]
+            );
+        }
+    }
+
+    #[test]
+    fn overlapping_fills_cover_their_union_once() {
+        let c = rasterize(
+            &[rect(0.0, 0.0, 3.0, 2.0), rect(2.0, 0.0, 5.0, 2.0)],
+            8,
+            4,
+            SUBROWS,
+        );
+        assert!((total(&c) - 10.0).abs() < 1e-12);
+        assert!(c.iter().all(|&v| v <= 1.0));
+    }
+
+    #[test]
+    fn rules_decide_the_hole() {
+        // Two nested squares wound the same way: nonzero fills the hole, even-odd leaves it.
+        let mut nested = rect(0.0, 0.0, 6.0, 6.0);
+        nested.path.extend(rect(2.0, 2.0, 4.0, 4.0).path);
+        let nonzero = rasterize(std::slice::from_ref(&nested), 6, 6, SUBROWS);
+        nested.rule = FillRule::EvenOdd;
+        let evenodd = rasterize(&[nested], 6, 6, SUBROWS);
+        assert!((total(&nonzero) - 36.0).abs() < 1e-12);
+        assert!((total(&evenodd) - 32.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_disc_converges_to_its_area() {
+        // Four cubic arcs of radius 3 at (4, 4); the cubic circle's own area, not π r².
+        let (r, k) = (3.0, 0.552_284_749_830_793_4 * 3.0);
+        let (cx, cy) = (4.0, 4.0);
+        let disc = Fill {
+            path: vec![
+                PathEl::MoveTo([cx + r, cy]),
+                PathEl::CubicTo([cx + r, cy + k], [cx + k, cy + r], [cx, cy + r]),
+                PathEl::CubicTo([cx - k, cy + r], [cx - r, cy + k], [cx - r, cy]),
+                PathEl::CubicTo([cx - r, cy - k], [cx - k, cy - r], [cx, cy - r]),
+                PathEl::CubicTo([cx + k, cy - r], [cx + r, cy - k], [cx + r, cy]),
+                PathEl::Close,
+            ],
+            rule: FillRule::NonZero,
+        };
+        // The cubic approximation of a quarter circle encloses 2.7e-4 r² more than the arc
+        // (Bézier circle, k = 0.5523); its area is π r² (1 + 2.7e-4 · 4/π) closely.
+        let fine = rasterize(std::slice::from_ref(&disc), 8, 8, 1024);
+        let coarse = rasterize(&[disc], 8, 8, SUBROWS);
+        let worst = fine
+            .iter()
+            .zip(&coarse)
+            .map(|(a, b)| (a - b).abs())
+            .fold(0.0, f64::max);
+        assert!(worst < 2e-4, "{SUBROWS} against 1024 subrows: {worst}");
+        let area = std::f64::consts::PI * r * r;
+        assert!(
+            (total(&fine) - area).abs() / area < 1e-3,
+            "{}",
+            total(&fine)
+        );
+    }
+
+    #[test]
+    fn quantization_and_encoding_match_the_renderer() {
+        assert_eq!(quantize(0.0), 0);
+        assert_eq!(quantize(1.0), 65535);
+        assert!((oetf(0.5) - 0.735_356_983_052_449_8).abs() < 1e-12);
+        assert!((oetf(0.001) - 0.012_92).abs() < 1e-15);
+    }
+}

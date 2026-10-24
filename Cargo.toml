@@ -74,3 +74,14 @@ todo = "warn"
 undocumented_unsafe_blocks = "warn"
 unimplemented = "warn"
 unwrap_used = "warn"
+
+# The CPU reference render, the gates' per-pixel loops and the frame hash (ADR 0050–0053) run some
+# 40 times slower unoptimized, and the frame tests run them on every frame: the first film's gates
+# take 115 s in debug, 18 s with these three optimized. Optimizing changes no bit: Rust neither
+# contracts nor reassociates floating point.
+[profile.dev.package.atelier-engine]
+opt-level = 3
+[profile.dev.package.atelier-render]
+opt-level = 3
+[profile.dev.package.blake3]
+opt-level = 3

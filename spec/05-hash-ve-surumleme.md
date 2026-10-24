@@ -60,7 +60,39 @@ Her hash türü kendi alanındadır. Yeni bir tür kendi bağlam dizgesini alır
 |---|---|---|---|
 | Varlık | Dosyanın baytları | Düz BLAKE3 (`b3sum`'ın varsayılanı) | `veri-mimarisi.md` §2 |
 | Belge durumu | Kanonik baytlar | `derive_key`, `atelier 2026-10-23 intent document state hash v1` | Bu bölüm |
-| Kare | A2.4 tanımlar | `derive_key`, kendi bağlam dizgesiyle | A2.4 |
+| Kare | Karenin boyutu ve 16 bit sRGB kodları | `derive_key`, `atelier 2026-10-24 frame hash v1` | Aşağıda; [ADR 0050](../docs/adr/0050-kare-hashi-ve-hash-raporu.md) |
+
+### Kare hash'i
+
+| | |
+|---|---|
+| **Girdi** | Genişlik ve yükseklik, `u32` küçük uçlu; ardından karenin 16 bit RGB kodları, `u16` küçük uçlu. Satırlar yukarıdan aşağı, piksel içinde R, G, B |
+| **İşlev** | BLAKE3, `derive_key` kipi |
+| **Bağlam dizgesi** | Tam olarak: `atelier 2026-10-24 frame hash v1` |
+| **Çıktı** | 32 bayt; 64 karakter küçük harf onaltılık yazılır |
+
+**Neden kodlar:**
+- Kodlar karenin motordan çıktığı hâlidir: PNG'nin örnekleri ve video kodlayıcısının girdisi bunlardır. Aynı hash, aynı PNG pikselleri ve aynı video karesi demektir.
+- Doğrusal ya da kodlanmış f32 tampon hash'lenmez. Nicelemenin altında kalan bir fark (son bitte bir ulp) çıktıyı değiştirmez; kimliği de değiştirmemelidir.
+- Boyut girdidedir: aynı örnekler başka bir boyutta başka bir karedir.
+
+**Kapsam:**
+
+| Hash'e girer | Hash'e girmez |
+|---|---|
+| Boyut ve kodlar | Kare numarası, belgenin durum hash'i, render kaydı (arka uç, sürücü, işletim sistemi), PNG'nin ve video dosyasının baytları. Bunlar hash raporundadır |
+
+- Kare hash'i arka uca bağlıdır: aynı belge başka bir GPU arka ucunda başka bir hash verebilir (`cekirdek-mimari.md` §7). Söz, aynı arka uçta bit bit aynılıktır.
+
+**Bağımsız doğrulama:** 1280 × 720 bir kare için, boyut baytları ve PNG'nin örnekleri (FFmpeg 16 bit küçük uçlu RGB'ye çözer):
+
+```bash
+{ printf '\x00\x05\x00\x00\xd0\x02\x00\x00'; ffmpeg -v error -i kare.png -f rawvideo -pix_fmt rgb48le -; } | b3sum --derive-key "atelier 2026-10-24 frame hash v1"
+```
+
+Bir test aynı yolu izler: FFmpeg PNG'yi çözer, baytlar boyutla birlikte hash'lenir, motorun hash'iyle karşılaştırılır (`crates/atelier-engine/tests/frames/report.rs`). `b3sum` bu makinede kurulu olmadığı için komutun kendisi henüz koşulmadı.
+
+**Hash raporu:** Bir render'ın bütün kare hash'leri, belgenin durum hash'i, kare aralığı, bu bağlam dizgesi ve render kaydı (determinizm sabitleri) tek bir rapordur ([ADR 0050](../docs/adr/0050-kare-hashi-ve-hash-raporu.md)). Bir düzenlemenin kapsam dışı karelere dokunmadığının kanıtı, iki raporun o karelerde aynı hash'leri vermesidir.
 
 ## 3. Şema sürümleme
 
