@@ -11,7 +11,7 @@
 1. **Zanaat eseri gibi:** İlk satırdan itibaren testli, ölçülü, belgeli. "Sonra düzeltiriz" diye kod yazılmaz.
 2. **Her adımın "bitti" tanımı vardır:** Tanım ölçülebilir olmalı (testler geçiyor, kapı ölçümü şu değerde). "Çalışıyor gibi" bitti sayılmaz.
 3. **Kapılar ve cırcır:** Her aşama bir kapıyla kapanır. Kapıdan geçmeyen aşamanın üstüne inşa edilmez.
-4. **Bir oturum, bir iş:** Her sohbet (oturum) tek bir adımı ya da kolu üstlenir, kendi dalında çalışır ve bitirdiğinde bu haritayı günceller. Paralel kollar ayrı oturumlarda yürür; aynı dosyalara iki oturum aynı anda dokunmaz.
+4. **Bir oturum, bir iş:** Her sohbet (oturum) tek bir adımı ya da kolu üstlenir, sırayla çalışır, yerel `main`'e doğrudan commit atar ve bitirdiğinde bu haritayı günceller. Dal yalnızca iki oturum aynı anda çalışacaksa açılır. Paralel kollar ayrı oturumlarda yürür; aynı dosyalara iki oturum aynı anda dokunmaz.
 5. **Kararlar kayıt altında:** Her mimari karar bir ADR'ye (Architecture Decision Record, `docs/adr/`) yazılır. Bir karar değişirse ADR'si güncellenir.
 6. **Kod adı:** Kodda ürün adı kullanılmaz; nötr bir kod adı kullanılır: **`atelier`**. Ürün adı ne olursa olsun kod değişmez.
 7. **Dil:** Kod, kod yorumları ve commit mesajları İngilizce; ürün belgeleri Türkçe.
@@ -177,7 +177,7 @@ A1.2'den sonra A2 ile A1.3 paralel yürür. P5, A1.4 ve A2.1'den sonra başlar v
 ## 4. Oturum düzeni
 
 - Her oturum şu promptla başlar: adımın numarası, bitti tanımı, okunacak belgeler, dokunulmayacak alanlar.
-- Oturum kendi git dalında çalışır, bitirince değişiklikleri özetler ve §6'daki durumu günceller.
+- Oturum yerel `main`'de çalışır ve doğrudan commit atar; dal yalnızca paralel oturumlar için açılır. Bitirince değişiklikleri özetler ve §6'daki durumu günceller.
 - Bir sonraki adımın promptunu bu ana planlama oturumu ya da bitiren oturum hazırlar ve §5'teki yere yazar.
 
 ---

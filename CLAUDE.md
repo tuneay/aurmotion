@@ -142,7 +142,7 @@ Ayrıntı: [`docs/yol-haritasi.md`](docs/yol-haritasi.md) §4–§5.
   - adım numarası ve bitti tanımı
   - okuma listesi, §1'deki haritadan bölüm numarasıyla
   - dokunulmayacak alanlar
-- **Kendi dalında çalış** (ör. `a1.1-intent-spec`); `main`'e doğrudan commit yok.
+- **Sırayla ve doğrudan `main`'de:** Oturumlar sırayla çalışır ve yerel `main`'e doğrudan commit atar. Dal ve worktree yalnızca iki oturum aynı anda çalışacaksa açılır. GitHub'a push yalnızca kullanıcı isteyince.
 - **Kapsamın dışına çıkma.** Paralel oturumlar aynı dosyalara dokunmaz.
 - **Kök dosya kısa kalır.** Bir modülün kendine özgü kuralları, klasörü açılınca kendi `CLAUDE.md`'sine yazılır (ör. `crates/atelier-doc/CLAUDE.md`). O dosya yalnızca o klasörde çalışılırken yüklenir.
 - **⏸ duraklarında dur.** Kullanıcı onayı olmadan sonraki aşamaya geçme.
