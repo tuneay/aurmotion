@@ -3,28 +3,19 @@
 //! WebAssembly libc to build it for the brain's own runtime.
 //!
 //! ```text
-//! atelier-code-run < {"module": "<js>", "entry": "compile", "input": <json>, "limits": "script"}
+//! atelier-code-run < {"module": "<js>", "entry": "compile", "input": <json>}
 //! ```
 //!
 //! stdout is one JSON value: `{"ok": <the entry's result>}` or `{"error": {"code", "message"}}`
 //! with the sandbox's code (`exception`, `time_limit`, `import`, …). The exit code is 0 for
-//! both; only a usage or I/O error fails the run. `limits` is `logic` (a primitive's, ADR 0045)
-//! or `script` (a film script's, [`SCRIPT`]).
+//! both; only a usage or I/O error fails the run. The limits are a logic module's (ADR 0045):
+//! the largest example film (`03`, 43 layers) compiles inside them, SDK included (ADR 0074).
 
 use std::io::{Read as _, Write as _};
 use std::process::ExitCode;
 
-use atelier_code::{LIMITS, Limits, run_json};
+use atelier_code::{LIMITS, run_json};
 use serde_json::{Value, json};
-
-/// A film script's limits: a logic module's memory and stack, more fuel. The SDK compiles a whole
-/// film in one call where a logic module computes one frame; the M2 example (`03`, 43 layers)
-/// spends 31 polls of the logic module's 1 000 (measured, ADR 0074), so a tenfold budget leaves
-/// room for films ten times larger without changing what a runaway script costs.
-const SCRIPT: Limits = Limits {
-    fuel_polls: 10_000,
-    ..LIMITS
-};
 
 fn main() -> ExitCode {
     match run() {
@@ -50,12 +41,7 @@ fn run() -> Result<(), String> {
         .as_str()
         .ok_or("stdin: `entry` is a string")?;
     let input = serde_json::to_string(field("input")?).map_err(|e| format!("stdin: {e}"))?;
-    let limits = match field("limits")?.as_str() {
-        Some("logic") => LIMITS,
-        Some("script") => SCRIPT,
-        _ => return Err("stdin: `limits` is `logic` or `script`".into()),
-    };
-    let outcome = match run_json(module.as_bytes(), entry, &input, limits) {
+    let outcome = match run_json(module.as_bytes(), entry, &input, LIMITS) {
         Ok(result) => {
             let result: Value =
                 serde_json::from_str(&result).map_err(|e| format!("the result: {e}"))?;
