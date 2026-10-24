@@ -1,6 +1,6 @@
-# 0076. Düzeltme döngüsü deneyi: SDK toplam denemeyi düşürmedi, doğruluğu bozmadı; 0051 kural gereği yeniden açıldı, akıbeti kurucunun
+# 0076. Düzeltme döngüsü deneyi: ilk ölçümde SDK denemeyi düşürmedi; araç düzeltilince 22'ye 23 ve doğrulukta önde; 0051'in akıbeti kurucunun
 
-- **Durum:** Önerildi (kurucu 4. seçeneği seçti; ikinci ölçüm bekleniyor)
+- **Durum:** Önerildi (ikinci ölçüm yapıldı; karar kurucuda)
 - **Tarih:** 2026-10-25
 - **Kaynak:** [`a4.2-duzeltme-dongusu-raporu.md`](../a4.2-duzeltme-dongusu-raporu.md) §2–§4; [0051](0051-film-yazim-sdk.md) (yeniden açma koşulu), [0062](0062-sdk-esigi-olcume-gore-duzeltildi.md) §3–§4, [0075](0075-arac-yuzeyi-ve-onbellek-duzeni.md); `services/api-brain/src/experiment/`, `services/api-brain/experiment/a4.2/`
 
@@ -21,7 +21,7 @@ Düzenek raporun §2'sindedir:
   - 2. tekrar önyargı bulununca durduruldu.
   - 3. ve 4. tekrar düzeltilmiş düzenekle koştu (d8591c3).
 
-## Ölçülen (iki temiz tekrar, on düzenleme; hepsi ölçüm)
+## İlk ölçüm (tekrar 3 ve 4; on düzenleme; hepsi ölçüm)
 
 | | SDK | Ham |
 |---|---|---|
@@ -87,8 +87,45 @@ Sonuç:
 
 Bu ADR ikinci ölçümün sonucuyla kapanır.
 
+## İkinci ölçüm (tekrar 5 ve 6; hepsi ölçüm)
+
+Düzenek değişikliği koşudan önce commit'lendi (45170b3; rapor §3.5):
+- `revise` aranan metni olduğu gibi tam bir kez bulamazsa `\uXXXX` kaçışlarını harf olarak okur.
+- İki kolda da iddialar ayrı bir `claims` aracıyla gönderilir. Yazım araçları yalnızca betiği, düzeltmeyi ya da operasyonu taşır; iddia çağrıları deneme sayılmaz.
+
+Ölçüt, on düzenleme ve ham kolun referansı aynı kaldı.
+
+| | SDK | Ham |
+|---|---|---|
+| Toplam deneme (önceden yazılmış ölçü) | **22** | **23** |
+| Ölçülemeyen e06 (ham 5'te istek zaten doğruydu) iki koldan çıkarılınca | 21 | 21 |
+| İlk denemede kabul | 18 | 17 |
+| Doğru | **20 / 20** | **18 / 20** (e05 ve e09, ham 5) |
+| Kapsamda | 17 / 20 | 16 / 20 |
+| İddia çağrısı (ayrı) | 21 | 36 |
+| Düzenleme yaması, katkı veren (token) | 4 483 | 2 909 |
+| Düzenlemelerin maliyeti (USD) | 2,22 | 2,84 |
+| Doğuş: deneme | 8 | 9 |
+| Doğuş: katkı veren yama (token) | 7 099 ve 7 001 | 9 333 ve 10 424 (1,31–1,49×) |
+| Doğuş: çıktı tavanında kesik | 0 | 2 |
+| Kollar, doğuş dahil (çağrı, USD) | 54, 5,23 | 75, 6,82 |
+
+- `find` ıskası ve yazım denemesinde iddia reddi ikinci ölçümde 0. Kalan denemeler iki kolda da motor retleri: SDK 2, ham 2 ve bir ek operasyon.
+- Kapsam dışı ama doğru düzenlemeler:
+  - Metin uzayınca 11 kısıtlık döngü 100 ms açık verdi ve giriş süresi kısaltıldı (SDK 5, ham 5, ham 6, e07).
+  - Filmin süresini vuruşla sabit yazmış bir doğuşta çekimi uzatmak filmi de uzattı (SDK 6, e02 ve e03).
+  - Önceden yazılmış kapsam bunlara izin vermez; gevşetilmedi.
+- Ham 6'nın e09'u doğru, çünkü o doğuş geçişleri yazmıştı. Asimetri, doğuşun yazdığına göre görünüyor.
+
+**İkinci ölçümün okuması:**
+- Önceden yazılmış ölçüt tam olarak tutar: SDK bir deneme az (22 < 23) ve doğruluğu bozmadı (20/20).
+- Fark tek bir deneme. Ölçülemeyen adım çıkarılınca eşit, ve iki kol da en düşük olası sayıya (20) yakın.
+- Bu ölçüm "SDK denemeyi belirgin biçimde düşürür" demez. "Araç düzeltilince SDK ham operasyondan geri kalmaz, doğruluğu daha iyi korur, doğuşu daha kısa ve kolu daha ucuzdur" der.
+- **A4.2'nin önerisi: 0051 kalır.** Karar kurucunundur.
+- 0051 kalırsa iki düzenek değişikliği ürünün araç yüzeyine taşınır: `revise`'ın kaçış okuması zaten `FilmSession`'da; ayrı `claims` aracı ürüne girer. ADR 0075 kabul edildiği için bu yeni bir ADR ister.
+
 ## Sonuçlar
 
-- Ölçüm ve kayıtlar `services/api-brain/experiment/a4.2/runs/` altında. Düzenek yeniden koşturulabilir (`scripts/experiment.ts`, `--from`, `--after`).
+- Ölçüm ve kayıtlar `services/api-brain/experiment/a4.2/runs/` altında (ilk ölçüm `exp3-*`, `exp4-*`; ikinci ölçüm `exp5-*`, `exp6-*`; önyargılı ve durdurulan tekrarlar da). Düzenek yeniden koşturulabilir (`scripts/experiment.ts`, `--from`, `--after`).
 - Deneyin dışında görülenler raporun §5'indedir. Örnekler: bağsız bir filmin linter'dan geçmesi (`SRK-01` belgede denetlenmiyor), `spec/04`'ün yol tablosundaki `transition_in` eksiği, strict dizelerde kontrol karakteri.
 - **Yeniden açma koşulu:** kurucu kararıyla belirlenir.
