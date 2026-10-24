@@ -1,0 +1,112 @@
+{
+  "id": "0008",
+  "slug": "claude-cowork",
+  "title": "Anthropic — Claude Cowork özellik filmi (zamanlanmış görevler)",
+  "brand": "Anthropic (Claude)",
+  "maker": "bilinmiyor (çıkarım: 0003 ile aynı marka kimliği; aynı ekip olup olmadığı doğrulanmadı)",
+  "source_file": "claudecowork.mp4",
+  "added": "2026-10-24",
+  "format": "feature-launch",
+  "quality_tier": "A",
+  "tech": {
+    "duration_s": 80.67,
+    "resolution": "3840x2160",
+    "fps": 24,
+    "aspect": "16:9"
+  },
+  "style": {
+    "theme": "mixed",
+    "palette": [
+      "#6898C9",
+      "#F6F6F4",
+      "#F9F6F3",
+      "#C3D1DD",
+      "#3C628C",
+      "#D87058",
+      "#E8C8B8",
+      "#C0D8F8",
+      "#1858A8",
+      "#D8A898",
+      "#F0D0C0",
+      "#101010"
+    ],
+    "typography": [
+      "editoryal serif (açılış ve kapanış sloganı, 'Got it.', Claude yanıt metni, wordmark; marka fontu, ad doğrulanmadı)",
+      "sans (kullanıcı istemi ve arayüz; ad doğrulanmadı)",
+      "küçük monospace etiketler (Result, NEEDS YOUR ATTENTION, BEFORE 11 AM)"
+    ],
+    "texture": [
+      "düz yüzeyler, gren yok (ölçüldü: düz yamalarda yüksek geçirgen RMS medyanı 0,00)",
+      "yarım ton nokta bulutu, 4K'da 35 px aralık, ekran uzayına kilitli (ölçüldü)",
+      "uydu etiketlerinde alan derinliği bulanıklığı (çıkarım)",
+      "hareket bulanıklığı yok (çıkarım)"
+    ],
+    "imagery": [
+      "yeniden inşa edilmiş Claude masaüstü arayüzü (Chat/Cowork istem kutusu, entegrasyon adımları, Progress, Schedule task)",
+      "dizüstü ve telefon cihaz çerçeveleri",
+      "telefon kilit ekranında kumsal gün doğumu fotoğrafı",
+      "üretilmiş belge (QBR prep) ve e-posta taslağı",
+      "mercan yarım ton ışık bulutu"
+    ],
+    "mood": [
+      "sakin",
+      "güven veren",
+      "sıcak",
+      "zamanın geçtiğini hissettiren"
+    ]
+  },
+  "structure": {
+    "arc": "slogan (Claude keeps working, even when you're not) → tek uzun istem, dört vurgulu komut → 'Got it.' → entegrasyon doğrulama ve iki zamanlanmış görev → dizüstü kapanır, gece: yarım ton bulutta ajan çalışır → şafak, telefona bildirim (8:14) → hazırlık belgesi → e-posta taslağında iki yerinde düzeltme → toplantı biter, özet çalışır → özet ve 'her toplantı için yap' → slogan (Your thinking sets the direction. Claude keeps it moving.) → bulut noktaya çöker → spark → wordmark",
+    "copy_density": "yüksek ama okunması beklenmeyen: 415 karakterlik istem ~58 karakter/sn yazılıyor, okuma rotasını 4 vurgu çiziyor; yanıtlar ~1 kelime/kare akıyor; okunması beklenen metin 2 slogan (41 ve 56 karakter) + 'Got it.' + durum hapları",
+    "pacing": "uzun planlar: 7 sert kesme (ortalama plan 10,1 sn, medyan 8,6 sn); sahne değişimlerinin çoğu kesmesiz kamera ve renk geçişiyle; tek hızlı bölüm yok"
+  },
+  "audio": {
+    "music": "ölçüldü: tempo ızgarası 0,3125 sn'nin katları (otokorelasyon tepeleri 0,31 · 0,63 · 0,94 · 1,25 · 2,50), çıkarım ~96 BPM 4/4; atelier-audio tahmini 64,00 BPM (= 3 × 0,3125, metrik belirsizlik); 5 sn'lik döngü (bas boşlukları 4,94/5,06 sn arayla). 0–5,12 bassız giriş; bas 5,12'de (+35 dB); kırılma 27,20–36,39 (bas yok, tizler 26,5'ten itibaren düşük); bas 36,39'da döner (+39 dB/50 ms); 76,44–77,15 boşluk; logo vuruşu 77,20–77,55; ses 78,25'te biter, 78,30–80,74 dijital sessizlik. −12,0 LUFS, LRA 7,7 LU, gerçek tepe +1,1 dBTP (ffmpeg ebur128 ve atelier-audio aynı)",
+    "voiceover": "yok (çıkarım: konuşmaya benzer seviye modülasyonu görülmedi; dinleyerek doğrulanmadı)",
+    "sfx": "çıkarım: 3,80–4,90 arasında yalnızca tiz bantta 60–120 ms aralıklı geçişler, yazımın başlamasıyla eşzamanlı (klavye tıkları olası); müzik başladıktan sonra hi-hat'ten ayrıştırılamadı",
+    "cut_sync": "ölçüldü: sert kesmeler vuruşa kilitli değil (7 kesmenin 0,3125 sn nabza fazı −150…+93 ms'ye dağılıyor); bunun yerine müzik görüntüye yerleştirilmiş: iki bas girişi de döngünün aynı yerinde (sonraki bas boşluğundan 0,88 sn önce) ve ikisi de anahtar bir görsel olaya oturuyor (5,000 kesmesi bastan 120 ms önce; 36,33 bildirim bastan 60 ms önce); kırılmadan sonra döngü fazı 1,26 sn kayıyor (çıkarım: müzik kurgulanmış). Logo: 0,7 sn boşluk → nokta 77,17 → vuruş 77,20 (atelier-audio: çukur −43,3 dB, derinlik 24,3 dB)"
+  },
+  "techniques": [
+    "T01",
+    "T02",
+    "T05",
+    "T06",
+    "T07",
+    "T09",
+    "T12",
+    "T17",
+    "T18",
+    "T20",
+    "T21",
+    "T36",
+    "T39",
+    "T42",
+    "T48",
+    "T54",
+    "T57",
+    "T70",
+    "T71",
+    "T73",
+    "T74",
+    "T75"
+  ],
+  "tags": [
+    "ai",
+    "claude",
+    "agent",
+    "scheduled-tasks",
+    "ui-rebuild",
+    "single-story",
+    "day-cycle",
+    "halftone",
+    "serif",
+    "long-take",
+    "match-cut",
+    "music-to-picture",
+    "no-grain",
+    "true-peak-over"
+  ],
+  "use_when": "Bir yapay zekâ ajanının ya da arka plan özelliğinin 'sen yokken çalışır' vaadini tek bir somut kullanıcı hikâyesiyle, tek bir gün boyunca anlatan özellik filmleri. Zamanın geçişini ışıkla anlatma (T73), ajanın cihazlar arası yolculuğu (T57) ve uzun istemi okutmadan okuma rotası çizme (T75) için çapa. Gerçek arayüzün iç verisinin (saatler, görev adları, maddeler) baştan sona tutarlı olduğu anlatı sözleşmesi örneği.",
+  "avoid": "Claude kimliği kopyalanmaz: spark logosu ve mercan rengi (#D87058), serif wordmark, açılıştaki kesişen yay deseni, Cowork arayüzü, sloganlar ve yarım ton bulutun bu mercan-lacivert hali. Gerçek tepesi 0 dBTP'yi aşan master (+1,1 dBTP), 8,292'deki gizli kesmede metnin ~25 karakter geri gitmesi (süreklilik hatası), kapanış sloganının 20 karakter/sn sınırında kalan süresi ve okunamayacak hızda akan küçük yanıt metinleri alınmaz.",
+  "tier_scope": "A çıtası dar kapsamlı: özellik filmi anlatısı (tek görev, tek gün, gerçek arayüz, iç veri tutarlılığı), ışıkla zaman geçişi ve ajanın cihazlar arası sürekliliği için çapa. Tipografi hareketi ve ses-kesme kilidinde B (çapa 0007); doku ve kamera derinliğinde B (çapa 0001); ses mastering'inde C (gerçek tepe +1,1 dBTP)."
+}
