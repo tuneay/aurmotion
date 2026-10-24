@@ -85,7 +85,8 @@ if [[ "$mode" == exit ]]; then
 fi
 if [[ "$mode" == seam ]]; then
   wait "$recorder" || true
-  python3 -I experiments/p1-window-composition/seam.py "$out/seam-$name.mov" "$out/seam-$name" | tee "$out/seam-$name.txt"
+  # Its own file: the analyzer's summary below is seam-<document>.txt.
+  python3 -I experiments/p1-window-composition/seam.py "$out/seam-$name.mov" "$out/seam-$name" | tee "$out/seam-$name.count.txt"
 fi
 python3 -I apps/desktop/measure/analyze.py "$log" | tee "$out/$mode-$name.txt"
 exit "$failed"
