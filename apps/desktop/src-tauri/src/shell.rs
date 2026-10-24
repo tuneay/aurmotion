@@ -146,6 +146,8 @@ struct Shell {
     film: Option<OpenFilm>,
     /// An open in flight: its generation and paths.
     pending: Option<(u64, PathBuf, Vec<PathBuf>)>,
+    /// The open came from the picker: a document with missing assets asks for them at once.
+    picked: bool,
     projection: Projection,
     emitted: Option<Projection>,
     palette: &'static Palette,
@@ -317,6 +319,7 @@ unsafe fn install(
         cache: FrameCache::new(),
         film: None,
         pending: None,
+        picked: false,
         projection: Projection::default(),
         emitted: None,
         palette,
@@ -483,6 +486,36 @@ fn backdrop(mtm: MainThreadMarker, main: &NSWindow) {
 
 thread_local! {
     static BACKDROP: RefCell<Option<Retained<NSWindow>>> = const { RefCell::new(None) };
+}
+
+/// The words for a document whose asset files were not all supplied, or none.
+fn missing_assets(doc: &crate::bridge::DocumentView) -> Option<String> {
+    let missing: Vec<String> = doc
+        .assets
+        .iter()
+        .filter(|a| !a.supplied && a.hash.is_some())
+        .map(|a| format!("{} ({}): {}", a.id, kind_name(&a.kind), a.note))
+        .collect();
+    if missing.is_empty() {
+        None
+    } else {
+        Some(format!(
+            "Eksik varlık, kareler çizilemiyor: {}. Varlık ekle… ile dosyayı seç.",
+            missing.join("; ")
+        ))
+    }
+}
+
+/// An asset kind in words.
+fn kind_name(kind: &str) -> &str {
+    match kind {
+        "font" => "font",
+        "vector" => "vektör",
+        "image" => "görsel",
+        "video" => "video",
+        "audio" => "ses",
+        other => other,
+    }
 }
 
 /// The theme the system is in.
@@ -674,6 +707,30 @@ impl Shell {
         let mut assets = paths;
         let doc = assets.remove(index);
         self.open(doc, assets);
+        self.picked = true;
+    }
+
+    /// Asks for the open document's missing asset files, naming them.
+    fn prompt_assets(&mut self) {
+        let Some(doc) = &self.projection.document else {
+            return;
+        };
+        let names: Vec<String> = doc
+            .assets
+            .iter()
+            .filter(|a| !a.supplied && a.hash.is_some())
+            .map(|a| format!("{} ({}): {}", a.id, kind_name(&a.kind), a.note))
+            .collect();
+        if names.is_empty() {
+            return;
+        }
+        let message = format!(
+            "Belgenin eksik varlık dosyalarını seç: {}",
+            names.join("; ")
+        );
+        dialog::pick(&self.ns_window, &message, |paths| {
+            with(|s| s.add_assets(paths));
+        });
     }
 
     /// More asset files for the open document: it is reopened with them.
@@ -690,6 +747,7 @@ impl Shell {
         };
         assets.extend(paths);
         self.open(doc, assets);
+        self.picked = true;
     }
 
     fn handle(&mut self, command: Command) {
@@ -892,7 +950,9 @@ impl Shell {
                         .map(|s| (s.id.clone(), s.first_frame))
                         .collect();
                     self.projection.document = Some(opened.view.clone());
-                    self.projection.error = None;
+                    self.projection.error = missing_assets(&opened.view);
+                    let prompt = self.picked && self.projection.error.is_some();
+                    self.picked = false;
                     let fps = opened.fps;
                     let end = opened.frames.end;
                     self.film = Some(OpenFilm {
@@ -906,6 +966,9 @@ impl Shell {
                     });
                     self.engine.want_thumbnails(thumbnails);
                     self.dirty = true;
+                    if prompt {
+                        self.prompt_assets();
+                    }
                 }
                 Reply::Opened(Err(e)) => {
                     self.pending = None;
@@ -926,6 +989,12 @@ impl Shell {
                         .as_ref()
                         .is_some_and(|f| f.generation == generation)
                     {
+                        let missing = self.projection.document.as_ref().and_then(missing_assets);
+                        if missing.is_some() {
+                            // The words already say which file is missing; the code adds nothing.
+                            self.projection.error = missing;
+                            continue;
+                        }
                         let message = format!("kare {n} çizilemedi: {e}");
                         if self.projection.error.as_deref() != Some(&message) {
                             self.projection.error = Some(message);

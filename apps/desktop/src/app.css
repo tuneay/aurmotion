@@ -130,7 +130,11 @@ p {
 }
 .d-group {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2xs);
+}
+.d-group > * {
+  min-width: 0;
 }
 .d-group h4 {
   display: flex;
@@ -152,13 +156,22 @@ p {
   gap: var(--space-s);
   padding: 0 var(--space-s);
 }
+.d-row > .ui-row-label {
+  flex: none;
+}
 .d-value {
+  flex: 1;
+  min-width: 0;
   color: var(--color-text);
   font: var(--type-value);
   text-align: right;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.d-inspector,
+.d-scenes {
+  overflow-x: hidden;
 }
 .d-hash {
   font: var(--type-value);
