@@ -150,6 +150,8 @@ mod tests {
             wgpu: String::new(),
             vector: String::new(),
             overlaps: String::new(),
+            antialiasing: String::new(),
+            shaders: String::new(),
             text: String::new(),
             code: String::new(),
             fonts: Vec::new(),
