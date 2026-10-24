@@ -94,8 +94,9 @@ test("a script that does not compile is a result, not a crash", async () => {
 });
 
 test("the ratchet reads improvement, tie and regression", () => {
-  const report = (met: readonly boolean[]): Report => ({
+  const report = (met: readonly boolean[], match: "golden" | "accepted" = "golden"): Report => ({
     set: "x",
+    match,
     results: met.map((m, i) => ({
       example: `0${i + 1}`,
       script: "",
@@ -123,6 +124,26 @@ test("the ratchet reads improvement, tie and regression", () => {
     regressions: ["02"],
     improvements: ["03"],
   });
+  assert.throws(() => ratchet(champion, report([true, true, true], "accepted")), /do not compare/);
+});
+
+test("a model author's acceptance counts in the accepted measure, not in the golden one", async () => {
+  // The fixture applier answers 01 with its golden hash; an acceptance with another hash is
+  // what a model author writing from the brief gets.
+  const applier = await fixtureApplier();
+  const otherHash: Applier = async (p) => {
+    const outcome = await applier(p);
+    return "accepted" in outcome ? { accepted: { canonical: "", hash: "f".repeat(64) } } : outcome;
+  };
+  const golden = await evaluate(set, BRIEFS, exampleAuthor, otherHash, { typecheck: false });
+  const accepted = await evaluate(set, BRIEFS, exampleAuthor, otherHash, {
+    typecheck: false,
+    match: "accepted",
+  });
+  assert.equal(golden.met, 1, "only 04's rejection meets its expectation");
+  assert.equal(accepted.met, 5);
+  assert.equal(accepted.match, "accepted");
+  assert.equal(accepted.results[0]?.detail, "accepted ffffffff");
 });
 
 test("a type error comes back as a line and a message", () => {
