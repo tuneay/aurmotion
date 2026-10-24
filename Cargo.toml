@@ -17,6 +17,7 @@ atelier-perception = { path = "crates/atelier-perception" }
 atelier-render = { path = "crates/atelier-render" }
 atelier-solver = { path = "crates/atelier-solver" }
 atelier-text = { path = "crates/atelier-text" }
+atelier-tokens = { path = "crates/atelier-tokens" }
 
 # Third-party crates. Exact versions; rationale and license in the linked ADR.
 # ADR 0021: MP4/AAC decoding only, no SIMD (pulls rustfft) and no other codecs.

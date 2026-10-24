@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs exactly the checks CI runs (.github/workflows/ci.yml), so a green local run means a green CI run.
-# Usage: scripts/check.sh [rust|ts|types|refs|all]
+# Usage: scripts/check.sh [rust|ts|types|tokens|refs|all]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -35,6 +35,24 @@ types() {
   fi
 }
 
+# packages/tokens/tokens.json is the single source of the UI design tokens (ADR 0026). The generator
+# writes the TypeScript, the CSS and the atelier-tokens Rust module; Biome and rustfmt format them.
+# If regenerating changes them, the committed files were stale.
+tokens() {
+  local generated=(packages/tokens/src/index.ts packages/tokens/tokens.css crates/atelier-tokens/src/lib.rs)
+  local before after
+  before=$(git hash-object "${generated[@]}")
+  pnpm install --frozen-lockfile --reporter=silent
+  pnpm --filter @atelier/tokens --silent run generate
+  pnpm exec biome format --write "${generated[0]}" "${generated[1]}" >/dev/null
+  rustfmt --edition 2024 "${generated[2]}"
+  after=$(git hash-object "${generated[@]}")
+  if [[ "$before" != "$after" ]]; then
+    echo "error: design tokens were stale; commit the regenerated files" >&2
+    return 1
+  fi
+}
+
 # The catalog builder validates every meta.json and rewrites the generated files.
 # If rewriting changes them, the committed catalog was stale.
 refs() {
@@ -53,6 +71,7 @@ case "${1:-all}" in
   rust) rust ;;
   ts) ts ;;
   types) types ;;
+  tokens) tokens ;;
   refs) refs ;;
   # Separate statements, not `rust && ts && refs`: bash ignores `set -e` inside a function
   # that runs as part of an `&&` list, which let a failing check inside `ts` pass silently.
@@ -60,10 +79,11 @@ case "${1:-all}" in
     rust
     ts
     types
+    tokens
     refs
     ;;
   *)
-    echo "usage: $0 [rust|ts|types|refs|all]" >&2
+    echo "usage: $0 [rust|ts|types|tokens|refs|all]" >&2
     exit 2
     ;;
 esac

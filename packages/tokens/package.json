@@ -1,0 +1,18 @@
+{
+  "name": "@atelier/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Desktop UI design tokens generated from tokens.json (ADR 0026).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./tokens.css"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}
