@@ -10,11 +10,11 @@ use atelier_render::{Assets, Frame, Renderer, decode};
 const DOC: &[u8] = include_bytes!("burst-frame.json");
 
 /// The layer runs over frames [0, 45): enter [0, 18), hold, exit [33, 45).
-const MID_ENTER: i64 = 9;
-const HOLD: i64 = 25;
-const MID_EXIT: i64 = 39;
+pub(crate) const MID_ENTER: i64 = 9;
+pub(crate) const HOLD: i64 = 25;
+pub(crate) const MID_EXIT: i64 = 39;
 
-fn document() -> Document {
+pub(crate) fn document() -> Document {
     parse_document(DOC).unwrap()
 }
 

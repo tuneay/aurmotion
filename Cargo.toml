@@ -61,6 +61,10 @@ skrifa = "=0.44.0"
 rquickjs = { version = "=0.14.0", default-features = false, features = ["disable-assertions"] }
 # ADR 0047: WGSL modules are validated with the naga wgpu already builds on; the two move together.
 naga = { version = "=30.0.1", default-features = false, features = ["wgsl-in"] }
+# ADR 0063: same-wound overlapping subpaths of one path (variable fonts' glyph pieces) are united
+# on the CPU before Vello sees them; Vello sums signed area per pixel and counts an overlap twice.
+# No features: single-threaded, no rayon, serde or glam. Pulls i_float, i_shape, i_tree, i_key_sort.
+i_overlay = { version = "=9.1.0", default-features = false }
 
 # ADR 0039: Vello's fine shader sums coverage in fixed point, so the order its atomics give a
 # tile's segments no longer changes the bits. Upstream vello_shaders 0.11.0 plus that patch.

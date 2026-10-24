@@ -10,6 +10,7 @@
 
 mod hairline;
 mod layout;
+mod overlap;
 mod shaping;
 
 use atelier_text::{Align, Block, Setting, set};

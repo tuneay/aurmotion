@@ -5,9 +5,10 @@
 //! recording is a deliberate act (`ATELIER_BLESS=1`), never a threshold loosened. The edge and
 //! flicker measurements are written to `target/tmp/`. The tests hold the measurement to
 //! account (the reference is right, the thresholds admit an exact rasterizer behind 8-bit
-//! coverage) and the renderer to the Vello gate's decision (ADR 0060): curves flattened on
-//! the CPU and the fine shader's vertical edges mended, the mark, the polygon and the moving
-//! text pass; the text frames still fail only where Fraunces' contours overlap (ADR 0061).
+//! coverage) and the renderer to the Vello gate's decision (ADR 0060, ADR 0063): curves
+//! flattened on the CPU, the fine shader's vertical edges mended and every path's subpaths
+//! united before the rasterizer, all seven golden frames pass the edge gate and the moving
+//! text the flicker gate.
 
 use std::fmt::Write as _;
 use std::path::PathBuf;
@@ -17,7 +18,10 @@ use atelier_engine::gate::{
     EDGE_MAX, EDGE_MEAN, FLICKER_MAX, RowLight, edge_error, edge_line, flicker_line,
 };
 use atelier_engine::reference::{Reference, reference, reference_at};
-use atelier_render::{Assets, RenderGraph, Renderer, compile, decode};
+use atelier_render::{
+    Assets, FLATTEN_TOLERANCE, FillRule, GRID_BITS, PathEl, RenderGraph, Renderer, compile, decode,
+    flatten, united,
+};
 
 use crate::gates::tmp;
 use crate::text;
@@ -181,9 +185,9 @@ fn pixels_over_the_gate(frame: &atelier_render::Frame, reference: &Reference) ->
 /// - The thresholds admit an exact rasterizer behind 8-bit coverage: the reference with its
 ///   coverage rounded to 8 bits passes on every frame.
 /// - Vello is that rasterizer on straight edges and, with its curves flattened on the CPU
-///   (ADR 0060), on the mark: the polygon frame and the three first frames pass.
-/// - The text frames fail where Fraunces' contours overlap (ADR 0061); the pixels over the
-///   gate are counted in `target/tmp/edge-accuracy.txt`.
+///   (ADR 0060) and every path's subpaths united (ADR 0063), on the mark and on text: all
+///   seven golden frames pass, and the test asks for it (the ratchet). The measurement is
+///   `target/tmp/edge-accuracy.txt`.
 #[test]
 fn edge_accuracy_is_measured_against_the_cpu_reference() {
     let mut renderer = Renderer::new().unwrap();
@@ -213,9 +217,7 @@ fn edge_accuracy_is_measured_against_the_cpu_reference() {
             "{}: the thresholds must admit exact 8-bit coverage: {ideal:?}",
             g.name
         );
-        if g.name.starts_with("first-frame") || g.name == "polygon-frame 0" {
-            assert!(line.passed, "{}", line.measured);
-        }
+        assert!(line.passed, "{}", line.measured);
         if g.name == "first-frame 0" {
             let fine = reference_at(&graph, 1024, None);
             let worst = fine
@@ -330,16 +332,23 @@ fn axis_aligned_edges_hold_at_every_subpixel_offset() {
     );
 }
 
-/// Where the edge gate still fails (ADR 0061): subpaths of one fill that overlap. Vello sums
-/// each subpath's signed area per pixel and clamps, so a pixel that two same-wound subpaths
-/// both cover partly counts their overlap twice; the exact union does not. The overlapping
-/// squares miss the gate at the overlap's two corners by the overlap's quarter of the pixel
-/// times the contrast; the disjoint ones pass. Fraunces' outlines overlap, as variable fonts'
-/// do: that is the text frames' remaining error.
+/// Overlapping subpaths of one fill (ADR 0061, ADR 0063). Vello sums each subpath's signed
+/// area per pixel and clamps, so a pixel that two same-wound subpaths both cover partly would
+/// count their overlap twice where the exact union counts it once: before ADR 0063 the
+/// overlapping squares missed the gate at the overlap's two corners by the overlap's quarter
+/// of the pixel times the contrast (0.2202). United before the rasterizer, they pass like the
+/// disjoint ones, with exact 8-bit coverage's own error.
 #[test]
-fn overlapping_subpaths_are_where_the_edge_gate_still_fails() {
+fn overlapping_subpaths_are_united_before_the_rasterizer() {
     let mut renderer = Renderer::new().unwrap();
-    for (svg, overlapping) in [(DISJOINT_SQUARES, false), (OVERLAPPING_SQUARES, true)] {
+    // Paper #f2efe8 over ink #141311 in channel 0, in linear light: what the double count
+    // was worth.
+    let double_count = 0.25 * f64::from(decode(0xf2) - decode(0x14));
+    assert!(
+        double_count > 0.22 && double_count < 0.221,
+        "{double_count}"
+    );
+    for svg in [DISJOINT_SQUARES, OVERLAPPING_SQUARES] {
         let (doc, assets) = sliding(svg);
         let solution = atelier_solver::solve(&doc).unwrap();
         let scene = atelier_eval::evaluate(&doc, &solution, 0).unwrap();
@@ -348,20 +357,215 @@ fn overlapping_subpaths_are_where_the_edge_gate_still_fails() {
         let exact = reference(&graph);
         let e = edge_error(&frame, &exact);
         let over = pixels_over_the_gate(&frame, &exact);
-        if overlapping {
-            // Paper #f2efe8 over ink #141311 in channel 0, in linear light.
-            let contrast = f64::from(decode(0xf2) - decode(0x14));
-            assert!(
-                over == 2 && (e.linear_max - 0.25 * contrast).abs() <= EDGE_MAX,
-                "{over} px over the gate, {e:?}"
-            );
-        } else {
-            assert!(
-                over == 0 && e.linear_max <= EDGE_MAX,
-                "{over} px over the gate, {e:?}"
-            );
+        // Within f32's own precision of exact 8-bit coverage's error: the frame is f32.
+        let ideal = edge_error(&reference_at(&graph, 256, Some(255)).frame(), &exact);
+        assert!(
+            over == 0 && e.linear_max <= EDGE_MAX && e.linear_max <= ideal.linear_max + 1e-6,
+            "{over} px over the gate, {e:?} against exact 8-bit coverage's {ideal:?}"
+        );
+    }
+}
+
+/// The union's grid (ADR 0063): `i_overlay` snaps every vertex to a 29-bit integer grid of
+/// the path's bounds, whose pitch is `2^(⌈log₂ r⌉ − 29)` px for a path of half extent `r`.
+/// A chord's end moves at most half a pitch along each axis, `pitch / √2`; an intersection of
+/// two snapped chords lies within that of each original chord and is snapped once more, so no
+/// vertex the union returns lies farther than `√2 · pitch` from a chord that went in.
+/// Measured on every distinct glyph of `text-frame.json`'s two settings, at the glyph's own
+/// origin as the graph unites it. The measurement, with the time the union takes per glyph,
+/// is `target/tmp/glyph-union.txt`.
+#[test]
+fn the_union_moves_no_chord_past_its_grid() {
+    let font = text::font();
+    let mut report = String::new();
+    let mut worst = 0.0f64;
+    let mut worst_ratio = 0.0f64;
+    // `text-frame.json`'s `type.line` and `type.caps`.
+    let settings = [
+        ("type.line", 56.0, 400, 0, 1200),
+        ("type.caps", 72.0, 600, -10, 1000),
+    ];
+    for (name, size_px, weight, tracking, line_height) in settings {
+        let block = atelier_text::set(
+            &font,
+            &atelier_text::Setting {
+                text: if name == "type.line" {
+                    "Pijamalı hasta yağız şoföre çabucak güvendi."
+                } else {
+                    "İSTANBUL’DA FİYAT\nfiyat, ofis, kâğıt"
+                },
+                language: "tr",
+                size_px,
+                weight,
+                tracking_milli_em: tracking,
+                line_height_milli: line_height,
+                align: atelier_text::Align::Center,
+                optical_px: size_px,
+            },
+        )
+        .unwrap();
+        let scale = block.scale;
+        let (mut glyphs, mut united_glyphs, mut merged) = (0, 0, 0);
+        let mut micros = 0u32;
+        let mut moved = 0.0f64;
+        let mut ratio = 0.0f64;
+        for outline in block.outlines.values().filter(|o| !o.is_empty()) {
+            let source: Vec<PathEl> = outline
+                .iter()
+                .map(|seg| match seg.map(|p| [scale * p[0], -scale * p[1]]) {
+                    atelier_text::Seg::Move(p) => PathEl::MoveTo(p),
+                    atelier_text::Seg::Line(p) => PathEl::LineTo(p),
+                    atelier_text::Seg::Quad(c, p) => PathEl::QuadTo(c, p),
+                    atelier_text::Seg::Cubic(c1, c2, p) => PathEl::CubicTo(c1, c2, p),
+                    atelier_text::Seg::Close => PathEl::Close,
+                })
+                .collect();
+            let chords = flatten(&source, FLATTEN_TOLERANCE);
+            let started = std::time::Instant::now();
+            let out = united(&source, FillRule::NonZero, FLATTEN_TOLERANCE);
+            micros += u32::try_from(started.elapsed().as_micros()).unwrap();
+            glyphs += 1;
+            let subpaths =
+                |p: &[PathEl]| p.iter().filter(|e| matches!(e, PathEl::MoveTo(_))).count();
+            if subpaths(&out) < subpaths(&chords) {
+                merged += 1;
+            }
+            let area = |p: &[PathEl]| polygon_area(p);
+            if (area(&out) - area(&chords)).abs() > 1e-9 {
+                united_glyphs += 1;
+            }
+            // The grid's pitch from the chords' bounds, as the adapter sets it: the half
+            // extent rounded up to a power of two, over 2^29.
+            let box_ = bounds(&chords);
+            let half = ((box_[2] - box_[0]) / 2.0).max((box_[3] - box_[1]) / 2.0);
+            // `half` is a few to a few hundred px: its log is a small integer.
+            #[expect(clippy::cast_possible_truncation, reason = "⌈log₂ half⌉ is at most 12")]
+            let exponent = half.log2().ceil() as i32;
+            let pitch = 2f64.powi(exponent - i32::try_from(GRID_BITS).unwrap());
+            let allowed = pitch * std::f64::consts::SQRT_2;
+            let segments = segments(&chords);
+            for el in &out {
+                if let PathEl::MoveTo(p) | PathEl::LineTo(p) = *el {
+                    let off = segments
+                        .iter()
+                        .map(|(a, b)| distance(p, *a, *b))
+                        .fold(f64::INFINITY, f64::min);
+                    moved = moved.max(off);
+                    ratio = ratio.max(off / allowed);
+                }
+            }
+        }
+        let _ = writeln!(
+            report,
+            "{name} {size_px} px: {glyphs} distinct glyphs, {merged} with pieces merged, \
+             {united_glyphs} with ink that overlapped; union {:.0} µs a glyph; a vertex moved at \
+             most {moved:.2e} px off its chord, {ratio:.2} of what its grid allows",
+            f64::from(micros) / f64::from(glyphs.max(1))
+        );
+        worst = worst.max(moved);
+        worst_ratio = worst_ratio.max(ratio);
+    }
+    std::fs::write(tmp().join("glyph-union.txt"), &report).unwrap();
+    assert!(worst_ratio <= 1.0, "{report}");
+    assert!(worst < FLATTEN_TOLERANCE / 1000.0, "{report}");
+}
+
+/// `[left, top, right, bottom]` of a line path's points.
+fn bounds(path: &[PathEl]) -> [f64; 4] {
+    path.iter()
+        .filter_map(|el| match *el {
+            PathEl::MoveTo(p) | PathEl::LineTo(p) => Some(p),
+            _ => None,
+        })
+        .fold(
+            [
+                f64::INFINITY,
+                f64::INFINITY,
+                f64::NEG_INFINITY,
+                f64::NEG_INFINITY,
+            ],
+            |b, p| {
+                [
+                    b[0].min(p[0]),
+                    b[1].min(p[1]),
+                    b[2].max(p[0]),
+                    b[3].max(p[1]),
+                ]
+            },
+        )
+}
+
+/// A closed line path's segments, each subpath's closing one included.
+fn segments(path: &[PathEl]) -> Vec<([f64; 2], [f64; 2])> {
+    let (mut out, mut start, mut at) = (Vec::new(), [0.0; 2], [0.0; 2]);
+    for el in path {
+        match *el {
+            PathEl::MoveTo(p) => (start, at) = (p, p),
+            PathEl::LineTo(p) => {
+                out.push((at, p));
+                at = p;
+            }
+            PathEl::Close => {
+                out.push((at, start));
+                at = start;
+            }
+            PathEl::QuadTo(..) | PathEl::CubicTo(..) => panic!("a curve among chords"),
         }
     }
+    out
+}
+
+/// The area a closed line path covers, every subpath's signed area summed.
+fn polygon_area(path: &[PathEl]) -> f64 {
+    let mut sum = 0.0;
+    for (a, b) in segments(path) {
+        sum += a[0] * b[1] - b[0] * a[1];
+    }
+    (sum / 2.0).abs()
+}
+
+/// The distance from `p` to the segment `a b`.
+fn distance(p: [f64; 2], a: [f64; 2], b: [f64; 2]) -> f64 {
+    let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+    let len2 = dx * dx + dy * dy;
+    let t = if len2 > 0.0 {
+        (((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let (ex, ey) = (a[0] + t * dx - p[0], a[1] + t * dy - p[1]);
+    (ex * ex + ey * ey).sqrt()
+}
+
+/// Code-backed paths (ADR 0046, ADR 0063): `burst@1`'s rays are separate paths of one layer,
+/// joined into one fill and united like any other. Their frames pass the edge gate; the
+/// measurement is `target/tmp/burst-edges.txt`.
+#[test]
+fn code_backed_paths_pass_the_edge_gate() {
+    let doc = crate::burst::document();
+    let solution = atelier_solver::solve(&doc).unwrap();
+    let mut renderer = Renderer::new().unwrap();
+    let mut report = String::new();
+    for frame in [
+        crate::burst::MID_ENTER,
+        crate::burst::HOLD,
+        crate::burst::MID_EXIT,
+    ] {
+        let scene = atelier_eval::evaluate(&doc, &solution, frame).unwrap();
+        let graph = compile(&scene, &Assets::new()).unwrap();
+        let drawn = renderer.render(&graph).unwrap();
+        let exact = reference(&graph);
+        let line = edge_line(&format!("burst-frame {frame}"), &edge_error(&drawn, &exact));
+        let _ = writeln!(
+            report,
+            "{} {}; {} px over the gate",
+            if line.passed { "pass" } else { "FAIL" },
+            line.measured,
+            pixels_over_the_gate(&drawn, &exact)
+        );
+        assert!(line.passed, "{}", line.measured);
+    }
+    std::fs::write(tmp().join("burst-edges.txt"), &report).unwrap();
 }
 
 /// The mean and largest difference of two luma planes over `edge` pixels, in 8-bit luma codes.
@@ -377,15 +581,17 @@ fn luma_error(a: &atelier_media::Planes, b: &atelier_media::Planes, edge: &[bool
     (sum / f64::from(n.max(1)), max)
 }
 
-/// CRF 10's calibration (ADR 0040, ADR 0055): `text-frame.json`'s first second through both
-/// codecs, its first frame decoded and its luma measured on the edge pixels, against our
-/// frame's luma (the codec's error) and against the CPU reference's (all of it). H.264 must
-/// not be the edges' larger error: while it is not, CRF 10 stands. Since ADR 0060 the
-/// rasterizer's error is a tenth of what it was (0.61 luma codes, from 7.26): H.264 at CRF 10
-/// (0.58) holds by a hair, ProRes 422 HQ (1.73) is now the larger error of the two. ProRes has
-/// no CRF; what it means for the delivery format is a founder's decision (ADR 0060), so its
-/// line is measured and written, not asserted. Luma, because chroma's subsampling is the
-/// format's, not the encoder's quality. The measurement is `target/tmp/encoded-edges.txt`.
+/// CRF 10's watch (ADR 0040, ADR 0055, ADR 0064): `text-frame.json`'s first second through
+/// both codecs, its first frame decoded and its luma measured on the edge pixels, against our
+/// frame's luma (the codec's error) and against the CPU reference's (all of it). Since
+/// ADR 0063 the rasterizer's error is 0.22 luma codes and no lossy CRF reaches it, so the
+/// watch holds the encoder to the knee the sweep found (`examples/crf_sweep`): the mean edge
+/// error under one 8-bit code, the unit the edge gate is built on, and the worst edge pixel
+/// under [`H264_WORST`], twice the plateau before the cliff (4–6 codes at CRF 6–11, 44–48
+/// from CRF 12). ProRes has no CRF; what its error means for the delivery format is a
+/// founder's decision, so its line is measured and written, not asserted. Luma, because
+/// chroma's subsampling is the format's, not the encoder's quality. The measurement is
+/// `target/tmp/encoded-edges.txt`.
 #[test]
 fn encoded_edges_are_measured_against_the_reference() {
     use atelier_media::{Codec, Ffmpeg, ycbcr};
@@ -424,8 +630,16 @@ fn encoded_edges_are_measured_against_the_reference() {
             encoder.0, encoder.1, total.0, total.1, raster.0, raster.1
         );
         if codec == Codec::H264 {
-            assert!(encoder.0 < raster.0, "{codec:?}: {report}");
+            assert!(
+                encoder.0 < H264_MEAN && encoder.1 <= H264_WORST,
+                "{codec:?} past the knee: {report}"
+            );
         }
     }
     std::fs::write(tmp().join("encoded-edges.txt"), &report).unwrap();
 }
+
+/// The CRF watch (ADR 0064): H.264's mean luma error on the edge pixels stays under one 8-bit
+/// code, and its worst edge pixel on the plateau side of the knee.
+const H264_MEAN: f64 = 1.0;
+const H264_WORST: f64 = 12.0;

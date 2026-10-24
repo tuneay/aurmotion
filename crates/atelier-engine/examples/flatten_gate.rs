@@ -2,7 +2,10 @@
 //! either by Vello's shader (its fixed tolerance, patched or not) or on the CPU within a
 //! tolerance, and for every frame: edge error against the CPU reference (ADR 0055), whether
 //! three renders agree bit for bit, the render time, and Vello's line and per-tile segment
-//! counts against its buffers; then hairline flicker on the moving text (ADR 0057).
+//! counts against its buffers; then hairline flicker on the moving text (ADR 0057). Since
+//! ADR 0063 the graph unites a glyph's overlapping contours before the backend sees them, so
+//! the time to compile the graph (shaping, flattening and the union) is measured too, apart
+//! from the render.
 //!
 //! ```text
 //! cargo run --release -p atelier-engine --example flatten_gate -- [cpu=<px>] [repeat=<n>] [count] [4k]
@@ -158,10 +161,12 @@ impl Counter {
     fn count(&mut self, graph: &RenderGraph, cpu: Option<f64>) -> Option<Bump> {
         let mut total = Bump::default();
         for node in &graph.nodes {
-            let Op::Vector { fills } = &node.op else {
+            let Op::Vector { drawn, .. } = &node.op else {
                 continue;
             };
-            let scene = scene(fills, cpu);
+            // What the backend draws: since ADR 0063 lines only, so `cpu` has nothing left
+            // to flatten here and the counts are the shipped renderer's.
+            let scene = scene(drawn, cpu);
             let texture = self
                 .gpu
                 .device
@@ -260,7 +265,20 @@ fn main() {
     );
 
     for case in &set {
-        let graph = case.graph();
+        // The graph once per render, as a frame of a film would be: shaping, the glyph union
+        // (ADR 0063) and the keys; its median time is reported beside the render's.
+        let solution = atelier_solver::solve(&case.doc).unwrap();
+        let scene = atelier_eval::evaluate(&case.doc, &solution, case.frame).unwrap();
+        let mut compiles = Vec::with_capacity(repeat);
+        let mut graph = None;
+        for _ in 0..repeat.max(3) {
+            let t = Instant::now();
+            graph = Some(compile(&scene, &case.assets).unwrap());
+            compiles.push(t.elapsed().as_secs_f64() * 1e3);
+        }
+        compiles.sort_by(f64::total_cmp);
+        let compile_median = compiles[compiles.len() / 2];
+        let graph = graph.unwrap();
         let mut times = Vec::with_capacity(repeat);
         let mut hashes = Vec::new();
         let mut frame = None;
@@ -292,7 +310,8 @@ fn main() {
         );
         println!(
             "{} {}: {}x{}, edge linear mean {:.5} max {:.5} (flat {:.5}), sRGB mean {:.2} max \
-             {:.2}; {median:.2} ms/frame; three renders {}; {counts}",
+             {:.2}; compile {compile_median:.2} ms, render {median:.2} ms/frame; three renders \
+             {}; {counts}",
             if line.passed { "pass" } else { "FAIL" },
             case.name,
             graph.width,
