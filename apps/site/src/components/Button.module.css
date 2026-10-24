@@ -1,0 +1,55 @@
+/* Hover and press are instant (motion.instant, ADR 0025): no transitions here. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-s);
+  border-radius: var(--radius-m);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* 44 px: Apple's minimum hit target. */
+.m {
+  height: 44px;
+  padding: 0 var(--space-xl);
+  font-size: var(--body-size);
+  letter-spacing: var(--body-track);
+}
+
+.s {
+  height: 32px;
+  padding: 0 var(--space-m);
+  font-size: var(--small-size);
+  letter-spacing: var(--small-track);
+}
+
+.primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.primary:hover {
+  background: color-mix(in oklch, var(--color-primary), var(--color-on-primary) 12%);
+}
+
+.secondary {
+  background: var(--color-raised);
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 1px var(--color-edge);
+}
+
+.secondary:hover {
+  background-image: linear-gradient(var(--color-hover), var(--color-hover));
+}
+
+.quiet {
+  color: var(--color-text-secondary);
+}
+
+.quiet:hover {
+  color: var(--color-text);
+  background: var(--color-hover);
+}

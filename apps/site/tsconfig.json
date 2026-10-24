@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": ["node"],
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    // CSS module class maps are index signatures by design; `styles.hero` is the idiom, and
+    // Biome's useLiteralKeys rejects the `styles["hero"]` form this flag would force.
+    "noPropertyAccessFromIndexSignature": false,
+    "plugins": [{ "name": "next" }]
+  },
+  "include": ["next-env.d.ts", "src", "test", "next.config.ts", ".next/types/**/*.ts"]
+}

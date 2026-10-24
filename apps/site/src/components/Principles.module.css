@@ -1,0 +1,62 @@
+.grid {
+  display: grid;
+  gap: 48px var(--space-2xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 735px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1069px) {
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.item {
+  display: grid;
+  align-content: start;
+  gap: var(--space-s);
+  padding-top: var(--space-xl);
+  border-top: var(--size-hairline) solid var(--color-line);
+}
+
+.svg {
+  display: block;
+  width: 120px;
+  height: 40px;
+  margin-bottom: var(--space-l);
+  overflow: visible;
+}
+
+.ink {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: var(--size-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.guide {
+  stroke: var(--color-line);
+  stroke-width: var(--size-hairline);
+}
+
+.bar {
+  fill: var(--color-waveform);
+}
+
+.frame {
+  fill: var(--color-raised);
+  stroke: var(--color-edge);
+  stroke-width: var(--size-hairline);
+}
+
+.fill {
+  fill: var(--color-text-tertiary);
+}

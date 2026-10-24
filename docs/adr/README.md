@@ -51,4 +51,5 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0035](0035-film-dili-sema-1e.md) | Filmin dili: `film.language` zorunlu alanı, şema 1'e yayından önce eklendi; altın hash'ler bir kez yenilendi | Kabul edildi |
 | [0036](0036-metin-sekillendirme-ve-text-1.md) | Metin: HarfRust ile şekillendirme, skrifa ile hinting'siz kontur, `atelier-text`; `text@1`'in en küçük anlamı; testlerde font `check.sh` ile getirilir | Kabul edildi |
 | [0037](0037-gama-dogru-kapsama-ve-kilcal-cizgi.md) | Gama-doğru kapsama: doğrusal ışıkta karışım, kapsamaya hile yok; kılcal çizgi konturdan, em cinsinden ölçülür | Kabul edildi |
+| [0038](0038-tanitim-sitesi.md) | Tanıtım sitesi `apps/site`: statik Next.js ve Motion; yaylar token'lardan, yazı işletim sisteminden, uydurma ekran ve sayı yok | Kabul edildi |
 | [0039](0039-vello-kapsama-toplami-sabit-noktada.md) | Vello'nun kapsama toplamı sabit noktada: `vello_shaders` 0.11.0 yamalı olarak `vendor/`'da; karo parçalarının sırası bitleri değiştirmez | Kabul edildi |

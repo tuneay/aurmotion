@@ -1,0 +1,24 @@
+/* Lockup from the accepted prototype (docs/prototipler/logo.html): the mark's base (y = 96) sits on
+   the wordmark's baseline; the gap is one stem width. */
+.lockup {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.26em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-text);
+}
+
+.mark {
+  height: 0.76em;
+  width: auto;
+  flex: none;
+  overflow: visible;
+  margin-bottom: calc(0.205em - 0.76em * 0.0102);
+}
+
+.word {
+  font-family: var(--font-wordmark), sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}

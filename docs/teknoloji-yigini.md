@@ -212,6 +212,7 @@ crates/                 Rust
 apps/
   desktop               Tauri 2 + React (paneller) + yerli yüzeyler
   web                   paylaşım, inceleme, hesap (React)
+  site                  tanıtım sitesi: statik Next.js; ziyaretçiyi Mac uygulamasına ve web'e gönderir (ADR 0038)
 services/
   api-brain             TypeScript: API, yapay zekâ beyni, Temporal akışları
   sync                  Rust: senkron sunucusu (atelier-doc'u kullanır)

@@ -1,0 +1,69 @@
+.card {
+  width: 232px;
+}
+
+.tracks {
+  position: relative;
+  display: grid;
+  gap: 4px;
+}
+
+.beat {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: var(--size-hairline);
+  background: var(--color-line);
+}
+
+.row {
+  position: relative;
+  height: 18px;
+}
+
+/* Clips carry their role's tint (§5.2): text, shape, audio. */
+.clip {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  border-radius: var(--radius-xs);
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-tracking);
+  color: var(--color-text);
+}
+
+.text {
+  background: var(--color-role-text);
+}
+
+.shape {
+  left: 0;
+  background: var(--color-role-shape);
+}
+
+.audio {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 0 1px;
+  border-radius: var(--radius-xs);
+  background: var(--color-role-audio);
+}
+
+.bar {
+  flex: 1;
+  border-radius: 1px;
+  background: var(--color-waveform);
+}
+
+.playhead {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  left: 0;
+  width: var(--size-hairline);
+  background: var(--color-text);
+}

@@ -1,0 +1,109 @@
+/* Colors, radii, shadows and the UI type scale come from @atelier/tokens (ADR 0026).
+   The site adds a display scale for large type: SF Pro sizes, line heights and tracking measured
+   on apple.com on 2026-10-24 at 1024 and 1600 px viewports. Breakpoints follow the same pages. */
+:root {
+  --site-gutter: 16px;
+  --site-max: 1120px;
+
+  /* Below 735 px the headline scales with the viewport: its longest line, "keyframes words.",
+     measures 9.33 em in SF Pro Display semibold, so 9.4vw keeps it inside a 320 px screen's
+     gutters. 40 px is apple.com's size there. Line heights are ratios of the measured pairs. */
+  --hero-size: min(40px, 9.4vw);
+  --hero-line: 1.1;
+  --hero-track: 0em;
+  --section-size: 40px;
+  --section-line: 44px;
+  --section-track: 0em;
+  --lead-size: 19px;
+  --lead-line: 27px;
+  --lead-track: 0.012em;
+  --card-title-size: 21px;
+  --card-title-line: 25px;
+  --card-title-track: 0.011em;
+  --body-size: 17px;
+  --body-line: 25px;
+  --body-track: -0.022em;
+  --small-size: 14px;
+  --small-line: 20px;
+  --small-track: -0.016em;
+  --caption-size: 12px;
+  --caption-line: 16px;
+  --caption-track: -0.01em;
+}
+
+@media (min-width: 735px) {
+  :root {
+    --site-gutter: 24px;
+    --hero-size: 64px;
+    --hero-line: 1.0625;
+    --hero-track: -0.009em;
+    --section-size: 48px;
+    --section-line: 52px;
+    --section-track: -0.003em;
+    --card-title-size: 24px;
+    --card-title-line: 28px;
+    --card-title-track: 0.009em;
+  }
+}
+
+@media (min-width: 1069px) {
+  :root {
+    --site-gutter: 32px;
+    --hero-size: 80px;
+    --hero-line: 1.05;
+    --hero-track: -0.015em;
+    --section-size: 56px;
+    --section-line: 60px;
+    --section-track: -0.005em;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* No smooth scrolling: its curve is the browser's default, not a token (HRK-10). */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 96px;
+}
+
+body {
+  margin: 0;
+  background: var(--color-frame);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--body-size);
+  line-height: var(--body-line);
+  letter-spacing: var(--body-track);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  font-weight: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--color-selected);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-s);
+}

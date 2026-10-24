@@ -1,0 +1,111 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xl);
+}
+
+.headline {
+  font-size: var(--hero-size);
+  line-height: var(--hero-line);
+  letter-spacing: var(--hero-track);
+  font-weight: 600;
+  text-align: center;
+}
+
+.line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* The old word: a muted copy underneath, the ink copy on top fades away when it is struck. */
+.old {
+  position: relative;
+  display: inline-block;
+}
+
+.oldMuted {
+  color: var(--color-text-tertiary);
+}
+
+.oldInk {
+  position: absolute;
+  inset: 0;
+  color: var(--color-text);
+}
+
+.strike {
+  position: absolute;
+  left: -0.03em;
+  right: -0.03em;
+  top: 0.57em;
+  height: 0.055em;
+  border-radius: var(--radius-full);
+  background: var(--color-text-tertiary);
+  transform-origin: left center;
+}
+
+/* The director's thinking line (motion.think) and its sparkle mark at the head. */
+.think {
+  position: absolute;
+  left: 0;
+  top: 0.98em;
+  height: 0.045em;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--color-ai-start), var(--color-ai-end));
+}
+
+.thinkMark {
+  position: absolute;
+  right: -0.11em;
+  top: 50%;
+  width: 0.22em;
+  height: 0.22em;
+  transform: translateY(-50%);
+}
+
+/* The new word grows its own width, so the line re-centres as it slides in. */
+.insert {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  overflow: hidden;
+  white-space: pre;
+}
+
+.insert[data-settled] {
+  overflow: visible;
+}
+
+.insertAurora {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--color-ai-start), var(--color-ai-end));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.proof {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  height: 28px;
+  padding: 0 var(--space-m) 0 var(--space-s);
+  border-radius: var(--radius-full);
+  background: var(--color-raised);
+  box-shadow: var(--shadow-control);
+  color: var(--color-text-secondary);
+  font-size: var(--small-size);
+  letter-spacing: var(--small-track);
+}
+
+.check {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  fill: none;
+  stroke: var(--color-ok);
+  stroke-width: var(--size-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

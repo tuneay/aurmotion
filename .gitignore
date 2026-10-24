@@ -25,3 +25,8 @@ dist/
 .idea/
 .vscode/
 *.swp
+
+# Next.js build output and its generated type stub (apps/site)
+.next/
+next-env.d.ts
+/apps/site/out/

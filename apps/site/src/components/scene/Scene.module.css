@@ -1,0 +1,120 @@
+/* Scenes are fragments drawn with the product's own tokens: UI type, raised cards, role tints,
+   person marks and the director's Kutup. They illustrate a feature; none claims to be a screenshot. */
+.scene {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+
+.card {
+  position: relative;
+  padding: var(--space-m);
+  border-radius: var(--radius-xl);
+  background: var(--color-raised);
+  box-shadow: var(--shadow-popover);
+  font: var(--type-small);
+  letter-spacing: var(--type-small-tracking);
+  color: var(--color-text-secondary);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  height: 16px;
+  margin-bottom: var(--space-s);
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-text);
+  font: var(--type-body-strong);
+  letter-spacing: var(--type-body-strong-tracking);
+}
+
+.value {
+  font: var(--type-value);
+  letter-spacing: var(--type-value-tracking);
+  color: var(--color-text-tertiary);
+}
+
+/* A status badge: the mark carries the color, the words stay neutral (§5.2). */
+.badge {
+  position: relative;
+  display: inline-grid;
+  justify-items: end;
+}
+
+.badge > * {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  white-space: nowrap;
+  color: var(--color-text);
+}
+
+.mark {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.ok {
+  fill: none;
+  stroke: var(--color-ok);
+  stroke-width: var(--size-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.warn {
+  fill: var(--color-warn);
+}
+
+.sparkle {
+  width: 12px;
+  height: 12px;
+}
+
+/* The pointer's tip is at (3, 2.5) of its 20 px box; the negative offset puts the tip on (x, y). */
+.cursor {
+  position: absolute;
+  left: -3px;
+  top: -2.5px;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  transform-origin: 3px 2.5px;
+}
+
+.pointer {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 14px 0 0 -2px;
+  padding: 0 var(--space-s) 0 6px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background: var(--color-raised);
+  box-shadow: var(--shadow-control);
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-tracking);
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+}

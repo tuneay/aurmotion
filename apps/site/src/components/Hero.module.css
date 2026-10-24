@@ -1,0 +1,89 @@
+.hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: max(760px, 100svh);
+  padding: 120px var(--site-gutter) 88px;
+  overflow: hidden;
+}
+
+.copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 760px;
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+  height: 28px;
+  margin-bottom: var(--space-xl);
+  padding: 0 var(--space-m) 0 var(--space-s);
+  border-radius: var(--radius-full);
+  background: var(--color-raised);
+  box-shadow: var(--shadow-control);
+  color: var(--color-text-secondary);
+  font-size: var(--small-size);
+  letter-spacing: var(--small-track);
+}
+
+.eyebrowMark {
+  width: 14px;
+  height: 14px;
+}
+
+.lead {
+  max-width: 32em;
+  margin-top: var(--space-xl);
+  color: var(--color-text-secondary);
+  font-size: var(--lead-size);
+  line-height: var(--lead-line);
+  letter-spacing: var(--lead-track);
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-s);
+  margin-top: var(--space-2xl);
+}
+
+/* Scenes sit in the corners, pulled toward the centre on wide screens. */
+.scenes {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+@media (min-width: 1180px) {
+  .scenes {
+    display: block;
+  }
+}
+
+.topLeft {
+  top: 136px;
+  left: max(var(--site-gutter), calc(50% - 660px));
+}
+
+.topRight {
+  top: 184px;
+  right: max(var(--site-gutter), calc(50% - 660px));
+}
+
+.bottomLeft {
+  bottom: 112px;
+  left: max(calc(var(--site-gutter) + 40px), calc(50% - 620px));
+}
+
+.bottomRight {
+  bottom: 72px;
+  right: max(calc(var(--site-gutter) + 24px), calc(50% - 636px));
+}

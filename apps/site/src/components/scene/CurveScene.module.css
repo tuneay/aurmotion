@@ -1,0 +1,26 @@
+.card {
+  width: 216px;
+}
+
+.plot {
+  display: block;
+  overflow: visible;
+}
+
+.target {
+  stroke: var(--color-line);
+  stroke-width: var(--size-hairline);
+  stroke-dasharray: 3 3;
+}
+
+.curve {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: var(--size-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.values {
+  margin-top: var(--space-s);
+}

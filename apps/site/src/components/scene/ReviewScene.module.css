@@ -1,0 +1,81 @@
+.card {
+  width: 232px;
+}
+
+.ruler {
+  position: relative;
+  height: 28px;
+}
+
+.tick,
+.tickMajor {
+  position: absolute;
+  bottom: 0;
+  width: var(--size-hairline);
+  background: var(--color-line);
+}
+
+.tick {
+  height: 4px;
+}
+
+.tickMajor {
+  height: 8px;
+  background: var(--color-text-tertiary);
+}
+
+.label {
+  position: absolute;
+  top: 0;
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-tracking);
+  color: var(--color-text-tertiary);
+}
+
+.spot {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 12px;
+}
+
+/* A comment marker on the ruler, in its author's color (§5.2). */
+.pin {
+  position: absolute;
+  bottom: 10px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: var(--radius-full);
+  background: var(--color-person-3);
+  box-shadow: 0 0 0 2px var(--color-raised);
+}
+
+.film {
+  height: 20px;
+  margin-top: var(--space-2xs);
+  border-radius: var(--radius-xs);
+  background: var(--color-clip);
+}
+
+.note {
+  display: grid;
+  gap: var(--space-2xs);
+  margin-top: var(--space-s);
+  padding: var(--space-s);
+  border-radius: var(--radius-m);
+  background: var(--color-fill);
+  color: var(--color-text);
+  font: var(--type-body);
+  letter-spacing: var(--type-body-tracking);
+  transform-origin: top left;
+}
+
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-tracking);
+  color: var(--color-text-secondary);
+}

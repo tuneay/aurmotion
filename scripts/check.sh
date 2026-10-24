@@ -21,6 +21,8 @@ ts() {
   pnpm exec biome ci .
   pnpm -r typecheck
   pnpm -r --if-present test
+  # The marketing site must prerender to static HTML (ADR 0038).
+  pnpm --filter @atelier/site --silent build >/dev/null
 }
 
 # packages/types is generated from atelier-doc (ADR 0016): Rust writes the JSON Schema,
