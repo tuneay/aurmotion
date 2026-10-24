@@ -276,4 +276,3 @@ fn coverage_conserves_light_in_both_polarities() {
     let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
     std::fs::write(dir.join("text-frame.gamma.txt"), report).unwrap();
 }
-
