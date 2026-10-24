@@ -126,6 +126,31 @@ Metin, motion design'ın en görünür kalite işareti. Ayrıntılı tipografi k
 | **Renk derecelendirme** | Proje LUT'u (fotoğraf ve videolar arasında renk birliği için), kontrast ve doygunluk ayarları |
 | **Vinyet, ışık sızıntısı** | Kısıtlı ve gerekçeli kullanım |
 
+### 8.1 Işık, malzeme ve kamera (planlı)
+
+Bugünkü grafikte ışık efektlerle taklit ediliyor: shader, parlama, ışık sızıntısı. Emsallerdeki etkileyici ışık ise ışığın kendisinden geliyor: kaynağı belli olan, malzemeye çarpan, gölge düşüren ve vurguları yumuşakça yuvarlanan ışık. Bunun için planlanan katman (yol haritası §3, P6–P9):
+
+- **Işık belgede birinci sınıf:**
+  - Işık kaynakları (alan, nokta, spot, yönlü, ortam) niyet belgesinin varlıklarıdır.
+  - Konumları ve şiddetleri çözücüyle canlandırılır.
+  - Her ışık dünya içinden bir kaynağa bağlanır (FELSEFE ilke 5).
+- **Malzemeler:**
+  - Türler: mat, cam, metal, ışık yayan.
+  - Vektörden ve metinden türetilen işaretli uzaklık alanı (SDF) normalleri, 2.5D katmanların ışığı almasını sağlar: yumuşak gölge, temas gölgesi, speküler vurgu, kenar ışığı, ışık süpürmesi.
+- **SDR'da da filmik ton eşleme:**
+  - Sahne-doğrusal değerler 1,0'ı aştığında vurgular kırpılmaz, yumuşakça yuvarlanır.
+  - Parlama ve halation bu enerjiden türetilir; bağımsız bir "glow" efekti değildir.
+- **Fiziksel kamera:** Odak uzaklığı, diyafram (bokeh biçimi) ve deklanşör açısı (hareket bulanıklığı) birimlerle tanımlanır.
+- **Gerçek 3D:**
+  - glTF varlıklar ve PBR malzemeler.
+  - HDRI ile görüntü tabanlı ışık.
+  - `final` profilde tohumlu yol izleme (path tracing).
+- **Ölçülmüş görünüm:**
+  - Emsallerin ışığı ve dokusu ölçülür: parlaklık dağılımı, vurgu yuvarlanması, gren boyu ve şiddeti, renk sıcaklığı.
+  - Ölçümler görünüm token'larına dönüşür; eleştirmenler bu değerlere karşı ölçer.
+
+Kararlar ilgili adımlarda ADR ile verilir. Şartnameye ışık ve malzeme eklemek yeni bir şema sürümüdür.
+
 ---
 
 ## 9. Kalite profilleri
@@ -214,5 +239,6 @@ Her final render bu kapılardan geçer. Geçemeyen çıktı teslim edilmez; sist
 |---|---|
 | **R0** | Başsız render: vektör, metin, görüntü, kompozit, doğrusal float, `final` profili, H.264/ProRes çıktı, hash raporu, kalite kapılarının ilk seti |
 | **R1** | Hareket bulanıklığı, uyarlamalı süper örnekleme, gren ve dither, shader düğümü, renk yönetimi ve etiketler, çoklu teslimat |
+| **R1+** | Işık ve malzeme modeli, SDR'da filmik ton eşleme, fiziksel kamera (P7); gerçek 3D ve yol izleme (P8) |
 | **R2** | Gerçek zamanlı önizleme (`draft`), proxy'ler, bulut çiftliği ve bölme |
 | **R3** | HDR, `master` profili, katmanlı teslimat, OpenTimelineIO devri, web bileşeni, Lottie |

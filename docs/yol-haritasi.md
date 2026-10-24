@@ -33,6 +33,8 @@ A0 Zemin ─▶ A1 Belge + çözücü ─▶ A2 Başsız render (R0) ─▶ A3 H
                                                               A9 S1 akışları ─▶ A10 Kapalı beta ─▶ S1
 ```
 
+**Görsel tavan kolları P6–P9** (görünüm ölçümü; ışık, malzeme ve kamera; gerçek 3D; imza hareket motorları) emsallerdeki ışık ve hareket seviyesine ulaşmak için var. P6 hemen başlayabilir (§3).
+
 **P5 · Kodlu primitif çalışma zamanı** A1.4 ve A2.1'den sonra başlar ve A4.3'ü besler (§3, [ADR 0030](adr/0030-kodlu-primitifler-birinci-sinif.md)).
 
 **Kilometre taşları:**
@@ -85,7 +87,7 @@ Boyut: **K** küçük · **O** orta · **B** büyük (göreli; takvim değil).
 | # | Adım | Bitti tanımı | Boyut |
 |---|---|---|---|
 | 3.1 | Uyarlamalı hareket bulanıklığı, seçici süper örnekleme, gren ve dither, shader düğümü | Kapılar: bantlaşma sıfır, kılcal titreme eşik altında | B |
-| 3.2 | Algı modülü: hareket telemetrisi, analizör, **L1 linter paketi**, hareket şartnamesi metni | `docs/mimari.md` §3.5'teki L1 kuralları çalışıyor ve testli | B |
+| 3.2 | Algı modülü: hareket telemetrisi, analizör, **L1 linter paketi**, hareket şartnamesi metni; **görünüm metrikleri** (kırpılmış vurgu, düz ve plastik ışık, derinlik ayrımı; P6'nın ölçümlerine karşı) | `docs/mimari.md` §3.5'teki L1 kuralları çalışıyor ve testli | B |
 | 3.3 | İlk primitifler: T01, T04, T05, T06, T09, T12, T13, T14, T17, T18 ile ölçülmüş metin teknikleri T69 ve T70 | Her biri referans klibiyle yan yana; tasarımcı imzası | B |
 | 3.4 | **M2 denemesi:** 0001'in 54–67 sn bölümü elle yazılmış belgeyle | Kör karşılaştırma yapıldı; farklar listelendi; cırcırla iyileştirildi | O |
 | ⏸🏁 | **M2 · Zanaat kanıtı** (demo) | Kullanıcı onayı | |
@@ -161,10 +163,14 @@ A0 bittikten sonra şu kollar ayrı oturumlarda yürüyebilir:
 | **P1** | Pencere kompozisyonu deneyi: Tauri 2 penceresinde yerli Metal görünümü + React paneli; yeniden boyutlandırma, odak, girdi, katman sırası | A0 | Ölçümlü rapor ve **Mac kabuğu kararı** (ADR) |
 | **P2** | Font doğrulama: çekirdek serif kütüphanesinin resmi kaynaklardan alınması (indirme onayıyla), lisans, Türkçe glif kapsamı, eksen envanteri, yazı ailesi kartları | A0 | Doğrulanmış aileler ve kartları; A2.2 bunları kullanır |
 | **P3** | Ses analizi çekirdeği (`atelier-audio`): çözme, loudness (EBU R 128), tempo ve vuruş tespiti; referans kütüphanesindeki ölçümlerle doğrulama | A0 | 0001 ve 0007'deki ölçümler motorla yeniden üretiliyor |
-| **P5** | Kodlu primitif çalışma zamanı: kum havuzlu TypeScript mantığı (kare-saf, tohumlu; dosya, ağ ve saat yok; bellek ve süre sınırlı) ve WGSL; sözleşme doğrulaması; içerik hash'iyle sürümleme; JS motoru seçimi (ADR) | A1.4 (primitif formatı), A2.1 (render grafiği) | El yazımı bir kodlu primitif sözleşmeden geçiyor ve aynı arka uçta bit bit aynı render ediliyor; kum havuzundan kaçış testleri başarısız oluyor |
 | **P4** | Referans kütüphanesi büyütme: araştırmanın §9'undaki Apple ve Linear filmlerinden seçilenlerin kırılımı (videoları kullanıcı sağlar) | Yok | Yeni A çıtalı emsaller |
+| **P5** | Kodlu primitif çalışma zamanı: kum havuzlu TypeScript mantığı (kare-saf, tohumlu; dosya, ağ ve saat yok; bellek ve süre sınırlı) ve WGSL; sözleşme doğrulaması; içerik hash'iyle sürümleme; JS motoru seçimi (ADR) | A1.4 (primitif formatı), A2.1 (render grafiği) | El yazımı bir kodlu primitif sözleşmeden geçiyor ve aynı arka uçta bit bit aynı render ediliyor; kum havuzundan kaçış testleri başarısız oluyor |
+| **P6** | Görünüm ölçümü: A çıtalı emsallerin (0001, 0007) ve seçilen B'lerin ışığı ve dokusu kare kare ölçülür: parlaklık dağılımı, vurgu yuvarlanması, kontrast eğrisi, gren boyu ve şiddeti, renk sıcaklığı, bulanıklık ve bokeh. Sonuç ölçüm dosyaları ve görünüm token'ları | Yok (yalnızca analiz) | 0001 ve 0007'nin görünüm ölçümleri kayıtlı; motorun gren ve gradyanı (T04) bu değerlere karşı test edilebiliyor |
+| **P7** | Işık, malzeme ve fiziksel kamera (2.5D): belgede ışık kaynakları, malzemeler, SDF normalleri, yumuşak gölge, speküler ve kenar ışığı, SDR'da filmik ton eşleme, enerjiden türeyen parlama, fiziksel kamera; ilk ışık primitifleri: ışık süpürmesi, gobo bantları (T32), mercek ızgarası (T03) ([`render-mimarisi.md`](render-mimarisi.md) §8.1) | A2.1, A3.1, P5, P6 | Altın kareler CPU referansıyla tutarlı; filmik ton eşlemede kırpılmış vurgu yok; cam ya da metal bir arayüz kartından geçen ışık süpürmesi, P6'nın ölçtüğü emsal görünüme kör testte yaklaşıyor; şema sürümü kullanıcıyla gözden geçirildi |
+| **P8** | Gerçek 3D ve ürün render'ı: glTF, PBR, HDRI ile görüntü tabanlı ışık, yumuşak gölgeler; `final` profilde tohumlu yol izleme; cihaz tüneli (T47), nokta küresi (T16) gibi anlar | P7 | Bir cihaz kahraman çekimi aynı arka uçta bit bit tekrar ediyor ve bir Apple emsaline kör testte yaklaşıyor. S1'e mi S2'ye mi gireceği ⏸ kullanıcı kararı |
+| **P9** | İmza hareket motorları: şekil morfu (yol eşleme; logo morfları ve imza geçişleri için), ikincil hareket (takip, gecikme, sürüklenme; slop sınırları içinde yay zincirleri), hız rampası; parametreleri emsallerden ölçülür | A1.4, P5 | ElevenLabs "II" logo morfu türünden bir geçiş, elle yazılmış belgeyle kuruluyor ve emsal klibiyle yan yana gösteriliyor |
 
-A1.2'den sonra A2 ile A1.3 paralel yürür. P5, A1.4 ve A2.1'den sonra başlar ve A4.3'ten önce biter. A4 başladığında A5 paralel yürür. A7 ve A8 paraleldir.
+A1.2'den sonra A2 ile A1.3 paralel yürür. P5, A1.4 ve A2.1'den sonra başlar ve A4.3'ten önce biter. P6 hemen başlayabilir. P7 ve P9, A4.3'ten önce bitmeli, çünkü yapay zekâ imza anlarını bu araçlarla yazar. P8'in zamanlaması kullanıcı kararıdır. A4 başladığında A5 paralel yürür. A7 ve A8 paraleldir.
 
 ---
 
@@ -197,6 +203,10 @@ Her adımın promptu, oturum başlamadan [`oturumlar/`](oturumlar/) klasörüne 
 | P3 · Ses analizi çekirdeği | ✅ tamamlandı | 2026-10-23. `atelier-audio`: MP4/AAC çözme (symphonia 0.6.1), BS.1770 loudness, gerçek tepe, tempo ve vuruş ızgarası ([ADR 0021](adr/0021-ses-cozme-ve-kendi-dsp.md)). 0007: −17,58 LUFS, LRA 8,52 LU, −2,32 dBTP, 94,00 BPM. 0001'in 6 geçişinde yükseliş kesmeye ±120 ms içinde, kırılımdan en fazla 40 ms farklı; çukur seviyeleri kırılımdan en fazla 2,0 dB farklı. Sapma: çukur-vuruş farkı 16,1–22,7 dB, yani iki geçiş kırılımın 20 dB üst sınırını aşıyor; çevreye (önceki 2 sn medyanı) göre derinlik 5,2–12,3 dB |
 | P4 · Referans kütüphanesi büyütme | ⬜ | Videolar kullanıcıdan |
 | P5 · Kodlu primitif çalışma zamanı | ⬜ | A1.4 ve A2.1'den sonra ([ADR 0030](adr/0030-kodlu-primitifler-birinci-sinif.md)) |
+| P6 · Görünüm ölçümü | ⬜ | Hemen başlayabilir |
+| P7 · Işık, malzeme ve fiziksel kamera | ⬜ | A2.1, A3.1, P5, P6'dan sonra |
+| P8 · Gerçek 3D ve ürün render'ı | ⬜ | P7'den sonra; S1/S2 kararı kullanıcıda |
+| P9 · İmza hareket motorları | ⬜ | A1.4 ve P5'ten sonra |
 | A1 · Belge ve çözücü | ⬜ | |
 | A1.1 · Niyet belgesi şartnamesi | ✅ tamamlandı | A1.1 oturumu, 2026-10-23; kullanıcı onayı 2026-10-24. [`spec/`](../spec/README.md) şema 1: beş bölüm ve beş örnek belge (M2 bölümü dahil), beklenen çözümleriyle. ADR 0016–0018 kabul edildi; `cekirdek-mimari.md` v0.4'e güncellendi. M2 kopyası ve yer tutucular (renk, işaret, font) onaylı taslak. Sıradaki: A1.2 |
 | A1.2 · `atelier-doc` | ✅ tamamlandı | A1.2 oturumu, 2026-10-24. Spec/01, 02, 04 ve 05'in uygulaması: katı JSON okuyucu ve kanonik yazıcı ([ADR 0022](adr/0022-niyet-belgesi-ayristiricisi.md)), Unicode 16.0.0 tabloları, bütün tipler, yapısal doğrulama, yedi operasyon, kilitler, kabul hattı, dal günlüğü, anlık görüntü, BLAKE3 durum hash'i. ADR 0016 kabul testi geçti; `packages/types` Rust'tan üretiliyor, CI tazeliğini denetliyor (`scripts/check.sh types`). Beş örneğin altın baytları ve hash'leri sabit (spec/05 §1); her biri tek doğuş batch'iyle kuruluyor. 51 Rust testi (özellik tabanlı testler ve kararlı proptest fuzzing dahil) ve 3 şema testi. Şartnamedeki boşluklar kullanıcı onayıyla kapatıldı (`wrong_type`, derinlik 64, yol ve UUID dilbilgisi). Çözülebilirlik (A1.3) ve primitif sözleşmesi (A1.4) birer trait. Sıradaki: A1.3 ve A2 |
