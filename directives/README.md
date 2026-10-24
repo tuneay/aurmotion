@@ -30,6 +30,10 @@ directives/
 
 Katman 4'ün teknik kartları [`references/techniques.md`](../references/techniques.md) ve primitif kayıtlarındadır; 5 ve 6 (proje kilidi, emsaller) proje verisi ve `references/`'tır; 7 çalışma anıdır. Bunlar bu klasöre girmez.
 
+## Dil
+
+Direktifler İngilizce (kurucu kararı, [ADR 0065](../docs/adr/0065-direktif-bicimi-ve-surumleme.md)): model talimatı İngilizce daha iyi ölçülür ve SDK'nın yüzeyi İngilizcedir. Filmin dili ayrıdır ve betikte kalır: `narrative_contract`, `intent`, `product_truth`, `because` ve kopya `film.language`'de yazılır. Bu klasörün README'leri ve ADR'ler Türkçe belgedir.
+
 ## Sürümleme ve ajan kimliği
 
 Her direktif dosyası bir ön madde (`---` bloğu) ile başlar:

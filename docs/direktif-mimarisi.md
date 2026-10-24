@@ -67,7 +67,7 @@ evals/                            ← A4.3; directives/ci onun en küçük halid
 
 ## 3. Bir rol direktifinin anatomisi
 
-Her rol direktifi aynı iskeletle yazılır:
+Her rol direktifi aynı iskeletle yazılır (başlıklar İngilizce: Identity, Inputs, Output, Quality bar, Principles, Examples, Self-check; test sırayı denetler):
 
 1. **Kimlik ve amaç:** Bu ajan kim, hangi sonuçtan sorumlu?
 2. **Girdiler:** Neyi alır, hangi formatta?
@@ -76,6 +76,8 @@ Her rol direktifi aynı iskeletle yazılır:
 5. **İlkeler:** Ne yapar, ne yapmaz. **Her kural gerekçesiyle yazılır.** Model, gerekçesini bildiği kuralı yeni durumlara doğru genelleyebilir; çıplak bir yasağı ise yalnızca harfiyen uygular.
 6. **Örnekler:** En az bir iyi ve bir kötü çıktı, nedenleriyle.
 7. **Öz kontrol:** Teslimden önce kendine soracağı kısa liste.
+
+**Dil:** Direktifler İngilizce yazılır; model talimatı İngilizce daha iyi ölçülür ve betiğin yüzeyi İngilizcedir. Filmin dili ayrıdır: `narrative_contract`, `intent`, `product_truth`, `because` ve kopya `film.language`'de yazılır ve her rol direktifi bunu söyler (kurucu kararı, 2026-10-24; [ADR 0065](adr/0065-direktif-bicimi-ve-surumleme.md)). Belgeler ve README'ler Türkçe kalır.
 
 **Yazım üslubu:** Büyük harfle bağırmak ("ASLA!!!") ve aşırı talimat yığmak yeni modellerde kaliteyi düşürür; model katılaşır. Direktifler sakin, net ve gerekçeli yazılır. Kesin sınırlar (anayasa, şema) zaten kod tarafında zorlanıyor. Direktif, bunun yerine **muhakemeyi** şekillendirir.
 

@@ -48,9 +48,9 @@ export function unknownCodes(
   return out.sort();
 }
 
-/** A number with a unit, as a craft handbook writes thresholds: `300 ms`, `0,5 sn`, `−1 dBTP`. */
+/** A number with a unit, as a craft handbook writes thresholds: `300 ms`, `0.5 s`, `−1 dBTP`. */
 const NUMBER_WITH_UNIT =
-  /[−-]?\d+(?:[.,]\d+)?\s?(?:ms|sn|px|%|fps|LUFS|LU|dBTP|dB|em|Hz|kare|BPM|karakter|kelime)\b/;
+  /[−-]?\d+(?:[.,]\d+)?\s?(?:ms|s|sn|px|%|fps|LUFS|LU|dBTP|dB|em|Hz|frames?|kare|BPM|bpm|characters?|karakter|words?|kelime)\b/;
 /** What makes a number sourced: a rule code, an ADR, a section or a reference id. */
 const SOURCED = /(?:HRK|TYP|GRS|SRK|SES|MRK)-[0-9]{2}|ADR [0-9]{4}|§|\b0[0-9]{3}\b/;
 
