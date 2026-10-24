@@ -2,6 +2,7 @@
 //!
 //! Architecture: `docs/cekirdek-mimari.md` §4, `docs/teknoloji-yigini.md` §5.
 
+pub mod apply;
 pub mod gate;
 pub mod reference;
 mod report;

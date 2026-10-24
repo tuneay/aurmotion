@@ -11,6 +11,7 @@ atelier-audio.workspace = true
 atelier-doc.workspace = true
 atelier-eval.workspace = true
 atelier-media.workspace = true
+atelier-motion.workspace = true
 atelier-perception.workspace = true
 atelier-render.workspace = true
 atelier-solver.workspace = true
@@ -18,7 +19,6 @@ atelier-text.workspace = true
 serde.workspace = true
 
 [dev-dependencies]
-atelier-motion.workspace = true
 blake3.workspace = true
 
 [lints]
