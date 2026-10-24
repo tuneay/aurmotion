@@ -1,0 +1,61 @@
+{
+  "motion_spec": {
+    "by": "atelier-perception@0",
+    "critiques": [],
+    "events": [
+      {
+        "curve": {
+          "spring": {
+            "bounce_milli": 0,
+            "duration_ms": 500
+          }
+        },
+        "element": "title",
+        "end_ms": {
+          "den": 1,
+          "num": 500
+        },
+        "from": 0,
+        "peak_ms": {
+          "den": 1,
+          "num": 180
+        },
+        "property": "opacity",
+        "start_ms": {
+          "den": 1,
+          "num": 0
+        },
+        "to": 1000,
+        "unit": "permille"
+      },
+      {
+        "curve": {
+          "spring": {
+            "bounce_milli": 150,
+            "duration_ms": 500
+          }
+        },
+        "element": "card",
+        "end_ms": {
+          "den": 1,
+          "num": 900
+        },
+        "from": 0,
+        "peak_ms": {
+          "den": 1,
+          "num": 580
+        },
+        "property": "opacity",
+        "start_ms": {
+          "den": 1,
+          "num": 400
+        },
+        "to": 1000,
+        "unit": "permille"
+      }
+    ],
+    "kind": "measurement",
+    "relations": [],
+    "shot": "s1"
+  }
+}

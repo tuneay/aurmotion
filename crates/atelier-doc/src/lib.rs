@@ -45,7 +45,7 @@ pub use scalar::{
     Anchor, ContentHash, Description, Id, Language, Order, Path, PrimitiveRef, Source, Srgb, Text,
     TokenId, Uuid,
 };
-pub use schema::json_schema;
+pub use schema::{json_schema, tidy as tidy_schema};
 pub use ser::{SerError, to_value};
 pub use validate::validate;
 

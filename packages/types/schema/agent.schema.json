@@ -1,0 +1,1621 @@
+{
+  "$defs": {
+    "AnchorFrame": {
+      "additionalProperties": false,
+      "description": "A frame of a reference the rubric anchors a dimension to: \"motion 5/5 = 0001 at 6.0 s\".",
+      "properties": {
+        "at_ms": {
+          "description": "The frame's time in the reference, milliseconds.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "reference": {
+          "description": "The reference's id in `references/catalog.json`.",
+          "pattern": "^[0-9]{4}$",
+          "type": "string"
+        }
+      },
+      "required": ["reference", "at_ms"],
+      "type": "object"
+    },
+    "Beats": {
+      "additionalProperties": false,
+      "description": "A musical duration: `beats/div` beats.",
+      "properties": {
+        "beats": {
+          "description": "Numerator, |n| ≤ 10 000.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "div": {
+          "description": "Denominator: 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48 or 64.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["beats", "div"],
+      "type": "object"
+    },
+    "Bound": {
+      "description": "How a relation binds its offset.",
+      "oneOf": [
+        {
+          "const": "exactly",
+          "description": "`a − b = offset`: a measurement, or a plan that wants exactly this.",
+          "type": "string"
+        },
+        {
+          "const": "at_least",
+          "description": "`a − b ≥ offset`.",
+          "type": "string"
+        },
+        {
+          "const": "at_most",
+          "description": "`a − b ≤ offset`.",
+          "type": "string"
+        }
+      ]
+    },
+    "CalibrationPair": {
+      "additionalProperties": false,
+      "description": "One pair of the calibration set (ADR 0053, first experiment): 50 pairs, 20 from the\nlibrary and 30 of our own, each judged in both orders by two judge setups and ranked by\na human panel.",
+      "properties": {
+        "a": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Clip"
+            }
+          ],
+          "description": "The first clip."
+        },
+        "b": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Clip"
+            }
+          ],
+          "description": "The second clip."
+        },
+        "brief": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "What both clips try to do; what the judge reads beside the frames."
+        },
+        "human": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Preference"
+            }
+          ],
+          "description": "The human panel's preference, once ranked."
+        },
+        "id": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "Its id."
+        },
+        "moment": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Moment"
+            }
+          ],
+          "description": "The kind of moment both clips show."
+        },
+        "origin": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/PairOrigin"
+            }
+          ],
+          "description": "Where it comes from."
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/PairStatus"
+            }
+          ],
+          "description": "Whether it can be shown."
+        }
+      },
+      "required": ["id", "origin", "moment", "a", "b", "status"],
+      "type": "object"
+    },
+    "Change": {
+      "description": "The kinds of change a remedy proposes.",
+      "oneOf": [
+        {
+          "const": "remove",
+          "description": "Remove the constraint at `path`.",
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Write this value at `path`.",
+          "properties": {
+            "set": {
+              "$ref": "#/$defs/JsonValue"
+            }
+          },
+          "required": ["set"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Make the time at `path` this or less.",
+          "properties": {
+            "at_most": {
+              "$ref": "#/$defs/Time"
+            }
+          },
+          "required": ["at_most"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Make the time at `path` this or more.",
+          "properties": {
+            "at_least": {
+              "$ref": "#/$defs/Time"
+            }
+          },
+          "required": ["at_least"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Keep the `fixed` timing at `path`; make its duration this or less.",
+          "properties": {
+            "fixed_at_most": {
+              "$ref": "#/$defs/Time"
+            }
+          },
+          "required": ["fixed_at_most"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Keep the `fixed` timing at `path`; make its duration this or more.",
+          "properties": {
+            "fixed_at_least": {
+              "$ref": "#/$defs/Time"
+            }
+          },
+          "required": ["fixed_at_least"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Make the millisecond count at `path` (`at_ms`) this or less.",
+          "properties": {
+            "at_most_ms": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["at_most_ms"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Make the millisecond count at `path` (`at_ms`) this or more.",
+          "properties": {
+            "at_least_ms": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["at_least_ms"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Choose a spring token for the curve at `path` whose T is this many ms or less.",
+          "properties": {
+            "spring_at_most": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["spring_at_most"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Choose a spring token for the curve at `path` whose T is this many ms or more.",
+          "properties": {
+            "spring_at_least": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["spring_at_least"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Shorten the text at `path`.",
+          "properties": {
+            "shorten_text": {
+              "$ref": "#/$defs/Shorten"
+            }
+          },
+          "required": ["shorten_text"],
+          "type": "object"
+        }
+      ]
+    },
+    "Claim": {
+      "additionalProperties": false,
+      "description": "A claim: a relation the film must keep, with its reason. The editor writes one beside\nevery patch (`docs/cozumler.md` Y9.5); the same correction is never asked twice.",
+      "properties": {
+        "because": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "Why."
+        },
+        "id": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "Its id."
+        },
+        "origin": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ClaimOrigin"
+            }
+          ],
+          "description": "Where it comes from."
+        },
+        "relation": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Relation"
+            }
+          ],
+          "description": "What must hold."
+        },
+        "shot": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The shot it reads."
+        }
+      },
+      "required": ["id", "shot", "relation", "because", "origin"],
+      "type": "object"
+    },
+    "ClaimOrigin": {
+      "description": "Where a claim comes from (ADR 0051 §6).",
+      "oneOf": [
+        {
+          "const": "script",
+          "description": "Written with the script; runs on that compile.",
+          "type": "string"
+        },
+        {
+          "const": "correction",
+          "description": "Born from a user's correction; kept as a project rule and run on every compile.",
+          "type": "string"
+        }
+      ]
+    },
+    "Clip": {
+      "additionalProperties": false,
+      "description": "A clip: a window of a source.",
+      "properties": {
+        "end_ms": {
+          "description": "The window's end.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "source": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ClipSource"
+            }
+          ],
+          "description": "Where the frames come from."
+        },
+        "start_ms": {
+          "description": "The window's start in the source, milliseconds.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["source", "start_ms", "end_ms"],
+      "type": "object"
+    },
+    "ClipSource": {
+      "description": "Where a clip's frames come from.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "A reference of the library.",
+          "properties": {
+            "reference": {
+              "properties": {
+                "reference": {
+                  "description": "Its id in `references/catalog.json`.",
+                  "pattern": "^[0-9]{4}$",
+                  "type": "string"
+                },
+                "tier": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/Tier"
+                    }
+                  ],
+                  "description": "Its tier, copied so a pair can be read without the catalog."
+                }
+              },
+              "required": ["reference", "tier"],
+              "type": "object"
+            }
+          },
+          "required": ["reference"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Our own output.",
+          "properties": {
+            "own": {
+              "properties": {
+                "document": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/ContentHash"
+                    }
+                  ],
+                  "description": "The document's state hash."
+                },
+                "render": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/ContentHash"
+                    }
+                  ],
+                  "description": "The render's hash report (ADR 0050)."
+                }
+              },
+              "required": ["document", "render"],
+              "type": "object"
+            }
+          },
+          "required": ["own"],
+          "type": "object"
+        }
+      ]
+    },
+    "ClipView": {
+      "additionalProperties": false,
+      "description": "What a judge sees of one clip (ADR 0053 §2): the render, the telemetry, nothing of the\nauthor. The type has no field for a script, a prompt or a rationale, so blinding is a\nmatter of construction, not of care.",
+      "properties": {
+        "clip": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ContentHash"
+            }
+          ],
+          "description": "The clip's content hash."
+        },
+        "contact_sheet": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ContentHash"
+            }
+          ],
+          "description": "The contact sheet's content hash."
+        },
+        "telemetry": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/MotionSpec"
+            }
+          ],
+          "description": "The measured motion spec of the clip; never a plan or a critique."
+        }
+      },
+      "required": ["contact_sheet", "clip", "telemetry"],
+      "type": "object"
+    },
+    "ContentHash": {
+      "description": "A BLAKE3 content hash in lowercase hex.",
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "Critique": {
+      "additionalProperties": false,
+      "description": "One critique: time, element, measure, suggestion (FELSEFE, principle 10). \"0:12.4'te\nbaşlık ile kart aynı karede giriyor; kartı 120 ms geciktir.\"",
+      "properties": {
+        "elements": {
+          "description": "Which layers.",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "type": "array"
+        },
+        "end_ms": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            }
+          ],
+          "description": "When it ends."
+        },
+        "evidence": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Evidence"
+            }
+          ],
+          "description": "The rule's evidence."
+        },
+        "expected": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Measure"
+            }
+          ],
+          "description": "What the plan or the rule expected, when there is a number to expect."
+        },
+        "level": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Level"
+            }
+          ],
+          "description": "How serious."
+        },
+        "measured": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Measure"
+            }
+          ],
+          "description": "What was measured."
+        },
+        "rule": {
+          "description": "The rule.",
+          "pattern": "^([A-Z]{3}-[0-9]{2}|[a-z][a-z0-9_]{0,63})$",
+          "type": "string"
+        },
+        "start_ms": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            }
+          ],
+          "description": "When it starts, film milliseconds."
+        },
+        "suggestion": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Suggestion"
+            }
+          ],
+          "description": "What to do."
+        }
+      },
+      "required": [
+        "rule",
+        "level",
+        "evidence",
+        "start_ms",
+        "end_ms",
+        "elements",
+        "measured",
+        "suggestion"
+      ],
+      "type": "object"
+    },
+    "CurveClass": {
+      "description": "A curve family with its numbers; the analyzer's classification of a measured motion\n(`docs/cozumler.md` Y1.2) or a plan's token (`spec/02` §7).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Apple's perceptual spring: T and bounce.",
+          "properties": {
+            "spring": {
+              "properties": {
+                "bounce_milli": {
+                  "description": "b, thousandths.",
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "duration_ms": {
+                  "description": "T, milliseconds.",
+                  "format": "int64",
+                  "type": "integer"
+                }
+              },
+              "required": ["duration_ms", "bounce_milli"],
+              "type": "object"
+            }
+          },
+          "required": ["spring"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A cubic bezier from (0, 0) to (1, 1), control points in thousandths.",
+          "properties": {
+            "bezier": {
+              "properties": {
+                "x1_milli": {
+                  "description": "First control point x.",
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "x2_milli": {
+                  "description": "Second control point x.",
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "y1_milli": {
+                  "description": "First control point y.",
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "y2_milli": {
+                  "description": "Second control point y.",
+                  "format": "int64",
+                  "type": "integer"
+                }
+              },
+              "required": ["x1_milli", "y1_milli", "x2_milli", "y2_milli"],
+              "type": "object"
+            }
+          },
+          "required": ["bezier"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Exponential acceleration; never slows down.",
+          "properties": {
+            "exp_in": {
+              "properties": {
+                "tau_ms": {
+                  "description": "τ, milliseconds.",
+                  "format": "int64",
+                  "type": "integer"
+                }
+              },
+              "required": ["tau_ms"],
+              "type": "object"
+            }
+          },
+          "required": ["exp_in"],
+          "type": "object"
+        },
+        {
+          "const": "linear",
+          "description": "Constant speed; by deliberate choice only (`HRK-06`).",
+          "type": "string"
+        },
+        {
+          "const": "unclassified",
+          "description": "Measured, but no family fits: a hand-pinned keyframe path or a code-backed value.",
+          "type": "string"
+        }
+      ]
+    },
+    "Description": {
+      "description": "A reason or description (`cause`, `intent`, `note`…): 1–500 scalar values, one line.",
+      "maxLength": 500,
+      "minLength": 1,
+      "pattern": "^[^\\u0000-\\u001f]*$",
+      "type": "string"
+    },
+    "Dimension": {
+      "description": "A rubric dimension (`docs/mimari.md` §3.5, ADR 0053 §4).",
+      "oneOf": [
+        {
+          "const": "composition",
+          "description": "One focus, space, framing.",
+          "type": "string"
+        },
+        {
+          "const": "typography",
+          "description": "Hierarchy, reading time, kinetic type.",
+          "type": "string"
+        },
+        {
+          "const": "motion",
+          "description": "Timing, physics, choreography.",
+          "type": "string"
+        },
+        {
+          "const": "brand",
+          "description": "Fit with the brand's identity.",
+          "type": "string"
+        },
+        {
+          "const": "story",
+          "description": "The narrative contract, cut by cut.",
+          "type": "string"
+        },
+        {
+          "const": "slop",
+          "description": "Signs of slop, by the research's list.",
+          "type": "string"
+        },
+        {
+          "const": "brand_presence",
+          "description": "How much of the film shows the product, the interface or an owned motif (`MRK-01`).",
+          "type": "string"
+        },
+        {
+          "const": "visible_traces",
+          "description": "How many visible traces of generic defaults.",
+          "type": "string"
+        }
+      ]
+    },
+    "DimensionVerdict": {
+      "additionalProperties": false,
+      "description": "The judge's reading of one dimension.",
+      "properties": {
+        "anchor": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/AnchorFrame"
+            }
+          ],
+          "description": "The anchor the judge compared against, when the rubric has one for this dimension."
+        },
+        "because": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Critique"
+            }
+          ],
+          "description": "Why, as a critique: time, element, measure, suggestion. A verdict without one does\nnot count (ADR 0053 §4)."
+        },
+        "dimension": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Dimension"
+            }
+          ],
+          "description": "The dimension."
+        },
+        "preferred": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Preference"
+            }
+          ],
+          "description": "Which clip is better on it."
+        }
+      },
+      "required": ["dimension", "preferred", "because"],
+      "type": "object"
+    },
+    "Edge": {
+      "description": "Which moment of an event.",
+      "oneOf": [
+        {
+          "const": "start",
+          "description": "The start of the window.",
+          "type": "string"
+        },
+        {
+          "const": "end",
+          "description": "The end of the window.",
+          "type": "string"
+        },
+        {
+          "const": "peak",
+          "description": "The speed peak; needs a `property` and an event with `peak_ms`.",
+          "type": "string"
+        }
+      ]
+    },
+    "EventEdge": {
+      "additionalProperties": false,
+      "description": "One edge of an event, for relations and claims.",
+      "properties": {
+        "edge": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Edge"
+            }
+          ],
+          "description": "Which edge."
+        },
+        "element": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The layer."
+        },
+        "property": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The property; absent means the element's first start or last end over all its events."
+        }
+      },
+      "required": ["element", "edge"],
+      "type": "object"
+    },
+    "Evidence": {
+      "description": "The evidence behind a rule's threshold (FELSEFE, principle 3).",
+      "oneOf": [
+        {
+          "const": "standard",
+          "description": "The number comes from a standard or an official guideline.",
+          "type": "string"
+        },
+        {
+          "const": "recommendation",
+          "description": "The number is ours; the source supports the direction. Calibrated with a human panel.",
+          "type": "string"
+        },
+        {
+          "const": "house_rule",
+          "description": "No source; FELSEFE's taste, or an internal consistency rule.",
+          "type": "string"
+        }
+      ]
+    },
+    "Fix": {
+      "additionalProperties": false,
+      "description": "One change to the document.",
+      "properties": {
+        "change": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Change"
+            }
+          ],
+          "description": "The change."
+        },
+        "path": {
+          "description": "The place it changes (`spec/04` §3).",
+          "type": "string"
+        }
+      },
+      "required": ["path", "change"],
+      "type": "object"
+    },
+    "Id": {
+      "description": "A node, constraint, motion, keyframe, asset, lock or property name; an enum value.",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "type": "string"
+    },
+    "JsonValue": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "format": "int64",
+          "type": "integer"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "items": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "type": "object"
+        }
+      ],
+      "description": "Any value of the document model: no null, integers only."
+    },
+    "JudgeView": {
+      "additionalProperties": false,
+      "description": "What a judge sees of a pair: the brief and two clips in the order asked, called first\nand second so the view says nothing about which is the pair's `a` (ADR 0053 §1–§2).",
+      "properties": {
+        "brief": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "What both clips try to do."
+        },
+        "first": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ClipView"
+            }
+          ],
+          "description": "Shown first."
+        },
+        "order": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Order"
+            }
+          ],
+          "description": "The order shown."
+        },
+        "pair": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The pair."
+        },
+        "second": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ClipView"
+            }
+          ],
+          "description": "Shown second."
+        }
+      },
+      "required": ["pair", "order", "brief", "first", "second"],
+      "type": "object"
+    },
+    "Level": {
+      "description": "How serious a critique is (`docs/arastirma/01-…` §8, \"Nasıl okunmalı\").",
+      "oneOf": [
+        {
+          "const": "info",
+          "description": "Reported only.",
+          "type": "string"
+        },
+        {
+          "const": "warning",
+          "description": "Goes to the critic and the report; does not block.",
+          "type": "string"
+        },
+        {
+          "const": "error",
+          "description": "The output is not shown to the user (FELSEFE, zero-tolerance list).",
+          "type": "string"
+        }
+      ]
+    },
+    "Measure": {
+      "additionalProperties": false,
+      "description": "A measured quantity.",
+      "properties": {
+        "unit": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/MeasureUnit"
+            }
+          ],
+          "description": "Its unit."
+        },
+        "value": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            }
+          ],
+          "description": "The value, exact."
+        },
+        "what": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "What was measured: `offset`, `simultaneous_starts`, `bounce`, `hold`…"
+        }
+      },
+      "required": ["what", "value", "unit"],
+      "type": "object"
+    },
+    "MeasureUnit": {
+      "description": "The unit of a [`Measure`].",
+      "oneOf": [
+        {
+          "const": "ms",
+          "description": "Milliseconds.",
+          "type": "string"
+        },
+        {
+          "const": "px",
+          "description": "Design pixels.",
+          "type": "string"
+        },
+        {
+          "const": "permille",
+          "description": "Thousandths.",
+          "type": "string"
+        },
+        {
+          "const": "mdeg",
+          "description": "Thousandths of a degree.",
+          "type": "string"
+        },
+        {
+          "const": "count",
+          "description": "A count.",
+          "type": "string"
+        }
+      ]
+    },
+    "Moment": {
+      "description": "The kind of moment both clips of a pair show.",
+      "oneOf": [
+        {
+          "const": "opening",
+          "description": "The film's opening.",
+          "type": "string"
+        },
+        {
+          "const": "logo_lockup",
+          "description": "The logo lock-up.",
+          "type": "string"
+        },
+        {
+          "const": "ui_demo",
+          "description": "A demonstration of the interface.",
+          "type": "string"
+        },
+        {
+          "const": "transition",
+          "description": "A transition between shots.",
+          "type": "string"
+        },
+        {
+          "const": "closing",
+          "description": "The closing.",
+          "type": "string"
+        }
+      ]
+    },
+    "MotionEvent": {
+      "additionalProperties": false,
+      "description": "One motion: one property of one element over a window.",
+      "properties": {
+        "cause": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "The motion's `because`; a plan carries it, a measurement does not (`HRK-20`)."
+        },
+        "curve": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CurveClass"
+            }
+          ],
+          "description": "The curve: the token's numbers in a plan, the classification in a measurement."
+        },
+        "element": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The layer."
+        },
+        "end_ms": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            }
+          ],
+          "description": "When it ends."
+        },
+        "from": {
+          "description": "The value at the start, in `unit`.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "peak_ms": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            }
+          ],
+          "description": "When the speed peaks, if the curve has a peak inside the window."
+        },
+        "property": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The property, by the document's name: `x`, `y`, `scale`, `opacity`…"
+        },
+        "start_ms": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            }
+          ],
+          "description": "When it starts, film milliseconds."
+        },
+        "to": {
+          "description": "The value at the end, in `unit`.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "unit": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Unit"
+            }
+          ],
+          "description": "The unit of `from` and `to`."
+        }
+      },
+      "required": ["element", "property", "start_ms", "end_ms", "from", "to", "unit", "curve"],
+      "type": "object"
+    },
+    "MotionSpec": {
+      "additionalProperties": false,
+      "description": "The motion spec: one shot's motion as plan, measurement or critique, in one schema\n(`docs/mimari.md` §3.5). A plan lists the events and relations the director wants; a\nmeasurement lists the events and relations the analyzer found; a critique lists critiques.\nEach kind may fill every part: a measurement can carry the linter's critiques, a plan can\ncarry the director's own warnings.",
+      "properties": {
+        "by": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Source"
+            }
+          ],
+          "description": "Who wrote it, in the actor grammar: `director@3`, `critic@1`, `atelier-perception@0`\n(`spec/04` §1). The judge never sees this field (ADR 0053 §2): [`JudgeView`]."
+        },
+        "critiques": {
+          "description": "Critiques: time, element, measure, suggestion (FELSEFE, principle 10).",
+          "items": {
+            "$ref": "#/$defs/Critique"
+          },
+          "type": "array"
+        },
+        "events": {
+          "description": "Motions of one property of one element, in start order.",
+          "items": {
+            "$ref": "#/$defs/MotionEvent"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/SpecKind"
+            }
+          ],
+          "description": "Who filled it: plan, measurement or critique."
+        },
+        "relations": {
+          "description": "Timing relations between event edges: \"the title enters 120 ms after the card\".",
+          "items": {
+            "$ref": "#/$defs/Relation"
+          },
+          "type": "array"
+        },
+        "shot": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The shot."
+        }
+      },
+      "required": ["kind", "shot", "by", "events", "relations", "critiques"],
+      "type": "object"
+    },
+    "Ms": {
+      "additionalProperties": false,
+      "description": "Milliseconds.",
+      "properties": {
+        "ms": {
+          "description": "Milliseconds.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["ms"],
+      "type": "object"
+    },
+    "Order": {
+      "description": "The judge's side of a pairwise comparison (ADR 0053).",
+      "oneOf": [
+        {
+          "const": "ab",
+          "description": "The pair's `a` shown first.",
+          "type": "string"
+        },
+        {
+          "const": "ba",
+          "description": "The pair's `b` shown first.",
+          "type": "string"
+        }
+      ]
+    },
+    "PairOrigin": {
+      "description": "Where a calibration pair comes from (ADR 0053, first experiment).",
+      "oneOf": [
+        {
+          "const": "library",
+          "description": "Two references of the library, the same kind of moment, different tiers.",
+          "type": "string"
+        },
+        {
+          "const": "own",
+          "description": "Two of our own early outputs.",
+          "type": "string"
+        }
+      ]
+    },
+    "PairStatus": {
+      "description": "Whether a pair can be judged yet.",
+      "oneOf": [
+        {
+          "const": "pending",
+          "description": "The moment's windows or the brief are not written yet.",
+          "type": "string"
+        },
+        {
+          "const": "ready",
+          "description": "Both clips and the brief are set; the pair can be shown.",
+          "type": "string"
+        }
+      ]
+    },
+    "Preference": {
+      "description": "Which clip a judge prefers; `a` and `b` are the pair's, whatever the order shown.",
+      "oneOf": [
+        {
+          "const": "a",
+          "description": "The pair's `a`.",
+          "type": "string"
+        },
+        {
+          "const": "b",
+          "description": "The pair's `b`.",
+          "type": "string"
+        },
+        {
+          "const": "tie",
+          "description": "Neither.",
+          "type": "string"
+        }
+      ]
+    },
+    "Rational": {
+      "additionalProperties": false,
+      "description": "An exact time in milliseconds, in lowest terms; `den ≥ 1` (`spec/01` §6.3).",
+      "properties": {
+        "den": {
+          "description": "Denominator.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "num": {
+          "description": "Numerator.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["num", "den"],
+      "type": "object"
+    },
+    "Relation": {
+      "additionalProperties": false,
+      "description": "A timing relation: `a` happens `offset_ms` after `b`, bound as `bound` says.",
+      "properties": {
+        "a": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EventEdge"
+            }
+          ],
+          "description": "The later edge."
+        },
+        "b": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EventEdge"
+            }
+          ],
+          "description": "The earlier edge."
+        },
+        "bound": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Bound"
+            }
+          ],
+          "description": "How the offset binds."
+        },
+        "offset_ms": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            }
+          ],
+          "description": "`a − b`, milliseconds; negative when `a` comes first."
+        }
+      },
+      "required": ["a", "b", "bound", "offset_ms"],
+      "type": "object"
+    },
+    "Route": {
+      "additionalProperties": false,
+      "description": "One creative route.",
+      "properties": {
+        "id": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "Its id, unique in the set."
+        },
+        "metaphor": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "The visual metaphor or the narrative angle."
+        },
+        "narrative_contract": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "\"The user does X, the product changes Y, Z happens\" (FELSEFE, principle 11)."
+        },
+        "premise": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "The premise in one line."
+        },
+        "typicality": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Typicality"
+            }
+          ],
+          "description": "The director's own estimate."
+        },
+        "why": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "Why this route fits the brief."
+        }
+      },
+      "required": ["id", "premise", "metaphor", "narrative_contract", "typicality", "why"],
+      "type": "object"
+    },
+    "Routes": {
+      "additionalProperties": false,
+      "description": "The director's routes for one brief (ADR 0054 §1): three, at least one `low`.",
+      "properties": {
+        "brief": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ContentHash"
+            }
+          ],
+          "description": "The brief's content hash, so the routes are tied to the words they answer."
+        },
+        "routes": {
+          "description": "The routes.",
+          "items": {
+            "$ref": "#/$defs/Route"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["brief", "routes"],
+      "type": "object"
+    },
+    "Shorten": {
+      "additionalProperties": false,
+      "description": "How much shorter a text must be.",
+      "properties": {
+        "by": {
+          "description": "At least this many Unicode scalar values fewer.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "to_at_most": {
+          "description": "So at most this many.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["by", "to_at_most"],
+      "type": "object"
+    },
+    "Source": {
+      "description": "Where a token came from (`atelier.motion@1`, `document`); also an actor id.",
+      "pattern": "^[a-z0-9_.:@/-]{1,128}$",
+      "type": "string"
+    },
+    "SpecKind": {
+      "description": "Which role filled a [`MotionSpec`].",
+      "oneOf": [
+        {
+          "const": "plan",
+          "description": "The director's target for the shot, written before the script.",
+          "type": "string"
+        },
+        {
+          "const": "measurement",
+          "description": "What the analyzer read from telemetry; never carries a cause.",
+          "type": "string"
+        },
+        {
+          "const": "critique",
+          "description": "The critic's reading: critiques with time, element, measure and suggestion.",
+          "type": "string"
+        }
+      ]
+    },
+    "Suggestion": {
+      "additionalProperties": false,
+      "description": "What to do about a critique.",
+      "properties": {
+        "fix": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Fix"
+            }
+          ],
+          "description": "The same as a single document change, when the critic can name the path (ADR 0027)."
+        },
+        "text": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Description"
+            }
+          ],
+          "description": "The suggestion, for people and agents."
+        }
+      },
+      "required": ["text"],
+      "type": "object"
+    },
+    "Tier": {
+      "description": "A reference's quality tier (`references/README.md`).",
+      "oneOf": [
+        {
+          "const": "a",
+          "description": "Exemplar.",
+          "type": "string"
+        },
+        {
+          "const": "b",
+          "description": "Strong, selectively.",
+          "type": "string"
+        },
+        {
+          "const": "c",
+          "description": "Anti-example: the slop museum.",
+          "type": "string"
+        }
+      ]
+    },
+    "Time": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Ms"
+            }
+          ],
+          "description": "Milliseconds, |n| ≤ 3 600 000."
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Beats"
+            }
+          ],
+          "description": "`beats/div` beats, in lowest terms."
+        }
+      ],
+      "description": "A time or time difference (`spec/01` §6.2): milliseconds or beats, never both."
+    },
+    "Typicality": {
+      "description": "The director's typicality estimate for a route (ADR 0054 §1).",
+      "oneOf": [
+        {
+          "const": "low",
+          "description": "An unlikely route that still fits the brief; at least one per set.",
+          "type": "string"
+        },
+        {
+          "const": "mid",
+          "description": "Neither the obvious nor the surprising route.",
+          "type": "string"
+        },
+        {
+          "const": "high",
+          "description": "The route the model would reach for first.",
+          "type": "string"
+        }
+      ]
+    },
+    "Unit": {
+      "description": "The unit of a property value (`spec/02` §4).",
+      "oneOf": [
+        {
+          "const": "px",
+          "description": "Design pixels.",
+          "type": "string"
+        },
+        {
+          "const": "permille",
+          "description": "Thousandths: scale, opacity, grain…",
+          "type": "string"
+        },
+        {
+          "const": "mdeg",
+          "description": "Thousandths of a degree.",
+          "type": "string"
+        }
+      ]
+    },
+    "Verdict": {
+      "additionalProperties": false,
+      "description": "One judge's verdict on one pair in one order.",
+      "properties": {
+        "by": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Source"
+            }
+          ],
+          "description": "The judge, in the actor grammar: `judge@1`."
+        },
+        "dimensions": {
+          "description": "Per dimension.",
+          "items": {
+            "$ref": "#/$defs/DimensionVerdict"
+          },
+          "type": "array"
+        },
+        "model": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Source"
+            }
+          ],
+          "description": "The model that judged, so the cross-family rule can be checked: `claude-opus-5-5`."
+        },
+        "order": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Order"
+            }
+          ],
+          "description": "The order the clips were shown in."
+        },
+        "pair": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The pair."
+        },
+        "preferred": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Preference"
+            }
+          ],
+          "description": "The overall preference."
+        }
+      },
+      "required": ["pair", "order", "preferred", "dimensions", "by", "model"],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Any agent output, self-describing: what the brain's structured output channel carries\nand the root of the generated schema (ADR 0065). Each variant is one of the types above.",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "description": "A plan, a measurement or a critique.",
+      "properties": {
+        "motion_spec": {
+          "$ref": "#/$defs/MotionSpec"
+        }
+      },
+      "required": ["motion_spec"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "description": "The director's routes.",
+      "properties": {
+        "routes": {
+          "$ref": "#/$defs/Routes"
+        }
+      },
+      "required": ["routes"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "description": "A claim.",
+      "properties": {
+        "claim": {
+          "$ref": "#/$defs/Claim"
+        }
+      },
+      "required": ["claim"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "description": "A judge's verdict.",
+      "properties": {
+        "verdict": {
+          "$ref": "#/$defs/Verdict"
+        }
+      },
+      "required": ["verdict"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "description": "What a judge is shown.",
+      "properties": {
+        "judge_view": {
+          "$ref": "#/$defs/JudgeView"
+        }
+      },
+      "required": ["judge_view"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "description": "A pair of the calibration set.",
+      "properties": {
+        "calibration_pair": {
+          "$ref": "#/$defs/CalibrationPair"
+        }
+      },
+      "required": ["calibration_pair"],
+      "type": "object"
+    }
+  ],
+  "title": "AgentOutput"
+}

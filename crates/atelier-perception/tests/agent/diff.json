@@ -1,0 +1,65 @@
+[
+  {
+    "elements": [
+      "card",
+      "title"
+    ],
+    "end_ms": {
+      "den": 1,
+      "num": 500
+    },
+    "evidence": "house_rule",
+    "expected": {
+      "unit": "ms",
+      "value": {
+        "den": 1,
+        "num": -120
+      },
+      "what": "offset"
+    },
+    "level": "warning",
+    "measured": {
+      "unit": "ms",
+      "value": {
+        "den": 1,
+        "num": -100
+      },
+      "what": "offset"
+    },
+    "rule": "spec_diff",
+    "start_ms": {
+      "den": 1,
+      "num": 400
+    },
+    "suggestion": {
+      "text": "card.start is -100 ms after title.opacity.end; the plan wants exactly -120 ms"
+    }
+  },
+  {
+    "elements": [
+      "card"
+    ],
+    "end_ms": {
+      "den": 1,
+      "num": 880
+    },
+    "evidence": "house_rule",
+    "level": "warning",
+    "measured": {
+      "unit": "ms",
+      "value": {
+        "den": 1,
+        "num": 400
+      },
+      "what": "start"
+    },
+    "rule": "spec_diff",
+    "start_ms": {
+      "den": 1,
+      "num": 380
+    },
+    "suggestion": {
+      "text": "card.opacity runs 400–900 ms; the plan wants 380–880 ms"
+    }
+  }
+]

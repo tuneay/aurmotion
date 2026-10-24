@@ -32,7 +32,8 @@ impl JsonSchema for Value {
     }
 }
 
-/// Two rewrites of what schemars emits, neither changing what the schema accepts:
+/// Rewrites of what schemars emits, none changing what the schema accepts; every schema bundle
+/// the workspace generates (`atelier-doc`, `atelier-perception`) goes through them:
 /// - The document has no null: an `Option` field is absent or present, so the `null` branch
 ///   schemars adds to it is dropped.
 /// - A flattened record (`Proposal`, `Record`: envelope fields beside `type` and `payload`)
@@ -40,7 +41,7 @@ impl JsonSchema for Value {
 ///   each branch is closed, because json-schema-to-typescript keeps only the `oneOf`.
 /// - A `$ref` with sibling keywords (a field's description) becomes `allOf: [$ref]`, because
 ///   json-schema-to-typescript inlines such a `$ref` and the TypeScript loses the type's name.
-fn tidy(value: &mut Value) {
+pub fn tidy(value: &mut Value) {
     match value {
         Value::Object(map) => {
             if let Some(Value::Array(any_of)) = map.get_mut("anyOf") {

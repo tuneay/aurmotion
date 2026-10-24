@@ -1,6 +1,6 @@
 [package]
 name = "atelier-perception"
-description = "Motion telemetry and quality linters."
+description = "Motion telemetry, quality linters and the agent output schemas."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,3 +12,5 @@ workspace = true
 [dependencies]
 atelier-doc.workspace = true
 atelier-motion.workspace = true
+schemars.workspace = true
+serde.workspace = true
