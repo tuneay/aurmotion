@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # The viewer's measurement runs (docs/a2.6-goruntuleyici-raporu.md §3), on the release binary.
-# Usage: apps/desktop/measure/run.sh <play|scrub|seam> <out dir> <document.json> [asset…]
+# Usage: apps/desktop/measure/run.sh <play|scrub|seam|exit> <out dir> <document.json> [asset…]
 #   play   8 s of playback after a 2 s hold; the resident size is sampled every half second.
 #   scrub  4 s of synthetic scrubs: a virtual pointer event a tick, uniformly in the last frame.
 #   seam   8 s of programmatic resizing with a magenta window ground and a black backdrop,
 #          recorded with screencapture over the window's largest extent; seam.py counts magenta.
+#   exit   the two ways out: the script's quit, and closing the window as a person does.
 # Each run writes <out dir>/<mode>-<document>.jsonl and the analyzer's summary beside it.
+# Every launch must end with status 0, no new crash report, and a teardown event: the shell,
+# the child windows and the backdrop released on the main thread while AppKit still runs, so
+# no thread-local destructor drops an AppKit object at exit.
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 mode=$1; out=$2; doc=$3; shift 3
@@ -18,8 +22,24 @@ case "$mode" in
   play) run="wait:2,play:8,quit" ;;
   scrub) run="wait:2,scrub:4,quit" ;;
   seam) run="wait:3,stress:8,wait:1,quit" ;;
-  *) echo "usage: $0 <play|scrub|seam> <out dir> <document.json> [asset…]" >&2; exit 2 ;;
+  exit) run="wait:1,quit" ;;
+  *) echo "usage: $0 <play|scrub|seam|exit> <out dir> <document.json> [asset…]" >&2; exit 2 ;;
 esac
+reports="$HOME/Library/Logs/DiagnosticReports"
+# Checks how a launch ended: its status, a crash report newer than the marker, the teardown.
+ended() {
+  local status=$1 marker=$2 log=$3 crash
+  crash=$(find "$reports" -maxdepth 1 -name 'atelier-desktop-*.ips' -newer "$marker" 2>/dev/null || true)
+  if [[ "$status" -ne 0 && -z "$crash" ]]; then
+    # The crash reporter writes a moment after the process ends.
+    sleep 3
+    crash=$(find "$reports" -maxdepth 1 -name 'atelier-desktop-*.ips' -newer "$marker" 2>/dev/null || true)
+  fi
+  local teardown
+  teardown=$(grep -c '"k":"teardown","shell":true' "$log" || true)
+  echo "exit status $status, crash reports: ${crash:-none}, teardown events: $teardown"
+  [[ "$status" -eq 0 && -z "$crash" && "$teardown" -eq 1 ]]
+}
 if [[ "$mode" == seam ]]; then
   # A first short run only to learn where the window is; the recording needs its region.
   ATELIER_DESKTOP_LOG="$out/where.jsonl" ATELIER_DESKTOP_RUN=wait:1,quit "$bin" "$doc" "$@" >/dev/null 2>&1
@@ -37,6 +57,8 @@ for line in open(sys.argv[1]):
   recorder=$!
   sleep 0.5
 fi
+marker="$out/$mode-$name.start"
+touch "$marker"
 env ATELIER_DESKTOP_LOG="$log" ATELIER_DESKTOP_RUN="$run" ${ATELIER_DESKTOP_SEAM_MODE:+ATELIER_DESKTOP_SEAM=1} \
   "$bin" "$doc" "$@" >"$out/$mode-$name.out" 2>&1 &
 app=$!
@@ -46,9 +68,24 @@ while kill -0 "$app" 2>/dev/null; do
   [[ -n "$now" && "$now" -gt "$rss" ]] && rss=$now
   sleep 0.5
 done
+status=0
+wait "$app" || status=$?
 echo "max rss ${rss} KB" | tee "$out/$mode-$name.rss"
+failed=0
+ended "$status" "$marker" "$log" || failed=1
+if [[ "$mode" == exit ]]; then
+  # The person's way out: the window closes, the app exits with its last window.
+  close="$out/close-$name.jsonl"
+  touch "$marker"
+  status=0
+  env ATELIER_DESKTOP_LOG="$close" ATELIER_DESKTOP_RUN=wait:1,close "$bin" "$doc" "$@" \
+    >"$out/close-$name.out" 2>&1 || status=$?
+  ended "$status" "$marker" "$close" || failed=1
+  exit "$failed"
+fi
 if [[ "$mode" == seam ]]; then
   wait "$recorder" || true
   python3 -I experiments/p1-window-composition/seam.py "$out/seam-$name.mov" "$out/seam-$name" | tee "$out/seam-$name.txt"
 fi
 python3 -I apps/desktop/measure/analyze.py "$log" | tee "$out/$mode-$name.txt"
+exit "$failed"

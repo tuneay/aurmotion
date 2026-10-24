@@ -228,6 +228,30 @@ pub(crate) fn install(
     });
 }
 
+/// Takes the child windows off the screen and releases them: on the main thread, before exit.
+/// Whether a chrome was installed.
+pub(crate) fn teardown() -> bool {
+    let chrome = CHROME
+        .try_with(|cell| cell.try_borrow_mut().ok().and_then(|mut c| c.take()))
+        .ok()
+        .flatten();
+    let Some(chrome) = chrome else {
+        return false;
+    };
+    let open = chrome
+        .tip
+        .iter()
+        .map(|t| &t.child)
+        .chain(chrome.card.iter().map(|c| &c.child))
+        .chain(chrome.command.iter().flat_map(|p| [&p.child, &p.scrim]))
+        .chain(chrome.menu.iter().map(|m| &m.child))
+        .chain(chrome.leaving.iter());
+    for child in open {
+        remove(&chrome.parent, child);
+    }
+    true
+}
+
 /// Installs the chrome for snapshots: its windows are drawn but never shown.
 pub(crate) fn install_offscreen(
     mtm: MainThreadMarker,

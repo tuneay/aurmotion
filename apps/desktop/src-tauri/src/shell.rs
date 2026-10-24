@@ -107,6 +107,15 @@ impl OpenFilm {
     }
 }
 
+/// How a scripted run leaves.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Leave {
+    /// The shell is torn down, then the process exits.
+    Quit,
+    /// The window closes; the app exits with its last window, through [`teardown`].
+    Close,
+}
+
 /// A scripted run for the measurements: `ATELIER_DESKTOP_RUN=wait:2,play:8,scrub:4,stress:8,quit`.
 #[derive(Clone, Debug, PartialEq)]
 enum Stage {
@@ -117,6 +126,8 @@ enum Stage {
     /// Toggles full screen: the 16 ms experiment's other setting (ADR 0019).
     FullScreen,
     Quit,
+    /// Closes the window as a person does; the app exits with its last window.
+    Close,
 }
 
 struct Script {
@@ -143,6 +154,7 @@ impl Script {
                             "stress" => Some(Stage::Stress(seconds.unwrap_or(8.0))),
                             "fullscreen" => Some(Stage::FullScreen),
                             "quit" => Some(Stage::Quit),
+                            "close" => Some(Stage::Close),
                             _ => None,
                         }
                     })
@@ -197,7 +209,7 @@ struct CanvasModel {
 /// The shell's state, on the main thread.
 #[expect(
     clippy::struct_excessive_bools,
-    reason = "independent flags: the motion setting, a redraw, the window, a quit, the panel, the tints"
+    reason = "independent flags: the motion setting, a redraw, the window, the panel, the tints"
 )]
 struct Shell {
     window: WebviewWindow,
@@ -226,8 +238,8 @@ struct Shell {
     wanted: (Option<i64>, Vec<i64>),
     layout_sent: Option<Layout>,
     script: Script,
-    /// The scripted run asked to quit: the shell is torn down outside its own borrow.
-    quit: bool,
+    /// The scripted run asked to leave: done outside the shell's own borrow.
+    leave: Option<Leave>,
     /// Projections emitted so far, and the last one's size in bytes.
     emits: u64,
     emit_bytes: usize,
@@ -293,11 +305,12 @@ fn prefetch(film: &OpenFilm) -> i64 {
     second.min((fit - 2).max(1))
 }
 
-/// The app: the window, the surface over it, the engine; then the Tauri run loop.
+/// The app: the window, the surface over it, the engine; then the Tauri run loop. When the loop
+/// ends (the last window closed, the app quit) the shell is torn down before the process exits.
 pub fn run() {
     let args: Vec<PathBuf> = std::env::args_os().skip(1).map(PathBuf::from).collect();
     let _ = telemetry::open_from_env();
-    let outcome = tauri::Builder::default()
+    let app = tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![command])
         .setup(move |app| {
             let window = app
@@ -320,10 +333,17 @@ pub fn run() {
             })?;
             Ok(())
         })
-        .run(tauri::generate_context!());
-    if let Err(e) = outcome {
-        telemetry::event("fatal", json!({ "error": e.to_string() }));
-        std::process::exit(1);
+        .build(tauri::generate_context!());
+    match app {
+        Ok(app) => app.run(|_, event| {
+            if let tauri::RunEvent::Exit = event {
+                teardown("exit");
+            }
+        }),
+        Err(e) => {
+            telemetry::event("fatal", json!({ "error": e.to_string() }));
+            std::process::exit(1);
+        }
     }
 }
 
@@ -419,7 +439,7 @@ unsafe fn install(
         wanted: (None, Vec::new()),
         layout_sent: None,
         script: Script::from_env(),
-        quit: false,
+        leave: None,
         emits: 0,
         emit_bytes: 0,
         ticks: 0,
@@ -676,35 +696,60 @@ pub(crate) fn appearance_changed() {
     });
 }
 
-/// A display link tick. A scripted quit tears the shell down here, outside its borrow: the
-/// display link stops, the engine thread joins, then the process exits.
+/// A display link tick. A scripted quit or close happens here, outside the shell's borrow.
 pub(crate) fn tick(target: f64) {
     let outcome = with(|s| {
         s.tick(target);
         (
-            s.quit,
+            s.leave.take().map(|l| (l, s.window.clone())),
             s.pending_frame.take().map(|f| (s.ns_window.clone(), f)),
         )
     });
-    let Some((quit, resize)) = outcome else {
+    let Some((leave, resize)) = outcome else {
         return;
     };
     if let Some((window, frame)) = resize {
         // AppKit resizes the views synchronously here; the surface presents inside it.
         window.setFrame_display(frame, true);
     }
-    if quit {
-        let shell = SHELL
-            .try_with(|cell| cell.borrow_mut().take())
-            .ok()
-            .flatten();
-        if let Some(shell) = shell {
-            shell.view.stop();
-            drop(shell);
+    match leave {
+        Some((Leave::Quit, _)) => {
+            teardown("quit");
+            telemetry::event("script", json!({ "phase": "end", "stage": "quit" }));
+            std::process::exit(0);
         }
-        telemetry::event("script", json!({ "phase": "end", "stage": "quit" }));
-        std::process::exit(0);
+        Some((Leave::Close, window)) => {
+            let _ = window.close();
+        }
+        None => {}
     }
+}
+
+/// Releases the shell, the child windows and the backdrop on the main thread while `AppKit`
+/// still runs, so no thread-local destructor drops an `AppKit` object at exit: the display link stops,
+/// the engine thread joins, the windows leave the screen. `how` names the way out.
+pub(crate) fn teardown(how: &str) {
+    let shell = SHELL
+        .try_with(|cell| cell.try_borrow_mut().ok().and_then(|mut s| s.take()))
+        .ok()
+        .flatten();
+    let released = shell.is_some();
+    if let Some(shell) = shell {
+        shell.view.stop();
+        drop(shell);
+    }
+    let chrome = chrome::teardown();
+    let backdrop = BACKDROP
+        .try_with(|cell| cell.borrow_mut().take())
+        .ok()
+        .flatten();
+    if let Some(window) = &backdrop {
+        window.orderOut(None);
+    }
+    telemetry::event(
+        "teardown",
+        json!({ "how": how, "shell": released, "chrome": chrome, "backdrop": backdrop.is_some() }),
+    );
 }
 
 /// Presents a frame now (the resize path).
@@ -1581,8 +1626,12 @@ impl Shell {
                 true
             }
             Stage::Quit => {
-                self.quit = true;
+                self.leave = Some(Leave::Quit);
                 false
+            }
+            Stage::Close => {
+                self.leave = Some(Leave::Close);
+                true
             }
             Stage::Play(s) => {
                 if elapsed == 0.0
