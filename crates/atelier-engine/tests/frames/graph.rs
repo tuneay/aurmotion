@@ -54,7 +54,7 @@ fn keys_hold_while_nothing_changes_and_move_when_a_value_does() {
 #[test]
 fn the_mark_is_centered_at_its_size() {
     let g = graph(0);
-    let Op::Vector { fills } = &g.nodes[1].op else {
+    let Op::Vector { fills, drawn } = &g.nodes[1].op else {
         panic!("the mark rasterizes");
     };
     // The sparkle's bounds are [18, 23, 68, 73]: 50 units → 240 px about (640, 360).
@@ -68,6 +68,25 @@ fn the_mark_is_centered_at_its_size() {
         .collect();
     assert_eq!(points[0], [640.0, 240.0]);
     assert!(points.contains(&[760.0, 360.0]));
+    // What the backend draws is the same mark flattened and united (ADR 0063): lines only,
+    // and the four tips, chord ends on the grid's own origin and powers of two, are exact.
+    let tips: Vec<[f64; 2]> = drawn[0]
+        .path
+        .iter()
+        .filter_map(|el| match *el {
+            atelier_render::PathEl::MoveTo(p) | atelier_render::PathEl::LineTo(p) => Some(p),
+            atelier_render::PathEl::Close => None,
+            _ => panic!("a curve reached the backend"),
+        })
+        .collect();
+    for tip in [
+        [640.0, 240.0],
+        [760.0, 360.0],
+        [520.0, 360.0],
+        [640.0, 480.0],
+    ] {
+        assert!(tips.contains(&tip), "{tip:?}");
+    }
     assert!(points.contains(&[520.0, 360.0]));
     assert!(points.contains(&[640.0, 480.0]));
 }

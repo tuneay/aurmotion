@@ -110,7 +110,7 @@ pub fn reference_at(graph: &RenderGraph, subrows: u32, levels: Option<u32>) -> R
     let mut coverage: BTreeMap<&NodeId, Vec<f64>> = BTreeMap::new();
     for node in &graph.nodes {
         match &node.op {
-            Op::Vector { fills } => {
+            Op::Vector { fills, .. } => {
                 let mut c = rasterize(fills, w, h, subrows.max(1));
                 if let Some(levels) = levels {
                     let n = f64::from(levels.max(1));

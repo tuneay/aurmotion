@@ -1,6 +1,6 @@
 # 0040. Video kodlama: FFmpeg ayrı bir süreç; H.264 libx264, ProRes prores_ks; her ayar açık; çözücüler libavcodec ve AVFoundation
 
-- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı) · CRF 10 [0064](0064-crf-10-kalir-nobet-dirsege-bagli.md) ile ölçümle kalibre edildi
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`render-mimarisi.md`](../render-mimarisi.md) §0 (kural 7), §1, §10.1, §11, §12 ("Determinizm", "Çözülebilirlik"); [`cekirdek-mimari.md`](../cekirdek-mimari.md) §8.1; [0021](0021-ses-cozme-ve-kendi-dsp.md); [0041](0041-video-renk-hatti.md); `crates/atelier-media`
 

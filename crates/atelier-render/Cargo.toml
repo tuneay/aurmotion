@@ -11,6 +11,7 @@ atelier-doc.workspace = true
 atelier-eval.workspace = true
 atelier-text.workspace = true
 blake3.workspace = true
+i_overlay.workspace = true
 png.workspace = true
 pollster.workspace = true
 serde.workspace = true

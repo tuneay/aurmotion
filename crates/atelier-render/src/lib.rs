@@ -14,6 +14,7 @@ mod flatten;
 mod frame_hash;
 mod gpu;
 mod graph;
+mod overlap;
 mod vector;
 mod vello_backend;
 
@@ -28,6 +29,7 @@ pub use gpu::Gpu;
 pub use graph::{
     Assets, CacheKey, FontUse, NODE_KEY_CONTEXT, Node, NodeId, Op, RenderGraph, compile,
 };
+pub use overlap::{GRID_BITS, I_OVERLAY_VERSION, UNION, united};
 pub use vector::{BackendError, Coverage, Fill, FillRule, PathEl, Shape, VectorBackend};
 pub use vello_backend::{VELLO_CAPACITY, VELLO_VERSION, Vello};
 
@@ -98,6 +100,9 @@ pub struct RenderRecord {
     pub wgpu: String,
     /// The vector rasterizer.
     pub vector: String,
+    /// What happens to a path's overlapping subpaths before the rasterizer sees them
+    /// (ADR 0063).
+    pub overlaps: String,
     /// The shaper and glyph outline reader.
     pub text: String,
     /// The JavaScript engine code-backed primitives run in: it decides their layers' values
@@ -268,6 +273,7 @@ impl Renderer {
             engine: ENGINE.into(),
             wgpu: format!("wgpu {WGPU_VERSION}"),
             vector: self.vector.name(),
+            overlaps: UNION.into(),
             text: atelier_text::SHAPER.into(),
             code: atelier_eval::CODE_ENGINE.into(),
             fonts: graph.fonts.clone(),
@@ -305,5 +311,10 @@ mod tests {
         let manifest = include_str!("../../../Cargo.toml");
         assert!(manifest.contains(&format!("vello = \"={VELLO_VERSION}\"")));
         assert!(manifest.contains(&format!("wgpu = \"={WGPU_VERSION}\"")));
+        assert!(manifest.contains(&format!(
+            "i_overlay = {{ version = \"={I_OVERLAY_VERSION}\""
+        )));
+        assert!(UNION.contains(&format!("i_overlay {I_OVERLAY_VERSION}")));
+        assert!(UNION.contains(&format!("{GRID_BITS}-bit grid")));
     }
 }

@@ -13,6 +13,11 @@ const FONT: &str = "fraunces/Fraunces[SOFT,WONK,opsz,wght].ttf";
 /// right of frame 0.
 const QUARTER_PX: i64 = 30;
 
+/// The contours of the line's 39 inked glyphs as Fraunces draws them, and once their
+/// overlapping pieces are united (ADR 0063).
+const SOURCE_CONTOURS: usize = 77;
+const UNITED_CONTOURS: usize = 65;
+
 pub(crate) fn font() -> Vec<u8> {
     let path = format!("{}/../../fonts/{FONT}", env!("CARGO_MANIFEST_DIR"));
     std::fs::read(&path).unwrap_or_else(|e| {
@@ -70,11 +75,22 @@ fn a_text_layer_compiles_to_glyph_coverage_and_names_its_font() {
             "caps/composite"
         ]
     );
-    let Op::Vector { fills } = &graph.nodes[1].op else {
+    let Op::Vector { fills, drawn } = &graph.nodes[1].op else {
         panic!("the line rasterizes");
     };
-    // One path per inked glyph: 44 characters, 5 of them spaces.
-    assert_eq!(fills.len(), 39);
+    // One fill for the line (ADR 0063), its subpaths the contours of its 39 inked glyphs (44
+    // characters, 5 of them spaces): Fraunces draws these glyphs in SOURCE_CONTOURS pieces and
+    // counters. United for the backend, the pieces that overlap merge and the counters stay.
+    let subpaths = |fills: &[atelier_render::Fill]| {
+        assert_eq!(fills.len(), 1);
+        fills[0]
+            .path
+            .iter()
+            .filter(|el| matches!(el, atelier_render::PathEl::MoveTo(_)))
+            .count()
+    };
+    assert_eq!(subpaths(fills), SOURCE_CONTOURS);
+    assert_eq!(subpaths(drawn), UNITED_CONTOURS);
     // One font file at two instances: opsz follows the size, wght the style.
     let fonts: Vec<&str> = graph.fonts.iter().map(|f| f.axes.as_str()).collect();
     assert_eq!(

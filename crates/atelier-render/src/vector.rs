@@ -24,6 +24,20 @@ pub enum PathEl {
     Close,
 }
 
+impl PathEl {
+    /// The element with every point mapped.
+    #[must_use]
+    pub fn map(self, m: impl Fn([f64; 2]) -> [f64; 2]) -> PathEl {
+        match self {
+            PathEl::MoveTo(p) => PathEl::MoveTo(m(p)),
+            PathEl::LineTo(p) => PathEl::LineTo(m(p)),
+            PathEl::QuadTo(c, p) => PathEl::QuadTo(m(c), m(p)),
+            PathEl::CubicTo(c1, c2, p) => PathEl::CubicTo(m(c1), m(c2), m(p)),
+            PathEl::Close => PathEl::Close,
+        }
+    }
+}
+
 /// How a fill decides inside from outside.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum FillRule {

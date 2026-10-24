@@ -17,7 +17,7 @@ use atelier_text::{Seg, Setting};
 
 use crate::color::linear;
 use crate::vector::{Fill, FillRule, PathEl, Shape};
-use crate::{ENGINE, RenderCode, RenderError};
+use crate::{ENGINE, RenderCode, RenderError, flatten, overlap};
 
 /// The cache key domain (`spec/05` §2: every hash kind has its own context string).
 pub const NODE_KEY_CONTEXT: &str = "atelier 2026-10-24 render node key v1";
@@ -49,8 +49,12 @@ pub struct CacheKey(pub [u8; 32]);
 pub enum Op {
     /// Rasterize the union coverage of these fills, in canvas pixels.
     Vector {
-        /// The fills.
+        /// The fills as resolved: curves, every glyph's own contours. The reference
+        /// rasterizes these and the key hashes them.
         fills: Vec<Fill>,
+        /// The same coverage as the backend draws it: flattened (ADR 0060) and united
+        /// (ADR 0063), lines only, no two subpaths overlapping.
+        drawn: Vec<Fill>,
     },
     /// Source-over onto the frame: `color` (linear, premultiplied) times the coverage of
     /// `coverage`, or of the whole frame without one.
@@ -159,7 +163,11 @@ pub fn compile(scene: &Scene, assets: &Assets) -> Result<RenderGraph, RenderErro
             Content::Fill { color } => (color, None),
             Content::Vector { paths, color } => {
                 let fills = vector_fills(paths, layer.transform);
-                (color, Some(vector(&mut nodes, id, fills, (width, height))))
+                let drawn = overlap_free(&fills);
+                (
+                    color,
+                    Some(vector(&mut nodes, id, fills, drawn, (width, height))),
+                )
             }
             Content::Shape {
                 asset,
@@ -192,7 +200,11 @@ pub fn compile(scene: &Scene, assets: &Assets) -> Result<RenderGraph, RenderErro
                         place.translate[1] - factor * center[1],
                     ],
                 );
-                (color, Some(vector(&mut nodes, id, fills, (width, height))))
+                let drawn = overlap_free(&fills);
+                (
+                    color,
+                    Some(vector(&mut nodes, id, fills, drawn, (width, height))),
+                )
             }
             Content::Text {
                 text,
@@ -201,7 +213,7 @@ pub fn compile(scene: &Scene, assets: &Assets) -> Result<RenderGraph, RenderErro
                 align,
                 color,
             } => {
-                let (fills, font) = text_fills(
+                let (fills, drawn, font) = text_fills(
                     id,
                     TextContent {
                         text,
@@ -213,7 +225,10 @@ pub fn compile(scene: &Scene, assets: &Assets) -> Result<RenderGraph, RenderErro
                     assets,
                 )?;
                 fonts.push(font);
-                (color, Some(vector(&mut nodes, id, fills, (width, height))))
+                (
+                    color,
+                    Some(vector(&mut nodes, id, fills, drawn, (width, height))),
+                )
             }
         };
         let [red, green, blue] = linear(color);
@@ -241,6 +256,7 @@ fn vector(
     nodes: &mut Vec<Node>,
     layer: &str,
     fills: Vec<Fill>,
+    drawn: Vec<Fill>,
     size: (u32, u32),
 ) -> (NodeId, CacheKey) {
     let id = NodeId(format!("{layer}/vector"));
@@ -248,7 +264,7 @@ fn vector(
     nodes.push(Node {
         id: id.clone(),
         key,
-        op: Op::Vector { fills },
+        op: Op::Vector { fills, drawn },
     });
     (id, key)
 }
@@ -283,6 +299,37 @@ fn vector_fills(paths: &[atelier_eval::Path], place: Transform) -> Vec<Fill> {
         .collect()
 }
 
+/// A node's fills as the rasterizer should see them (ADR 0063): its nonzero paths joined into
+/// one, since the rasterizer sums one path's subpaths exactly where they share a pixel without
+/// sharing ink but composites separate fills source-over; even-odd paths kept apart, because
+/// joined they would cancel where they overlap; then every path flattened and its subpaths
+/// united. The union's output is overlap-free, so it is drawn nonzero whatever the rule was.
+fn overlap_free(fills: &[Fill]) -> Vec<Fill> {
+    let mut nonzero: Vec<PathEl> = Vec::new();
+    let mut out = Vec::new();
+    for fill in fills {
+        match fill.rule {
+            FillRule::NonZero => nonzero.extend_from_slice(&fill.path),
+            FillRule::EvenOdd => out.push(fill.clone()),
+        }
+    }
+    if !nonzero.is_empty() {
+        out.insert(
+            0,
+            Fill {
+                path: nonzero,
+                rule: FillRule::NonZero,
+            },
+        );
+    }
+    out.into_iter()
+        .map(|fill| Fill {
+            path: overlap::united(&fill.path, fill.rule, flatten::TOLERANCE),
+            rule: FillRule::NonZero,
+        })
+        .collect()
+}
+
 /// A text layer's content, as the evaluator resolved it.
 #[derive(Clone, Copy)]
 struct TextContent<'a> {
@@ -292,14 +339,14 @@ struct TextContent<'a> {
     align: Align,
 }
 
-/// A text layer set by `atelier-text` (ADR 0036): one fill per inked glyph, in canvas pixels,
-/// and the font instance it used.
+/// A text layer set by `atelier-text` (ADR 0036): its glyphs' contours as one fill in canvas
+/// pixels, the same united for the backend (ADR 0063), and the font instance it used.
 fn text_fills(
     id: &str,
     content: TextContent<'_>,
     place: Transform,
     assets: &Assets,
-) -> Result<(Vec<Fill>, FontUse), RenderError> {
+) -> Result<(Vec<Fill>, Vec<Fill>, FontUse), RenderError> {
     let style = content.style;
     let bytes = assets.get(&style.font).ok_or_else(|| {
         RenderError::new(
@@ -340,30 +387,75 @@ fn text_fills(
             .collect::<Vec<_>>()
             .join(", "),
     };
-    let to_canvas = |p: [f64; 2]| {
-        [
-            place.translate[0] + place.scale * p[0],
-            place.translate[1] + place.scale * p[1],
-        ]
-    };
-    let fills = block
-        .paths()
-        .into_iter()
-        .map(|glyph| Fill {
-            path: glyph
-                .into_iter()
-                .map(|seg| match seg.map(to_canvas) {
-                    Seg::Move(p) => PathEl::MoveTo(p),
-                    Seg::Line(p) => PathEl::LineTo(p),
-                    Seg::Quad(c, p) => PathEl::QuadTo(c, p),
-                    Seg::Cubic(c1, c2, p) => PathEl::CubicTo(c1, c2, p),
-                    Seg::Close => PathEl::Close,
-                })
-                .collect(),
-            rule: FillRule::NonZero,
+    // Each distinct glyph once, at the origin in canvas pixels (y down): its contours, and
+    // the same flattened and united (ADR 0063). Neither depends on where the glyph lands, so
+    // every occurrence is a translation of these.
+    let k = place.scale * block.scale;
+    let shaped: BTreeMap<u32, Shaped> = block
+        .outlines
+        .iter()
+        .filter(|(_, outline)| !outline.is_empty())
+        .map(|(&id, outline)| {
+            let source: Vec<PathEl> = outline
+                .iter()
+                .map(|seg| element(seg.map(|p| [k * p[0], -k * p[1]])))
+                .collect();
+            let drawn = overlap::united(&source, FillRule::NonZero, flatten::TOLERANCE);
+            (id, Shaped { source, drawn })
         })
         .collect();
-    Ok((fills, font))
+    // The layer's glyphs are one path: the rasterizer sums the signed area of one path's
+    // subpaths per pixel, which is exact where two glyphs share a pixel without sharing ink;
+    // as separate fills they would composite source-over, `a + b − ab`, and a pixel on two
+    // glyphs' edges would come out light (ADR 0063).
+    let placed = |drawn: bool| -> Vec<Fill> {
+        let path: Vec<PathEl> = block
+            .glyphs
+            .iter()
+            .filter_map(|glyph| {
+                let shaped = shaped.get(&glyph.id)?;
+                let local = if drawn { &shaped.drawn } else { &shaped.source };
+                let [ox, oy] = glyph.origin;
+                let at = [
+                    place.translate[0] + place.scale * ox,
+                    place.translate[1] + place.scale * oy,
+                ];
+                Some(
+                    local
+                        .iter()
+                        .map(move |el| el.map(|p| [at[0] + p[0], at[1] + p[1]])),
+                )
+            })
+            .flatten()
+            .collect();
+        if path.is_empty() {
+            Vec::new()
+        } else {
+            vec![Fill {
+                path,
+                rule: FillRule::NonZero,
+            }]
+        }
+    };
+    Ok((placed(false), placed(true), font))
+}
+
+/// One distinct glyph at the origin, in canvas pixels: as the font draws it and as the backend
+/// draws it.
+struct Shaped {
+    source: Vec<PathEl>,
+    drawn: Vec<PathEl>,
+}
+
+/// A glyph outline's segment as a path element.
+fn element(seg: Seg) -> PathEl {
+    match seg {
+        Seg::Move(p) => PathEl::MoveTo(p),
+        Seg::Line(p) => PathEl::LineTo(p),
+        Seg::Quad(c, p) => PathEl::QuadTo(c, p),
+        Seg::Cubic(c1, c2, p) => PathEl::CubicTo(c1, c2, p),
+        Seg::Close => PathEl::Close,
+    }
 }
 
 fn composite(

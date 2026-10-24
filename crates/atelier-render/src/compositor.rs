@@ -84,9 +84,9 @@ impl Compositor {
         let (w, h) = (graph.width, graph.height);
         let mut coverage: BTreeMap<&NodeId, Coverage> = BTreeMap::new();
         for node in &graph.nodes {
-            if let Op::Vector { fills } = &node.op {
+            if let Op::Vector { drawn, .. } = &node.op {
                 let c = backend
-                    .coverage(gpu, fills, w, h)
+                    .coverage(gpu, drawn, w, h)
                     .map_err(|e| RenderError::new(RenderCode::Backend, e.0))?;
                 coverage.insert(&node.id, c);
             }
