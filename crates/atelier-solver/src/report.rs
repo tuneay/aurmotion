@@ -6,10 +6,11 @@ use atelier_doc::{
     Change, Conflict, ConflictCode, Constraint, CycleEdge, Fix, Grid, Id, Node, PropValue, Remedy,
     Shorten, Snap, SnapAttempt, TextRole, Time, Timing, Token, Value,
 };
+use atelier_motion::{Param, READING_MS_PER_CHAR, Reading, Relax};
 
-use crate::contract::{READING_MS_PER_CHAR, count};
 use crate::frame::{TICKS_PER_BEAT, ceil_ms, floor_ms, ms};
-use crate::graph::{Dir, Graph, Model, Rule};
+use crate::graph::{Dir, Edge, Graph, Model, Rule, Source};
+use crate::primitive::{self, count, multiplier};
 use crate::snap::grid_point;
 
 /// The largest |ms| a time field holds (`spec/01` §6.2).
@@ -39,6 +40,7 @@ pub(crate) fn conflict(
     let excess: i128 = cycle.iter().map(|&i| graph.edges[i].weight).sum();
     let mut edges = Vec::with_capacity(cycle.len());
     let mut remedies = Vec::new();
+    let cycle_edges: Vec<&Edge> = cycle.iter().map(|&i| &graph.edges[i]).collect();
     for (index, &i) in cycle.iter().enumerate() {
         let edge = &graph.edges[i];
         edges.push(CycleEdge {
@@ -49,7 +51,11 @@ pub(crate) fn conflict(
         });
         // An edge relaxes only if all its sources do; one change relaxes one source.
         if let [source] = edge.sources.as_slice() {
-            let options = Remedies { model, excess }.options(&source.rule, source.dir, attempt);
+            let r = Remedies { model, excess };
+            let options = match &source.rule {
+                Rule::Primitive { node, rule } => r.primitive(node, rule, index, &cycle_edges),
+                rule => r.options(rule, source.dir, attempt),
+            };
             if !options.is_empty() {
                 remedies.push(Remedy {
                     edge: i64::try_from(index).ok()?,
@@ -214,16 +220,17 @@ impl Remedies<'_, '_> {
             }
             Rule::MotionDuration { node, motion } => self.motion(node, motion, dir, &mut out),
             Rule::Reading(id) => {
-                if let Some(Node::Layer(layer)) = doc.nodes.get(id)
+                if let Some((layer, c)) = primitive::of(self.model, id)
                     && layer.text_role == TextRole::Read
-                    && let Some(PropValue::Text(text)) = layer.props.get("text")
+                    && let Reading::Span(span) = &c.reading
+                    && let Some(PropValue::Text(text)) = layer.props.get(&span.text)
                 {
-                    let n = count(text.as_str().chars().count());
-                    let per = READING_MS_PER_CHAR * self.tpm();
+                    let n = count(atelier_doc::text::scalar_count(text.as_str()));
+                    let per = i128::from(READING_MS_PER_CHAR) * self.tpm();
                     let by = (self.excess + per - 1).div_euclid(per);
                     if by < n {
                         out.push(fix(
-                            format!("nodes/{id}/props/text"),
+                            format!("nodes/{id}/props/{}", span.text),
                             Change::ShortenText(Shorten {
                                 by: i64::try_from(by).unwrap_or(0),
                                 to_at_most: i64::try_from(n - by).unwrap_or(0),
@@ -232,13 +239,147 @@ impl Remedies<'_, '_> {
                     }
                 }
             }
-            // R11's relaxation is the primitive's to declare (A1.4); the rest is structure.
+            // R11 is `primitive`'s; the rest is structure.
             Rule::Primitive { .. }
             | Rule::MotionRole { .. }
             | Rule::Containment { .. }
             | Rule::Span(_) => {}
         }
         out
+    }
+
+    /// An R11 rule's relaxation: its bound's time parameter, moved until the cycle loses its
+    /// excess. The parameter may bound several edges of the same cycle (`word_swap@1`'s `every`
+    /// bounds `words`, `swap_out` and `swap_in`), so the change is measured on the whole cycle:
+    /// κ, the sum of the parameter's coefficients over the cycle's edges, must move by the
+    /// excess. The remedy is listed once, on the first edge the parameter bounds. An edge also
+    /// held by a source the parameter does not move cannot relax this way: no remedy.
+    fn primitive(&self, node: &Id, rule: &str, index: usize, cycle: &[&Edge]) -> Vec<Fix> {
+        let mut out = Vec::new();
+        let Some((layer, contract)) = primitive::of(self.model, node) else {
+            return out;
+        };
+        let Some(rule) = contract.rules.get(rule).filter(|r| r.relax == Relax::Param) else {
+            return out;
+        };
+        let param = &rule.bound.param;
+        let Some((kappa, first)) = Self::kappa(node, param, layer, contract, cycle) else {
+            return out;
+        };
+        let (Some(PropValue::Time(time)), true, false) =
+            (layer.props.get(param), first == index, kappa == 0)
+        else {
+            return out;
+        };
+        let Ok(now) = self.model.ticks(time, "") else {
+            return out;
+        };
+        let (lo, hi) = Self::param_range(param, layer, contract);
+        let tpm = self.tpm();
+        let path = format!("nodes/{node}/props/{param}");
+        // κ·(p − p') ≥ excess: p' ≤ p − excess/κ for κ > 0, p' ≥ p + excess/|κ| for κ < 0.
+        let shrink = kappa > 0;
+        let weight = kappa.abs();
+        let target = if shrink {
+            (weight * now - self.excess).div_euclid(weight)
+        } else {
+            -(-(weight * now + self.excess)).div_euclid(weight)
+        };
+        let change = |t: Time| {
+            if shrink {
+                Change::AtMost(t)
+            } else {
+                Change::AtLeast(t)
+            }
+        };
+        if matches!(time, Time::Beats(_)) {
+            let beats = if shrink {
+                target.div_euclid(TICKS_PER_BEAT)
+            } else {
+                -(-target).div_euclid(TICKS_PER_BEAT)
+            };
+            let in_range = (lo * tpm..=hi * tpm).contains(&(beats * TICKS_PER_BEAT));
+            if (1..=MAX_BEATS).contains(&beats)
+                && in_range
+                && let Ok(beats) = i64::try_from(beats)
+            {
+                out.push(fix(path.clone(), change(Time::beats(beats, 1))));
+            }
+        }
+        let v = if shrink {
+            floor_ms(target, tpm)
+        } else {
+            ceil_ms(target, tpm)
+        };
+        if (lo..=hi).contains(&v)
+            && let Some(t) = ms_time(v)
+        {
+            out.push(fix(path, change(t)));
+        }
+        out
+    }
+
+    /// κ, the parameter's coefficient summed over the cycle, and the first edge it bounds;
+    /// `None` if it bounds no edge or an edge that another source also holds.
+    fn kappa(
+        node: &Id,
+        param: &Id,
+        layer: &atelier_doc::Layer,
+        contract: &atelier_motion::Contract,
+        cycle: &[&Edge],
+    ) -> Option<(i128, usize)> {
+        let coefficient = |s: &Source| match &s.rule {
+            Rule::Primitive { node: n, rule: r } if n == node => {
+                let bound = &contract.rules.get(*r)?.bound;
+                let k = (&bound.param == param).then(|| multiplier(layer, bound))??;
+                Some(if s.dir == Dir::Forward { k } else { -k })
+            }
+            _ => None,
+        };
+        let mut kappa = 0;
+        let mut first = None;
+        for (i, edge) in cycle.iter().enumerate() {
+            let deps: Vec<i128> = edge.sources.iter().filter_map(coefficient).collect();
+            let Some(&k) = deps.first() else {
+                continue;
+            };
+            if deps.len() != edge.sources.len() || deps.iter().any(|&d| d != k) {
+                return None;
+            }
+            kappa += k;
+            first.get_or_insert(i);
+        }
+        Some((kappa, first?))
+    }
+
+    /// The whole-ms range a time parameter may take: its declared range and, if it is an
+    /// `each` window that is read, at least the longest item's hard reading time.
+    fn param_range(
+        param: &Id,
+        layer: &atelier_doc::Layer,
+        contract: &atelier_motion::Contract,
+    ) -> (i128, i128) {
+        let (mut lo, mut hi) = (-MAX_MS, MAX_MS);
+        if let Some(Param::Time(r)) = contract.props.get(param) {
+            lo = r.min_ms.map_or(lo, i128::from);
+            hi = r.max_ms.map_or(hi, i128::from);
+        }
+        if layer.text_role == TextRole::Read
+            && let Reading::Each(each) = &contract.reading
+            && &each.every == param
+            && let Some(PropValue::List(items)) = layer.props.get(&each.list)
+        {
+            let longest = items
+                .iter()
+                .filter_map(|item| match item {
+                    PropValue::Text(t) => Some(atelier_doc::text::scalar_count(t.as_str())),
+                    _ => None,
+                })
+                .max()
+                .unwrap_or(0);
+            lo = lo.max(i128::from(READING_MS_PER_CHAR) * count(longest));
+        }
+        (lo, hi)
     }
 
     /// The smallest (or largest) whole number of beats a fixed duration needs.

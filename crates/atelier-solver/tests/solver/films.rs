@@ -4,7 +4,8 @@
 
 use std::collections::BTreeMap;
 
-use atelier_doc::{Document, Value, encode, parse_document, validate};
+use atelier_doc::{Document, PrimitiveContracts, Value, encode, parse_document, validate};
+use atelier_motion::Contracts;
 use proptest::prelude::*;
 
 #[derive(Clone, Debug)]
@@ -70,12 +71,52 @@ fn timing(mode: u8, n: i64, tempo: bool, fill_ok: bool) -> Value {
     }
 }
 
+/// The type, color and placement every text primitive takes.
+fn set_type(props: &mut BTreeMap<String, Value>) {
+    props.insert("style".to_owned(), obj(vec![("token", s("type.display"))]));
+    props.insert("color".to_owned(), obj(vec![("token", s("color.paper"))]));
+    props.insert("align".to_owned(), obj(vec![("enum", s("center"))]));
+    props.insert("x".to_owned(), obj(vec![("px", Value::Int(960))]));
+    props.insert("y".to_owned(), obj(vec![("px", Value::Int(540))]));
+}
+
+/// A `grain_gradient@1` layer with no motion: it takes no time of its own.
+fn gradient(parent: &str, order: &str) -> Value {
+    obj(vec![
+        ("kind", s("layer")),
+        ("parent", s(parent)),
+        ("order", s(order)),
+        ("use", s("grain_gradient@1")),
+        ("text_role", s("none")),
+        ("timing", obj(vec![("mode", s("hug"))])),
+        (
+            "props",
+            obj(vec![
+                ("palette", obj(vec![("token", s("palette.field"))])),
+                ("grain", obj(vec![("milli", Value::Int(60))])),
+                ("flow", obj(vec![("milli", Value::Int(300))])),
+            ]),
+        ),
+        ("motions", obj(vec![])),
+        ("keyframes", obj(vec![])),
+    ])
+}
+
 fn motion(role: &str, curve: &str, duration: Option<i64>) -> Value {
+    styled(role, curve, duration, None)
+}
+
+/// A motion whose slot takes a `style` (`text@1`'s `enter` and `exit`).
+fn styled(role: &str, curve: &str, duration: Option<i64>, style: Option<&str>) -> Value {
+    let props = match style {
+        Some(style) => obj(vec![("style", obj(vec![("enum", s(style))]))]),
+        None => obj(vec![]),
+    };
     let mut m = vec![
         ("role", s(role)),
         ("curve", s(curve)),
         ("cause", s("Test hareketi")),
-        ("props", obj(vec![])),
+        ("props", props),
     ];
     if let Some(d) = duration {
         m.push(("duration", ms(d)));
@@ -181,24 +222,38 @@ impl Plan {
                             "text".to_owned(),
                             obj(vec![("text", s(&"a".repeat(layer.chars)))]),
                         );
+                        set_type(&mut props);
                         if let Some((curve, d)) = layer.enter {
+                            let reveal = Some("reveal");
                             let m = match curve % 3 {
-                                0 => motion("enter", "spring.smooth", None),
-                                1 => motion("enter", "spring.snappy", None),
-                                _ => motion("enter", "ease.glide", Some(d)),
+                                0 => styled("enter", "spring.smooth", None, reveal),
+                                1 => styled("enter", "spring.snappy", None, reveal),
+                                _ => styled("enter", "ease.glide", Some(d), reveal),
                             };
                             motions.insert("enter".to_owned(), m);
                         }
                         if let Some(d) = layer.exit {
-                            motions.insert("exit".to_owned(), motion("exit", "ease.exit", Some(d)));
+                            let m = styled("exit", "ease.exit", Some(d), Some("accelerate_out"));
+                            motions.insert("exit".to_owned(), m);
                         }
                         "text@1"
                     }
                     1 => {
-                        let words = (0..=layer.chars % 5)
-                            .map(|_| obj(vec![("text", s("kelime"))]))
-                            .collect();
+                        let n = 2 + layer.chars % 4;
+                        let words = (0..n).map(|_| obj(vec![("text", s("kelime"))])).collect();
                         props.insert("words".to_owned(), obj(vec![("list", Value::Array(words))]));
+                        let palettes = (0..n).map(|_| obj(vec![("token", s("palette.field"))]));
+                        props.insert(
+                            "palettes".to_owned(),
+                            obj(vec![("list", Value::Array(palettes.collect()))]),
+                        );
+                        // `bg_sync` needs a gradient: one beside the word swap, hugging nothing.
+                        let bg = format!("{lid}_bg");
+                        nodes.insert(bg.clone(), gradient(&id, &format!("{}m", order(j))));
+                        anchors.push(format!("{bg}.start"));
+                        anchors.push(format!("{bg}.end"));
+                        props.insert("bg_sync".to_owned(), obj(vec![("node", s(&bg))]));
+                        set_type(&mut props);
                         let every = if tempo && layer.chars % 2 == 0 {
                             beats(1)
                         } else {
@@ -219,11 +274,18 @@ impl Plan {
                         if let Some(d) = layer.exit {
                             motions.insert("exit".to_owned(), motion("exit", "ease.exit", Some(d)));
                         }
+                        props.insert("color".to_owned(), obj(vec![("token", s("color.paper"))]));
                         "solid@1"
                     }
                 };
+                // `x` is animatable on text and word swaps; a solid has no position.
+                let pinned: &[_] = if primitive == "solid@1" {
+                    &[]
+                } else {
+                    &layer.keyframes
+                };
                 let mut previous: Option<String> = None;
-                for (k, &(on_end, offset, chained)) in layer.keyframes.iter().enumerate() {
+                for (k, &(on_end, offset, chained)) in pinned.iter().enumerate() {
                     let kid = format!("k{k}");
                     let anchor = format!("{lid}.{}", if on_end { "end" } else { "start" });
                     // Inward from the anchor, now and then a little outside.
@@ -363,22 +425,57 @@ impl Plan {
                     ("source", s("document")),
                 ]),
             ),
+            (
+                "palette.field",
+                token(vec![
+                    ("kind", s("palette")),
+                    ("srgb", Value::Array(vec![s("#2b2925"), s("#141311")])),
+                    ("source", s("document")),
+                ]),
+            ),
+            (
+                "type.display",
+                token(vec![
+                    ("kind", s("type")),
+                    ("font", s("font_display")),
+                    ("size_px", Value::Int(96)),
+                    ("weight", Value::Int(600)),
+                    ("tracking_milli_em", Value::Int(-15)),
+                    ("line_height_milli", Value::Int(1050)),
+                    ("source", s("document")),
+                ]),
+            ),
         ]);
         let doc = obj(vec![
             ("schema", Value::Int(1)),
             ("nodes", Value::Object(nodes)),
             ("constraints", Value::Object(constraints)),
             ("tokens", tokens),
-            ("assets", obj(vec![])),
+            (
+                "assets",
+                obj(vec![(
+                    "font_display",
+                    obj(vec![("kind", s("font")), ("note", s("Test yazısı"))]),
+                )]),
+            ),
             ("locks", obj(vec![])),
         ]);
         (doc, anchors)
     }
 
-    /// The document if it parses and passes validation.
+    /// The document if it parses and passes validation. Every layer obeys its primitive's
+    /// contract; a plan that breaks one is a bug here, not a case to skip.
     pub(crate) fn document(&self) -> Option<Document> {
         let doc = parse_document(&encode(&self.build().0)).ok()?;
-        validate(&doc).is_empty().then_some(doc)
+        if !validate(&doc).is_empty() {
+            return None;
+        }
+        let broken = Contracts.check(&doc);
+        assert!(
+            broken.is_empty(),
+            "the generator broke a contract: {broken:?}"
+        );
+        Some(doc)
     }
 }
 

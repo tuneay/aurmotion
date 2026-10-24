@@ -11,6 +11,7 @@ workspace = true
 
 [dependencies]
 atelier-doc.workspace = true
+atelier-motion.workspace = true
 
 [dev-dependencies]
 proptest.workspace = true

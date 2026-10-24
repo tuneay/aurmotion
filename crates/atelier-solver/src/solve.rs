@@ -3,7 +3,10 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-use atelier_doc::{Code, Document, Fps, Id, Issue, Node, Rational, Snap, Unsolvable, validate};
+use atelier_doc::{
+    Code, Document, Fps, Id, Issue, Node, PrimitiveContracts, Rational, Snap, Unsolvable, validate,
+};
+use atelier_motion::Contracts;
 
 use crate::cycle::smallest_positive;
 use crate::frame::{frame, ms};
@@ -84,13 +87,15 @@ impl Solution {
     }
 }
 
-/// Solves a document: validation (`spec/02` §11), then [`solve_valid`].
+/// Solves a document: validation and the primitive contracts (`spec/02` §11), then
+/// [`solve_valid`].
 ///
 /// # Errors
 ///
-/// The structural issues, or what [`solve_valid`] reports.
+/// The structural and contract issues, or what [`solve_valid`] reports.
 pub fn solve(doc: &Document) -> Result<Solution, Unsolvable> {
-    let issues = validate(doc);
+    let mut issues = validate(doc);
+    issues.extend(Contracts.check(doc));
     if !issues.is_empty() {
         return Err(Unsolvable {
             issues,

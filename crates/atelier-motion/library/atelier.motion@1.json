@@ -1,0 +1,98 @@
+{
+  "source": "atelier.motion@1",
+  "tokens": {
+    "spring.smooth": {
+      "kind": "spring",
+      "duration_ms": 500,
+      "bounce_milli": 0,
+      "source": "atelier.motion@1"
+    },
+    "spring.calm": {
+      "kind": "spring",
+      "duration_ms": 550,
+      "bounce_milli": 0,
+      "source": "atelier.motion@1"
+    },
+    "spring.snappy": {
+      "kind": "spring",
+      "duration_ms": 500,
+      "bounce_milli": 150,
+      "source": "atelier.motion@1"
+    },
+    "spring.momentum": {
+      "kind": "spring",
+      "duration_ms": 300,
+      "bounce_milli": 200,
+      "source": "atelier.motion@1"
+    },
+    "spring.bouncy": {
+      "kind": "spring",
+      "duration_ms": 500,
+      "bounce_milli": 300,
+      "source": "atelier.motion@1"
+    },
+    "spring.interactive": {
+      "kind": "spring",
+      "duration_ms": 150,
+      "bounce_milli": 140,
+      "source": "atelier.motion@1"
+    },
+    "ease.glide": {
+      "kind": "bezier",
+      "x1_milli": 0,
+      "y1_milli": 250,
+      "x2_milli": 0,
+      "y2_milli": 950,
+      "min_ms": 360,
+      "max_ms": 780,
+      "source": "atelier.motion@1"
+    },
+    "ease.exit": {
+      "kind": "exp_in",
+      "tau_ms": 125,
+      "min_ms": 270,
+      "max_ms": 700,
+      "source": "atelier.motion@1"
+    },
+    "ease.layout": {
+      "kind": "bezier",
+      "x1_milli": 920,
+      "y1_milli": 30,
+      "x2_milli": 60,
+      "y2_milli": 980,
+      "min_ms": 586,
+      "max_ms": 700,
+      "source": "atelier.motion@1"
+    },
+    "ease.system_enter": {
+      "kind": "bezier",
+      "x1_milli": 0,
+      "y1_milli": 0,
+      "x2_milli": 580,
+      "y2_milli": 1000,
+      "min_ms": 100,
+      "max_ms": 500,
+      "source": "atelier.motion@1"
+    },
+    "ease.system_exit": {
+      "kind": "bezier",
+      "x1_milli": 420,
+      "y1_milli": 0,
+      "x2_milli": 1000,
+      "y2_milli": 1000,
+      "min_ms": 100,
+      "max_ms": 500,
+      "source": "atelier.motion@1"
+    },
+    "ease.system_standard": {
+      "kind": "bezier",
+      "x1_milli": 420,
+      "y1_milli": 0,
+      "x2_milli": 580,
+      "y2_milli": 1000,
+      "min_ms": 100,
+      "max_ms": 500,
+      "source": "atelier.motion@1"
+    }
+  }
+}

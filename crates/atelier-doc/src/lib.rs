@@ -70,6 +70,17 @@ pub fn parse_document(bytes: &[u8]) -> Result<Document, Issues> {
     decode_document(&value)
 }
 
+/// Types any parsed value under the same rules as a document's fields: strict typing, unknown
+/// fields rejected, the spec's codes and the failing path. Data that sits beside documents,
+/// such as the primitive contracts, is read through it.
+///
+/// # Errors
+///
+/// The first typing error, with its path.
+pub fn from_value<T: serde::de::DeserializeOwned>(value: &Value) -> Result<T, Issue> {
+    de::from_value(value).map_err(de::DeError::into_issue)
+}
+
 /// Parses a proposal (a record without `seq`).
 ///
 /// # Errors

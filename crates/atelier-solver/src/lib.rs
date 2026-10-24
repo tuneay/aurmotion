@@ -13,12 +13,12 @@
 //!
 //! Architecture: `docs/cekirdek-mimari.md` §2, §4, §8.1.
 
-mod contract;
 mod curve;
 mod cycle;
 mod frame;
 mod graph;
 mod longest;
+mod primitive;
 mod report;
 mod snap;
 mod solve;

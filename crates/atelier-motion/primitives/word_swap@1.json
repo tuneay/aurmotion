@@ -1,0 +1,77 @@
+{
+  "id": "word_swap@1",
+  "stage": "defined",
+  "about": "One slot of a sentence whose word changes on a fixed beat, with the background palette changing in step (T13).",
+  "when": "A list the film names one by one on the music's grid: formats, platforms, verbs. Every word must be readable in its own window.",
+  "not_when": "Words that need different hold times, or more words than the beat allows to be read: write separate text@1 layers.",
+  "techniques": ["T13", "T69", "T71"],
+  "text_roles": ["read", "texture"],
+  "props": {
+    "words": { "list": { "items": { "text": {} }, "min_len": 2 } },
+    "every": { "time": { "min_ms": 1 } },
+    "palettes": {
+      "list": {
+        "items": { "token": { "kinds": ["palette"] } },
+        "min_len": 2,
+        "same_len_as": "words"
+      }
+    },
+    "bg_sync": { "node": { "uses": ["grain_gradient@1"] } },
+    "style": { "token": { "kinds": ["type"] } },
+    "color": { "token": { "kinds": ["color"] } },
+    "align": {
+      "enum": {
+        "start": { "props": {}, "animates": {} },
+        "center": { "props": {}, "animates": {} },
+        "end": { "props": {}, "animates": {} }
+      }
+    },
+    "x": { "px": {} },
+    "y": { "px": {} }
+  },
+  "animatable": ["x", "y"],
+  "ambient": {},
+  "slots": {
+    "swap_out": {
+      "roles": ["standard"],
+      "does": "The outgoing word accelerates out and never slows (T69); word k + 1 replaces word k on the single fastest frame of this motion (T71). bg_sync takes palette k + 1 on the same frame.",
+      "props": {},
+      "animates": { "offset": "translate", "scale": "scale", "word": "content" },
+      "repeat": { "times": { "len_of": "words", "minus": 1 }, "anchors": "first" },
+      "content_change": "peak_speed"
+    },
+    "swap_in": {
+      "roles": ["standard"],
+      "does": "The incoming word settles from the swap's direction on the motion's curve, scale 0.963 to 1 (T69).",
+      "props": {},
+      "animates": { "offset": "translate", "scale": "scale" },
+      "repeat": { "times": { "len_of": "words", "minus": 1 }, "anchors": "first" }
+    }
+  },
+  "reading": { "each": { "list": "words", "every": "every" } },
+  "rules": {
+    "words": {
+      "from": "start",
+      "to": "end",
+      "op": "at_least",
+      "bound": { "param": "every", "times_len": "words" },
+      "relax": "param"
+    },
+    "swap_out": {
+      "from": "start",
+      "to": "swap_out.end",
+      "op": "equal",
+      "bound": { "param": "every" },
+      "relax": "param"
+    },
+    "swap_in": {
+      "from": "start",
+      "to": "swap_in.start",
+      "op": "equal",
+      "bound": { "param": "every" },
+      "relax": "param"
+    }
+  },
+  "randomness": "none",
+  "behavior": "data"
+}

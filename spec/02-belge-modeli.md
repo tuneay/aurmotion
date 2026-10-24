@@ -225,7 +225,7 @@ Her token'ın bir `kind`'ı ve bir `source`'u vardır. `source` token'ın nerede
 | `palette` | `srgb`: dizi | 1–16 eleman, sıralı | Renk sırası (ör. gradyan durakları) |
 | `type` | `font` (varlık, `font` türü), `size_px`, `weight`, `tracking_milli_em`, `line_height_milli` | boyut 1–2000; ağırlık 1–1000; tracking −200–200; satır yüksekliği 500–3000 | Yazı stili |
 
-**Motorun hareket kütüphanesi** (`atelier.motion@1`, A1.4'te yayımlanır). Bu tablo, `docs/mimari.md` §3.2'deki token'ların tam sayı karşılığıdır:
+**Motorun hareket kütüphanesi** (`atelier.motion@1`, A1.4'te yayımlandı). Bu tablo, `docs/mimari.md` §3.2'deki token'ların tam sayı karşılığıdır:
 
 | Token | `kind` | Değerler | Kaynak |
 |---|---|---|---|
@@ -237,9 +237,12 @@ Her token'ın bir `kind`'ı ve bir `source`'u vardır. `source` token'ın nerede
 | `spring.interactive` | spring | T 150, b 140 | |
 | `ease.glide` | bezier | (0, 250, 0, 950); 360–780 ms | 0007 ölçümü: medyan 600 ms |
 | `ease.exit` | exp_in | τ 125; 270–700 ms | 0007 ölçümü: τ 86–149 ms, görünür süre 270–700 ms |
-| `ease.layout` | bezier | (920, 30, 60, 980); süre aralığı A1.4'te ölçülür | 0007: ~630 ms |
+| `ease.layout` | bezier | (920, 30, 60, 980); 586–700 ms | 0007 ölçümü: M05 629 ms (görünür 633), M09 586 ms (görünür 700); ADR 0028 |
+| `ease.system_enter` | bezier | (0, 0, 580, 1000); 100–500 ms | Apple `easeOut`, giriş. Süre: arayüz hareketi bandı |
+| `ease.system_exit` | bezier | (420, 0, 1000, 1000); 100–500 ms | Apple `easeIn`, çıkış |
+| `ease.system_standard` | bezier | (420, 0, 580, 1000); 100–500 ms | Apple `easeInEaseOut`, yerinde |
 
-Apple'ın sistem eğrileri (giriş, çıkış, yerinde) süre aralıklarıyla birlikte A1.4'te eklenir.
+Kütüphanenin verisi `crates/atelier-motion/library/atelier.motion@1.json`'dadır; bir test bu tabloyu ve `docs/mimari.md` §3.2'yi onunla karşılaştırır (ADR 0028).
 
 **Linter:** `source` değeri `atelier.motion@N` olan bir token'ın değerleri, kütüphanenin N. sürümündekiyle aynı olmalıdır. Aksi halde biri `spring.smooth` adıyla zıplayan bir yay yazmış demektir.
 
