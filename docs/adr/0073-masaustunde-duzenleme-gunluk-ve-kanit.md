@@ -1,6 +1,6 @@
 # 0073. Masaüstünde düzenleme operasyon günlüğünden: açık belge bir daldır, her düzenleme tipli bir `set` kaydıdır, geri al ters kayıttır; kanıt iki durumun bütün karelerinin hash'inden, kapsam çözücünün çapalarından; yönetmenin önerisi A4.1'in eleştiri şemasıyla gelir
 
-- **Durum:** Önerildi (A7.1 oturumu, 2026-10-25; kurucu onayı birleştirmede)
+- **Durum:** Kabul edildi (2026-10-25, kullanıcı onayı)
 - **Tarih:** 2026-10-25
 - **Kaynak:** [`a7.1-zaman-cizelgesi-ve-tuval-raporu.md`](../a7.1-zaman-cizelgesi-ve-tuval-raporu.md) §3, §4.1; [`spec/04`](../../spec/04-operasyonlar.md), [`spec/05`](../../spec/05-hash-ve-surumleme.md); [`teknoloji-yigini.md`](../teknoloji-yigini.md) §3.6; [`tasarim-sistemi.md`](../tasarim-sistemi.md) §3.3, §14.3; [0003](0003-semaya-bagli-operasyon-gunlugu.md), [0050](0050-kare-hashi-ve-hash-raporu.md), [0059](0059-kabul-hatti-kablolamasi-ve-sdk-yuvarlak-yolculugu.md), [0066](0066-ajan-semalari-direktif-ci-ve-kalibrasyon.md), [0067](0067-apps-desktop-iskeleti-ve-kabuk-motor-koprusu.md); `apps/desktop/src-tauri/src/{edit.rs,proof.rs,session.rs,tracks.rs,bridge.rs}`
 

@@ -1,6 +1,6 @@
 # 0072. Yerli zaman çizelgesi, tuval ve alt pencereler: sunum hattı yeni çizim türleriyle büyür, Vello'ya ikinci bir geçiş açılmaz; ikonlar ve metin AppKit örtüsü; taşanlar token'la çizilen `NSPanel`; girdi geldiği anda çizilir, sürüklerken drawable ekran tazelemesini beklemez; yaprak sürekli ölçekte, %100 bir film pikseli bir nokta (0068 §2'yi değiştirir); klavye tuvale Tab'la girer; menü uygulamanın
 
-- **Durum:** Önerildi (A7.1 oturumu, 2026-10-25; kurucu onayı birleştirmede)
+- **Durum:** Kabul edildi (2026-10-25, kullanıcı onayı)
 - **Tarih:** 2026-10-25
 - **Kaynak:** [`a7.1-zaman-cizelgesi-ve-tuval-raporu.md`](../a7.1-zaman-cizelgesi-ve-tuval-raporu.md), [`a7-masaustu-kullanim-bulgulari.md`](../a7-masaustu-kullanim-bulgulari.md) (§5 K1, K2, K5), [`tasarim-sistemi.md`](../tasarim-sistemi.md) §3, §8, §11, §12; [0019](0019-mac-kabugu-tauri-kalir.md), [0043](0043-tuval-ustu-ogeler-motor-ve-alt-pencere.md), [0067](0067-apps-desktop-iskeleti-ve-kabuk-motor-koprusu.md), [0068](0068-sunum-yolu-ve-bit-esitligi-sozlesmesi.md); `apps/desktop/src-tauri/src/{draw.rs,present.rs,present.wgsl,compose.rs,glyph.rs,icons.rs,chrome.rs,view.rs,layout.rs,shell/menu.rs}`, `apps/desktop/src/keys.ts`
 
