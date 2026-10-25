@@ -85,11 +85,11 @@ pub struct Supersample {
     pub filter: Filter,
 }
 
-/// The `final` profile's supersampling: 2 × 2 samples, resolved with Mitchell–Netravali
-/// (ADR 0069). `render-mimarisi.md` §9 asks 4 × 4; measured, 4 × 4 puts one of Vello's own
-/// stray coverages past the edge gate, and the decision is the founder's.
+/// The `final` profile's supersampling: 4 × 4 samples, resolved with Mitchell–Netravali
+/// (`render-mimarisi.md` §9, ADR 0069). It passed the edge gate once Vello's stray coverage
+/// was mended (ADR 0077); 2 × 2 was the profile until then.
 pub const FINAL: Supersample = Supersample {
-    factor: 2,
+    factor: 4,
     filter: Filter::Mitchell,
 };
 

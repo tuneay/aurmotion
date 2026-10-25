@@ -3,6 +3,6 @@ Metal | Apple M5 Pro | first-frame 0 | 98fd2f686c5a6dd5dd89fbc4fc19214cef14c84b6
 Metal | Apple M5 Pro | first-frame 51 | e3cad3fdc11aaa74cc83472821b951eee3d94c81f9bb76fb32df5583890acd38
 Metal | Apple M5 Pro | first-frame 59 | 99d9efde971dae769bf1952d6c530074e7f28ceed12ba786a85d8e93862a9f0f
 Metal | Apple M5 Pro | polygon-frame 0 | 8c9418101c4eae1e7cf9d5e2c8d8a10e73fa6dce08e97c7b76865b1ae0d12806
-Metal | Apple M5 Pro | text-frame 0 | 17a1c2ec73de5b5d1e05d74c17cc7e99a60fd7391ba7548d83e25fb649477195
-Metal | Apple M5 Pro | text-frame 30 | 37a289bb7f1de34b0815619098fc0ceaa48f0bdb0f5f25a367f3fec523cc4706
-Metal | Apple M5 Pro | text-sheet 0 | e042407e0e659246332d5be417c73432cc1c05d69fcfd966f5e1644d8bb95dfc
+Metal | Apple M5 Pro | text-frame 0 | 0975d8877bada65f7ffc0c6deb91433650719f14b78d83dd7097ea48d53d4c54
+Metal | Apple M5 Pro | text-frame 30 | dbcc5b08d28fc5f7eec20e8db3d2eaed31a105b8c60d4981da4dd1dd2bbd2603
+Metal | Apple M5 Pro | text-sheet 0 | f82e18a73c5f14bac35726513ddddec2ea19c21fc7e476b85a397148b246950b

@@ -42,7 +42,7 @@ use compositor::Compositor;
 pub const ENGINE: &str = concat!("atelier-render ", env!("CARGO_PKG_VERSION"));
 
 /// The render record's account of antialiasing (ADR 0069).
-pub const ANTIALIASING: &str = "analytic area coverage, 8-bit; text and moving layers at 2×2 samples per pixel, resolved separably in linear light with Mitchell-Netravali B = C = 1/3 (radius 2 px), weights summing to exactly 1, edges repeated; a moving layer under an open shutter the mean of its instants";
+pub const ANTIALIASING: &str = "analytic area coverage, 8-bit; text and moving layers at 4×4 samples per pixel, resolved separably in linear light with Mitchell-Netravali B = C = 1/3 (radius 2 px), weights summing to exactly 1, edges repeated; a moving layer under an open shutter the mean of its instants";
 
 /// The wgpu version the workspace pins; `Cargo.toml` and this must agree (a test checks).
 pub const WGPU_VERSION: &str = "30.0.1";
@@ -366,5 +366,11 @@ mod tests {
         )));
         assert!(UNION.contains(&format!("i_overlay {I_OVERLAY_VERSION}")));
         assert!(UNION.contains(&format!("{GRID_BITS}-bit grid")));
+    }
+
+    #[test]
+    fn the_record_names_the_final_supersampling() {
+        let f = FINAL_SUPERSAMPLE.factor;
+        assert!(ANTIALIASING.contains(&format!("{f}×{f} samples per pixel")));
     }
 }
