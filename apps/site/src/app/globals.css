@@ -4,11 +4,14 @@
 :root {
   --site-gutter: 16px;
   --site-max: 1120px;
+  /* The fixed header: the offer strip (--promo-h, set by the layout) over the navigation. */
+  --nav-h: 56px;
+  --header-h: calc(var(--promo-h) + var(--nav-h));
 
-  /* Below 735 px the headline scales with the viewport: its longest line, "keyframes words.",
-     measures 9.33 em in SF Pro Display semibold, so 9.4vw keeps it inside a 320 px screen's
+  /* Below 735 px the headline scales with the viewport: its longest line, "Watch it get made.",
+     measures 8.2 em in SF Pro Display semibold, so 10.5vw keeps it inside a 320 px screen's
      gutters. 40 px is apple.com's size there. Line heights are ratios of the measured pairs. */
-  --hero-size: min(40px, 9.4vw);
+  --hero-size: min(40px, 10.5vw);
   --hero-line: 1.1;
   --hero-track: 0em;
   --section-size: 40px;
@@ -29,11 +32,21 @@
   --caption-size: 12px;
   --caption-line: 16px;
   --caption-track: -0.01em;
+
+  /* Light on the page fades out on one eased curve, so no glow has a visible edge or ring: the
+     alpha stops of an ease-out scrim, used as a mask's color stops. */
+  --scrim:
+    oklch(0 0 0 / 1) 0%, oklch(0 0 0 / 0.738) 19%, oklch(0 0 0 / 0.541) 34%,
+    oklch(0 0 0 / 0.382) 47%, oklch(0 0 0 / 0.278) 56.5%, oklch(0 0 0 / 0.194) 65%,
+    oklch(0 0 0 / 0.126) 73%, oklch(0 0 0 / 0.075) 80.2%, oklch(0 0 0 / 0.042) 86.1%,
+    oklch(0 0 0 / 0.021) 91%, oklch(0 0 0 / 0.008) 95.2%, oklch(0 0 0 / 0.002) 98.2%,
+    oklch(0 0 0 / 0) 100%;
 }
 
 @media (min-width: 735px) {
   :root {
     --site-gutter: 24px;
+    --nav-h: 60px;
     --hero-size: 64px;
     --hero-line: 1.0625;
     --hero-track: -0.009em;
@@ -68,7 +81,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: 96px;
+  scroll-padding-top: calc(var(--header-h) + var(--space-l));
 }
 
 body {

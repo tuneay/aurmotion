@@ -1,0 +1,333 @@
+.stage {
+  display: grid;
+  gap: var(--space-s);
+}
+
+/* The canvas the director works on: the page's raised surface with a quiet grid of points, the
+   way an editor's canvas reads before anything is on it. */
+.canvas {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  background-color: var(--color-raised);
+  background-image: radial-gradient(var(--color-line) 1px, transparent 1.5px);
+  background-size: 24px 24px;
+  background-position: 12px 12px;
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-line);
+}
+
+.thinking {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-ai-start), var(--color-ai-end));
+  transform-origin: left center;
+}
+
+/* The brief: the click-and-say field, as in the app. */
+.brief {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+  height: 36px;
+  padding: 0 var(--space-m);
+  border-radius: var(--radius-xl);
+  background: var(--color-frame);
+  box-shadow: var(--shadow-popover);
+  font: var(--type-body);
+  letter-spacing: var(--type-body-tracking);
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+@media (min-width: 735px) {
+  .brief {
+    height: 44px;
+    padding: 0 var(--space-l);
+    font: var(--type-query);
+    letter-spacing: var(--type-query-tracking);
+  }
+}
+
+.center {
+  top: 18%;
+  left: 0;
+  right: 0;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.corner {
+  top: var(--space-l);
+  left: var(--space-l);
+}
+
+.mark {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+/* The whole brief, hidden, holds the field's width while the typed part grows inside it. */
+.field {
+  display: inline-grid;
+}
+
+.ghost,
+.typed {
+  grid-area: 1 / 1;
+}
+
+.ghost {
+  visibility: hidden;
+}
+
+.typed {
+  display: inline-flex;
+  align-items: center;
+}
+
+.placeholder {
+  color: var(--color-text-tertiary);
+}
+
+.caret {
+  width: 1.5px;
+  height: 1.1em;
+  margin-left: 1px;
+  background: var(--color-text);
+}
+
+/* The routes, three moving drafts side by side. */
+.routes {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3%;
+  padding-top: 8%;
+}
+
+.route {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-s);
+  width: 26%;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-l);
+  background: var(--color-frame);
+  box-shadow: var(--shadow-popover);
+}
+
+.cardMark {
+  display: grid;
+  width: 22%;
+  color: var(--color-text);
+}
+
+.cardMark svg {
+  width: 100%;
+  height: auto;
+}
+
+/* The director's pick: a ring of Kutup around the card (ADR 0025's colour of the director). */
+.ring {
+  position: absolute;
+  inset: -3px;
+  padding: 2px;
+  border-radius: calc(var(--radius-l) + 3px);
+  background: linear-gradient(90deg, var(--color-ai-start), var(--color-ai-end));
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.caption {
+  display: grid;
+  justify-items: center;
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-tracking);
+  color: var(--color-text-secondary);
+}
+
+.feel {
+  color: var(--color-text-tertiary);
+}
+
+@media (min-width: 735px) {
+  .caption {
+    display: flex;
+    gap: var(--space-xs);
+    font: var(--type-small);
+    letter-spacing: var(--type-small-tracking);
+  }
+}
+
+/* The film the pick opened into; it covers the canvas. */
+.fill {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+
+/* The timeline under the film. */
+.timeline {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-m);
+  padding: var(--space-m) var(--space-l) var(--space-l);
+  border-radius: var(--radius-2xl);
+  background: var(--color-raised);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-line);
+}
+
+@media (min-width: 735px) {
+  .timeline {
+    grid-template-columns: 64px 1fr;
+  }
+}
+
+.labels {
+  display: none;
+  grid-template-rows: 16px repeat(4, 18px);
+  row-gap: 6px;
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-tracking);
+  color: var(--color-text-tertiary);
+}
+
+.labels > span {
+  display: flex;
+  align-items: center;
+}
+
+@media (min-width: 735px) {
+  .labels {
+    display: grid;
+  }
+}
+
+.lanes {
+  position: relative;
+  display: grid;
+  grid-template-rows: 16px repeat(4, 18px);
+  row-gap: 6px;
+}
+
+.ruler {
+  position: relative;
+}
+
+.tick,
+.major {
+  position: absolute;
+  bottom: 0;
+  width: var(--size-hairline);
+  background: var(--color-line);
+}
+
+.tick {
+  height: 4px;
+}
+
+.major {
+  height: 7px;
+  background: var(--color-edge);
+}
+
+.timecode {
+  position: absolute;
+  top: -2px;
+  font: var(--type-playhead);
+  letter-spacing: var(--type-playhead-tracking);
+  color: var(--color-text-tertiary);
+}
+
+.lane {
+  position: relative;
+  border-radius: var(--radius-xs);
+  background: var(--color-fill);
+}
+
+.clip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--radius-xs);
+  transform-origin: left center;
+}
+
+.text {
+  background: var(--color-role-text);
+}
+
+.media {
+  background: var(--color-role-media);
+}
+
+.shape {
+  background: var(--color-role-shape);
+}
+
+.audio {
+  overflow: hidden;
+  background: var(--color-role-audio);
+}
+
+.wave {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke: var(--color-waveform);
+  stroke-width: 0.5;
+}
+
+/* A keyframe at each end of a moving clip. */
+.key {
+  position: absolute;
+  top: 50%;
+  width: var(--size-keyframe);
+  height: var(--size-keyframe);
+  translate: -50% -50%;
+  rotate: 45deg;
+  border-radius: 1.5px;
+  background: var(--color-keyframe);
+}
+
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: var(--size-hairline);
+  margin-left: -0.5px;
+  background: var(--color-text);
+  pointer-events: none;
+}
+
+.playhead::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -3.5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px 2px 4px 4px;
+  background: var(--color-text);
+}

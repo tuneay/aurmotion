@@ -1,123 +1,123 @@
 "use client";
 
-import {
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "motion/react";
-import { useEffect, useState } from "react";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { OFFER_BADGE } from "../content/promo.ts";
 import { site } from "../content/site.ts";
 import { t } from "../motion/tokens.ts";
 import { Button } from "./Button.tsx";
 import { Lockup } from "./Logo.tsx";
 import styles from "./Nav.module.css";
+import { PromoBar, usePromoLive } from "./PromoBar.tsx";
 
 const sections = [
+  { id: "films", label: "Films" },
   { id: "how", label: "How it works" },
-  { id: "proof", label: "Proof" },
-  { id: "principles", label: "Principles" },
+  { id: "pricing", label: "Pricing" },
+  { id: "faq", label: "FAQ" },
 ] as const;
 
 type SectionId = (typeof sections)[number]["id"];
 
-/** Past this many pixels the bar condenses into the floating pill. */
-const SCROLLED_AT = 24;
+/** Past this many pixels the offer bar folds and the header takes its surface. */
+const FOLD_AT = 64;
+
+/** A section counts as the one being read once its top passes this share of the viewport. */
+const READING_LINE = 0.4;
+
+/** The links fit from this width; below it the navbar keeps one pricing link. */
+const WIDE = "(min-width: 900px)";
+
+function useWide(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia(WIDE);
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(WIDE).matches,
+    () => true,
+  );
+}
 
 /**
- * Open: the bar spans the page's width (--site-max) and sits on the page. Condensed: a pill just
- * wide enough for the logo, three links and both actions, raised over the content (ADR 0025).
+ * The chapter being read: the last linked section whose top has passed the reading line. Sections
+ * between two links (the proof and the principles) belong to the chapter before them, so the
+ * marker never drops out between links; it only moves when the chapter changes.
  */
-const SHAPE = {
-  open: { maxWidth: 1120, height: 64 },
-  condensed: { maxWidth: 880, height: 52 },
-} as const;
+function useChapter(): SectionId | null {
+  const { scrollY } = useScroll();
+  const [chapter, setChapter] = useState<SectionId | null>(null);
+  const [tops, setTops] = useState<readonly number[]>([]);
 
-/** The section in the middle band of the viewport, if any. */
-function useActiveSection(): SectionId | null {
-  const [active, setActive] = useState<SectionId | null>(null);
   useEffect(() => {
-    const seen = new Map<string, boolean>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) seen.set(entry.target.id, entry.isIntersecting);
-        setActive(sections.find((s) => seen.get(s.id))?.id ?? null);
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    for (const s of sections) {
-      const el = document.getElementById(s.id);
-      if (el) observer.observe(el);
-    }
-    return () => observer.disconnect();
-  }, []);
-  return active;
-}
-
-/** Where each section starts along the page's scroll range, from 0 to 1. */
-function useSectionMarks(): number[] {
-  const [marks, setMarks] = useState<number[]>([]);
-  useEffect(() => {
-    const place = () => {
-      const range = document.documentElement.scrollHeight - window.innerHeight;
-      if (range <= 0) return;
-      setMarks(
-        sections.flatMap((s) => {
+    const measure = () =>
+      setTops(
+        sections.map((s) => {
           const el = document.getElementById(s.id);
-          return el ? [Math.min(1, el.offsetTop / range)] : [];
+          return el ? el.getBoundingClientRect().top + window.scrollY : Number.POSITIVE_INFINITY;
         }),
       );
-    };
-    place();
-    window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
+    measure();
+    // Films and fonts change the page's height after load; the chapters follow.
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    return () => observer.disconnect();
   }, []);
-  return marks;
+
+  useEffect(() => {
+    const pick = (y: number) => {
+      const line = y + window.innerHeight * READING_LINE;
+      let found: SectionId | null = null;
+      sections.forEach((s, i) => {
+        if ((tops[i] ?? Number.POSITIVE_INFINITY) <= line) found = s.id;
+      });
+      setChapter(found);
+    };
+    pick(window.scrollY);
+    return scrollY.on("change", pick);
+  }, [tops, scrollY]);
+  return chapter;
 }
 
+/**
+ * One header across the page's width: the offer on top, the navigation under it. On the hero it is
+ * clear, so the sky runs behind it. Once the page scrolls, the offer bar folds away, its badge flies
+ * onto the pricing link, and the header takes a solid surface whose lower edge fades into the page
+ * instead of drawing a line.
+ */
 export function Nav() {
   const reduce = useReducedMotion() ?? false;
-  const { scrollY, scrollYProgress } = useScroll();
-  // Scroll is the reader's own hand, so the playhead follows it directly, without a spring.
-  const progress = useTransform(scrollYProgress, (v) => `${v * 100}%`);
-  const marks = useSectionMarks();
-  const [condensed, setCondensed] = useState(false);
-  useMotionValueEvent(scrollY, "change", (y) => setCondensed(y > SCROLLED_AT));
-  useEffect(() => setCondensed(window.scrollY > SCROLLED_AT), []);
-  const active = useActiveSection();
+  const { scrollY } = useScroll();
+  const [folded, setFolded] = useState(false);
+  useMotionValueEvent(scrollY, "change", (y) => setFolded(y > FOLD_AT));
+  useEffect(() => setFolded(window.scrollY > FOLD_AT), []);
+  const chapter = useChapter();
+  const promoLive = usePromoLive();
+  const wide = useWide();
+  const badge = folded && promoLive && (
+    <motion.span
+      layoutId="offer"
+      className={styles.offer}
+      transition={reduce ? { duration: 0 } : t.move}
+    >
+      {OFFER_BADGE}
+    </motion.span>
+  );
+  // The links make room for the landing badge by gliding aside, together with it (motion.move).
+  const glide = reduce ? { duration: 0 } : t.move;
 
   return (
-    <header className={styles.bar}>
-      <motion.nav
-        className={styles.pill}
-        aria-label="Main"
+    <header className={styles.header}>
+      <motion.span
+        className={styles.surface}
+        aria-hidden="true"
         initial={false}
-        animate={condensed ? SHAPE.condensed : SHAPE.open}
-        transition={reduce ? { duration: 0 } : t.move}
-      >
-        {/* The raised surface fades in as the bar lifts off the page. */}
-        <motion.span
-          className={styles.surface}
-          aria-hidden="true"
-          initial={false}
-          animate={{ opacity: condensed ? 1 : 0 }}
-          transition={condensed ? t.quick : t.exit}
-        />
-        {/* The page read as a film: a timeline on the pill's lower edge, sections as cuts. */}
-        <motion.span
-          className={styles.timeline}
-          aria-hidden="true"
-          initial={false}
-          animate={{ opacity: condensed ? 1 : 0 }}
-          transition={condensed ? t.quick : t.exit}
-        >
-          <motion.span className={styles.played} style={{ width: progress }} />
-          {marks.map((m) => (
-            <span key={m} className={styles.cut} style={{ left: `${m * 100}%` }} />
-          ))}
-          <motion.span className={styles.head} style={{ left: progress }} />
-        </motion.span>
+        animate={{ opacity: folded ? 1 : 0 }}
+        transition={folded ? t.quick : t.exit}
+      />
+      <PromoBar folded={folded} />
+      <nav className={styles.nav} aria-label="Main">
         {/* Pointing at the logo replays its build (ADR 0023). */}
         <motion.a
           href="/"
@@ -132,35 +132,47 @@ export function Nav() {
         </motion.a>
         <ul className={styles.links}>
           {sections.map((s) => (
-            <li key={s.id}>
+            <motion.li key={s.id} layout="position" transition={glide}>
               <a
                 href={`#${s.id}`}
                 className={styles.link}
-                aria-current={active === s.id ? "location" : undefined}
+                aria-current={chapter === s.id ? "location" : undefined}
               >
-                {active === s.id && (
+                {s.label}
+                {s.id === "pricing" && wide && badge}
+                {/* Slides to the chapter being read (motion.move): it moved because that changed. */}
+                {chapter === s.id && (
                   <motion.span
-                    layoutId="nav-active"
-                    className={styles.indicator}
+                    layoutId="nav-chapter"
+                    className={styles.marker}
                     transition={reduce ? { duration: 0 } : t.move}
                   />
                 )}
-                <span className={styles.label}>{s.label}</span>
               </a>
-            </li>
+            </motion.li>
           ))}
         </ul>
         <div className={styles.actions}>
-          <span className={styles.web}>
-            <Button href={site.links.web} kind="quiet" size="s" icon="browser">
-              Open in browser
+          {/* Narrow screens keep one link: the one that sells. */}
+          <motion.a
+            href="#pricing"
+            className={`${styles.link} ${styles.compact}`}
+            layout="position"
+            transition={glide}
+          >
+            Pricing
+            {!wide && badge}
+          </motion.a>
+          <span className={styles.signin}>
+            <Button href={site.links.signin} kind="quiet" size="s">
+              Sign in
             </Button>
           </span>
-          <Button href={site.links.download} kind="primary" size="s" icon="mac">
-            Download for Mac
+          <Button href={site.links.signup} kind="primary" size="s">
+            Start free
           </Button>
         </div>
-      </motion.nav>
+      </nav>
     </header>
   );
 }

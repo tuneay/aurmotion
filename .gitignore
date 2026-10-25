@@ -33,3 +33,6 @@ dist/
 .next/
 next-env.d.ts
 /apps/site/out/
+
+# Placeholder films cut from references/ (apps/site/scripts/placeholder-films.sh); never tracked.
+/apps/site/public/films/

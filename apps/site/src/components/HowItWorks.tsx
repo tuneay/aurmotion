@@ -5,8 +5,8 @@ import { useRef, useState } from "react";
 import { site } from "../content/site.ts";
 import { t } from "../motion/tokens.ts";
 import styles from "./HowItWorks.module.css";
+import { OkMark, WarnMark } from "./Marks.tsx";
 import section from "./Section.module.css";
-import { OkMark, WarnMark } from "./scene/Marks.tsx";
 
 /** The three flows a first film goes through (urun-akisi.md A, B, C and H). */
 const STEPS = [
@@ -80,10 +80,7 @@ function RoutesArt() {
               }}
             />
           </div>
-          <span className={styles.routeName}>
-            {route.name}
-            <span className={styles.token}>spring.{route.spring}</span>
-          </span>
+          <span className={styles.routeName}>{route.name}</span>
         </div>
       ))}
     </div>
@@ -116,7 +113,7 @@ export function HowItWorks() {
           </p>
         </header>
         <ol className={styles.steps}>
-          {STEPS.map((step, i) => {
+          {STEPS.map((step) => {
             const Art = ART[step.art];
             return (
               <li key={step.title} className={`${section.card} ${styles.step}`}>
@@ -124,7 +121,6 @@ export function HowItWorks() {
                   <Art />
                 </div>
                 <div className={styles.copy}>
-                  <span className={section.step}>{String(i + 1).padStart(2, "0")}</span>
                   <h3 className={section.cardTitle}>{step.title}</h3>
                   <p className={section.cardText}>{step.text}</p>
                 </div>

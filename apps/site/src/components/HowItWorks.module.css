@@ -125,11 +125,6 @@
   text-align: center;
 }
 
-.token {
-  font-family: var(--font-mono);
-  color: var(--color-text-tertiary);
-}
-
 /* Export */
 .export {
   display: grid;

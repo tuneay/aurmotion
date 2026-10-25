@@ -1,0 +1,93 @@
+/* The header's top line; the sky's light starts behind it. It folds to nothing once the page
+   scrolls, so its hairline is drawn inside it and folds with it. */
+.bar {
+  height: var(--promo-h);
+  overflow: hidden;
+  box-shadow: inset 0 calc(-1 * var(--size-hairline)) 0 var(--color-line);
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-m);
+  height: 100%;
+  padding: 0 var(--site-gutter);
+  color: var(--color-text-secondary);
+  font-size: var(--small-size);
+  line-height: var(--small-line);
+  letter-spacing: var(--small-track);
+  white-space: nowrap;
+}
+
+.link:hover {
+  background: var(--color-hover);
+}
+
+/* The offer's badge; the same shape lands on the pricing link (Nav.module.css .offer). */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--caption-size);
+  letter-spacing: var(--caption-track);
+  font-weight: 600;
+}
+
+/* The badge's place, kept while it sits on the navbar. */
+.held {
+  visibility: hidden;
+}
+
+.long,
+.short {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.long {
+  display: none;
+}
+
+@media (min-width: 735px) {
+  .long {
+    display: inline;
+  }
+
+  .short {
+    display: none;
+  }
+}
+
+/* The end date gives way first on the narrowest screens. */
+.ends {
+  display: none;
+  color: var(--color-text-tertiary);
+}
+
+@media (min-width: 420px) {
+  .ends {
+    display: inline;
+  }
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  color: var(--color-text);
+}
+
+.chevron {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--size-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

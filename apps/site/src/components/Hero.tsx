@@ -1,117 +1,59 @@
 "use client";
 
-import { motion, useInView, useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
+import { plans } from "../content/pricing.ts";
 import { site } from "../content/site.ts";
-import { t } from "../motion/tokens.ts";
-import { Button } from "./Button.tsx";
-import { Eyebrow } from "./Eyebrow.tsx";
+import { readMs } from "../motion/tokens.ts";
+import { Brief } from "./Brief.tsx";
 import styles from "./Hero.module.css";
-import { HeroHeadline, type Phase } from "./HeroHeadline.tsx";
-import { BeatScene } from "./scene/BeatScene.tsx";
-import { BrandScene } from "./scene/BrandScene.tsx";
-import { CurveScene } from "./scene/CurveScene.tsx";
-import { ReviewScene } from "./scene/ReviewScene.tsx";
+import { Sky } from "./Sky.tsx";
+import { Stage } from "./Stage.tsx";
 
-const SCENES = [
-  { Scene: CurveScene, place: styles.topLeft },
-  { Scene: BeatScene, place: styles.topRight },
-  { Scene: BrandScene, place: styles.bottomLeft },
-  { Scene: ReviewScene, place: styles.bottomRight },
-] as const;
+const HEADLINE = ["Describe the film.", "Watch it get made."] as const;
 
-/** How bright the sky stays once the director has finished, as a share of its working glow. */
-const AFTERGLOW = 0.45;
+/** The free plan's grant, named as a number: a count is worth more to a reader than "some". */
+const FREE_CREDITS = plans.find((p) => p.id === "free")?.credits.amount ?? 0;
 
-/** The scenes only fit beside the headline from this width; Hero.module.css hides them below. */
-const WIDE = "(min-width: 1180px)";
+/** The stage waits until the headline has been read (TYP-01) before the director starts. */
+const READ_MS = readMs(HEADLINE.join(" "));
 
-function useWide(): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      const query = window.matchMedia(WIDE);
-      query.addEventListener("change", onChange);
-      return () => query.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia(WIDE).matches,
-    () => false,
-  );
-}
-
-/** A background tab freezes the compositor's animations; the scenes wait for it to come back. */
-function useVisible(): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      document.addEventListener("visibilitychange", onChange);
-      return () => document.removeEventListener("visibilitychange", onChange);
-    },
-    () => document.visibilityState === "visible",
-    () => true,
-  );
-}
-
+/**
+ * The promise in two lines, with both halves on the first screen: the reader describes the film in
+ * the brief box, and the stage below, lit by the same sky, shows it being made. One action (start
+ * free, carrying the brief); the Mac app is a quiet link; the line under them answers the first
+ * worry about credits with a number.
+ */
 export function Hero() {
-  const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, { amount: 0.4 });
-  const reduce = useReducedMotion() ?? false;
-  const wide = useWide();
-  const visible = useVisible();
-  const [turns, setTurns] = useState<readonly number[]>(() => SCENES.map(() => 0));
-  /** The scene whose turn is due; it starts once the hero is on screen. */
-  const [due, setDue] = useState<number | null>(null);
-
-  const [phase, setPhase] = useState<Phase>("read");
-  const onPhase = useCallback((p: Phase) => {
-    setPhase(p);
-    if (p === "proof") setDue(0);
-  }, []);
-  // The sky brightens while the director works and settles to an afterglow (ADR 0023's light).
-  const working = phase === "hold" || phase === "swap";
-
+  const [listening, setListening] = useState(false);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
-    if (due === null || !inView || !wide || !visible || reduce) return;
-    setTurns((all) => all.map((n, i) => (i === due ? n + 1 : n)));
-    setDue(null);
-  }, [due, inView, wide, visible, reduce]);
+    const timer = window.setTimeout(() => setReady(true), READ_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
-    <section ref={ref} className={styles.hero}>
-      <motion.div
-        className={styles.sky}
-        aria-hidden="true"
-        initial={false}
-        animate={{ opacity: working ? 1 : AFTERGLOW, scaleY: working ? 1 : 0.92 }}
-        transition={working ? t.think : t.calm}
-      >
-        <div className={styles.light} />
-        <div className={styles.grain} />
-      </motion.div>
-      <div className={styles.scenes}>
-        {SCENES.map(({ Scene, place }, i) => (
-          <Scene
-            key={place}
-            className={place}
-            turn={turns[i] ?? 0}
-            still={reduce}
-            onDone={() => setDue((i + 1) % SCENES.length)}
-          />
-        ))}
-      </div>
+    <section className={styles.hero}>
+      <Sky bright={listening} />
       <div className={styles.copy}>
-        <Eyebrow phase={phase} />
-        <HeroHeadline onPhase={onPhase} />
+        <h1 className={styles.headline}>
+          <span className={styles.line}>{HEADLINE[0]}</span>
+          <span className={`${styles.line} ${styles.second}`}>{HEADLINE[1]}</span>
+        </h1>
         <p className={styles.lead}>
-          Describe the film. {site.name} builds it in a real motion engine, measures every frame,
-          and changes only what you touch.
+          {site.name} builds your brand's films in a real motion engine, and changes only what you
+          touch.
         </p>
-        <div className={styles.actions}>
-          <Button href={site.links.download} kind="primary" size="m" icon="mac">
+        <Brief onListen={setListening} />
+        <p className={styles.assure}>
+          {FREE_CREDITS} free credits to start
+          <span aria-hidden="true">·</span>
+          <a href={site.links.download} className={styles.download}>
             Download for Mac
-          </Button>
-          <Button href={site.links.web} kind="secondary" size="m" icon="browser">
-            Open in browser
-          </Button>
-        </div>
+          </a>
+        </p>
+      </div>
+      <div className={styles.stage}>
+        <Stage ready={ready} />
       </div>
     </section>
   );
