@@ -110,6 +110,15 @@ fn golden_set() -> Vec<Golden> {
     let (doc, assets) = crate::schema2::shuttered(172_800);
     set.push(("shutter", doc, assets, crate::schema2::SHUTTERED));
     set.push(("grain", crate::schema2::grained_text(), fraunces(), 0));
+    // The film camera (ADR 0096): the pan into the cut, the cut's frame, the pull-out.
+    for frame in [20, 32, 100] {
+        set.push((
+            "camera",
+            crate::camera::document(),
+            crate::camera::assets(),
+            frame,
+        ));
+    }
     set.into_iter()
         .map(|(name, doc, assets, frame)| Golden {
             name: format!("{name} {frame}"),

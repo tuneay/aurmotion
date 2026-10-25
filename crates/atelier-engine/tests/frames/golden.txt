@@ -22,3 +22,6 @@ Metal | Apple M5 Pro | space 0 | 989b06fb2d43967619e8b379baf6f61cedfa5b594cdaa36
 Metal | Apple M5 Pro | space 55 | 9b83940fdfe69954106486203e8541fdf841a4631fcfbf32eb0832711de6f071
 Metal | Apple M5 Pro | shutter 12 | 4a41990e1e6d9490ceeb4574ae4f824ea774f16ce19a41dee15bc0484805785f
 Metal | Apple M5 Pro | grain 0 | bbd818babe0734655325aa2ec14480972e3dff78d7fe96b1f35ca38f3aacc8a1
+Metal | Apple M5 Pro | camera 20 | d15d93da1230ec37d4b8e0f056ef7aebbb2aa1027f49ebb95f7d64819c66f2b5
+Metal | Apple M5 Pro | camera 32 | bac81b664fb7df6990931d2973a0e3b5ee894b3a9a280d8bf3129ad92a724595
+Metal | Apple M5 Pro | camera 100 | daab6df332c57aa8049fdacbad2752f8d0862814bfba4eb9b90af6cef0d009b6

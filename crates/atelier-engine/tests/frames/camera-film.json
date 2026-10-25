@@ -1,0 +1,1512 @@
+{
+  "schema": 3,
+  "nodes": {
+    "film": {
+      "kind": "film",
+      "genre": "feature",
+      "narrative_contract": "Kullanıcı adımları gözden geçirir, onay düğmesine geçer ve onaylar; ürün akışı onaylı çalıştırır.",
+      "language": "tr",
+      "canvas": {
+        "width_px": 1920,
+        "height_px": 1080
+      },
+      "fps": {
+        "num": 60,
+        "den": 1
+      },
+      "background": "color.ground",
+      "camera": {
+        "keyframes": {
+          "x_list": {
+            "property": "x",
+            "at": {
+              "anchor": "s_ui.start",
+              "offset": {
+                "ms": 133
+              }
+            },
+            "value": {
+              "px": 960
+            }
+          },
+          "x_into": {
+            "property": "x",
+            "at": {
+              "anchor": "s_ui.start",
+              "offset": {
+                "ms": 533
+              }
+            },
+            "value": {
+              "px": 1020
+            },
+            "from": "x_list",
+            "curve": "ease.into_cut"
+          },
+          "x_cut": {
+            "property": "x",
+            "at": {
+              "anchor": "s_ui.start",
+              "offset": {
+                "ms": 533
+              }
+            },
+            "value": {
+              "px": 1305
+            }
+          },
+          "x_settle": {
+            "property": "x",
+            "at": {
+              "anchor": "s_ui.start",
+              "offset": {
+                "ms": 1117
+              }
+            },
+            "value": {
+              "px": 1468
+            },
+            "from": "x_cut",
+            "curve": "ease.from_cut"
+          },
+          "x_hold": {
+            "property": "x",
+            "at": {
+              "anchor": "s_ui.start",
+              "offset": {
+                "ms": 1467
+              }
+            },
+            "value": {
+              "px": 1468
+            }
+          },
+          "x_out": {
+            "property": "x",
+            "at": {
+              "anchor": "s_ui.start",
+              "offset": {
+                "ms": 1750
+              }
+            },
+            "value": {
+              "px": 1475
+            },
+            "from": "x_hold",
+            "curve": "ease.pull_out"
+          },
+          "x_next": {
+            "property": "x",
+            "at": {
+              "anchor": "s_next.start",
+              "offset": {
+                "ms": 0
+              }
+            },
+            "value": {
+              "px": 960
+            }
+          },
+          "y_list": {
+            "property": "y",
+            "at": {
+              "anchor": "s_ui.start",
+              "offset": {
+                "ms": 133
+              }
+            },
+            "value": {
+              "px": 540
+            }
+          },
+          "y_into": {
+            "property": "y",
+            "at": {
+              "anchor": "s_ui.start",
+              "offset": {
+                "ms": 533
+              }
+            },
+            "value": {
+              "px": 600
+            },
+            "from": "y_list",
+            "curve": "ease.into_cut"
+          },
+          "y_cut": {
+            "property": "y",
+            "at": {
+              "anchor": "s_ui.start",
+              "offset": {
+                "ms": 533
+              }
+            },
+            "value": {
+              "px": 1575
+            }
+          },
+          "y_settle": {
+            "property": "y",
+            "at": {
+              "anchor": "s_ui.start",
+              "offset": {
+                "ms": 1117
+              }
+            },
+            "value": {
+              "px": 1697
+            },
+            "from": "y_cut",
+            "curve": "ease.from_cut"
+          },
+          "y_hold": {
+            "property": "y",
+            "at": {
+              "anchor": "s_ui.start",
+              "offset": {
+                "ms": 1467
+              }
+            },
+            "value": {
+              "px": 1697
+            }
+          },
+          "y_out": {
+            "property": "y",
+            "at": {
+              "anchor": "s_ui.start",
+              "offset": {
+                "ms": 1750
+              }
+            },
+            "value": {
+              "px": 1696
+            },
+            "from": "y_hold",
+            "curve": "ease.pull_out"
+          },
+          "y_next": {
+            "property": "y",
+            "at": {
+              "anchor": "s_next.start",
+              "offset": {
+                "ms": 0
+              }
+            },
+            "value": {
+              "px": 540
+            }
+          },
+          "zoom_hold": {
+            "property": "zoom",
+            "at": {
+              "anchor": "s_ui.start",
+              "offset": {
+                "ms": 1467
+              }
+            },
+            "value": {
+              "milli": 1000
+            }
+          },
+          "zoom_out": {
+            "property": "zoom",
+            "at": {
+              "anchor": "s_ui.start",
+              "offset": {
+                "ms": 1750
+              }
+            },
+            "value": {
+              "milli": 724
+            },
+            "from": "zoom_hold",
+            "curve": "ease.pull_out"
+          },
+          "zoom_next": {
+            "property": "zoom",
+            "at": {
+              "anchor": "s_next.start",
+              "offset": {
+                "ms": 0
+              }
+            },
+            "value": {
+              "milli": 1000
+            }
+          }
+        }
+      },
+      "timing": {
+        "mode": "fixed",
+        "duration": {
+          "ms": 2000
+        }
+      },
+      "arrange": "sequence"
+    },
+    "s_ui": {
+      "kind": "scene",
+      "parent": "film",
+      "order": "a",
+      "intent": "Prosedürün adımlarından onay düğmesine geç ve onayı göster",
+      "product_truth": "Akış, bir insan onaylamadan çalışmaz; onay tek düğmedir",
+      "timing": {
+        "mode": "fixed",
+        "duration": {
+          "ms": 1767
+        }
+      },
+      "arrange": "parallel"
+    },
+    "s_next": {
+      "kind": "scene",
+      "parent": "film",
+      "order": "b",
+      "intent": "Onaydan sonra akışın çalıştığını söyle",
+      "product_truth": "Onaylanan akış hemen çalışır",
+      "transition_in": {
+        "bond": "match_cut",
+        "via": "done",
+        "overlap": {
+          "ms": 0
+        },
+        "cause": "Onay düğmesinin koyu biçimi sonraki çekimin kartı olur: biçim üstünde kesme"
+      },
+      "timing": {
+        "mode": "fixed",
+        "duration": {
+          "ms": 233
+        }
+      },
+      "arrange": "parallel"
+    },
+    "card": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bb",
+      "use": "mark@1",
+      "text_role": "none",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "shape": {
+          "asset": "card"
+        },
+        "color": {
+          "token": "color.card"
+        },
+        "size": {
+          "px": 1400
+        },
+        "scale": {
+          "milli": 1000
+        },
+        "x": {
+          "px": 990
+        },
+        "y": {
+          "px": 1519
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "label": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bc",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "Adımlar"
+        },
+        "style": {
+          "token": "type.label"
+        },
+        "color": {
+          "token": "color.mute"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 470
+        },
+        "y": {
+          "px": 96
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "n0": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bd",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "1."
+        },
+        "style": {
+          "token": "type.step"
+        },
+        "color": {
+          "token": "color.mute"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 470
+        },
+        "y": {
+          "px": 176
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "chip0": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "be",
+      "use": "mark@1",
+      "text_role": "none",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "shape": {
+          "asset": "chip"
+        },
+        "color": {
+          "token": "chip.sage"
+        },
+        "size": {
+          "px": 140
+        },
+        "scale": {
+          "milli": 1000
+        },
+        "x": {
+          "px": 590
+        },
+        "y": {
+          "px": 176
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "kind0": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bf",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "Sor"
+        },
+        "style": {
+          "token": "type.chip"
+        },
+        "color": {
+          "token": "color.chip_ink"
+        },
+        "align": {
+          "enum": "center"
+        },
+        "x": {
+          "px": 590
+        },
+        "y": {
+          "px": 176
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "step0": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bg",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "müşterinin sipariş numarasını"
+        },
+        "style": {
+          "token": "type.step"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 684
+        },
+        "y": {
+          "px": 176
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "n1": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bh",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "2."
+        },
+        "style": {
+          "token": "type.step"
+        },
+        "color": {
+          "token": "color.mute"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 470
+        },
+        "y": {
+          "px": 272
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "chip1": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bi",
+      "use": "mark@1",
+      "text_role": "none",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "shape": {
+          "asset": "chip"
+        },
+        "color": {
+          "token": "chip.sand"
+        },
+        "size": {
+          "px": 140
+        },
+        "scale": {
+          "milli": 1000
+        },
+        "x": {
+          "px": 590
+        },
+        "y": {
+          "px": 272
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "kind1": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bj",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "Ara"
+        },
+        "style": {
+          "token": "type.chip"
+        },
+        "color": {
+          "token": "color.chip_ink"
+        },
+        "align": {
+          "enum": "center"
+        },
+        "x": {
+          "px": 590
+        },
+        "y": {
+          "px": 272
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "step1": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bk",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "kayıtlarda siparişi bul"
+        },
+        "style": {
+          "token": "type.step"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 684
+        },
+        "y": {
+          "px": 272
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "n2": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bl",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "3."
+        },
+        "style": {
+          "token": "type.step"
+        },
+        "color": {
+          "token": "color.mute"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 470
+        },
+        "y": {
+          "px": 368
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "chip2": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bm",
+      "use": "mark@1",
+      "text_role": "none",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "shape": {
+          "asset": "chip"
+        },
+        "color": {
+          "token": "chip.rose"
+        },
+        "size": {
+          "px": 140
+        },
+        "scale": {
+          "milli": 1000
+        },
+        "x": {
+          "px": 590
+        },
+        "y": {
+          "px": 368
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "kind2": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bn",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "Eğer"
+        },
+        "style": {
+          "token": "type.chip"
+        },
+        "color": {
+          "token": "color.chip_ink"
+        },
+        "align": {
+          "enum": "center"
+        },
+        "x": {
+          "px": 590
+        },
+        "y": {
+          "px": 368
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "step2": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bo",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "sipariş bulunduysa"
+        },
+        "style": {
+          "token": "type.step"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 684
+        },
+        "y": {
+          "px": 368
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "n3": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bp",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "4."
+        },
+        "style": {
+          "token": "type.step"
+        },
+        "color": {
+          "token": "color.mute"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 470
+        },
+        "y": {
+          "px": 464
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "chip3": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bq",
+      "use": "mark@1",
+      "text_role": "none",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "shape": {
+          "asset": "chip"
+        },
+        "color": {
+          "token": "chip.sage"
+        },
+        "size": {
+          "px": 140
+        },
+        "scale": {
+          "milli": 1000
+        },
+        "x": {
+          "px": 590
+        },
+        "y": {
+          "px": 464
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "kind3": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "br",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "Söyle"
+        },
+        "style": {
+          "token": "type.chip"
+        },
+        "color": {
+          "token": "color.chip_ink"
+        },
+        "align": {
+          "enum": "center"
+        },
+        "x": {
+          "px": 590
+        },
+        "y": {
+          "px": 464
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "step3": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bs",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "kargonun bugün çıktığını"
+        },
+        "style": {
+          "token": "type.step"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 684
+        },
+        "y": {
+          "px": 464
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "n4": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bt",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "5."
+        },
+        "style": {
+          "token": "type.step"
+        },
+        "color": {
+          "token": "color.mute"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 470
+        },
+        "y": {
+          "px": 560
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "chip4": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bu",
+      "use": "mark@1",
+      "text_role": "none",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "shape": {
+          "asset": "chip"
+        },
+        "color": {
+          "token": "chip.rose"
+        },
+        "size": {
+          "px": 140
+        },
+        "scale": {
+          "milli": 1000
+        },
+        "x": {
+          "px": 590
+        },
+        "y": {
+          "px": 560
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "kind4": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bv",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "Değilse"
+        },
+        "style": {
+          "token": "type.chip"
+        },
+        "color": {
+          "token": "color.chip_ink"
+        },
+        "align": {
+          "enum": "center"
+        },
+        "x": {
+          "px": 590
+        },
+        "y": {
+          "px": 560
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "step4": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bw",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "bir temsilciye aktar"
+        },
+        "style": {
+          "token": "type.step"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 684
+        },
+        "y": {
+          "px": 560
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "n5": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bx",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "6."
+        },
+        "style": {
+          "token": "type.step"
+        },
+        "color": {
+          "token": "color.mute"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 470
+        },
+        "y": {
+          "px": 656
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "chip5": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "by",
+      "use": "mark@1",
+      "text_role": "none",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "shape": {
+          "asset": "chip"
+        },
+        "color": {
+          "token": "chip.sage"
+        },
+        "size": {
+          "px": 140
+        },
+        "scale": {
+          "milli": 1000
+        },
+        "x": {
+          "px": 590
+        },
+        "y": {
+          "px": 656
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "kind5": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "bz",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "Söyle"
+        },
+        "style": {
+          "token": "type.chip"
+        },
+        "color": {
+          "token": "color.chip_ink"
+        },
+        "align": {
+          "enum": "center"
+        },
+        "x": {
+          "px": 590
+        },
+        "y": {
+          "px": 656
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "step5": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "cb",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "beklediği için teşekkür et"
+        },
+        "style": {
+          "token": "type.step"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 684
+        },
+        "y": {
+          "px": 656
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "reject": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "cc",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "Reddet"
+        },
+        "style": {
+          "token": "type.button"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "align": {
+          "enum": "center"
+        },
+        "x": {
+          "px": 1076
+        },
+        "y": {
+          "px": 1700
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "approve": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "cd",
+      "use": "mark@1",
+      "text_role": "none",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "shape": {
+          "asset": "button"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "size": {
+          "px": 381
+        },
+        "scale": {
+          "milli": 1000
+        },
+        "x": {
+          "px": 1450
+        },
+        "y": {
+          "px": 1700
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "approve_label": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "ce",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "Onayla"
+        },
+        "style": {
+          "token": "type.button"
+        },
+        "color": {
+          "token": "color.card"
+        },
+        "align": {
+          "enum": "center"
+        },
+        "x": {
+          "px": 1450
+        },
+        "y": {
+          "px": 1700
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "cursor": {
+      "kind": "layer",
+      "parent": "s_ui",
+      "order": "cf",
+      "use": "cursor@1",
+      "text_role": "none",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "x": {
+          "px": 1582
+        },
+        "y": {
+          "px": 1752
+        },
+        "size": {
+          "px": 140
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "rim": {
+          "token": "color.card"
+        },
+        "label": {
+          "enum": "none"
+        }
+      },
+      "motions": {
+        "move": {
+          "role": "standard",
+          "curve": "ease.glide",
+          "duration": {
+            "ms": 634
+          },
+          "cause": "İmleç onay düğmesine gider: kullanıcı onaylamak üzere",
+          "props": {
+            "from_x": {
+              "px": 1809
+            },
+            "from_y": {
+              "px": 2063
+            }
+          }
+        },
+        "press": {
+          "role": "standard",
+          "curve": "ease.system_standard",
+          "duration": {
+            "ms": 233
+          },
+          "cause": "Kullanıcı onaylar: düğmeye basılır",
+          "props": {}
+        }
+      },
+      "keyframes": {}
+    },
+    "done": {
+      "kind": "layer",
+      "parent": "s_next",
+      "order": "a",
+      "use": "mark@1",
+      "text_role": "none",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "shape": {
+          "asset": "button"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "size": {
+          "px": 900
+        },
+        "scale": {
+          "milli": 1000
+        },
+        "x": {
+          "px": 960
+        },
+        "y": {
+          "px": 540
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "done_label": {
+      "kind": "layer",
+      "parent": "s_next",
+      "order": "b",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "Akış çalışıyor"
+        },
+        "style": {
+          "token": "type.next"
+        },
+        "color": {
+          "token": "color.card"
+        },
+        "align": {
+          "enum": "center"
+        },
+        "x": {
+          "px": 960
+        },
+        "y": {
+          "px": 540
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    }
+  },
+  "constraints": {
+    "cursor_moves": {
+      "kind": "offset",
+      "from": "s_ui.start",
+      "to": "cursor.move.start",
+      "delta": {
+        "ms": 533
+      },
+      "cause": "İmleç kesmeyle birlikte yola çıkar (0001, kare 1072)"
+    },
+    "cursor_presses": {
+      "kind": "offset",
+      "from": "s_ui.start",
+      "to": "cursor.press.start",
+      "delta": {
+        "ms": 1250
+      },
+      "cause": "Tıklama 0001'in 1115. karesinde"
+    }
+  },
+  "tokens": {
+    "ease.into_cut": {
+      "kind": "bezier",
+      "x1_milli": 998,
+      "y1_milli": -21,
+      "x2_milli": 838,
+      "y2_milli": 808,
+      "min_ms": 384,
+      "max_ms": 416,
+      "source": "atelier.motion@2"
+    },
+    "ease.from_cut": {
+      "kind": "bezier",
+      "x1_milli": 61,
+      "y1_milli": 22,
+      "x2_milli": 0,
+      "y2_milli": 915,
+      "min_ms": 564,
+      "max_ms": 597,
+      "source": "atelier.motion@2"
+    },
+    "ease.pull_out": {
+      "kind": "exp_in",
+      "tau_ms": 49,
+      "min_ms": 256,
+      "max_ms": 289,
+      "source": "atelier.motion@2"
+    },
+    "ease.glide": {
+      "kind": "bezier",
+      "x1_milli": 0,
+      "y1_milli": 250,
+      "x2_milli": 0,
+      "y2_milli": 950,
+      "min_ms": 360,
+      "max_ms": 780,
+      "source": "atelier.motion@2"
+    },
+    "ease.system_standard": {
+      "kind": "bezier",
+      "x1_milli": 420,
+      "y1_milli": 0,
+      "x2_milli": 580,
+      "y2_milli": 1000,
+      "min_ms": 100,
+      "max_ms": 500,
+      "source": "atelier.motion@2"
+    },
+    "color.ground": {
+      "kind": "color",
+      "srgb": "#efede7",
+      "source": "document"
+    },
+    "color.card": {
+      "kind": "color",
+      "srgb": "#fdfcfa",
+      "source": "document"
+    },
+    "color.ink": {
+      "kind": "color",
+      "srgb": "#1a1917",
+      "source": "document"
+    },
+    "color.mute": {
+      "kind": "color",
+      "srgb": "#8a857b",
+      "source": "document"
+    },
+    "color.chip_ink": {
+      "kind": "color",
+      "srgb": "#3d3a33",
+      "source": "document"
+    },
+    "chip.sage": {
+      "kind": "color",
+      "srgb": "#dfe7d8",
+      "source": "document"
+    },
+    "chip.sand": {
+      "kind": "color",
+      "srgb": "#efe5cf",
+      "source": "document"
+    },
+    "chip.rose": {
+      "kind": "color",
+      "srgb": "#f0dcd7",
+      "source": "document"
+    },
+    "type.label": {
+      "kind": "type",
+      "font": "fraunces",
+      "size_px": 30,
+      "weight": 450,
+      "tracking_milli_em": 0,
+      "line_height_milli": 1200,
+      "source": "document"
+    },
+    "type.step": {
+      "kind": "type",
+      "font": "fraunces",
+      "size_px": 40,
+      "weight": 420,
+      "tracking_milli_em": 0,
+      "line_height_milli": 1200,
+      "source": "document"
+    },
+    "type.chip": {
+      "kind": "type",
+      "font": "fraunces",
+      "size_px": 30,
+      "weight": 560,
+      "tracking_milli_em": 0,
+      "line_height_milli": 1100,
+      "source": "document"
+    },
+    "type.button": {
+      "kind": "type",
+      "font": "fraunces",
+      "size_px": 52,
+      "weight": 520,
+      "tracking_milli_em": 0,
+      "line_height_milli": 1100,
+      "source": "document"
+    },
+    "type.next": {
+      "kind": "type",
+      "font": "fraunces",
+      "size_px": 72,
+      "weight": 560,
+      "tracking_milli_em": -10,
+      "line_height_milli": 1050,
+      "source": "document"
+    }
+  },
+  "assets": {
+    "fraunces": {
+      "kind": "font",
+      "hash": "20a7176f5b5732683073e8b2d54adcbcc845659ce4104b5133552fe6cf73d20c",
+      "note": "Fraunces, SIL OFL 1.1; fonts/manifest.json, aile fraunces"
+    },
+    "card": {
+      "kind": "vector",
+      "note": "Test şekli: yuvarlak köşeli dikdörtgen (crates/atelier-engine/tests/frames/card.svg)",
+      "hash": "6cf925418af0282fa79321d86ed481fe51310cde50d556e247490db023da9d34"
+    },
+    "button": {
+      "kind": "vector",
+      "note": "Test şekli: yuvarlak köşeli dikdörtgen (crates/atelier-engine/tests/frames/button.svg)",
+      "hash": "9b2fa9bb7d0219f41136fae74b3e8158f7b458d74de724224b479f212d040c67"
+    },
+    "chip": {
+      "kind": "vector",
+      "note": "Test şekli: yuvarlak köşeli dikdörtgen (crates/atelier-engine/tests/frames/chip.svg)",
+      "hash": "b0b8398a54e8b5c656c3c15599c6cd098f7cc2ebdf26fe05be1bc2f38a54fb87"
+    }
+  },
+  "locks": {}
+}

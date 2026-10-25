@@ -18,6 +18,7 @@
 
 mod blur;
 mod burst;
+mod camera;
 mod gates;
 mod golden;
 mod graph;
