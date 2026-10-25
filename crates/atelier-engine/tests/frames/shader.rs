@@ -165,3 +165,48 @@ fn a_grained_gradient_and_a_plain_one_keep_no_band() {
         assert_eq!(found.visible, 0, "grain {grain}: {found:?}");
     }
 }
+
+/// The look metrics read a render as P6 reads a reference (ADR 0048, 0049, 0083): the grain's σ in
+/// limited-range luma codes. `grain` is σ in full-range sRGB codes of the luma draw (the
+/// shader's `grain / 255`), and its colour grain at 0.46 adds to luma too, so P6's unit reads
+/// `grain · 219/255 · √(1 + 0.46² · ΣK²)` = 0.909 `grain`. Without grain the gradient is
+/// plastic (`GRS-03`).
+#[test]
+fn the_look_reads_the_grain_in_p6s_units() {
+    use atelier_perception::look::{Picture, measure};
+    let mut renderer = Renderer::new().unwrap();
+    let k2: f64 = 0.2126f64.powi(2) + 0.7152f64.powi(2) + 0.0722f64.powi(2);
+    let per_grain = 219.0 / 255.0 * (1.0 + 0.46f64.powi(2) * k2).sqrt();
+    let palette = r##"["#303030", "#c0c0c0"]"##;
+    let mut report = String::new();
+    for grain in [0u32, 770, 1500] {
+        let f = frame(&film(grain, 0, palette), 0, &mut renderer);
+        let look = measure(&Picture::from_rgb16(
+            f.width as usize,
+            f.height as usize,
+            &f.rgb16(),
+        ));
+        let sigma = look.grain();
+        let _ = writeln!(
+            report,
+            "grain {grain}: σ {sigma:?} luma codes (expected {:.3}), plastic {:.3}, clipped {}, \
+             graded patches {}",
+            f64::from(grain) / 1000.0 * per_grain,
+            look.plastic(),
+            look.clipped(),
+            look.patches.iter().filter(|p| p.graded).count()
+        );
+        if grain == 0 {
+            assert!(look.plastic() > 0.3, "{report}");
+            assert_eq!(sigma, None, "{report}");
+        } else {
+            let want = f64::from(grain) / 1000.0 * per_grain;
+            let got = sigma.unwrap_or(0.0);
+            // Measured 0.698 for 0.700 and 1.361 for 1.363.
+            assert!((got / want - 1.0).abs() < 0.02, "{report}");
+            assert!(look.plastic() < 0.01, "{report}");
+        }
+        assert_eq!(look.clipped(), 0, "{report}");
+    }
+    std::fs::write(tmp().join("look-grain.txt"), &report).unwrap();
+}

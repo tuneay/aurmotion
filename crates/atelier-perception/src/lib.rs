@@ -12,6 +12,8 @@
 //! - [`lint`]: the rules a document alone decides: the frameworks' default spring (`HRK-10`),
 //!   tokens that claim the library but differ from it (`spec/02` §7), and the L1 package's
 //!   document rules.
+//! - [`look`]: P6's look measurements on a picture (ADR 0048–0049): clipped highlights,
+//!   plastic gradients and the grain's σ, depth separation.
 //! - [`agent`]: the agent output schemas (A4.1, ADR 0065): the motion spec that the director
 //!   plans with, the analyzer measures with and the critic critiques with, its [`agent::diff`],
 //!   claims, routes, the judge's verdict and what the judge sees, the calibration pair.
@@ -24,6 +26,7 @@ pub mod agent;
 pub mod analyze;
 pub mod color;
 pub mod lint;
+pub mod look;
 pub mod rules;
 #[cfg(feature = "eval")]
 pub mod sample;
