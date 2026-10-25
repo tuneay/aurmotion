@@ -7,7 +7,9 @@
 //! The quality gates (A2.4): the final-render gates on the first film and on a synthetic
 //! gradient; the golden frames' hashes, and edge accuracy and hairline flicker against the CPU
 //! reference. The Vello gate (A2.5): `slide-frame.json` slides a mark a pixel over four
-//! seconds for the fine shader's vertical edges and the overlap finding.
+//! seconds for the fine shader's vertical edges and the overlap finding. Vello's stray coverage
+//! (A3.1b): two small shapes, a vertical chord on a tile's edge and steep chords that end inside
+//! a tile, drawn alone against the reference.
 
 #![expect(
     clippy::unwrap_used,
@@ -19,6 +21,7 @@ mod burst;
 mod gates;
 mod golden;
 mod graph;
+mod leak;
 mod render;
 mod report;
 mod shader;
