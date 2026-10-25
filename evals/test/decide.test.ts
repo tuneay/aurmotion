@@ -11,6 +11,7 @@ import {
   decideChampion,
   gate,
   majority,
+  signTest,
   type Tournament,
   tournament,
   verdict,
@@ -141,6 +142,15 @@ test("the champion changes only when the tournament, L1, data and feasibility al
   assert.equal(decideChampion({ ...base, substitutions: null }).outcome, "champion");
   const even = tournament(["A", "B"], results(3, 3, 30), 0, { seed: 9, resamples: 300 });
   assert.equal(decideChampion({ ...base, tournament: even }).outcome, "insufficient_evidence");
+  // Three clusters all won: the bootstrap has no width, the sign test (p 0.25) refuses to crown.
+  const three = tournament(["A", "B"], results(1, 0, 3), 0, { seed: 9, resamples: 300 });
+  assert.equal(three.strengths[1]?.low, three.strengths[1]?.high);
+  assert.equal(three.sign_p, 0.25);
+  const few = decideChampion({ ...base, tournament: three });
+  assert.equal(few.outcome, "insufficient_evidence");
+  assert.match(few.reasons.join(";"), /too few clusters/);
+  assert.equal(signTest(6, 6), 0.03125);
+  assert.equal(signTest(16, 32), 1);
   const history = [{ champion: "A", commit: "019e723", since: "2026-10-25", by: "the first" }];
   assert.equal(crown(history, regress, { commit: "x", date: "d", evidence: "e" }), history);
   assert.equal(crown(history, crowned, { commit: "x", date: "d", evidence: "e" }).length, 2);

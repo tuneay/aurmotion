@@ -18,6 +18,25 @@ export interface Tournament {
   readonly resamples: number;
   readonly seed: number;
   readonly strengths: readonly Strength[];
+  /** For two items: each cluster's majority, and the exact two-sided sign test of the second
+   * item over the first on the clusters that have one. A bootstrap over a handful of clusters
+   * that all agree has no width; the sign test says how much a handful can show. */
+  readonly clusters_won: Readonly<Record<string, number>> | null;
+  readonly sign_p: number | null;
+}
+
+/** The exact two-sided binomial test of `k` successes in `n` at one half. */
+export function signTest(k: number, n: number): number {
+  if (n === 0) {
+    return 1;
+  }
+  const pmf: number[] = [0.5 ** n];
+  for (let i = 0; i < n; i += 1) {
+    pmf.push(((pmf[i] ?? 0) * (n - i)) / (i + 1));
+  }
+  const below = pmf.slice(0, k + 1).reduce((s, x) => s + x, 0);
+  const above = pmf.slice(k).reduce((s, x) => s + x, 0);
+  return Math.min(1, 2 * Math.min(below, above));
 }
 
 function percentile(sorted: readonly number[], q: number): number {
@@ -60,7 +79,26 @@ export function tournament(
     });
   }
   const fit = point(results);
+  const [first, second] = items;
+  let clusters_won: Record<string, number> | null = null;
+  let sign_p: number | null = null;
+  if (items.length === 2 && first !== undefined && second !== undefined) {
+    clusters_won = { [first]: 0, [second]: 0 };
+    for (const c of clusters) {
+      const rs = byCluster.get(c) ?? [];
+      const wins = rs.filter((r) => r.winner === second).length;
+      const losses = rs.length - wins;
+      const majority = wins > losses ? second : losses > wins ? first : undefined;
+      if (majority !== undefined) {
+        clusters_won[majority] = (clusters_won[majority] ?? 0) + 1;
+      }
+    }
+    const k = clusters_won[second] ?? 0;
+    sign_p = signTest(k, k + (clusters_won[first] ?? 0));
+  }
   return {
+    clusters_won,
+    sign_p,
     items,
     comparisons: results.length,
     ties,

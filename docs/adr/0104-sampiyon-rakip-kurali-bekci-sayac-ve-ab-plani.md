@@ -1,4 +1,4 @@
-# 0104. Şampiyon/rakip kuralı dört koşulla ve kümeli aralıkla; portföy benzersizlik bekçisi v1 iki eksende, paylarla; ikinci derece varsayılan sayacı MRK-06'nın penceresinde, marka kitine muafiyetle; ikincil ölçüler; v1 ↔ v2 kör A/B'si önceden yazılır, koşusu kurucunun
+# 0104. Şampiyon/rakip kuralı dört koşulla, kümeli aralık ve kümelerin işaret testiyle; portföy benzersizlik bekçisi v1 iki eksende, paylarla; ikinci derece varsayılan sayacı MRK-06'nın penceresinde, marka kitine muafiyetle; ikincil ölçüler; v1 ↔ v2 kör A/B'si önceden yazılır, koşusu kurucunun
 
 - **Durum:** Kabul edildi (2026-10-25; kurucu devri: oturum kararı)
 - **Tarih:** 2026-10-25
@@ -17,7 +17,7 @@
 ## Karar
 
 1. **Şampiyon/rakip kuralı** (`evals/src/champion.ts`). Rakip şampiyonun yerini yalnızca dördü birden tutarsa alır, aksi halde gerekçeleri yazılır:
-   1. Kör turnuvanın aralığı eşitliği dışarıda bırakır: rakibin Bradley–Terry aralığı şampiyonunkinin tamamen üstünde (0053 §6, `decide`).
+   1. Kör turnuvanın aralığı eşitliği dışarıda bırakır: rakibin Bradley–Terry aralığı şampiyonunkinin tamamen üstünde (0053 §6, `decide`). İki kolda ayrıca kümelerin çoğunluğu da aynı şeyi söyler: kesin, iki yönlü işaret testi, α 0,05. Gerekçe ölçüldü: bütün kümeleri kazanan bir kolda bootstrap aralığının genişliği sıfırdır; üç kümelik kuru koşuda tek başına aralık kuralı üç cevapla şampiyonu değiştirirdi. İşaret testiyle en az 6 kümenin 6'sı gerekir (p 0,031); 3/3 p 0,25'tir.
    2. L1'de gerileme yok: hiçbir `error` düzeyi kuralda rakibin filmleri film başına şampiyonunkinden fazla bulgu taşımaz.
    3. Uydurma veri sıfırdır (`GRS-16`'nın kaynaksız veri satırı; 3.2b'ye kadar elle sayılır).
    4. Fizibilite ikamesi sıfırdır (ADR 0100 §2).
@@ -47,30 +47,39 @@
    - L1 bulguları düzey ve kurala göre.
    **Doğrulanmış bağ payı** ve **odak elemanının sınır kutusu** `unmeasured`'dır: telemetrinin raporu sınır taşımıyor; 3.2b'nin işi (rapor §8'deki istek listesi). Duvar saati köken kaydında yok; modelin çağrı süreleri raporlanır.
 
-5. **Önceden yazılmış A/B planı** (`evals/plans/ab-v1-v2.json`, sürüm 1). Plan dosyası yalnızca girdileri taşır; her türetilmiş sayı (film, karşılaştırma ve soru sayısı, güç, maliyet, süre, hazır olma) `readPlan`'ın çıktısıdır (`reports/plan-ab-v1-v2.json`). Commit'ten sonraki her değişiklik planın yeni sürümüdür.
-   - **Kollar:** A = beyin v1, `019e723`'te donmuş (beyin kaynakları `d1e8850`'yle aynı); B = beyin v2, A4.2b'nin son commit'i, koşu başlarken sabitlenir; C = tasarımcı filmi, yalnız b2 için çapa, kararın dışında.
-   - **Brief'ler (8):** film-1'in brief'i; tasarımcının brief'i; altın 0007 ve 0008'in brief'leri; iki marka brief'i (plan dosyasında yazılı); P10'dan sonra arayüz varlıklı iki özellik brief'i (bugün `ready: false`).
-   - **Tohumlar (4):** API tohum almaz; tohum bağımsız bir koşunun sırasıdır. A'nın k. koşusu B'nin k. koşusuyla aynı brief'te eşleşir.
-   - **Yargıçlar (6):** `claude-opus-5-5` taze bağlamda, `claude-sonnet-5-5` (aynı ailenin başka sürümü; Fable 5.1 kurucunun seçeneği), başka aileden bir model (sağlayıcı kurucunun), kurucu ve iki tasarımcı.
-   - **Soru:** "Hangisi brief'in istediği filmi anlatıyor ve bir motion designer'ın elinden çıkmış gibi?", emsalin aynı türden anıyla yan yana. Kurucunun ikili sorusu film başına ayrıca sorulur.
-   - **Güç (hesap gösterilir):** %60'a %40 için 194 bağımsız karşılaştırma gerekir (0053 §7). Plan 32 küme × 6 yargıç = 192 yargı verir. Yargıçlar bağımsızsa 192 ile saptanabilir en küçük tercih %61, küme içinde tam uyuşurlarsa 32 ile %74'tür. İkisi de 194'ün altında: sonuç 0053 §7'ye göre **ön bulgu** etiketi taşır.
-   - **Maliyet [tahmin]:** filmler 194–258 USD (A: film-1'in ölçülmüş 2,07 USD'si, tek koşu; B: inceleme §6'nın 4–6 USD tahmini); yargıçlar 27 USD (soru başına görsel token tavanıyla); A/B 221–285 USD; önce yargıçların kalibrasyonu 34 USD; toplam 255–319 USD. Yalnız bugün hazır 6 brief'le: A/B 166–214, toplam 199–247 USD.
-   - **Süre [tahmin]:** filmler dört paralel koşuyla 3,7 saat (6 brief'le 2,8); her insan yargıç 96 dakika (72).
-   - **Karar:** madde 1'in kuralı, A şampiyon, B rakip.
-   - **Koşu:** kurucunun kararıdır; koordinatör üzerinden süre ve maliyetle sorulur. Ön koşullar: A4.2b'nin bitmesi, yargıçların kalibrasyon kapısı (0103 §5), başka aile sağlayıcısının seçimi, sekiz brief için P10 (ya da altı brief'le koşup "ön bulgu" demek).
+5. **Önceden yazılmış A/B planı** (`evals/plans/ab-v1-v2.json`, **sürüm 2**). Plan dosyası yalnızca girdileri taşır; her türetilmiş sayı (yapılacak ve yeniden kullanılan film, karşılaştırma ve soru sayısı, güç, maliyet, süre, hazır olma) `readPlan`'ın çıktısıdır (`reports/plan-ab-v1-v2.json`). Commit'ten sonraki her değişiklik planın yeni sürümüdür.
+   - **Sürüm 1'in yerini aldı.** Sürüm 1: 8 brief × 4 koşu × 2 kol, üç model ve üç insan yargıç, kalibrasyonla 255–319 USD. Kurucu çok pahalı buldu (2026-10-25, koordinatör üzerinden). Sürüm 2 yalın bir ilk bakıştır; karar veren yargıç kurucudur.
+   - **Kollar:**
+     - A = beyin v1, `019e723`'te donmuş (beyin kaynakları `d1e8850`'yle aynı). b1 için yeni film yapılmaz: film-1, v1'in bu brief'le kayıtlı koşusu, yeniden kullanılır.
+     - B = beyin v2, A4.2b'nin son commit'i, koşu başlarken sabitlenir.
+     - C = altın filmler, çapa olarak, ücretsiz: b2 için tasarımcı filmi, b3 ve b4 için 0007 ve 0008'in yeniden yazımı. B her biriyle karşılaştırılır; kararın dışında.
+   - **Brief'ler (4):** film-1'in brief'i, tasarımcının brief'i, altın 0007 ve 0008'in brief'leri. Hepsi bugün hazır. Tohum tek: API tohum almaz, tohum bağımsız bir koşunun sırasıdır.
+   - **Yargıçlar:**
+     - Karar veren tek yargıç kurucudur: kör, iki sıra, iki tur, her film emsalin aynı türden anıyla yan yana. Bir insan yazarın ailesinin dışındadır; 0053 §3'ün amacı (öz tercih olmasın) sağlanır.
+     - `claude-haiku-5-5` kalibre edilmemiş bir ses olarak raporlanır, karara girmez. Opus 5.5 yerine aynı sorularla ~2,4 USD tutardı.
+     - Model yargıcı karar vermediği için kalibrasyonu ödenmez.
+   - **Soru:** "Hangisi brief'in istediği filmi anlatıyor ve bir motion designer'ın elinden çıkmış gibi?" Kurucunun ikili sorusu ("istediğimle alakalı mı?") film başına ayrıca sorulur.
+   - **Güç (hesap gösterilir):** %60'a %40 için 194 bağımsız karşılaştırma gerekir (0053 §7). Planda 4 karşılaştırma var. Hiçbir tercihi kesinlik altında saptayamaz. Madde 1'in işaret testi 4 kümeyle şampiyonu değiştiremez. Sonuç bir **ön bulgudur**, tasarım gereği: kurucunun izlenimi, film başına evet/hayır, cırcır farkı (b3, b4) ve ikincil ölçüler. Şampiyon bu koşuyla kodda değişmez. Kurucu kendi kararını verirse kurucu kararı olarak yazılır, cırcır kanıtı olarak değil.
+   - **Maliyet [tahmin]:**
+     - 7 yeni film: A'nın 3'ü, film-1'in ölçülmüş 2,07 USD'siyle (tek koşu); B'nin 4'ü, inceleme §6'nın 4–6 USD tahminiyle. Toplam 22–30 USD.
+     - Haiku sesi 0,08 USD. Toplam 22–30 USD.
+     - Daha da yalını: yalnız b1 ve b3 (bir yeni A, iki B filmi) 10–14 USD.
+   - **Süre [tahmin]:** filmler iki paralel koşuyla ~0,9 saat. Kurucu 7 çift × 2 sıra = 14 soru, ~21 dakika, ve film başına bir evet/hayır.
+   - **Karar:** madde 1'in kuralı, A şampiyon, B rakip. Bu planın boyutunda sonuç "yetersiz kanıt"tır (kuru koşu: 3/3 kümeyle p 0,25).
+   - **Koşu:** kurucunun kararıdır. Ön koşulu A4.2b'nin bitmesidir. Kesin bir cırcır sonucu daha çok kümeyle gelir; büyük bir bütçe önerilmiyor. Kümeler sonraki koşularda eklenebilir, havuz büyüdükçe işaret testi karar verebilir hale gelir.
 
 ## Sonuçlar
 
 - **Kazanç:**
   - Cırcır bir koddur ve ölçülmemiş olanı sıfır saymaz.
-  - Kümeli aralık, altı yargıcın aynı çifte verdiği cevabı altı bağımsız kanıt saymaz.
+  - Kümeli aralık, birkaç yargıcın aynı çifte verdiği cevabı ayrı kanıt saymaz. İşaret testi, bir avuç kümenin şampiyonu değiştirmesini engeller.
   - Bekçi ve sayaç ilk portföyde bile bilgi veriyor: beş filmde `text@1` %100, `reveal` ve `accelerate_out` %80; `#000000/#ffffff` %60, markanın kendi zemini değil (rapor §6).
   - Planın her sayısı kodla türer ve testlidir.
 - **Bedel:**
   - Eşikler ve katsayı `null`; bekçi ve sayaç panel kalibrasyonuna kadar karar vermez.
   - Gömme ekseni yok: görsel benzerlik (ev slop'unun en görünür hali) bugün ölçülmüyor.
-  - Plan 194'e ulaşmıyor; gerçek bir %60/%40 farkı ön bulgunun ötesine geçemez.
+  - Yalın plan karar vermez; bir ilk bakıştır. Kesin karar, kümeler arttıkça ve maliyetle gelir.
 - **Yeniden açma koşulu:**
-  - İlk koşuda küme içi uyuşma düşük çıkarsa (etkin örneklem 192'ye yakın), güç hesabı ölçülen tasarım etkisiyle yeniden yazılır.
+  - Kurucu daha büyük bir koşuyu onaylarsa plan yeni sürümüyle yazılır; güç hesabı ilk koşunun ölçtüğü küme içi uyuşmayla yapılır.
   - Gömme modeli seçildiğinde bekçinin üçüncü ekseni açılır.
   - Panel eşikleri ve katsayıyı ölçtüğünde `null`'lar sayıya döner.

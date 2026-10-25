@@ -14,7 +14,7 @@ Altın set, cırcır farkı, hakem düzeneğinin koşusu, kalibrasyon kapısı, 
 | `golden/manifest.json` | Setin her dosyasının SHA-256'sı ve set hash'i (türetilmiş) |
 | `fixtures/challenger-0007` · `film-1` | Ölçülmüş fikstür filmler: 0007'nin brief'ine elle yazılmış jenerik rakip; beyin v1'in film-1'i |
 | `fixtures/judging/dry-run.json` | A/B kuru koşusunun kayıtlı yargıları (sahte yargıçlar; simülasyon) |
-| `plans/ab-v1-v2.json` | v1 ↔ v2 kör A/B'nin girdileri (sürüm 1, koşulmadı) |
+| `plans/ab-v1-v2.json` | v1 ↔ v2 kör A/B'nin girdileri (sürüm 2, yalın: 4 brief, 7 yeni film, yargıç kurucu; koşulmadı) |
 | `reports/` | Türetilmiş dosyalar: altın set okuması, cırcır farkı, portföy, ikincil ölçüler, plan okuması, iki kuru koşu |
 | `src/` | `golden` (set), `film` (belge + telemetri → çekim, katman, hareket), `ratchet` (fark), `protocol` (oturum, pusula, eşleme, föy), `tournament` (kümeli Bradley–Terry), `gate` (kalibrasyon kapısı v1), `champion` (kural ve soy), `portfolio` (bekçi, sayaç), `secondary`, `plan`, `fake` (sahte yargıç), `dryrun`, `reports`, `blake3`, `canonical`, `random` |
 

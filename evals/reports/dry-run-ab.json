@@ -1,46 +1,52 @@
 {
-  "asks": 288,
-  "cross_family": true,
+  "asks": 16,
+  "cross_family": false,
+  "deciding": [
+    "human-founder"
+  ],
   "decision": {
-    "champion": "B",
-    "outcome": "challenger",
-    "reasons": [],
-    "tournament": "challenger"
+    "champion": "A",
+    "outcome": "insufficient_evidence",
+    "reasons": [
+      "too few clusters to tell: sign test p 0.25 over 3 clusters"
+    ],
+    "tournament": "insufficient_evidence"
   },
   "flip_rate": {
-    "claude-opus-5-5": 0.583333,
-    "claude-sonnet-5-5": 0.375,
-    "human-designer-1": 0.25,
-    "human-designer-2": 0.416667,
-    "human-founder": 0.25,
-    "other-tbd": 0.458333
+    "claude-haiku-5-5": 0.25,
+    "human-founder": 0.25
   },
   "label": "simulated: fake judges in a simulated world test the harness; not evidence about any film",
-  "pairs": 24,
+  "pairs": 4,
   "tournament": {
-    "clusters": 24,
-    "comparisons": 88,
+    "clusters": 3,
+    "clusters_won": {
+      "A": 0,
+      "B": 3
+    },
+    "comparisons": 3,
     "items": [
       "A",
       "B"
     ],
     "resamples": 2000,
     "seed": 1074069131,
+    "sign_p": 0.25,
     "strengths": [
       {
-        "high": -0.200311,
+        "high": -0.972955,
         "item": "A",
-        "log_odds": -0.483996,
-        "low": -0.811716
+        "log_odds": -0.972955,
+        "low": -0.972955
       },
       {
-        "high": 0.811716,
+        "high": 0.972955,
         "item": "B",
-        "log_odds": 0.483996,
-        "low": 0.200311
+        "log_odds": 0.972955,
+        "low": 0.972955
       }
     ],
-    "ties": 56
+    "ties": 1
   },
-  "verdicts": 288
+  "verdicts": 16
 }

@@ -140,26 +140,27 @@ test("the secondary measures read the golden films and film-1's record", () => {
   assert.equal(lockup.focus_height_share, "unmeasured");
 });
 
-test("the plan implies 64 films, 192 judgments and a preliminary finding below 194", () => {
+test("the lean plan makes 7 films, reuses film-1 and cannot decide alone", () => {
   const plan = json<AbPlan>("plans/ab-v1-v2.json");
   const r = readPlan(plan);
-  assert.equal(r.films, 64);
-  assert.equal(r.comparisons, 32);
-  assert.equal(r.judgments, 192);
-  assert.equal(r.asks, 384);
+  assert.deepEqual(r.films, { make: 7, reused: 1 });
+  assert.equal(r.comparisons, 4);
+  assert.equal(r.anchor_comparisons, 3);
+  assert.equal(r.asks_per_judge, 14);
+  assert.equal(r.judges.deciding, 1);
+  assert.equal(r.independent_judge, true, "the founder is outside the author's family");
   assert.equal(r.power.required, 194, "ADR 0053 §7");
-  assert.equal(r.power.preliminary, true);
+  assert.equal(r.power.decisive, false);
+  assert.equal(r.power.detectable, 1, "four judgments detect no preference below certainty");
   assert.equal(detectable(194), 0.6);
-  assert.equal(r.cross_family, true);
-  assert.deepEqual(
-    r.blocked.map((b) => b.brief),
-    ["b7-ui-feature-1", "b8-ui-feature-2"],
-  );
-  const sameFamily = {
+  assert.deepEqual(r.blocked, []);
+  // Films: A for three briefs (film-1 reused for the fourth), B for four.
+  assert.ok(Math.abs((r.cost_usd.films[0] ?? 0) - (3 * 2.068482 + 4 * 4)) < 1e-9);
+  assert.ok((r.cost_usd.total[1] ?? 0) < 31);
+  assert.equal(r.cost_usd.calibration, 0, "no model judge decides, none is calibrated");
+  const onlyClaude = {
     ...plan,
-    judges: plan.judges.filter((j) => j.model === undefined || j.model.startsWith("claude")),
+    judges: [{ id: "opus", kind: "model" as const, model: "claude-opus-5-5", decides: true }],
   };
-  assert.equal(readPlan(sameFamily).cross_family, false);
-  // Films: 32 × 2.068482 + 32 × [4, 6].
-  assert.ok(Math.abs((r.cost_usd.films[0] ?? 0) - (32 * 2.068482 + 32 * 4)) < 1e-9);
+  assert.equal(readPlan(onlyClaude).independent_judge, false);
 });

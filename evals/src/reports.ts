@@ -237,7 +237,14 @@ function dryRunReport(plan: AbPlan): unknown {
     ...recorded.ballots.flatMap((b) => readBallot(session, b, "panel@1")),
   ];
   const byJudge = outcomes(verdicts);
-  const { results, ties } = armResults(session, byJudge, dryRunWorld(plan).comparisons);
+  // Only the deciding judges' answers enter the tournament; the others are reported beside it.
+  const deciding = new Set(
+    plan.judges
+      .filter((j) => j.decides)
+      .map((j) => (j.kind === "model" ? (j.model ?? j.id) : `human-${j.id}`)),
+  );
+  const decidingOutcomes = new Map([...byJudge].filter(([j]) => deciding.has(j)));
+  const { results, ties } = armResults(session, decidingOutcomes, dryRunWorld(plan).comparisons);
   const t = tournament(plan.primary, results, ties, plan.bootstrap);
   const films = plan.briefs.filter((b) => b.ready).length * plan.seeds.length;
   const decision = decideChampion({
@@ -253,6 +260,7 @@ function dryRunReport(plan: AbPlan): unknown {
     pairs: session.pairs.length,
     asks: session.asks.length,
     verdicts: verdicts.length,
+    deciding: [...deciding].sort(),
     cross_family: crossFamily(recorded.verdicts),
     flip_rate: Object.fromEntries([...byJudge].map(([j, o]) => [j, flipRate(o)])),
     tournament: t,

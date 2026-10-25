@@ -13,6 +13,7 @@ export {
   type Evidence,
   type L1Count,
   type Reign,
+  SIGN_ALPHA,
 } from "./champion.ts";
 export {
   curveKey,
@@ -94,4 +95,4 @@ export {
   type Standing,
 } from "./ratchet.ts";
 export { type HandCounts, type RunRecord, type Secondary, secondary } from "./secondary.ts";
-export { strengthOf, type Tournament, tournament, verdict } from "./tournament.ts";
+export { signTest, strengthOf, type Tournament, tournament, verdict } from "./tournament.ts";

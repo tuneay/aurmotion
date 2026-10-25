@@ -1,6 +1,8 @@
 // The champion/challenger rule (ADR 0104 §1; brain review §7 "Karar"): a challenger replaces the
 // champion only when all of these hold, and the reasons for any refusal are written:
-//   1. the blind tournament's interval leaves equality out (ADR 0053 §6);
+//   1. the blind tournament's interval leaves equality out (ADR 0053 §6), and, for two arms, the
+//      clusters' majorities say so too: an exact two-sided sign test at α 0.05 (a bootstrap over
+//      a handful of clusters that all agree has no width, so it alone would crown on three answers);
 //   2. no L1 regression: for no error-level rule does the challenger's films carry more findings
 //      per film than the champion's;
 //   3. fabricated data is zero (GRS-16's sourceless data, counted by hand until 3.2b lints it);
@@ -10,6 +12,9 @@
 
 import type { Tournament } from "./tournament.ts";
 import { verdict } from "./tournament.ts";
+
+/** α of the clusters' sign test, two-sided (ADR 0053 §7's α). */
+export const SIGN_ALPHA = 0.05;
 
 /** An arm's L1 findings: error-level findings per rule, summed over its films. */
 export interface L1Count {
@@ -41,12 +46,19 @@ export interface Decision {
 /** Applies the rule. */
 export function decideChampion(e: Evidence): Decision {
   const reasons: string[] = [];
-  const t = verdict(e.tournament, e.champion, e.challenger);
+  const interval = verdict(e.tournament, e.champion, e.challenger);
+  const wins = e.tournament.clusters_won;
+  const signed =
+    e.tournament.sign_p === null ||
+    (e.tournament.sign_p < SIGN_ALPHA && (wins?.[e.challenger] ?? 0) > (wins?.[e.champion] ?? 0));
+  const t = interval === "challenger" && !signed ? "insufficient_evidence" : interval;
   if (t !== "challenger") {
     reasons.push(
       t === "champion"
         ? "the tournament prefers the champion"
-        : "the intervals overlap: insufficient evidence (ADR 0053 §6)",
+        : interval === "challenger"
+          ? `too few clusters to tell: sign test p ${e.tournament.sign_p} over ${(wins?.[e.challenger] ?? 0) + (wins?.[e.champion] ?? 0)} clusters`
+          : "the intervals overlap: insufficient evidence (ADR 0053 §6)",
     );
   }
   const perFilm = (c: L1Count, rule: string) =>
