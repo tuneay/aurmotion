@@ -23,6 +23,7 @@ pub mod engine;
 pub mod host;
 pub mod icons;
 pub mod layout;
+pub mod package;
 pub mod present;
 pub mod proof;
 pub mod session;

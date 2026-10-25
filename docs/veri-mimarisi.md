@@ -44,14 +44,14 @@ Proje, macOS'ta tek dosya gibi görünen bir **paket klasördür**: `Lansman Fil
 
 | İçerik | Ne | Neden |
 |---|---|---|
-| `project.sqlite` | Operasyon günlüğü, anlık görüntüler, yerel indeksler, render önbelleği indeksi | SQLite, uygulama dosya formatı olarak kanıtlanmış: işlemsel, tek dosya, çökmeye dayanıklı (WAL modu) |
+| `project.sqlite` | Operasyon günlüğü (her kayıt ulaştığı durum hash'iyle), anlık görüntüler, adlandırılmış sürümler, geri al geçmişi, dallar | SQLite, uygulama dosya formatı olarak kanıtlanmış: işlemsel, tek dosya, çökmeye dayanıklı (WAL modu). Biçim ve ayarlar [ADR 0090](adr/0090-proje-paketi-sqlite-gunluk-ve-icerik-adresli-varliklar.md) |
 | `assets/ab/cd/<hash>` | Projenin varlıkları (görseller, videolar, fontlar, sesler), içerik hash'iyle | Tekilleştirme, bütünlük doğrulaması, buluta yalnızca eksik olanın yüklenmesi |
-| `cache/` | Render ve düğüm önbelleği | Her an silinebilir; yeniden üretilebilir |
-| `manifest.json` | Paket sürümü, motor sürümü, marka kiti sürümü | Açılışta uyumluluk kontrolü |
+| `cache/` | Kare hash'leri (motorun derlemesi ve render kaydıyla anahtarlı); ileride render ve düğüm önbelleği | Her an silinebilir; yeniden üretilebilir |
+| `manifest.json` | Paket biçimi, belgenin şeması, son yazan motor; marka kiti sürümü marka kitiyle gelir | Açılışta uyumluluk kontrolü, SQLite'a dokunmadan |
 
 - **Çevrimdışı:** Bütün düzenlemeler yerel günlüğe yazılır ve bağlantı gelince buluta gönderilir.
 - **Taşınabilirlik:** Paket kopyalanabilir, arşivlenebilir, e-postayla gönderilebilir. Eksik varlıklar buluttan hash ile çekilir.
-- **Kurtarma:** Günlük yalnızca eklenir; bir çökmeden sonra son tutarlı duruma dönülür.
+- **Kurtarma:** Günlük yalnızca eklenir; bir çökmeden sonra son tutarlı duruma dönülür. Her kabul edilen kayıt tek işlemde yazılır; açılış en yakın anlık görüntüden yeniden oynatır ve durum hash'ini günlüğünkiyle denetler. Testi: yazan süreç öldürülür, WAL kesilir, her açılış günlüğün bir önekinde ve doğru hash'te (A7.2, [ADR 0090](adr/0090-proje-paketi-sqlite-gunluk-ve-icerik-adresli-varliklar.md)).
 
 ---
 
@@ -252,7 +252,7 @@ create table usage_events (
 
 | Aşama | İçerik |
 |---|---|
-| **D0** | Proje paketi (SQLite + içerik adresli varlıklar), tipli operasyon günlüğü, durum hash'i, yerel sürüm ağacı |
+| **D0** | Proje paketi (SQLite + içerik adresli varlıklar), tipli operasyon günlüğü, durum hash'i, yerel sürüm ağacı. Masaüstünde A7.2 ([ADR 0090](adr/0090-proje-paketi-sqlite-gunluk-ve-icerik-adresli-varliklar.md)) |
 | **D1** | Bulut sistem kaydı (Postgres), varlık senkronu, nesne deposu, kimlik doğrulama ve organizasyonlar, kredi defteri ve ölçüm, Temporal iş akışları |
 | **D2** | Öneri dalları ve yorumlar senkronu, pgvector benzerlik, tercih olayları, eval altyapısı |
 | **D3** | Canlı çok kullanıcılı düzenleme, analitik deposu ayrımı, veri yerleşimi seçenekleri |

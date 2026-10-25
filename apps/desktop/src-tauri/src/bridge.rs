@@ -113,6 +113,34 @@ pub struct EditView {
     pub seq: i64,
     /// The proof of the last change.
     pub proof: ProofView,
+    /// Where the log is kept: in memory or in a project package (ADR 0090).
+    pub save: SaveView,
+}
+
+// The project package (A7.2, ADR 0090).
+
+/// Where the open document's log is kept.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(tag = "state", rename_all = "snake_case", deny_unknown_fields)]
+pub enum SaveView {
+    /// No document.
+    #[default]
+    None,
+    /// A plain JSON document: its records are in memory until it is saved as a package; the
+    /// JSON file itself never changes.
+    Memory {
+        /// Records not in any package.
+        records: i64,
+    },
+    /// A project package: every accepted record is in it.
+    Package {
+        /// The package's folder name.
+        name: String,
+        /// The last record it holds.
+        written: i64,
+        /// Its named versions.
+        versions: usize,
+    },
 }
 
 /// The proof of the last change (FELSEFE, ilke 7): computed from the engine's frame hashes.
@@ -616,6 +644,10 @@ pub enum Command {
     CancelSignIn,
     /// End the session: the cloud forgets it, the keychain forgets the token.
     SignOut,
+    /// Save the document as a new project package (ADR 0090): the native save panel.
+    SaveAs,
+    /// Name the current state as a version of the package (ADR 0090).
+    NameVersion,
     /// The panel's own measurement for the report: its first animation frame at a size.
     Report {
         /// What was measured.

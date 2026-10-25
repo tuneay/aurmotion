@@ -192,13 +192,17 @@ thread_local! {
 
 /// Runs `f` on the chrome unless it is busy or not installed.
 pub(crate) fn with<R>(f: impl FnOnce(&mut Chrome) -> R) -> Option<R> {
-    CHROME
+    let out = CHROME
         .try_with(|cell| {
             let mut slot = cell.try_borrow_mut().ok()?;
             slot.as_mut().map(f)
         })
         .ok()
-        .flatten()
+        .flatten();
+    // A child window's input may want the next tick: its action, a redraw, a motion. Inside
+    // the shell's own tick this does nothing; the tick decides.
+    crate::shell::wake();
+    out
 }
 
 /// Installs the chrome for the main window.

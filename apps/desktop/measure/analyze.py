@@ -169,6 +169,30 @@ def main(path):
                 f"web rAF={len(rafs)} distinct={len({e['h'] for e in rafs})}; lag {stats(lags)}"
             )
 
+    # Findings G5: the processor time of each idle stage, the display link's pauses and the
+    # delay of the first tick after it was let run again.
+    idles = [(a, b, s) for a, b, s in plays if s.get("stage", "").startswith("Idle")]
+    if idles:
+        print("\nidle (display link paused while nothing moves)")
+        starts = {e["t"]: e for e in events if e["k"] == "script" and e.get("phase") == "start"}
+        ends = {e["t"]: e for e in events if e["k"] == "script" and e.get("phase") == "end"}
+        for i, (a, b, s) in enumerate(idles):
+            cpu = ends[b].get("cpu_s", 0) - starts[a].get("cpu_s", 0)
+            ticks = [e for e in events if e["k"] == "link" and a <= e["t"] <= b and "first_tick_ms" in e]
+            seg = [p for p in presents if a <= p["t"] <= b]
+            print(
+                f"  idle#{i + 1}: {b - a:.1f} s, CPU {cpu:.3f} s ({100 * cpu / (b - a):.2f} %), "
+                f"presents {len(seg)}, link resumed {len(ticks)} times"
+            )
+        firsts = [e["first_tick_ms"] for e in events if e["k"] == "link" and "first_tick_ms" in e]
+        pauses = [e for e in events if e["k"] == "link" and e.get("paused") is True]
+        print(f"  pauses {len(pauses)}; first tick after a resume {stats(firsts)}")
+    saves = [e["save_ms"] for e in events if e["k"] == "edit" and e.get("save_ms") is not None]
+    if saves:
+        print(f"\npackage: save per edit {stats(saves)}")
+    for e in opens:
+        print(f"open: {e.get('open_ms', 0):.1f} ms")
+
     print("\ninput-to-photon (MTLDrawable.presentedTime − NSEvent.timestamp)")
     lat = {}
     for p in presents:

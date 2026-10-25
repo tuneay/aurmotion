@@ -13,6 +13,7 @@ import type {
   ParamView,
   Projection,
   PropValue,
+  SaveView,
 } from "@atelier/types/desktop";
 import {
   Avatar,
@@ -755,6 +756,37 @@ function recordLines(shown: NonNullable<Projection["shown"]>): string {
   ].join("\n");
 }
 
+/**
+ * Where the log is kept (ADR 0090): a package saves each record as it is accepted; a JSON
+ * document's edits stay in memory until it is saved as a package, and the JSON never changes.
+ */
+function Saved({ save }: { readonly save: SaveView }) {
+  if (save.state === "package") {
+    return (
+      <StatusItem>
+        <span title={`${save.name} · ${whole.format(save.versions)} adlı sürüm`}>
+          pakette · kayıt {whole.format(save.written)}
+        </span>
+      </StatusItem>
+    );
+  }
+  if (save.state === "memory") {
+    return (
+      <>
+        <StatusItem {...(save.records > 0 ? { state: "warn" as const } : {})}>
+          {save.records > 0
+            ? `${whole.format(save.records)} düzenleme kaydedilmedi`
+            : "paket değil"}
+        </StatusItem>
+        <Button variant="ghost" onPress={() => send({ kind: "save_as" })}>
+          Paket olarak kaydet
+        </Button>
+      </>
+    );
+  }
+  return null;
+}
+
 function Status({ projection }: { readonly projection: Projection }) {
   const { shown, document: doc, error, edit, findings } = projection;
   const { proof } = edit;
@@ -799,6 +831,7 @@ function Status({ projection }: { readonly projection: Projection }) {
         </StatusItem>
       ))}
       <StatusSpacer />
+      <Saved save={edit.save} />
       {cloud ? (
         <StatusItem {...(cloud.error ? { state: "error" as const } : {})}>
           <span title={cloud.detail}>{cloud.text}</span>

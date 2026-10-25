@@ -628,6 +628,30 @@
         },
         {
           "additionalProperties": false,
+          "description": "Save the document as a new project package (ADR 0090): the native save panel.",
+          "properties": {
+            "kind": {
+              "const": "save_as",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Name the current state as a version of the package (ADR 0090).",
+          "properties": {
+            "kind": {
+              "const": "name_version",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
           "description": "The panel's own measurement for the report: its first animation frame at a size.",
           "properties": {
             "height": {
@@ -736,6 +760,14 @@
           ],
           "description": "The proof of the last change."
         },
+        "save": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/SaveView"
+            }
+          ],
+          "description": "Where the log is kept: in memory or in a project package (ADR 0090)."
+        },
         "selected": {
           "description": "The selected layer.",
           "type": "string"
@@ -746,7 +778,7 @@
           "type": "integer"
         }
       },
-      "required": ["can_undo", "can_redo", "entries", "seq", "proof"],
+      "required": ["can_undo", "can_redo", "entries", "seq", "proof", "save"],
       "type": "object"
     },
     "FilmView": {
@@ -1521,6 +1553,67 @@
         "fonts"
       ],
       "type": "object"
+    },
+    "SaveView": {
+      "description": "Where the open document's log is kept.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "No document.",
+          "properties": {
+            "state": {
+              "const": "none",
+              "type": "string"
+            }
+          },
+          "required": ["state"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A plain JSON document: its records are in memory until it is saved as a package; the\nJSON file itself never changes.",
+          "properties": {
+            "records": {
+              "description": "Records not in any package.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "state": {
+              "const": "memory",
+              "type": "string"
+            }
+          },
+          "required": ["state", "records"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A project package: every accepted record is in it.",
+          "properties": {
+            "name": {
+              "description": "The package's folder name.",
+              "type": "string"
+            },
+            "state": {
+              "const": "package",
+              "type": "string"
+            },
+            "versions": {
+              "description": "Its named versions.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "written": {
+              "description": "The last record it holds.",
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["state", "name", "written", "versions"],
+          "type": "object"
+        }
+      ]
     },
     "SceneView": {
       "additionalProperties": false,

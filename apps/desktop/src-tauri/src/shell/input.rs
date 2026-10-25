@@ -549,6 +549,22 @@ impl Shell {
                 "plus",
                 &[],
             ));
+            if film.session.package.is_some() {
+                out.push(c(
+                    "version".into(),
+                    "Sürüm olarak işaretle".into(),
+                    "Dosya",
+                    "check",
+                    &[],
+                ));
+            }
+            out.push(c(
+                "save-as".into(),
+                "Paket olarak kaydet…".into(),
+                "Dosya",
+                "media",
+                &["⇧", "⌘", "S"],
+            ));
         }
         out.push(c(
             "open".into(),
@@ -593,6 +609,9 @@ impl Shell {
             "pixels" => self.zoom_to(Scale::Up(1)),
             "assets" => self.handle(C::AddAssetsDialog),
             "open" => self.handle(C::OpenDialog),
+            "save" => self.save(),
+            "save-as" => self.handle(C::SaveAs),
+            "version" => self.handle(C::NameVersion),
             _ => {}
         }
     }

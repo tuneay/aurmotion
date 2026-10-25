@@ -23,6 +23,7 @@ import {
   SceneRow,
   SegmentedControl,
   Slider,
+  StatusItem,
   Toggle,
   usePaletteShortcut,
   ValueField,
@@ -374,5 +375,24 @@ describe("Proof", () => {
     const status = screen.getByRole("status");
     expect(status.getAttribute("data-state")).toBe("error");
     expect(status.textContent).toContain("kapsam dışında 3 karenin hash'i farklı");
+    expect(screen.getByRole("img", { name: "hata" }).getAttribute("data-icon")).toBe("error");
+  });
+});
+
+describe("StatusItem", () => {
+  it("gives each state its own shape and name, not only its color", () => {
+    tr(
+      <>
+        <StatusItem state="ok">kaydedildi</StatusItem>
+        <StatusItem state="warn">library_token</StatusItem>
+        <StatusItem state="error">kare çizilemedi</StatusItem>
+        <StatusItem>kare 12</StatusItem>
+      </>,
+    );
+    const shapes = ["doğrulandı", "uyarı", "hata"].map((name) =>
+      screen.getByRole("img", { name }).getAttribute("data-icon"),
+    );
+    expect(shapes).toEqual(["check", "warning", "error"]);
+    expect(screen.getAllByRole("img")).toHaveLength(3);
   });
 });

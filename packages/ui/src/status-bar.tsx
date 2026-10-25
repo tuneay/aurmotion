@@ -35,7 +35,7 @@ export function Proof({ changed, unchanged, mismatched, onUndo }: ProofProps) {
   const passed = mismatched === 0;
   return (
     <span className="ui-proof" data-state={passed ? "ok" : "error"} role="status">
-      {passed ? <Icon name="check" /> : <Icon name="warning" />}
+      {passed ? <Icon name="check" label="doğrulandı" /> : <Icon name="error" label="hata" />}
       <span>
         {n.format(changed)} kare değişti ·{" "}
         {passed
@@ -58,12 +58,17 @@ export interface StatusItemProps {
   readonly state?: "ok" | "warn" | "error";
 }
 
-/** A plain status text such as "1.240 kredi" or "Kaydedildi", with an optional state mark. */
+/**
+ * A plain status text such as "1.240 kredi" or "Kaydedildi", with an optional state mark. Each
+ * state has its own shape and its own name for assistive technology; color is never the only
+ * difference (§8, findings E7).
+ */
 export function StatusItem({ children, state }: StatusItemProps) {
   return (
     <span className="ui-status-item" data-state={state}>
-      {state === "ok" ? <Icon name="check" /> : null}
-      {state === "warn" || state === "error" ? <Icon name="warning" /> : null}
+      {state === "ok" ? <Icon name="check" label="doğrulandı" /> : null}
+      {state === "warn" ? <Icon name="warning" label="uyarı" /> : null}
+      {state === "error" ? <Icon name="error" label="hata" /> : null}
       {children}
     </span>
   );

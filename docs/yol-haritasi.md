@@ -140,6 +140,8 @@ P1'in sonucu ve A6'nın tasarım sistemiyle.
 | 7.2 | Proje paketi (D0): SQLite, içerik adresli varlıklar, yerel sürüm ağacı | Çökme sonrası kurtarma testleri |
 | 7.3 | Doğrudan düzenleme, sürüm ağacı, önce/sonra, hash raporu | M4'ün yapay zekâsız yarısı |
 | 7.4 | Yapay zekâ paneli: tıkla-söyle, his kaydırıcıları, öneri dalları | 🏁 **M4 · Uygulama** |
+| 7.5 | Erişilebilirlik ölçeği: yüksek kontrast varyantı ve arayüz ölçeği, token hattında ([ADR 0091](adr/0091-masaustu-devreden-kararlar-esitleme-k3-k4-bosta-baglanti.md) §4); tasarım sisteminin sahibiyle | Token kuralları iki kontrastta geçiyor; panel ve yüzey aynı ölçekte, %200'e kadar |
+| 7.6 | Uygulama paketi (.app): ad, simge, `.aurmotion` paket türü (`LSTypeIsPackage`); imza ve noter onayı kurucunun hesabıyla | Finder paketi tek dosya gösteriyor, çift tıklama uygulamada açıyor |
 
 ### A8 · Bulut
 A7 ile paralel yürür.

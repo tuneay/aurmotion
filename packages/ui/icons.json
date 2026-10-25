@@ -76,6 +76,10 @@
       "M8 6.5v2.5M8 11.2v.05"
     ]
   },
+  "error": {
+    "doc": "An error: a circle with a mark. A warning is a triangle, so the two differ in shape, not only in color (findings E7).",
+    "d": ["M2.5 8a5.5 5.5 0 1011 0 5.5 5.5 0 10-11 0", "M8 5.25v3.25M8 10.7v.05"]
+  },
   "comment": {
     "doc": "A comment.",
     "d": ["M3 4.5a2 2 0 012-2h6a2 2 0 012 2v4.5a2 2 0 01-2 2H7l-3 2.5v-2.5a2 2 0 01-1-1.7z"]

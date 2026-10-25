@@ -378,6 +378,7 @@ mod tests {
             "close",
             "sparkle",
             "warning",
+            "error",
             "comment",
             "scenes",
         ] {

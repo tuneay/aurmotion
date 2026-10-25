@@ -4,13 +4,15 @@
 //! the solver. The log only grows: undo writes the inverse `set` (or `unset`) as a new record,
 //! redo writes the edit again, so every step is in the history. A run of edits to one path
 //! close together (a value scrubbed by dragging its label) is one history entry; its undo goes
-//! back to the value the run started from, which is the same state, byte for byte.
+//! back to the value the run started from, which is the same state, byte for byte. The project
+//! package (ADR 0090) saves the records, the state after each and the history, and resumes an
+//! editor from them.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use atelier_doc::{
-    Actor, ActorKind, Branch, Document, Hlc, Op, Outcome, Path, Proposal, Rejection, Set, Snapshot,
-    Source, StateHash, Unset, Uuid, Value, replay,
+    Actor, ActorKind, Branch, Document, Hlc, Op, Outcome, Path, Proposal, Record, Rejection, Set,
+    Snapshot, Source, StateHash, Unset, Uuid, Value, replay,
 };
 use atelier_engine::apply::hooks;
 
@@ -100,13 +102,36 @@ struct Run {
 #[derive(Clone)]
 pub struct Editor {
     branch: Branch,
+    /// The snapshot the branch was opened or resumed from: `seq` 0 for a document.
+    base: Snapshot,
+    /// The state after each record of `branch.records()`, in the same order.
+    states: Vec<StateHash>,
     document_id: Uuid,
     branch_id: Uuid,
-    /// Records proposed so far; the next op id is derived from it.
-    proposed: u64,
+    /// Proposals made since the last accepted record; with the branch's `seq` it makes the next
+    /// op id.
+    attempts: u64,
     undo: Vec<Entry>,
     redo: Vec<Entry>,
     run: Option<Run>,
+    /// The lowest position of the undo and of the redo stack changed since the history was last
+    /// saved.
+    dirty: (usize, usize),
+}
+
+/// What an editor resumes from: a branch replayed from a snapshot, the state after each record
+/// it replayed and the ids its records carry.
+pub struct Resume {
+    /// The snapshot the branch was replayed from.
+    pub base: Snapshot,
+    /// The branch.
+    pub branch: Branch,
+    /// The state after each of the branch's records.
+    pub states: Vec<StateHash>,
+    /// The document's id.
+    pub document_id: Uuid,
+    /// The branch's id.
+    pub branch_id: Uuid,
 }
 
 /// A UUID-shaped id derived from `parts`: lowercase 8-4-4-4-12 hex of their BLAKE3. Ids only
@@ -152,15 +177,111 @@ impl Editor {
         let branch = replay(Some(&snapshot), &[], hooks()).map_err(|e| format!("{e:?}"))?;
         let document_id = derived_uuid(&[b"document", &hash.0]);
         let branch_id = derived_uuid(&[b"branch", document_id.as_str().as_bytes()]);
-        Ok(Editor {
-            branch,
-            document_id,
-            branch_id,
-            proposed: 0,
-            undo: Vec::new(),
-            redo: Vec::new(),
+        Ok(Editor::resume(
+            Resume {
+                base: snapshot,
+                branch,
+                states: Vec::new(),
+                document_id,
+                branch_id,
+            },
+            Vec::new(),
+            Vec::new(),
+        ))
+    }
+
+    /// An editor on a branch replayed from a package: the snapshot it was replayed from, the
+    /// branch, the state after each of its records, its ids and its history. The next edit is
+    /// a new entry.
+    #[must_use]
+    pub fn resume(from: Resume, undo: Vec<Entry>, redo: Vec<Entry>) -> Editor {
+        let dirty = (undo.len(), redo.len());
+        Editor {
+            branch: from.branch,
+            base: from.base,
+            states: from.states,
+            document_id: from.document_id,
+            branch_id: from.branch_id,
+            attempts: 0,
+            undo,
+            redo,
             run: None,
-        })
+            dirty,
+        }
+    }
+
+    /// The snapshot the branch was opened or resumed from.
+    #[must_use]
+    pub fn base(&self) -> &Snapshot {
+        &self.base
+    }
+
+    /// The branch's records since its base, oldest first.
+    #[must_use]
+    pub fn records(&self) -> &[Record] {
+        self.branch.records()
+    }
+
+    /// The state after each of [`Editor::records`].
+    #[must_use]
+    pub fn states(&self) -> &[StateHash] {
+        &self.states
+    }
+
+    /// The current state as a snapshot.
+    #[must_use]
+    pub fn snapshot(&self) -> Option<Snapshot> {
+        self.branch.snapshot()
+    }
+
+    /// The document's id and the branch's id, as the records carry them.
+    #[must_use]
+    pub fn ids(&self) -> (&Uuid, &Uuid) {
+        (&self.document_id, &self.branch_id)
+    }
+
+    /// The entries that can be redone, the next one last.
+    #[must_use]
+    pub fn redo_entries(&self) -> &[Entry] {
+        &self.redo
+    }
+
+    /// The lowest position of the undo and of the redo stack changed since [`Editor::saved`]:
+    /// a store rewrites each stack from there.
+    #[must_use]
+    pub fn dirty(&self) -> (usize, usize) {
+        self.dirty
+    }
+
+    /// The whole history is to be written again: the store's rows did not read back.
+    pub fn mark_history_unsaved(&mut self) {
+        self.dirty = (0, 0);
+    }
+
+    /// The current state's document.
+    ///
+    /// # Errors
+    ///
+    /// The branch has no state, or its value does not type as a document.
+    pub fn document(&self) -> Result<Document, String> {
+        self.branch
+            .state()
+            .ok_or_else(|| "the branch has no state".to_owned())?
+            .document()
+            .map_err(|e| e.to_string())
+    }
+
+    /// The history as it is now is saved.
+    pub fn saved(&mut self) {
+        self.dirty = (self.undo.len(), self.redo.len());
+    }
+
+    fn touch_undo(&mut self, from: usize) {
+        self.dirty.0 = self.dirty.0.min(from);
+    }
+
+    fn touch_redo(&mut self, from: usize) {
+        self.dirty.1 = self.dirty.1.min(from);
     }
 
     /// The current state's hash.
@@ -209,12 +330,17 @@ impl Editor {
     }
 
     fn proposal(&mut self, op: Op, schema: i64) -> Proposal {
-        self.proposed += 1;
+        // The id is the branch's, the `seq` the record would follow and how many proposals came
+        // since the last accepted one. Every logged record followed an earlier `seq`, so no new
+        // id is one the branch already holds, in this session or a resumed one; a branch
+        // answers an id it holds with its first outcome and would drop the edit (`spec/04` §6).
         let op_id = derived_uuid(&[
             b"op",
             self.branch_id.as_str().as_bytes(),
-            &self.proposed.to_le_bytes(),
+            &self.branch.seq().to_le_bytes(),
+            &self.attempts.to_le_bytes(),
         ]);
+        self.attempts += 1;
         // The clock only orders offline records (`spec/04` §1); no state or frame reads it.
         let ms = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -230,7 +356,7 @@ impl Editor {
             },
             hlc: Hlc {
                 ms: ms.clamp(0, (1 << 48) - 1),
-                counter: i64::try_from(self.proposed % 65_536).unwrap_or(0),
+                counter: i64::try_from(self.attempts % 65_536).unwrap_or(0),
             },
             schema_ver: schema,
             op,
@@ -266,13 +392,14 @@ impl Editor {
         };
         let proposal = self.proposal(op, schema);
         match self.branch.submit(proposal, hooks()) {
-            Outcome::Accepted(_) => {}
+            Outcome::Accepted(_) => self.attempts = 0,
             Outcome::Rejected(rejection) => return Err(EditError::Rejected(Box::new(rejection))),
         }
         let state = self
             .branch
             .state()
             .ok_or_else(|| EditError::Path("the branch has no state".into()))?;
+        self.states.push(state.hash());
         let document = state
             .document()
             .map_err(|e| EditError::Path(format!("{e:?}")))?;
@@ -357,7 +484,9 @@ impl Editor {
             .collect();
         let (before, after, document) = self.submit(&submitted)?;
         self.redo.clear();
+        self.touch_redo(0);
         let entry = if continues {
+            self.touch_undo(self.undo.len() - 1);
             let last = self
                 .undo
                 .last_mut()
@@ -366,6 +495,7 @@ impl Editor {
             last.after = after;
             last.clone()
         } else {
+            self.touch_undo(self.undo.len());
             let entry = Entry {
                 label: label.to_owned(),
                 writes: writes
@@ -409,6 +539,8 @@ impl Editor {
             .collect();
         let (before, after, document) = self.submit(&inverse)?;
         self.undo.pop();
+        self.touch_undo(self.undo.len());
+        self.touch_redo(self.redo.len());
         self.redo.push(entry.clone());
         Ok(Change {
             before,
@@ -434,6 +566,8 @@ impl Editor {
             .collect();
         let (before, after, document) = self.submit(&writes)?;
         self.redo.pop();
+        self.touch_redo(self.redo.len());
+        self.touch_undo(self.undo.len());
         self.undo.push(entry.clone());
         Ok(Change {
             before,

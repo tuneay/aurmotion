@@ -125,7 +125,11 @@ ADR ya da tasarım sistemi kararı isteyenler. Öneriler bu oturumundur; karar k
 
 **K3. Küçük pencerede paneller (tasarım sistemi §9).** 720 × 480'de tuval 220 × 182 pt'ye iniyor. Seçenekler: kenar çubuğunu ve özellikleri kısayolla gizlemek; belirli bir genişliğin altında birini kendiliğinden kapatmak; ya da en küçük boyutu yükseltmek. Belge kararı; ADR gerekmez.
 
+> Karar (A7.2, kurucu devri, 2026-10-25): kısayolla gizlemek; kendiliğinden kapanma yok, en küçük boyut aynı (`tasarim-sistemi.md` §9, gerekçesi [ADR 0091](adr/0091-masaustu-devreden-kararlar-esitleme-k3-k4-bosta-baglanti.md) §3). Kod A7.3'te.
+
 **K4. Yüksek kontrast ve arayüz ölçeği (tasarım sistemi §8, ADR 0026'nın token hattı).** §8 bugün kontrast tabanını ve azaltılmış hareketi tanımlıyor; artırılmış kontrast ve metin boyutu tanımlı değil. Token setine yüksek kontrast varyantı ve bir arayüz ölçeği (web görünümü yakınlaştırması ile yüzey metni birlikte) için karar gerekiyor. ADR.
+
+> Karar (A7.2, kurucu devri, 2026-10-25): [ADR 0091](adr/0091-masaustu-devreden-kararlar-esitleme-k3-k4-bosta-baglanti.md) §4; uygulaması yol haritasında 7.5.
 
 **K5. Kendi menü ağacı (ADR 0067'ye ek).** Tauri'nin varsayılan menüsü kapatılır, menü Türkçe ve uygulamanın komutlarıyla kurulur (P4). Küçük bir karar; ADR 0067'nin "görünen ad" maddesine ek olarak yazılabilir.
 

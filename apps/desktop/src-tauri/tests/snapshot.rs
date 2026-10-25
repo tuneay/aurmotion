@@ -69,6 +69,7 @@ mod macos {
             beats: Vec::new(),
             found: Vec::new(),
             open_ms: 0.0,
+            notes: None,
         }
     }
 
@@ -180,7 +181,7 @@ mod macos {
         let o = opened(&doc);
         let critiques =
             atelier_doc::from_value(&atelier_doc::parse(CRITIQUE.as_bytes()).unwrap()).unwrap();
-        let mut s = Session::open(&o, Path::new("first-frame.json"), critiques).unwrap();
+        let mut s = Session::open(&o, Path::new("first-frame.json"), critiques, None).unwrap();
         s.select(Some("mark".into()));
 
         // Before: the director's marker on the ruler, the mark selected.

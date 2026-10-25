@@ -3,12 +3,14 @@
 //! the states a proof compares and the proof of the last change, the markers (the linters'
 //! findings and the director's suggestions) and the director moment (`tasarim-sistemi.md`
 //! §3.3). The shell drives it with the clock and the engine's replies; nothing here touches
-//! `AppKit` or the GPU.
+//! `AppKit` or the GPU. A document opened from a project package saves every record it accepts
+//! there (ADR 0090), and its frame hashes go to the package's cache.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::Instant;
 
 use atelier_doc::{Change as Remedy, Document, Fps, Node, PropValue, StateHash, Value};
 use atelier_perception::agent::Critique;
@@ -20,6 +22,7 @@ use crate::bridge::DocumentView;
 use crate::draw::{Band, Marker, MarkerKind, Think};
 use crate::edit::{Change, ChangeKind, EditError, Editor};
 use crate::engine::{Bounds, Opened};
+use crate::package::{Loaded, Package, PackageError, Version};
 use crate::proof::{Hashes, Proof, Solved, scope};
 use crate::time::{beat_frames, ease, float, motion_ms};
 use crate::tracks::{KeyId, Track, tracks};
@@ -198,6 +201,17 @@ pub struct Session {
     pub moment: Option<Moment>,
     /// The layer bounds of a frame of the current state.
     pub bounds: Option<Bounds>,
+    /// The project package the log is saved in; `None` for a plain JSON document, whose
+    /// records stay in memory until it is saved as a package.
+    pub package: Option<Package>,
+    /// Why the last save did not land, until one does; the next save writes what it missed.
+    pub save_error: Option<PackageError>,
+    /// How long the last save took, milliseconds.
+    pub save_ms: Option<f64>,
+    /// The key this build's and this renderer's frame hashes are kept under, once known.
+    pub render_key: Option<String>,
+    /// How many named versions the package has.
+    pub versions: usize,
 }
 
 /// The director's critiques of a document (A4.1's `Critique`, a list): the file given, or
@@ -240,13 +254,27 @@ fn frame_of_ms(num: i64, den: i64, fps: Fps) -> i64 {
 }
 
 impl Session {
-    /// The session of an opened document, with the critiques beside it.
+    /// The session of an opened document, with the critiques beside it; on its package's
+    /// branch and history when it came from one.
     ///
     /// # Errors
     ///
     /// The document's branch could not be made, or it does not solve.
-    pub fn open(opened: &Opened, path: &Path, critiques: Vec<Critique>) -> Result<Session, String> {
-        let editor = Editor::open(&opened.doc)?;
+    pub fn open(
+        opened: &Opened,
+        path: &Path,
+        critiques: Vec<Critique>,
+        loaded: Option<Box<Loaded>>,
+    ) -> Result<Session, String> {
+        let (editor, package) = match loaded {
+            Some(loaded) => {
+                let Loaded {
+                    package, editor, ..
+                } = *loaded;
+                (editor, Some(package))
+            }
+            None => (Editor::open(&opened.doc)?, None),
+        };
         let solution = atelier_solver::solve(&opened.doc)
             .map_err(|e| format!("çözülemedi: {:?}", e.issues))?;
         let mut s = Session {
@@ -270,6 +298,14 @@ impl Session {
             suggestions: Vec::new(),
             moment: None,
             bounds: None,
+            versions: package
+                .as_ref()
+                .and_then(|p| p.versions().ok())
+                .map_or(0, |v| v.len()),
+            package,
+            save_error: None,
+            save_ms: None,
+            render_key: None,
         };
         s.hashes.insert(s.state, Hashes::new(s.frames.clone()));
         s.docs.insert(s.state, Arc::clone(&s.doc));
@@ -374,6 +410,8 @@ impl Session {
     /// The changed document does not solve or its view cannot be made (it passed the pipeline,
     /// so this does not happen).
     pub fn take(&mut self, change: Change) -> Result<(), String> {
+        // The record is saved before anything else is worked out from it.
+        self.save();
         let before = (Arc::clone(&self.doc), self.solution.clone());
         let doc = Arc::new(change.document);
         let solution =
@@ -431,6 +469,7 @@ impl Session {
         self.hashes
             .entry(change.after)
             .or_insert_with(|| Hashes::new(frames));
+        self.preload(change.after);
         self.docs.insert(change.after, Arc::clone(&doc));
         self.last = Some(LastChange {
             label: change.entry.label,
@@ -445,12 +484,109 @@ impl Session {
         Ok(())
     }
 
-    /// A frame's hash of a state, from any render of it.
+    /// A frame's hash of a state, from any render of it; kept in the package's cache.
     pub fn hashed(&mut self, state: StateHash, n: i64, hash: atelier_render::FrameHash) {
         if let Some(h) = self.hashes.get_mut(&state) {
             h.hashes.insert(n, hash);
         }
+        if let (Some(p), Some(key)) = (&mut self.package, &self.render_key) {
+            p.note_frame(key, state, n, hash);
+        }
         self.update_proof();
+    }
+
+    /// Saves what the package does not have yet: the new records, the history, a snapshot when
+    /// due. A plain JSON document has nothing to save to. A failure is kept for the status bar;
+    /// the next save writes what this one did not.
+    pub fn save(&mut self) {
+        let Some(package) = &mut self.package else {
+            return;
+        };
+        let started = Instant::now();
+        self.save_error = package.commit(&mut self.editor).err();
+        self.save_ms = Some(started.elapsed().as_secs_f64() * 1e3);
+    }
+
+    /// Writes the frame hashes noted since the last flush to the package's cache.
+    pub fn flush_frames(&mut self) {
+        if let Some(p) = &mut self.package {
+            p.flush_frames();
+        }
+    }
+
+    /// The key frame hashes of this build and renderer are kept under: the cached hashes of
+    /// the states held now come in, and the proof may be ready at once.
+    pub fn set_render_key(&mut self, key: String) {
+        if self.render_key.is_some() {
+            return;
+        }
+        self.render_key = Some(key);
+        let states: Vec<StateHash> = self.hashes.keys().copied().collect();
+        for state in states {
+            self.preload(state);
+        }
+        self.update_proof();
+    }
+
+    /// Fills a state's frame hashes from the package's cache: only hashes this build measured
+    /// on this renderer (the render key); the rest is rendered.
+    fn preload(&mut self, state: StateHash) {
+        let (Some(package), Some(key)) = (&self.package, &self.render_key) else {
+            return;
+        };
+        let stored = package.frame_hashes(key, state);
+        if let Some(h) = self.hashes.get_mut(&state) {
+            for (n, hash) in stored {
+                if h.frames.contains(&n) {
+                    h.hashes.entry(n).or_insert(hash);
+                }
+            }
+        }
+    }
+
+    /// Saves the document as a new package at `dir`: a plain JSON document's first state,
+    /// records and history with `assets` copied in by content, or a package's copy. The
+    /// session goes on in the new package.
+    ///
+    /// # Errors
+    ///
+    /// The package could not be made; the session goes on as it was.
+    pub fn save_as(&mut self, dir: &Path, assets: &[PathBuf]) -> Result<(), PackageError> {
+        let package = match &mut self.package {
+            Some(package) => {
+                package.commit(&mut self.editor)?;
+                package.flush_frames();
+                package.save_as(dir)?
+            }
+            None => Package::create(dir, &mut self.editor, assets)?,
+        };
+        self.package = Some(package);
+        dir.clone_into(&mut self.path);
+        self.save_error = None;
+        self.view.name = dir
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        Ok(())
+    }
+
+    /// Names the current state a version of the package: `sürüm N`, the next number.
+    ///
+    /// # Errors
+    ///
+    /// No package, or it could not be written.
+    pub fn name_version(&mut self) -> Result<Version, PackageError> {
+        self.save();
+        let Some(package) = &mut self.package else {
+            return Err(PackageError {
+                text: "Sürüm adlandırmak için önce paket olarak kaydet (⌘S).".into(),
+                detail: "plain JSON document".into(),
+            });
+        };
+        let n = package.versions()?.len() + 1;
+        let version = package.name_version(&format!("sürüm {n}"), self.editor.seq())?;
+        self.versions = n;
+        Ok(version)
     }
 
     /// Computes the last change's proof once both states are hashed.
@@ -893,6 +1029,7 @@ mod tests {
             beats: Vec::new(),
             found: Vec::new(),
             open_ms: 0.0,
+            notes: None,
             supplied: BTreeSet::new(),
             doc: Arc::new(doc),
             view,
@@ -922,7 +1059,7 @@ mod tests {
     #[test]
     fn an_edit_takes_a_new_state_and_its_proof_comes_from_the_hashes() {
         let o = opened(FIRST);
-        let mut s = Session::open(&o, Path::new("/x/doc.json"), Vec::new()).unwrap();
+        let mut s = Session::open(&o, Path::new("/x/doc.json"), Vec::new(), None).unwrap();
         let start = s.state;
         s.set_prop("mark", "size", &PropValue::Px(300), 0.0)
             .unwrap();
@@ -955,7 +1092,8 @@ mod tests {
     #[test]
     fn the_director_moment_runs_its_five_steps_and_the_proof_gates_the_glow() {
         let o = opened(FIRST);
-        let mut s = Session::open(&o, Path::new("/x/doc.json"), vec![critique(EARLIER)]).unwrap();
+        let mut s =
+            Session::open(&o, Path::new("/x/doc.json"), vec![critique(EARLIER)], None).unwrap();
         let markers = s.markers();
         assert_eq!(markers.len(), 1);
         assert_eq!(markers[0].1.frame, 42, "1400 ms at 30 fps");
@@ -1011,7 +1149,8 @@ mod tests {
     #[test]
     fn reduced_motion_has_no_line_and_no_move() {
         let o = opened(FIRST);
-        let mut s = Session::open(&o, Path::new("/x/doc.json"), vec![critique(EARLIER)]).unwrap();
+        let mut s =
+            Session::open(&o, Path::new("/x/doc.json"), vec![critique(EARLIER)], None).unwrap();
         assert!(s.apply(0, true, 0.0));
         let v = s.tick_moment(0.0).unwrap();
         assert!(v.think.is_none() && v.moved.is_none(), "{v:?}");
@@ -1022,7 +1161,8 @@ mod tests {
     fn a_fix_the_pipeline_refuses_is_not_offered_and_a_dismissal_hides_the_marker() {
         let bad = EARLIER.replace(r#"{"ms": 1000}"#, r#"{"ms": "x"}"#);
         let o = opened(FIRST);
-        let mut s = Session::open(&o, Path::new("/x/doc.json"), vec![critique(&bad)]).unwrap();
+        let mut s =
+            Session::open(&o, Path::new("/x/doc.json"), vec![critique(&bad)], None).unwrap();
         assert!(s.suggestions[0].writes.is_none());
         assert!(!s.apply(0, false, 0.0));
         s.dismiss(0);
@@ -1037,7 +1177,7 @@ mod tests {
             .unwrap()
             .replace(r#""y2_milli": 950"#, r#""y2_milli": 940"#);
         let o = opened(doc.as_bytes());
-        let s = Session::open(&o, Path::new("/x/doc.json"), Vec::new()).unwrap();
+        let s = Session::open(&o, Path::new("/x/doc.json"), Vec::new(), None).unwrap();
         let lint: Vec<&Suggestion> = s
             .suggestions
             .iter()
@@ -1048,5 +1188,55 @@ mod tests {
         assert!(lint[0].writes.is_some());
         assert_eq!(s.markers()[0].1.kind, MarkerKind::Warning);
         assert!(lint[0].label().starts_with("Hata: library_token"));
+    }
+
+    #[test]
+    fn a_package_session_saves_each_record_and_reuses_its_frame_hashes() {
+        let root =
+            std::env::temp_dir().join(format!("atelier-session-package-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        let dir = root.join("film.aurmotion");
+        let o = opened(FIRST);
+        let mut s = Session::open(&o, Path::new("/x/doc.json"), Vec::new(), None).unwrap();
+        s.set_prop("mark", "size", &PropValue::Px(300), 0.0)
+            .unwrap();
+        assert!(
+            s.package.is_none(),
+            "a JSON document keeps its records in memory"
+        );
+        // Save as a package: the record made before it goes in too.
+        s.save_as(&dir, &[]).unwrap();
+        assert_eq!(s.package.as_ref().unwrap().written(), 1);
+        s.set_render_key("k".into());
+        s.set_prop("mark", "size", &PropValue::Px(320), 2.0)
+            .unwrap();
+        assert_eq!(
+            s.package.as_ref().unwrap().written(),
+            2,
+            "saved as it was accepted"
+        );
+        let (before, after) = (s.last.as_ref().unwrap().before, s.state);
+        hash_all(&mut s, |state, n| u8::from(state == after && n < 5));
+        assert!(s.last.as_ref().unwrap().proof.is_some());
+        s.flush_frames();
+        assert_eq!(s.name_version().unwrap().name, "sürüm 1");
+        drop(s);
+
+        let loaded = Package::open(&dir).unwrap();
+        assert_eq!(loaded.editor.state_hash(), after);
+        let canonical = atelier_doc::canonical_bytes(&loaded.document).unwrap();
+        let o = opened(&canonical);
+        let mut s = Session::open(&o, &dir, Vec::new(), Some(Box::new(loaded))).unwrap();
+        assert_eq!(s.versions, 1);
+        s.set_render_key("k".into());
+        // Undo after the reopen: both states' hashes are in the cache, so the proof needs no
+        // render; under another key nothing would have come in.
+        s.undo().unwrap();
+        assert_eq!(s.state, before);
+        assert_eq!(s.proof_frames(), Vec::new());
+        let proof = s.last.as_ref().unwrap().proof.clone().unwrap();
+        assert_eq!((proof.changed, proof.unchanged), (5, 55));
+        assert_eq!(s.package.as_ref().unwrap().written(), 3);
     }
 }
