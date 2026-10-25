@@ -39,7 +39,7 @@
 use std::fmt::Write as _;
 
 use atelier_doc::parse_document;
-use atelier_engine::exposure::{Shutter, frame_graph};
+use atelier_engine::exposure::frame_graph;
 use atelier_engine::reference::reference_at;
 use atelier_render::{
     Assets, Fill, FillRule, Op, PathEl, RenderGraph, Renderer, VectorBackend, Vello,
@@ -139,7 +139,7 @@ fn main() {
     let mut assets = Assets::new();
     assets.insert(std::fs::read(FONT).unwrap_or_else(|e| panic!("{FONT}: {e}")));
     let solution = atelier_solver::solve(&doc).unwrap();
-    let graph = frame_graph(&doc, &solution, 0, &assets, Shutter::CLOSED).unwrap();
+    let graph = frame_graph(&doc, &solution, 0, &assets).unwrap();
     let mut renderer = Renderer::new().unwrap();
     let v = graph
         .nodes

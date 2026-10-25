@@ -127,8 +127,8 @@ Metin, motion design'ın en görünür kalite işareti. Ayrıntılı tipografi k
   - **An sayısı:** kenarın kaymasından (`⌈D / 1 px⌉`, en çok 32).
   - **Kesirli kare:** Değerlendirici kesirli kareyi çözümün `den` kat ince ızgarasında okur. Kare kendi anında bit bit aynıdır.
   - **Ölçüldü:** 180°'de 13,3 ve 40 px/kare kayan kenar 6,60 ve 20,00 px'lik rampaya yayılıyor (beklenen 6,67 ve 20).
-  - **Varsayılan:** Belge obtüratör taşıyamadığı için motor kapalı obtüratörle render eder. 180° bir motor ayarıdır; belgedeki alan şema 2'nin işi.
-  - **A3.3'ün hareketleri** ([ADR 0084](adr/0084-kanallar-ve-render-dugumleri.md)): yalnızca tek vektör düğümlü ve maskesiz katman an alır. Birden çok koşulu bir metin (T05'in oturan glifleri) ya da maskeli bir katman obtüratör açıkken kendi anında çizilir; obtüratör bugün kapalı olduğundan kareler etkilenmez.
+  - **Belgeden** (3.3b, [ADR 0095](adr/0095-sema-2nin-motor-okuyuculari.md)): açı `film.shutter.angle_mdeg`'den; alan yoksa obtüratör kapalı, motorun varsayılan açısı yok. Anların kesri açının kaba biriminde yazılır: tam derece 0070'in anlarını bit bit verir, çünkü aradaki anın sahnesi kesrin ızgarasına bağlı (T70'in süzülmesi o ızgaraya yuvarlanır). 172,8°'de kare başına 40 px kayan kenarın rampası 19,20 px (beklenen 19,20). Render kaydı açıyı yazar.
+  - **A3.3'ün hareketleri** ([ADR 0084](adr/0084-kanallar-ve-render-dugumleri.md)): yalnızca tek vektör düğümlü ve maskesiz katman an alır. Birden çok koşulu bir metin (T05'in oturan glifleri) ya da maskeli bir katman obtüratör açıkken kendi anında çizilir.
 
 ---
 
@@ -136,7 +136,7 @@ Metin, motion design'ın en görünür kalite işareti. Ayrıntılı tipografi k
 
 | Efekt | Yöntem |
 |---|---|
-| **Film greni** | Doğrusal ışıkta, parlaklığa bağlı yoğunlukla, kareden kareye değişen ama tohumlu (deterministik) gren. Hem estetik bir katmandır (referanslarda premium görünümün imzası) hem de bantlaşmaya karşı korumadır. **Bugün** ([ADR 0071](adr/0071-shader-dugumu-abi.md)): `grain_gradient@2`'nin shader'ında; σ ADR 0049'un token'larından (kodlu uzayda sabit, doğrusalda `L^0,58`, renk greni 0,46). Film geneli gren şema 2'yi bekliyor |
+| **Film greni** | Doğrusal ışıkta, parlaklığa bağlı yoğunlukla, kareden kareye değişen ama tohumlu (deterministik) gren. Hem estetik bir katmandır (referanslarda premium görünümün imzası) hem de bantlaşmaya karşı korumadır. **Bugün** ([ADR 0071](adr/0071-shader-dugumu-abi.md)): `grain_gradient@2`'nin shader'ında; σ ADR 0049'un token'larından (kodlu uzayda sabit, doğrusalda `L^0,58`, renk greni 0,46). **Film geneli** (3.3b, [ADR 0095](adr/0095-sema-2nin-motor-okuyuculari.md)): `film.grain` grafiğin son aşamasıdır, son düğümden sonra ve çıktı dönüşümünden önce bütün kareye; aynı model, σ P6'nın biriminde (770‰ → 0,7695 luma kodu), akışı filmin: aynı tohumlu katman greniyle ilinti 0,0003, σ'lar dikine toplanır. Metnin üstünde gren artık yazılabiliyor. Render kaydı σ'yı ve tohumu yazar |
 | **Dither** | Niceleme anında mavi gürültü ya da üçgen dağılımlı dither. Gren kapalı olsa bile dither her zaman açıktır. **Bugün** ([ADR 0069](adr/0069-dither-ve-super-ornekleme.md), ölçümle): 8 bit çıktıda durağan mavi gürültü, üç kod geniş, kaynağın değiştiği yerde; düz alan kendi kodunu korur (marka rengi). Kareden kareye değişen desen bit hızını 20 kat artırıp bandı geri getiriyordu. 10 bit ve 16 bit dithersiz (bant yok, ölçüldü) |
 | **Bulanıklık** | Ayrılabilir Gauss (final), Kawase türevi (önizleme). Hepsi doğrusal ışıkta |
 | **Alan derinliği** | Derinlik bilgisiyle bokeh; odak devirleri (T07 varyantı, T31) |

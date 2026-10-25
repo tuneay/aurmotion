@@ -284,7 +284,8 @@ pub(crate) fn momentum_in(p: f64, height: f64, w: &mut Writer<'_>) -> Result<(),
     w.scale("scale", ENTER_SCALE + (1.0 - ENTER_SCALE) * p)
 }
 
-/// A node's anchor: its `x` and `y`, keyframed or not, on the canvas.
+/// A node's anchor: its `x` and `y`, keyframed or placed by the spatial solution, on the
+/// canvas.
 pub(crate) fn anchor(doc: &Document, clock: &Clock<'_>, node: &Id) -> Result<[f64; 2], EvalError> {
     let path = format!("nodes/{node}");
     let Some(atelier_doc::Node::Layer(layer)) = doc.nodes.get(node) else {
@@ -300,7 +301,9 @@ pub(crate) fn anchor(doc: &Document, clock: &Clock<'_>, node: &Id) -> Result<[f6
                 ));
             }
         };
-        Ok(crate::keyframe::value(doc, clock, node, layer, name)?.unwrap_or(fixed))
+        Ok(crate::keyframe::value(doc, clock, node, layer, name)?
+            .or_else(|| crate::primitive::placed(clock, node, name))
+            .unwrap_or(fixed))
     };
     Ok([px("x")?, px("y")?])
 }

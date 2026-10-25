@@ -13,7 +13,7 @@ use atelier_doc::{Document, Id, Node, PropValue};
 
 use crate::clock::Clock;
 use crate::motion::{self, Timed};
-use crate::primitive::{Cx, real};
+use crate::primitive::{Cx, placed, real};
 use crate::{Clip, Content, EvalError, FillRule, Layer, Mask, Paint, Part, Path, Seg};
 
 /// A node's ancestors, nearest first.
@@ -88,7 +88,7 @@ pub(crate) fn apply(
                     continue;
                 }
                 let px = |name: &str| match layer.props.get(name) {
-                    Some(PropValue::Px(n)) => Ok(real(*n)),
+                    Some(PropValue::Px(n)) => Ok(placed(clock, id, name).unwrap_or(real(*n))),
                     _ => Err(EvalError::inconsistent(
                         format!("{path}/props/{name}"),
                         "not a px value",
@@ -179,7 +179,7 @@ fn camera(
         return Ok(());
     }
     let px = |name: &str| match layer.props.get(name) {
-        Some(PropValue::Px(n)) => Ok(real(*n)),
+        Some(PropValue::Px(n)) => Ok(placed(clock, id, name).unwrap_or(real(*n))),
         _ => Err(EvalError::inconsistent(
             format!("{path}/props/{name}"),
             "not a px value",
@@ -237,7 +237,7 @@ const DASH: f64 = 5.7 / 1080.0;
 /// camera's push applied with the layers it moves (`camera`).
 pub(crate) fn handles(
     cx: &Cx<'_>,
-    _clock: &Clock<'_>,
+    clock: &Clock<'_>,
     id: &Id,
     layer: &atelier_doc::Layer,
 ) -> Result<Content, EvalError> {
@@ -246,7 +246,7 @@ pub(crate) fn handles(
         return Ok(Content::Nothing);
     }
     let px = |name: &str| match layer.props.get(name) {
-        Some(PropValue::Px(n)) => Ok(real(*n)),
+        Some(PropValue::Px(n)) => Ok(placed(clock, id, name).unwrap_or(real(*n))),
         _ => Err(EvalError::inconsistent(
             format!("{path}/{name}"),
             "not a px value",

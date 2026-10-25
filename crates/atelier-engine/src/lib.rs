@@ -18,7 +18,7 @@ use atelier_eval::EvalError;
 use atelier_media::{Codec, Encoder, Ffmpeg, MediaError, Rate, VideoFormat, VideoRecord};
 use atelier_render::{Assets, Frame, RenderError, RenderGraph, RenderRecord, Renderer};
 
-use exposure::{Shutter, frame_graph};
+use exposure::{Shutter, frame_graph, frame_graph_with};
 use serde::Serialize;
 
 pub use report::HashReport;
@@ -61,8 +61,8 @@ pub struct Rendered {
     pub record: RenderRecord,
 }
 
-/// One frame of `doc`: solve, evaluate, compile the render graph, render; the shutter closed,
-/// as every render is until the document carries one (ADR 0070).
+/// One frame of `doc`: solve, evaluate, compile the render graph, render; under the document's
+/// shutter (closed without `film.shutter`) and with its grain (ADR 0070, 0095).
 ///
 /// # Errors
 ///
@@ -73,11 +73,11 @@ pub fn render_frame(
     assets: &Assets,
     renderer: &mut Renderer,
 ) -> Result<Rendered, EngineError> {
-    render_frame_with(doc, frame, assets, renderer, Shutter::CLOSED)
+    render_frame_with(doc, frame, assets, renderer, Shutter::of(doc))
 }
 
-/// [`render_frame`] with the shutter open `shutter.angle` degrees: moving layers blurred over
-/// the instants it is open (ADR 0070).
+/// [`render_frame`] with `shutter` in place of the document's: moving layers blurred over the
+/// instants it is open (ADR 0070). For measuring a film that carries no shutter.
 ///
 /// # Errors
 ///
@@ -90,7 +90,7 @@ pub fn render_frame_with(
     shutter: Shutter,
 ) -> Result<Rendered, EngineError> {
     let solution = atelier_solver::solve(doc).map_err(EngineError::Unsolvable)?;
-    let graph = frame_graph(doc, &solution, frame, assets, shutter)?;
+    let graph = frame_graph_with(doc, &solution, frame, assets, shutter)?;
     let frame = renderer.render(&graph).map_err(EngineError::Render)?;
     Ok(Rendered {
         frame,
@@ -278,7 +278,7 @@ fn render_at(
     assets: &Assets,
     renderer: &mut Renderer,
 ) -> Result<(Frame, RenderGraph), EngineError> {
-    let graph = frame_graph(doc, solution, n, assets, Shutter::CLOSED)?;
+    let graph = frame_graph(doc, solution, n, assets)?;
     let frame = renderer.render(&graph).map_err(EngineError::Render)?;
     Ok((frame, graph))
 }

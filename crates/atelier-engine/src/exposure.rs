@@ -4,6 +4,8 @@
 //! - **Moving:** a layer whose place or drawing differs half a frame before or after the frame
 //!   (opacity alone is not motion). Its vector node is supersampled (`render-mimarisi.md` §4:
 //!   sub-pixel motion), as text always is.
+//! - **Shutter:** the document's (`film.shutter`, ADR 0087); without one it is closed, and the
+//!   engine has no angle of its own (ADR 0095).
 //! - **Instants:** the shutter is open `angle` of the frame's 360°, centered on it
 //!   (`render-mimarisi.md` §7). A moving layer's edges travel `D` px between the shutter's
 //!   opening and closing (its geometry's bounds, analytically, from the evaluator); it is
@@ -15,7 +17,7 @@
 //! Layers are the frame's: one that starts or ends at the frame is not drawn into its neighbor
 //! by the shutter (`render-mimarisi.md` §7 blurs motion, not cuts).
 
-use atelier_doc::Document;
+use atelier_doc::{Document, Node};
 use atelier_eval::{Offset, Scene, evaluate, evaluate_at};
 use atelier_render::{
     Assets, Exposure, Fill, Moment, Op, PathEl, RenderGraph, compile, compile_exposed,
@@ -24,20 +26,35 @@ use atelier_solver::Solution;
 
 use crate::EngineError;
 
-/// A shutter: open `angle` degrees of the frame's 360, centered on the frame.
+/// A shutter: open `angle_mdeg` thousandths of a degree of the frame's 360°, centered on the
+/// frame.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Shutter {
-    /// Degrees, 0 to 360.
-    pub angle: u32,
+    /// Thousandths of a degree, 0 to 360 000.
+    pub angle_mdeg: u32,
 }
 
 impl Shutter {
-    /// Closed: no motion blur. A film renders so until its document can say otherwise
-    /// (ADR 0070).
-    pub const CLOSED: Shutter = Shutter { angle: 0 };
+    /// Closed: no motion blur. A film without `film.shutter` renders so (ADR 0087 §2).
+    pub const CLOSED: Shutter = Shutter { angle_mdeg: 0 };
 
-    /// `render-mimarisi.md` §7's open shutter: 180° (öneri).
-    pub const HALF: Shutter = Shutter { angle: 180 };
+    /// `render-mimarisi.md` §7's open shutter, 180° (öneri): for measuring a film that does not
+    /// carry one (ADR 0070).
+    pub const HALF: Shutter = Shutter {
+        angle_mdeg: 180_000,
+    };
+
+    /// The document's shutter: `film.shutter`'s angle, or closed without one.
+    #[must_use]
+    pub fn of(doc: &Document) -> Shutter {
+        let angle = match doc.nodes.get("film") {
+            Some(Node::Film(film)) => film.shutter.map_or(0, |s| s.angle_mdeg),
+            _ => 0,
+        };
+        Shutter {
+            angle_mdeg: u32::try_from(angle.clamp(0, 360_000)).unwrap_or(0),
+        }
+    }
 }
 
 /// The most instants a layer takes under the shutter: the `final` profile's
@@ -49,13 +66,28 @@ pub const MAX_INSTANTS: u32 = 32;
 /// between (ADR 0070).
 pub const STEP_PX: f64 = 1.0;
 
-/// Frame `n`'s render graph: its layers, the moving ones supersampled, and with `shutter` open
-/// each moving layer's instants.
+/// Frame `n`'s render graph: its layers, the moving ones supersampled, and with the document's
+/// shutter open each moving layer's instants.
 ///
 /// # Errors
 ///
 /// The frame, or an instant of it, does not evaluate or compile.
 pub fn frame_graph(
+    doc: &Document,
+    solution: &Solution,
+    n: i64,
+    assets: &Assets,
+) -> Result<RenderGraph, EngineError> {
+    frame_graph_with(doc, solution, n, assets, Shutter::of(doc))
+}
+
+/// [`frame_graph`] with `shutter` in place of the document's: for measuring motion blur on a
+/// film that carries no shutter (ADR 0070).
+///
+/// # Errors
+///
+/// As [`frame_graph`].
+pub fn frame_graph_with(
     doc: &Document,
     solution: &Solution,
     n: i64,
@@ -68,7 +100,10 @@ pub fn frame_graph(
         at(Offset { num: -1, den: 2 })?,
         at(Offset { num: 1, den: 2 })?,
     ];
-    let mut exposure = Exposure::default();
+    let mut exposure = Exposure {
+        shutter_mdeg: shutter.angle_mdeg.min(360_000),
+        ..Exposure::default()
+    };
     for (i, layer) in center.layers.iter().enumerate() {
         #[expect(clippy::float_cmp, reason = "any change of blur at all is a move")]
         let moved = neighbors.iter().any(|s| {
@@ -94,8 +129,8 @@ pub fn frame_graph(
             exposure.moving.insert(clip.by.as_str().to_owned());
         }
     }
-    if shutter.angle > 0 {
-        let angle = i64::from(shutter.angle.min(360));
+    if exposure.shutter_mdeg > 0 {
+        let (angle, half) = turn(exposure.shutter_mdeg);
         for (i, layer) in center.layers.iter().enumerate() {
             if !exposure.moving.contains(layer.id.as_str()) || layer.opacity == 0.0 {
                 continue;
@@ -105,11 +140,11 @@ pub fn frame_graph(
             };
             let open = bounds(&at(Offset {
                 num: -angle,
-                den: 720,
+                den: half,
             })?)?;
             let close = bounds(&at(Offset {
                 num: angle,
-                den: 720,
+                den: half,
             })?)?;
             let (Some(open), Some(close)) = (open, close) else {
                 continue;
@@ -126,7 +161,7 @@ pub fn frame_graph(
                 let num = angle * (2 * i64::from(k) + 1 - i64::from(count));
                 let scene = at(Offset {
                     num,
-                    den: 720 * i64::from(count),
+                    den: half * i64::from(count),
                 })?;
                 let Some((fills, drawn)) = drawn(&scene, i, assets)? else {
                     continue;
@@ -148,6 +183,20 @@ pub fn frame_graph(
         }
     }
     compile_exposed(&center, assets, &exposure).map_err(EngineError::Render)
+}
+
+/// The angle and two full turns (720°) in the angle's coarsest unit of a thousandth, a
+/// hundredth, a tenth or a whole degree: the shutter is open `angle / turns` of a frame each
+/// side of it. A scene between frames is read on the grid its offset's denominator makes
+/// (`Clock`), and T70's glide starts on that grid, so the unit is part of the frame: a
+/// whole-degree angle keeps ADR 0070's `angle / 720` instants, bit for bit (ADR 0095).
+fn turn(angle_mdeg: u32) -> (i64, i64) {
+    let mut unit = 1000;
+    while unit > 1 && !angle_mdeg.is_multiple_of(unit) {
+        unit /= 10;
+    }
+    let unit = i64::from(unit);
+    (i64::from(angle_mdeg) / unit, 720_000 / unit)
 }
 
 /// Instants for an edge that travels `travel` px under the shutter: one per [`STEP_PX`], at
@@ -233,6 +282,15 @@ fn bounds(fills: &[Fill]) -> [f64; 4] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_turn_is_in_the_angles_coarsest_unit() {
+        assert_eq!(turn(180_000), (180, 720));
+        assert_eq!(turn(172_800), (1728, 7200));
+        assert_eq!(turn(90_250), (9025, 72_000));
+        assert_eq!(turn(1), (1, 720_000));
+        assert_eq!(turn(360_000), (360, 720));
+    }
 
     #[test]
     fn instants_follow_the_travel() {

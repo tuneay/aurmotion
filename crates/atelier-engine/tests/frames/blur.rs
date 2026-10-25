@@ -9,7 +9,7 @@
 use std::fmt::Write as _;
 
 use atelier_doc::{Document, parse_document};
-use atelier_engine::exposure::{MAX_INSTANTS, Shutter, frame_graph};
+use atelier_engine::exposure::{MAX_INSTANTS, Shutter, frame_graph_with};
 use atelier_engine::gate::{EDGE_MAX, EDGE_MEAN, edge_error};
 use atelier_engine::reference::reference;
 use atelier_render::{Assets, Frame, Op, RenderGraph, Renderer};
@@ -21,7 +21,7 @@ const SPARKLE_HASH: &str = "22343787815f66ea30982aea9587cfc304486c450cd3c4dda95f
 const SQUARES: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M0 0H9V9H0Z M11 11H20V20H11Z" fill="#000"/></svg>"##;
 
 /// The squares sliding `travel` px over the first second (30 frames), then still.
-fn sliding(travel: u32) -> (Document, Assets) {
+pub(crate) fn sliding(travel: u32) -> (Document, Assets) {
     let mut assets = Assets::new();
     let hash = assets.insert(SQUARES.as_bytes().to_vec());
     let json = String::from_utf8(SLIDE.to_vec())
@@ -34,12 +34,12 @@ fn sliding(travel: u32) -> (Document, Assets) {
 
 fn graph(doc: &Document, assets: &Assets, frame: i64, shutter: Shutter) -> RenderGraph {
     let solution = atelier_solver::solve(doc).unwrap();
-    frame_graph(doc, &solution, frame, assets, shutter).unwrap()
+    frame_graph_with(doc, &solution, frame, assets, shutter).unwrap()
 }
 
 /// The coverage along row `y` of a frame of ink on paper: 0 on paper, 1 on ink, from the
 /// green channel's linear light.
-fn coverage_row(frame: &Frame, y: u32) -> Vec<f64> {
+pub(crate) fn coverage_row(frame: &Frame, y: u32) -> Vec<f64> {
     let (paper, ink) = (
         f64::from(atelier_render::decode(0xef)),
         f64::from(atelier_render::decode(0x13)),
@@ -54,7 +54,7 @@ fn coverage_row(frame: &Frame, y: u32) -> Vec<f64> {
 
 /// The width of a ramp from its slope: a least-squares line through the samples of `row` whose
 /// coverage lies in `[0.2, 0.8]` along its first rising edge; the ramp is `1 / slope` wide.
-fn ramp_width(row: &[f64]) -> f64 {
+pub(crate) fn ramp_width(row: &[f64]) -> f64 {
     let start = row.iter().position(|&c| c > 0.2).unwrap();
     let end = start + row[start..].iter().position(|&c| c > 0.8).unwrap();
     #[expect(clippy::cast_precision_loss, reason = "pixel indices")]
@@ -71,7 +71,7 @@ fn ramp_width(row: &[f64]) -> f64 {
     den / num
 }
 
-fn instants(graph: &RenderGraph) -> usize {
+pub(crate) fn instants(graph: &RenderGraph) -> usize {
     graph
         .nodes
         .iter()
@@ -93,15 +93,17 @@ fn a_closed_shutter_or_a_still_frame_keeps_its_bits() {
     assert_eq!(instants(&moving), 0);
     let plain = atelier_engine::render_frame(&doc, 10, &assets, &mut renderer).unwrap();
     assert_eq!(renderer.render(&moving).unwrap().hash(), plain.frame.hash());
+    // The graphs differ only in the shutter they record: their nodes are the same.
     let still = graph(&doc, &assets, 40, Shutter::HALF);
     assert_eq!(instants(&still), 0);
-    assert_eq!(still, graph(&doc, &assets, 40, Shutter::CLOSED));
+    assert_eq!(still.shutter_mdeg, 180_000);
+    assert_eq!(still.nodes, graph(&doc, &assets, 40, Shutter::CLOSED).nodes);
     // The first film's mark never moves: an open shutter leaves every frame alone.
     let first = crate::document();
     for frame in [0, crate::MID_FADE, 59] {
         assert_eq!(
-            graph(&first, &crate::assets(), frame, Shutter::HALF),
-            graph(&first, &crate::assets(), frame, Shutter::CLOSED)
+            graph(&first, &crate::assets(), frame, Shutter::HALF).nodes,
+            graph(&first, &crate::assets(), frame, Shutter::CLOSED).nodes
         );
     }
 }

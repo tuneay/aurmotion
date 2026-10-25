@@ -30,7 +30,8 @@ pub(crate) fn resolve(
     };
     let mut props = BTreeMap::new();
     for (name, value) in &layer.props {
-        let keyed = keyframe::value(doc, clock, id, layer, name.as_str())?;
+        let keyed = keyframe::value(doc, clock, id, layer, name.as_str())?
+            .or_else(|| crate::primitive::placed(clock, id, name.as_str()));
         props.insert(name.clone(), prop(value, keyed));
     }
     let seed = seed(id, layer, contract)?;
@@ -147,7 +148,8 @@ fn shaded(
     let mut values = Vec::new();
     for name in contract.props.keys() {
         let path = format!("nodes/{id}/props/{name}");
-        let keyed = keyframe::value(doc, clock, id, layer, name.as_str())?;
+        let keyed = keyframe::value(doc, clock, id, layer, name.as_str())?
+            .or_else(|| crate::primitive::placed(clock, id, name.as_str()));
         // While a word swap drives this ground (T13), its palette is the word's.
         let linked = cx
             .links
@@ -210,7 +212,7 @@ fn shaded(
 }
 
 /// A document value as the logic API carries it; `keyed` is a keyframed length, ratio or
-/// angle's value at this frame.
+/// angle's value at this frame, or a position's at rest where the spatial solution places it.
 fn prop(value: &PropValue, keyed: Option<f64>) -> Prop {
     match value {
         PropValue::Text(t) => Prop::Text(t.as_str().to_owned()),
@@ -308,7 +310,7 @@ pub(crate) fn superseded_grain(
 /// which is σ on each channel in full-range codes: luma grain plus 0.46 of independent chroma
 /// grain (ADR 0071). Rec. 709's luma of that is `√(1 + 0.46² · Σ w²)` codes, scaled by
 /// 219/255: 0.9084. A3.2 measured 0.907 on rendered frames.
-fn luma_per_grain_code() -> f64 {
+pub(crate) fn luma_per_grain_code() -> f64 {
     let (r, g, b): (f64, f64, f64) = (0.2126, 0.7152, 0.0722);
     219.0 / 255.0 * (1.0 + 0.46 * 0.46 * (r * r + g * g + b * b)).sqrt()
 }

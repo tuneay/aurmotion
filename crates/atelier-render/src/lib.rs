@@ -45,6 +45,10 @@ pub const ENGINE: &str = concat!("atelier-render ", env!("CARGO_PKG_VERSION"));
 /// The render record's account of antialiasing (ADR 0069).
 pub const ANTIALIASING: &str = "analytic area coverage, 8-bit; text and moving layers at 4×4 samples per pixel, resolved separably in linear light with Mitchell-Netravali B = C = 1/3 (radius 2 px), weights summing to exactly 1, edges repeated; a moving layer under an open shutter the mean of its instants";
 
+/// The render record's account of the film's grain model (ADR 0049, 0095); the document gives
+/// σ and the seed.
+pub const GRAIN_MODEL: &str = "white per output pixel, a fresh draw every frame from the seed and the frame, in linear light with σ ∝ L^0.58 (constant in coded values), color grain 0.46 of the luma grain, over the whole frame before the output transform; its stream apart from every layer's";
+
 /// The wgpu version the workspace pins; `Cargo.toml` and this must agree (a test checks).
 pub const WGPU_VERSION: &str = "30.0.1";
 
@@ -121,6 +125,10 @@ pub struct RenderRecord {
     /// The JavaScript engine code-backed primitives run in: it decides their layers' values
     /// (ADR 0045).
     pub code: String,
+    /// The film's shutter: `closed`, or its angle (ADR 0070, 0095).
+    pub shutter: String,
+    /// The film's grain: `none`, or its σ, its seed and the model (ADR 0049, 0095).
+    pub grain: String,
     /// The font files the frame sets text in, with their axis values.
     pub fonts: Vec<FontUse>,
     /// The GPU backend: Metal, Vulkan, DX12.
@@ -321,6 +329,17 @@ impl Renderer {
             shaders: atelier_eval::SHADER_ABI.into(),
             text: atelier_text::SHAPER.into(),
             code: atelier_eval::CODE_ENGINE.into(),
+            shutter: shutter(graph.shutter_mdeg),
+            grain: graph.grain.as_ref().map_or_else(
+                || "none".into(),
+                |g| {
+                    format!(
+                        "σ {} 8-bit luma codes (limited range) on mid gray, seed {}: {GRAIN_MODEL}",
+                        thousandths(g.sigma_milli),
+                        g.seed
+                    )
+                },
+            ),
             fonts: graph.fonts.clone(),
             backend: format!("{:?}", info.backend),
             adapter: info.name.clone(),
@@ -337,9 +356,34 @@ impl Renderer {
     }
 }
 
+/// The record's shutter: `closed`, or the angle in degrees, centered on the frame.
+fn shutter(mdeg: u32) -> String {
+    if mdeg == 0 {
+        "closed".into()
+    } else {
+        format!("{}°, centered on the frame", thousandths(i64::from(mdeg)))
+    }
+}
+
+/// `n` thousandths as a decimal with three places: 180000 → `180.000`.
+fn thousandths(n: i64) -> String {
+    let sign = if n < 0 { "-" } else { "" };
+    let n = n.unsigned_abs();
+    format!("{sign}{}.{:03}", n / 1000, n % 1000)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_record_writes_the_shutter_and_grain_values_exactly() {
+        assert_eq!(shutter(0), "closed");
+        assert_eq!(shutter(180_000), "180.000°, centered on the frame");
+        assert_eq!(shutter(172_800), "172.800°, centered on the frame");
+        assert_eq!(thousandths(770), "0.770");
+        assert_eq!(thousandths(3800), "3.800");
+    }
 
     #[test]
     fn quantization_rounds_to_the_nearest_code() {

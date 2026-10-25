@@ -25,6 +25,7 @@ mod leak;
 mod primitives;
 mod render;
 mod report;
+mod schema2;
 mod shader;
 mod telemetry;
 mod text;

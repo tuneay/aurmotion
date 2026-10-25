@@ -25,7 +25,7 @@ use std::fmt;
 
 use atelier_doc::ContentHash;
 use atelier_eval::{
-    Align, Clip, Content, Glide, Mask, Paint, Part, Scene, ShaderValue, Transform, TypeSpec,
+    Align, Clip, Content, Glide, Grain, Mask, Paint, Part, Scene, ShaderValue, Transform, TypeSpec,
 };
 use atelier_text::{Block, Seg, Setting};
 
@@ -148,6 +148,8 @@ pub struct Exposure {
     pub moving: BTreeSet<String>,
     /// Per layer, its instants under the open shutter.
     pub moments: BTreeMap<String, Vec<Moment>>,
+    /// The shutter's angle, thousandths of a degree; 0 closed. The render record names it.
+    pub shutter_mdeg: u32,
 }
 
 /// A node.
@@ -174,6 +176,11 @@ pub struct RenderGraph {
     /// Every font instance the frame sets text in, sorted, each once: a determinism constant
     /// of the render (`cekirdek-mimari.md` §8.1).
     pub fonts: Vec<FontUse>,
+    /// The shutter the frame was exposed under, thousandths of a degree; 0 closed (ADR 0070).
+    pub shutter_mdeg: u32,
+    /// The film's grain: a stage over the whole frame after the last node, before the output
+    /// transform (ADR 0095). Not a node: it reads the frame, not a layer.
+    pub grain: Option<Grain>,
 }
 
 /// A font file and the axis values it was set at.
@@ -305,6 +312,8 @@ pub fn compile_exposed(
         height,
         nodes,
         fonts,
+        shutter_mdeg: exposure.shutter_mdeg,
+        grain: scene.grain,
     })
 }
 

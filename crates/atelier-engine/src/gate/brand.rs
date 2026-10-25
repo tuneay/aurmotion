@@ -50,6 +50,8 @@ pub fn card(color: &Srgb, renderer: &mut Renderer) -> Result<Frame, EngineError>
         background: color.clone(),
         layers: Vec::new(),
         clips: Vec::new(),
+        // The card is the color as the codec carries it: no film's grain over it.
+        grain: None,
     };
     let graph = compile(&scene, &Assets::new()).map_err(EngineError::Render)?;
     renderer.render(&graph).map_err(EngineError::Render)
