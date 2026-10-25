@@ -1,6 +1,13 @@
 # P9 · İmza hareket motorları: oturum promptu
 
 > Hazırlayan: P5 oturumu (2026-10-24). Bağımlılıklar: A1.4 (sözleşme ve hareket kütüphanesi), P5 (kodlu primitif çalışma zamanı, ADR 0045–0047). P5 dalı birleşmeden başlamaz; `atelier-code`, `burst@1` ve `Content::Vector` `main`'de olmalı. ADR numaralarını koordinasyon oturumundan al (paylaşılan nottaki `coordinator-adr-ranges.md`).
+>
+> **A3.3'ten morf notu (2026-10-25).** A3.3 morfun altyapısını kurdu, morfun kendisini bıraktı:
+> - **Kanallar ve düğümler** (ADR 0084): veri primitiflerinde öteleme, ölçek, döndürme (`Transform::rotate`, derece, tuvalde saat yönü), Gauss bulanıklığı (`Layer::blur`, σ px) ve maske (`Layer::mask`: daire ya da katmanın kendi mürekkebinden kesilen `Mask::Edges`); bir katman koşusunu kırpan grup karesi (`Scene::clips`). Hepsi render grafiğinde ve CPU referansında; kenar kapısını geçiyor.
+> - **T01 ve T17'nin bugünkü hali** (ADR 0085): `text@1`'in `bridge_from`'u metni `source` katmanının çapasından açan bir kenar maskesi, `collapse_edges`'i `into`'nun çapasına kapatan; 0001'de kenarlarda duran "II" parçaları ve kare → kart büyümesi (T12) yok. Parçaların maskenin kenarlarına binmesi, şeklin noktaya ve karta dönüşmesi P9'un morfudur. Maskenin kenarları kapalı bir formülden bilinir (`atelier-eval/src/text.rs`): morf onları okuyabilir.
+> - **Ölçüler:** T01, T12 ve T17'nin süreleri, eğrileri ve konumları 0001'den ölçüldü: `references/product-explainer/0001-elevenlabs-agents-architect/motion-measurements.json` ve [`docs/a3.3-primitifler-raporu.md`](../a3.3-primitifler-raporu.md) §3. Görev 4'ün sayıları oradan başlar.
+> - **Kodlu primitifin çıktısı** bugün `opacity`, `scale`, `translate` ve `content` taşır; `rotate`, `blur` ve `mask` `unsupported_channel`'dır (ADR 0046). Anlamları ADR 0084'tedir, render onları çiziyor: morf gerekiyorsa `atelier-code`'un `LogicOutput`'una ekle, değerlendiricinin veri kanallarıyla aynı bileşimle (`atelier-eval/src/channel.rs`).
+> - **Bir katmanın başkasını okuması** (görev 2'nin sorusu): veri primitiflerinde artık var, sözleşmenin `node` parametresiyle: `word_swap@1`'in zemini, `mark@1`'in `push`'u, `text@1`'in `source`/`into`'su (`atelier-eval/src/links.rs`); `iris@1` ve `focus@1` ebeveynlerindeki önceki katmanlara etki eden ayar katmanları (`adjust.rs`). Kodlu primitifin `LogicInput`'u başka katman görmez: morf bir kaynak şekle bağlanacaksa biçim önerisi bu iki desenden birine dayanır.
 
 ```
 aurmotion (kod adı atelier) için paralel kol P9'u yap: imza hareket motorları. Emsallerdeki imza anlarını (logo morfu, ikincil hareket, hız rampası) motorun ölçülebilir araçları olarak kur. Claude bu araçlarla her filme özel imza anı yazacak (ADR 0029, Y13).
