@@ -1,0 +1,21 @@
+{
+  "user": {
+    "id": "0b9a5c3e-6a1f-4f8e-9a51-2f4e7c8d9a10",
+    "email": "tuna@example.com",
+    "name": "Tuna Akgün"
+  },
+  "organization": {
+    "id": "5d1c2b7a-3e4f-4a6b-8c9d-0e1f2a3b4c5d",
+    "workos_id": "org_01JBZ3Q4K7M9N2P5R8S1T4V7W0",
+    "name": "Tuna Akgün",
+    "role": "owner"
+  },
+  "organizations": [
+    {
+      "id": "5d1c2b7a-3e4f-4a6b-8c9d-0e1f2a3b4c5d",
+      "workos_id": "org_01JBZ3Q4K7M9N2P5R8S1T4V7W0",
+      "name": "Tuna Akgün",
+      "role": "owner"
+    }
+  ]
+}

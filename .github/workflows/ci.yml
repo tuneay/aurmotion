@@ -102,6 +102,34 @@ jobs:
           cache: pnpm
       - run: scripts/check.sh brain
 
+  # The API's identity tests run against a real Postgres (ADR 0080): the same major version as
+  # production (Aurora PostgreSQL 17), the image pinned by digest.
+  api:
+    name: API (identity on Postgres)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.11@sha256:b8faeff7712663c2773a190181e1246e37e364b887611c04658c28b44e2408fe
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: scripts/check.sh api
+        env:
+          ATELIER_TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/postgres
+
   references:
     name: Reference catalog
     runs-on: ubuntu-latest
