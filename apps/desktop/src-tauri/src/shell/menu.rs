@@ -38,6 +38,10 @@ pub(crate) fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         true,
         &[
             &item("open", "Aç…", Some("CmdOrCtrl+O"))?,
+            &item("save", "Kaydet", Some("CmdOrCtrl+S"))?,
+            &item("save-as", "Paket olarak kaydet…", Some("CmdOrCtrl+Shift+S"))?,
+            &item("version", "Sürüm olarak işaretle", None)?,
+            &line()?,
             &item("assets", "Varlık ekle…", None)?,
             &line()?,
             &PredefinedMenuItem::close_window(app, Some("Pencereyi kapat"))?,

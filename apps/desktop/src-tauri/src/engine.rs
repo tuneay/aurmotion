@@ -8,7 +8,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Condvar, Mutex, mpsc};
+use std::sync::{Arc, Condvar, Mutex, OnceLock, mpsc};
 use std::thread::{self, JoinHandle};
 use std::time::Instant;
 
@@ -18,12 +18,13 @@ use atelier_render::{Assets, Frame, Gpu, Op, PathEl, Renderer, compile};
 
 use crate::bridge::{DocumentView, ProblemView};
 use crate::cache::Cached;
+use crate::package::{self, Loaded};
 use crate::time::beat_frames;
 
 /// What to open: a document and the files its assets come from.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OpenRequest {
-    /// The document.
+    /// The document: a JSON file or a project package (ADR 0090).
     pub path: PathBuf,
     /// Asset files, matched to the document's assets by BLAKE3; an unmatched file is refused
     /// by name.
@@ -58,6 +59,9 @@ pub struct Opened {
     pub found: Vec<PathBuf>,
     /// Reading, parsing and solving, in milliseconds.
     pub open_ms: f64,
+    /// What the open noticed and repaired that the user should know (a package's damaged
+    /// snapshot or history, a damaged asset file), said in words.
+    pub notes: Option<ProblemView>,
 }
 
 /// A scene's first frame as a PNG data URL, for its row.
@@ -99,8 +103,8 @@ pub type FrameError = (u64, StateHash, i64, String);
 /// What the engine thread sends back.
 #[derive(Debug)]
 pub enum Reply {
-    /// A document opened, or why not.
-    Opened(Result<Box<Opened>, ProblemView>),
+    /// A document opened, with its package when it is one, or why not.
+    Opened(Result<(Box<Opened>, Option<Box<Loaded>>), ProblemView>),
     /// A frame rendered, or which frame of which state failed and why.
     Frame(Result<Cached, FrameError>),
     /// The layer bounds of a frame.
@@ -152,6 +156,35 @@ struct Open {
     assets: Assets,
 }
 
+/// The running build's identity: the BLAKE3 of the executable, worked out once on its own
+/// thread as the engine starts. The frame hashes a package's cache keeps are keyed with it
+/// (ADR 0090): hashes another build measured are not read.
+static BUILD: OnceLock<String> = OnceLock::new();
+
+/// The build's identity, once it is known.
+#[must_use]
+pub fn build() -> Option<&'static str> {
+    BUILD.get().map(String::as_str)
+}
+
+fn start_build_identity() {
+    if BUILD.get().is_some() {
+        return;
+    }
+    let _ = thread::Builder::new()
+        .name("atelier-build".into())
+        .spawn(|| {
+            let id = std::env::current_exe().ok().and_then(|path| {
+                let mut hasher = blake3::Hasher::new();
+                hasher.update_reader(std::fs::File::open(path).ok()?).ok()?;
+                Some(hasher.finalize().to_hex().to_string())
+            });
+            if let Some(id) = id {
+                let _ = BUILD.set(id);
+            }
+        });
+}
+
 impl Engine {
     /// Starts the engine thread and waits for its renderer.
     ///
@@ -159,6 +192,7 @@ impl Engine {
     ///
     /// The renderer could not start: no adapter, no device, or Vello could not start.
     pub fn start() -> Result<Engine, String> {
+        start_build_identity();
         let shared = Arc::new((Mutex::new(Queue::default()), Condvar::new()));
         let (reply_tx, replies) = mpsc::channel();
         let (ready_tx, ready_rx) = mpsc::sync_channel(1);
@@ -352,7 +386,7 @@ fn run(shared: &(Mutex<Queue>, Condvar), replies: &mpsc::Sender<Reply>, renderer
             Job::Open(request, generation) => {
                 let started = Instant::now();
                 match open_document(&request, generation) {
-                    Ok((state, mut opened)) => {
+                    Ok((state, mut opened, loaded)) => {
                         opened.open_ms = started.elapsed().as_secs_f64() * 1e3;
                         opened.view.name = request
                             .path
@@ -360,7 +394,7 @@ fn run(shared: &(Mutex<Queue>, Condvar), replies: &mpsc::Sender<Reply>, renderer
                             .map(|n| n.to_string_lossy().into_owned())
                             .unwrap_or_default();
                         open = Some(state);
-                        Reply::Opened(Ok(Box::new(opened)))
+                        Reply::Opened(Ok((Box::new(opened), loaded.map(Box::new))))
                     }
                     Err(e) => {
                         open = None;
@@ -526,8 +560,14 @@ fn internal(e: impl std::fmt::Display) -> ProblemView {
 
 /// Reads, parses and solves the document and matches its asset files (the render worker's
 /// rule, `services/render-worker`): a file is an asset only if its BLAKE3 is one the document
-/// names; an unmatched file is refused by name.
-fn open_document(request: &OpenRequest, generation: u64) -> Result<(Open, Opened), ProblemView> {
+/// names; an unmatched file is refused by name. A package (ADR 0090) is replayed to its head
+/// state and its assets come from its store by hash; files given or found for it are copied
+/// into the store.
+#[expect(clippy::too_many_lines, reason = "the open's steps, one after another")]
+fn open_document(
+    request: &OpenRequest,
+    generation: u64,
+) -> Result<(Open, Opened, Option<Loaded>), ProblemView> {
     let read = |path: &Path| {
         std::fs::read(path).map_err(|e| {
             ProblemView::new(
@@ -539,16 +579,26 @@ fn open_document(request: &OpenRequest, generation: u64) -> Result<(Open, Opened
             )
         })
     };
-    let bytes = read(&request.path)?;
-    let doc = parse_document(&bytes).map_err(|e| {
-        ProblemView::new(
-            format!(
-                "{} bir niyet belgesi olarak okunamadı. Başka bir belge aç ya da belgeyi şemaya göre doğrula.",
-                file_name(&request.path)
-            ),
-            format!("{}: {e:?}", request.path.display()),
-        )
-    })?;
+    let mut notes: Vec<ProblemView> = Vec::new();
+    let (doc, loaded) = if package::is_package(&request.path) {
+        let loaded = package::Package::open(&request.path)
+            .map_err(|e| ProblemView::new(e.text, e.detail))?;
+        notes.extend(loaded_notes(&loaded));
+        (loaded.document.clone(), Some(loaded))
+    } else {
+        let bytes = read(&request.path)?;
+        let doc = parse_document(&bytes).map_err(|e| {
+            ProblemView::new(
+                format!(
+                    "{} bir niyet belgesi olarak okunamadı. Başka bir belge aç ya da belgeyi şemaya göre doğrula.",
+                    file_name(&request.path)
+                ),
+                format!("{}: {e:?}", request.path.display()),
+            )
+        })?;
+        (doc, None)
+    };
+    let store = loaded.as_ref().map(|l| l.package.dir().to_owned());
     let declared: BTreeSet<String> = doc
         .assets
         .values()
@@ -556,13 +606,30 @@ fn open_document(request: &OpenRequest, generation: u64) -> Result<(Open, Opened
         .collect();
     let mut assets = Assets::new();
     let mut supplied = BTreeSet::new();
+    if let Some(dir) = &store {
+        for hash in &declared {
+            match package::read_asset(dir, hash) {
+                Ok(Some(bytes)) => {
+                    assets.insert(bytes);
+                    supplied.insert(hash.clone());
+                }
+                Ok(None) => {}
+                Err(e) => notes.push(ProblemView::new(e.text, e.detail)),
+            }
+        }
+    }
     let mut refused: Vec<&Path> = Vec::new();
     for path in &request.assets {
         let bytes = read(path)?;
         let hash = blake3::hash(&bytes).to_hex().to_string();
         if declared.contains(&hash) {
-            assets.insert(bytes);
-            supplied.insert(hash);
+            if let Some(dir) = &store {
+                package::store_asset(dir, &bytes)
+                    .map_err(|e| ProblemView::new(e.text, e.detail))?;
+            }
+            if supplied.insert(hash) {
+                assets.insert(bytes);
+            }
         } else {
             refused.push(path);
         }
@@ -588,6 +655,10 @@ fn open_document(request: &OpenRequest, generation: u64) -> Result<(Open, Opened
     let missing: BTreeSet<String> = declared.difference(&supplied).cloned().collect();
     if !missing.is_empty() {
         for (hash, path, bytes) in discover(&request.path, &missing) {
+            if let Some(dir) = &store {
+                package::store_asset(dir, &bytes)
+                    .map_err(|e| ProblemView::new(e.text, e.detail))?;
+            }
             assets.insert(bytes);
             supplied.insert(hash);
             found.push(path);
@@ -629,8 +700,49 @@ fn open_document(request: &OpenRequest, generation: u64) -> Result<(Open, Opened
         beats,
         found,
         open_ms: 0.0,
+        notes: join_notes(&notes),
     };
-    Ok((Open { generation, assets }, opened))
+    Ok((Open { generation, assets }, opened, loaded))
+}
+
+/// What a package's open repaired, in words: a damaged snapshot passed over, a history that
+/// did not read.
+fn loaded_notes(loaded: &Loaded) -> Vec<ProblemView> {
+    let mut out = Vec::new();
+    let stats = &loaded.stats;
+    if !stats.damaged.is_empty() {
+        let seqs: Vec<String> = stats.damaged.iter().map(|(s, _)| s.to_string()).collect();
+        out.push(ProblemView::new(
+            format!(
+                "Paketin anlık görüntüsü bozuktu ({}); günlük {}'den yeniden oynatıldı, yenisi yazıldı.",
+                seqs.join(", "),
+                stats.snapshot
+            ),
+            stats
+                .damaged
+                .iter()
+                .map(|(s, w)| format!("snapshot {s}: {w}"))
+                .collect::<Vec<_>>()
+                .join("; "),
+        ));
+    }
+    if let Some(why) = &stats.history {
+        out.push(ProblemView::new(
+            "Paketin geri al geçmişi okunamadı; belge aynı, geçmiş boş açıldı.",
+            why.clone(),
+        ));
+    }
+    out
+}
+
+/// Several notes as one problem: their sentences in a row, their details joined.
+fn join_notes(notes: &[ProblemView]) -> Option<ProblemView> {
+    if notes.is_empty() {
+        return None;
+    }
+    let text: Vec<&str> = notes.iter().map(|n| n.text.as_str()).collect();
+    let detail: Vec<&str> = notes.iter().map(|n| n.detail.as_str()).collect();
+    Some(ProblemView::new(text.join(" "), detail.join("\n")))
 }
 
 /// Files larger than this are not hashed while looking for assets.

@@ -78,6 +78,9 @@ objc2-foundation = "=0.3.2"
 objc2-metal = "=0.3.2"
 objc2-quartz-core = "=0.3.2"
 block2 = "=0.6.2"
+# ADR 0090: the desktop project package's project.sqlite (WAL). The bundled SQLite 3.53.2 (public
+# domain) from libsqlite3-sys 0.38.2: no system library, so CI does not change. No other feature.
+rusqlite = { version = "=0.40.2", default-features = false, features = ["bundled"] }
 
 # ADR 0039: Vello's fine shader sums coverage in fixed point, so the order its atomics give a
 # tile's segments no longer changes the bits. Upstream vello_shaders 0.11.0 plus that patch.
@@ -87,6 +90,11 @@ vello_shaders = { path = "vendor/vello_shaders" }
 # ADR 0045: QuickJS is C; unoptimized, a fuel budget took 209 ms instead of 43 ms, so the tests
 # would not measure the engine that ships. Its bytecode and results do not depend on the level.
 [profile.dev.package.rquickjs-sys]
+opt-level = 3
+
+# ADR 0090: SQLite is C too; the package's tests time record writes and replays, so they measure
+# the build that ships. The file format does not depend on the level.
+[profile.dev.package.libsqlite3-sys]
 opt-level = 3
 
 [workspace.lints.rust]

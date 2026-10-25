@@ -32,13 +32,14 @@ use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 use crate::bridge::{
     CacheView, CanvasState, Command, EditView, FOCUS_EVENT, FindingView, Focus, LAYOUT_EVENT,
     Layout, PROJECTION_EVENT, PlaybackView, ProblemView, Projection, ProofView, RecordView,
-    ShownFrame,
+    SaveView, ShownFrame,
 };
 use crate::cache::{Cached, FrameCache};
 use crate::compose::Composer;
 use crate::draw::{Ground, Target, Tool};
 use crate::engine::{Engine, OpenRequest, Opened, Reply};
 use crate::layout::{Regions, Scale, Sheet, Size, Timeline};
+use crate::package::{self, Loaded};
 use crate::present::Presenter;
 use crate::session::{MomentView, Session, Source};
 use crate::time::{self, Follower, Playback, float, round_frame};
@@ -81,6 +82,8 @@ struct OpenFilm {
     bounds_sent: Option<(StateHash, i64)>,
     /// A click on the canvas waiting for the frame's layer bounds: film pixels.
     click: Option<[f64; 2]>,
+    /// When the frame hashes noted for the package's cache were last written.
+    flushed: f64,
 }
 
 impl OpenFilm {
@@ -286,6 +289,10 @@ struct Shell {
     /// Until when the drawables skip the display's refresh after an input (0: they do not).
     interactive_until: f64,
 }
+
+/// How often the frame hashes noted for a package's cache are written, seconds: a write is one
+/// transaction for every hash since the last.
+const FLUSH_S: f64 = 0.5;
 
 /// Runs `f` on the shell unless the shell is busy (a re-entrant `AppKit` call) or not installed.
 fn with<R>(f: impl FnOnce(&mut Shell) -> R) -> Option<R> {
@@ -815,8 +822,12 @@ pub(crate) fn teardown(how: &str) {
         .ok()
         .flatten();
     let released = shell.is_some();
-    if let Some(shell) = shell {
+    if let Some(mut shell) = shell {
         shell.view.stop();
+        if let Some(film) = &mut shell.film {
+            film.session.save();
+            film.session.flush_frames();
+        }
         drop(shell);
     }
     let chrome = chrome::teardown();
@@ -890,6 +901,12 @@ impl Shell {
         let is_critiques = |p: &PathBuf| p.to_string_lossy().ends_with(".critiques.json");
         self.critiques = assets.iter().find(|p| is_critiques(p)).cloned();
         assets.retain(|p| !is_critiques(p));
+        // The open film lets its package go before the engine opens one: the package holds its
+        // file, and reopening it (more assets, the same package again) would find it held.
+        if let Some(mut film) = self.film.take() {
+            film.session.save();
+            film.session.flush_frames();
+        }
         let generation = self.engine.open(OpenRequest {
             path: doc.clone(),
             assets: assets.clone(),
@@ -918,12 +935,14 @@ impl Shell {
             return;
         }
         let Some(index) = paths.iter().position(|p| {
-            p.extension()
-                .is_some_and(|e| e.eq_ignore_ascii_case("json"))
-                && !p.to_string_lossy().ends_with(".critiques.json")
+            package::is_package(p)
+                || (p
+                    .extension()
+                    .is_some_and(|e| e.eq_ignore_ascii_case("json"))
+                    && !p.to_string_lossy().ends_with(".critiques.json"))
         }) else {
             self.projection.error = Some(ProblemView::said(
-                "Belge seçilmedi: niyet belgesi bir .json dosyasıdır.",
+                "Belge seçilmedi: bir proje paketi (.aurmotion) ya da niyet belgesi (.json) seç.",
             ));
             self.dirty = true;
             return;
@@ -952,7 +971,7 @@ impl Shell {
             "Belgenin eksik varlık dosyalarını seç: {}",
             names.join("; ")
         );
-        dialog::pick(&self.ns_window, &message, |paths| {
+        dialog::pick(&self.ns_window, &message, false, |paths| {
             with(|s| s.add_assets(paths));
         });
     }
@@ -974,6 +993,111 @@ impl Shell {
         self.picked = true;
     }
 
+    /// Saves the document: a package saves every record as it is accepted, so this writes what
+    /// a failed save left and the frame hashes; a plain JSON document asks where its package
+    /// goes (ADR 0090).
+    fn save(&mut self) {
+        let Some(film) = &mut self.film else {
+            return;
+        };
+        if film.session.package.is_none() {
+            self.prompt_save_as();
+            return;
+        }
+        film.session.save();
+        film.session.flush_frames();
+        self.projection.error = film
+            .session
+            .save_error
+            .as_ref()
+            .map(|e| ProblemView::new(e.text.clone(), e.detail.clone()));
+        self.dirty = true;
+    }
+
+    /// Asks where to save the document as a new package.
+    fn prompt_save_as(&mut self) {
+        let Some(film) = &self.film else {
+            return;
+        };
+        let stem = film
+            .paths
+            .0
+            .file_stem()
+            .map_or_else(|| "film".into(), |s| s.to_string_lossy().into_owned());
+        let directory = film.paths.0.parent().map(std::path::Path::to_path_buf);
+        dialog::save(
+            &self.ns_window,
+            &format!("{stem}.{}", package::EXTENSION),
+            directory.as_deref(),
+            "Proje paketi: günlük, anlık görüntüler ve varlıklar tek klasörde",
+            |path| {
+                if let Some(path) = path {
+                    with(|s| s.save_as(&path));
+                }
+            },
+        );
+    }
+
+    /// Saves the document as a new package at `path` (the extension added if missing); the
+    /// window goes on in it. A package already there was confirmed by the save panel and goes
+    /// to the Trash, never deleted.
+    fn save_as(&mut self, path: &std::path::Path) {
+        let Some(film) = &mut self.film else {
+            return;
+        };
+        let dir = if path.extension().is_some_and(|e| e == package::EXTENSION) {
+            path.to_owned()
+        } else {
+            path.with_extension(package::EXTENSION)
+        };
+        if dir.exists() && dir != film.paths.0 {
+            let url = NSURL::fileURLWithPath(&NSString::from_str(&dir.to_string_lossy()));
+            let trashed = objc2_foundation::NSFileManager::defaultManager()
+                .trashItemAtURL_resultingItemURL_error(&url, None);
+            if let Err(e) = trashed {
+                self.projection.error = Some(ProblemView::new(
+                    "Aynı adlı paket çöpe taşınamadı; başka bir ad seç.",
+                    format!("{}: {e:?}", dir.display()),
+                ));
+                self.dirty = true;
+                return;
+            }
+        }
+        let assets = film.paths.1.clone();
+        match film.session.save_as(&dir, &assets) {
+            Ok(()) => {
+                telemetry::event(
+                    "save_as",
+                    json!({ "path": dir.display().to_string(), "seq": film.session.editor.seq() }),
+                );
+                film.paths = (dir.clone(), Vec::new());
+                self.projection.document = Some(film.session.view.clone());
+                self.projection.error = None;
+                self.ns_window
+                    .setTitle(&NSString::from_str(&film.session.view.name));
+                let url = NSURL::fileURLWithPath(&NSString::from_str(&dir.to_string_lossy()));
+                self.ns_window.setRepresentedURL(Some(&url));
+            }
+            Err(e) => self.projection.error = Some(ProblemView::new(e.text, e.detail)),
+        }
+        self.dirty = true;
+    }
+
+    /// Names the current state a version of the package.
+    fn name_version(&mut self) {
+        let Some(film) = &mut self.film else {
+            return;
+        };
+        match film.session.name_version() {
+            Ok(v) => {
+                telemetry::event("version", json!({ "name": v.name, "seq": v.seq }));
+                self.projection.error = None;
+            }
+            Err(e) => self.projection.error = Some(ProblemView::new(e.text, e.detail)),
+        }
+        self.dirty = true;
+    }
+
     fn handle(&mut self, command: Command) {
         let now = Self::now();
         match command {
@@ -987,11 +1111,14 @@ impl Shell {
             }
             Command::OpenDialog => dialog::pick(
                 &self.ns_window,
-                "Niyet belgesini ve varlık dosyalarını birlikte seç",
+                "Bir proje paketi ya da niyet belgesini varlık dosyalarıyla birlikte seç",
+                true,
                 |paths| {
                     with(|s| s.open_paths(paths));
                 },
             ),
+            Command::SaveAs => self.prompt_save_as(),
+            Command::NameVersion => self.name_version(),
             Command::Open { path, assets } => {
                 self.open(
                     PathBuf::from(path),
@@ -1001,6 +1128,7 @@ impl Shell {
             Command::AddAssetsDialog => dialog::pick(
                 &self.ns_window,
                 "Belgenin varlık dosyalarını seç",
+                false,
                 |paths| {
                     with(|s| s.add_assets(paths));
                 },
@@ -1115,7 +1243,11 @@ impl Shell {
         match f(&mut film.session, now) {
             Ok(()) => {
                 self.projection.document = Some(film.session.view.clone());
-                self.projection.error = None;
+                self.projection.error = film
+                    .session
+                    .save_error
+                    .as_ref()
+                    .map(|e| ProblemView::new(e.text.clone(), e.detail.clone()));
                 let thumbnails = film
                     .session
                     .view
@@ -1130,6 +1262,7 @@ impl Shell {
                         "label": film.session.last.as_ref().map(|l| l.label.clone()),
                         "state": film.session.state.to_hex(),
                         "seq": film.session.editor.seq(),
+                        "save_ms": film.session.save_ms,
                     }),
                 );
             }
@@ -1217,7 +1350,7 @@ impl Shell {
     fn drain(&mut self) {
         for reply in self.engine.poll() {
             match reply {
-                Reply::Opened(Ok(opened)) => self.opened(&opened),
+                Reply::Opened(Ok((opened, loaded))) => self.opened(&opened, loaded),
                 Reply::Opened(Err(e)) => {
                     self.pending = None;
                     self.projection.error = Some(e);
@@ -1227,7 +1360,20 @@ impl Shell {
                     if let Some(film) = &mut self.film
                         && film.session.generation == cached.generation
                     {
+                        // The frame hashes a package keeps are this build's on this renderer.
+                        if film.session.render_key.is_none()
+                            && film.session.package.is_some()
+                            && let Some(build) = crate::engine::build()
+                        {
+                            film.session
+                                .set_render_key(package::render_key(&cached.record, build));
+                        }
                         film.session.hashed(cached.state, cached.n, cached.hash);
+                        let now = Self::now();
+                        if now - film.flushed > FLUSH_S {
+                            film.session.flush_frames();
+                            film.flushed = now;
+                        }
                         let playhead = round_frame(film.follower.target());
                         let current = film.session.state;
                         if cached.state == current
@@ -1293,8 +1439,9 @@ impl Shell {
         }
     }
 
-    /// A document opened: its session, its critiques, its first frames.
-    fn opened(&mut self, opened: &Opened) {
+    /// A document opened: its session (on its package when it is one), its critiques, its first
+    /// frames.
+    fn opened(&mut self, opened: &Opened, loaded: Option<Box<Loaded>>) {
         let Some((generation, doc, mut assets)) = self.pending.take() else {
             return;
         };
@@ -1324,7 +1471,7 @@ impl Shell {
                     )),
                 ),
             };
-        let session = match Session::open(opened, &doc, critiques) {
+        let session = match Session::open(opened, &doc, critiques, loaded) {
             Ok(s) => s,
             Err(e) => {
                 self.projection.error = Some(ProblemView::new(
@@ -1343,7 +1490,9 @@ impl Shell {
             .map(|s| (s.id.clone(), s.first_frame))
             .collect();
         self.projection.document = Some(opened.view.clone());
-        self.projection.error = missing_assets(&opened.view).or(critique_error);
+        self.projection.error = missing_assets(&opened.view)
+            .or_else(|| opened.notes.clone())
+            .or(critique_error);
         // The window carries the document: its name in the Window menu and Mission Control, its
         // file as the represented one (findings V1). The title bar itself stays hidden.
         self.ns_window
@@ -1365,6 +1514,7 @@ impl Shell {
             proof_sent: Vec::new(),
             bounds_sent: None,
             click: None,
+            flushed: Self::now(),
         });
         self.sync_engine();
         self.engine.want_thumbnails(thumbnails);
@@ -1536,6 +1686,20 @@ impl Shell {
                 entries: s.editor.history().len(),
                 seq: s.editor.seq(),
                 proof,
+                save: match &s.package {
+                    Some(p) => SaveView::Package {
+                        name: p
+                            .dir()
+                            .file_name()
+                            .map(|n| n.to_string_lossy().into_owned())
+                            .unwrap_or_default(),
+                        written: p.written(),
+                        versions: s.versions,
+                    },
+                    None => SaveView::Memory {
+                        records: s.editor.seq(),
+                    },
+                },
             };
             self.projection.findings = s
                 .suggestions

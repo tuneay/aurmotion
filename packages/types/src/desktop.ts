@@ -160,6 +160,12 @@ export type Command =
       what: string;
     }
   | {
+      kind: "save_as";
+    }
+  | {
+      kind: "name_version";
+    }
+  | {
       /**
        * The panel's height in CSS pixels.
        */
@@ -292,6 +298,38 @@ export type ProofView =
        * Frames in both states with the same hash.
        */
       unchanged: number;
+    };
+/**
+ * Where the open document's log is kept.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "SaveView".
+ */
+export type SaveView =
+  | {
+      state: "none";
+    }
+  | {
+      /**
+       * Records not in any package.
+       */
+      records: number;
+      state: "memory";
+    }
+  | {
+      /**
+       * The package's folder name.
+       */
+      name: string;
+      state: "package";
+      /**
+       * Its named versions.
+       */
+      versions: number;
+      /**
+       * The last record it holds.
+       */
+      written: number;
     };
 
 /**
@@ -812,6 +850,10 @@ export interface EditView {
    * The proof of the last change.
    */
   proof: ProofView;
+  /**
+   * Where the log is kept: in memory or in a project package (ADR 0090).
+   */
+  save: SaveView;
   /**
    * The selected layer.
    */
