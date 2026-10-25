@@ -54,8 +54,8 @@ Her kare, düğümlerden oluşan bir grafik olarak render edilir. Grafik niyet b
 | **Metin** | Glif konturları, değişken font eksenleri, glif bazlı dönüşümler | Hinting yok, alt piksel konumlama, gama-doğru kapsama (§5) |
 | **Görüntü / video** | Fotoğraf, ekran görüntüsü, video klip örnekleme | Mipmap + anizotropik örnekleme; yüksek kaliteli yeniden örnekleme (Lanczos/EWA); kare doğru arama (§6) |
 | **Shader** | WGSL ile prosedürel içerik: grenli gradyan alanı, akış, gürültü, ışık sızıntısı | Tohumlu ve kare-saf; zaman parametresi açıkça verilir. Kodlu primitifin modülü yalnızca fonksiyondur; ABI piksel, tuval, saniye, kare tohumu ve 32 değer yuvası; motor girişini ekler, birlikte doğrular ([ADR 0071](adr/0071-shader-dugumu-abi.md)) |
-| **Efekt** | Gauss bulanıklığı, bokeh alan derinliği, parlama (kısıtlı), renk düzeltme, LUT | Hepsi doğrusal ışıkta; parlama slop listesine tabi |
-| **Maske / matte** | Alfa, luma, şekil maskeleri, yumuşak kenarlar | Kenar yumuşaklığı fiziksel birimde (px) tanımlı, çözünürlükten bağımsız |
+| **Efekt** | Gauss bulanıklığı, bokeh alan derinliği, parlama (kısıtlı), renk düzeltme, LUT | Hepsi doğrusal ışıkta; parlama slop listesine tabi. **Bugün** (A3.3, [ADR 0084](adr/0084-kanallar-ve-render-dugumleri.md)): Gauss bulanıklığı vektör düğümünün çözülmüş kapsamasında, ayrılabilir, ağırlıklar sırayla tam 1, CPU referansında aynı çekirdek f64 |
+| **Maske / matte** | Alfa, luma, şekil maskeleri, yumuşak kenarlar | Kenar yumuşaklığı fiziksel birimde (px) tanımlı, çözünürlükten bağımsız. **Bugün:** şekil maskesi (daire, katmanın mürekkebinden kesilen dikdörtgen) bir vektör düğümüdür ve kompozitin kapsamasını çarpar; birden çok katmanı kırpan maske bir grup karesine uygulanır (hale yok) |
 | **3D düzlem** | Eğik arayüz düzlemleri, kamera perspektifi, derinlik sıralama | Perspektif-doğru doku örnekleme; alan derinliği desteği |
 | **Kompozit** | Porter-Duff işlemleri ve karışım modları | Doğrusal ışıkta; premultiplied alfa |
 
@@ -90,6 +90,7 @@ Her kare, düğümlerden oluşan bir grafik olarak render edilir. Grafik niyet b
   - **Bedel:** metin karesi 2×2'ye göre 2–2,6 kat yavaş (föy 28 → 63 ms, 4K föy 93 → 244 ms); 4K hareketli metin filmi ProRes'te %39 uzun. Lanczos-3 ölçüldü: halkası %7,5, seçilmedi.
   - **Karo sınırı:** Vello tek render'da 2¹⁶ karodan fazlasını taşıyamıyor; süper örnekler şeritlerle çizilir (1080p 4×4'te 2, 4K'da 8 şerit). Metal'in doku sınırı 16 384 örnek: 4K'nın ötesinde final adıyla reddedilir.
   - **Referans:** CPU referansı aynı örnekleri aynı süzgeçle indirger.
+  - **Maskeler ve döndürme** (A3.3, [ADR 0084](adr/0084-kanallar-ve-render-dugumleri.md)): hareket eden bir maske (iris, kenar maskesi) de 4×4 süper örneklenir; maskesi ya da bulanıklığı değişen katman hareket ediyordur. Döndürmenin sinüsü ve kosinüsü platformdan bağımsız bir seriyle; döndürülmüş metin, işaret ve imleç kenar kapısını geçiyor.
 
 ---
 
@@ -127,6 +128,7 @@ Metin, motion design'ın en görünür kalite işareti. Ayrıntılı tipografi k
   - **Kesirli kare:** Değerlendirici kesirli kareyi çözümün `den` kat ince ızgarasında okur. Kare kendi anında bit bit aynıdır.
   - **Ölçüldü:** 180°'de 13,3 ve 40 px/kare kayan kenar 6,60 ve 20,00 px'lik rampaya yayılıyor (beklenen 6,67 ve 20).
   - **Varsayılan:** Belge obtüratör taşıyamadığı için motor kapalı obtüratörle render eder. 180° bir motor ayarıdır; belgedeki alan şema 2'nin işi.
+  - **A3.3'ün hareketleri** ([ADR 0084](adr/0084-kanallar-ve-render-dugumleri.md)): yalnızca tek vektör düğümlü ve maskesiz katman an alır. Birden çok koşulu bir metin (T05'in oturan glifleri) ya da maskeli bir katman obtüratör açıkken kendi anında çizilir; obtüratör bugün kapalı olduğundan kareler etkilenmez.
 
 ---
 
