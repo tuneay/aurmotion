@@ -1600,7 +1600,8 @@ mod tests {
                 .text
                 .contains("2 biçiminde")
         );
-        std::fs::write(&path, good.replace("\"schema\": 1", "\"schema\": 99")).unwrap();
+        let schema = format!("\"schema\": {}", atelier_doc::SCHEMA);
+        std::fs::write(&path, good.replace(&schema, "\"schema\": 99")).unwrap();
         assert!(Package::open(&dir).unwrap_err().text.contains("şema 99"));
         std::fs::remove_file(&path).unwrap();
         assert!(
