@@ -286,6 +286,7 @@ mod macos {
                 director: true,
                 body: "Film, renk alanının girişi biter bitmez kesiliyor: son renk hiç tutulmuyor. Alanı 1000 ms'ye uzat; renk 2,0 sn'de oturur, 400 ms tutulur.".into(),
                 apply: Some("Uygula".into()),
+                try_branch: Some("Dal olarak dene".into()),
             }),
             ("tip", Window::Tip("Seç".into())),
             ("menu", Window::Menu(vec![

@@ -95,6 +95,8 @@ pub enum Window {
         body: String,
         /// The primary action's words.
         apply: Option<String>,
+        /// The words of trying it as a branch.
+        try_branch: Option<String>,
     },
     /// The palette with these commands: id, label, group, icon, shortcut.
     Palette(
@@ -141,6 +143,7 @@ pub fn window(which: &Window, palette: &'static Palette) -> Result<Vec<u8>, Stri
             director,
             body,
             apply,
+            try_branch,
         } => {
             let spec = CardSpec {
                 suggestion: 0,
@@ -148,6 +151,7 @@ pub fn window(which: &Window, palette: &'static Palette) -> Result<Vec<u8>, Stri
                 title: if *director { "Yönetmen" } else { "Uyarı" }.into(),
                 body: body.clone(),
                 apply: apply.clone(),
+                try_branch: try_branch.clone(),
             };
             chrome::with(|c| c.open_card(spec, NSPoint::new(300.0, 500.0), now));
             Kind::Card

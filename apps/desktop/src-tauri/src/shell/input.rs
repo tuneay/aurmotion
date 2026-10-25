@@ -74,22 +74,25 @@ pub(crate) fn key_down(key: &Key) -> bool {
     with(|s| s.key_down(key)).unwrap_or(false)
 }
 
-/// The words of a marker's suggestion for its card.
+/// The words of a marker's suggestion for its card: a suggestion branch is applied whole or
+/// tried beside the current state (ADR 0098).
 fn card_of(s: &crate::session::Session, i: usize) -> Option<CardSpec> {
     let sug = s.suggestions.get(i)?;
-    let director = matches!(sug.source, Source::Director(_));
+    let director = matches!(sug.source, Source::Director { .. });
+    let applicable = s.applicable(i);
     Some(CardSpec {
         suggestion: i,
         director,
         title: if director { "Yönetmen" } else { "Uyarı" }.into(),
         body: sug.text(),
-        apply: sug.writes.as_ref().map(|_| {
+        apply: applicable.then(|| {
             if director {
                 "Uygula".to_owned()
             } else {
                 "Kütüphanenin değerine döndür".to_owned()
             }
         }),
+        try_branch: (applicable && sug.branch().is_some()).then(|| "Dal olarak dene".to_owned()),
     })
 }
 
@@ -617,7 +620,7 @@ impl Shell {
             for (marker, (i, _)) in film.session.markers().iter().enumerate() {
                 let s = &film.session.suggestions[*i];
                 let label: String = s.text().chars().take(72).collect();
-                let icon = if matches!(s.source, Source::Director(_)) {
+                let icon = if matches!(s.source, Source::Director { .. }) {
                     "sparkle"
                 } else {
                     "warning"
@@ -794,6 +797,16 @@ impl Shell {
             "scenes",
             &["⌘", "O"],
         ));
+        if self.film.is_some() && self.director.off().is_none() {
+            // Its row comes from the query when no command matches it (§14.3).
+            out.push(c(
+                chrome::ASK.into(),
+                "Yönetmene sor".into(),
+                "Yönetmen",
+                "sparkle",
+                &[],
+            ));
+        }
         out
     }
 
@@ -814,6 +827,10 @@ impl Shell {
         }
         if let Some(name) = id.strip_prefix("look:") {
             self.compare_version(name);
+            return;
+        }
+        if let Some(words) = id.strip_prefix(chrome::ASK) {
+            self.ask_director(words);
             return;
         }
         match id {
@@ -863,6 +880,16 @@ impl Shell {
                 Action::Dismiss(i) => {
                     if let Some(film) = &mut self.film {
                         film.session.dismiss(i);
+                    }
+                }
+                Action::Try(i) => {
+                    if let Some(b) = self
+                        .film
+                        .as_ref()
+                        .and_then(|f| f.session.suggestions.get(i))
+                        .and_then(crate::session::Suggestion::branch)
+                    {
+                        self.try_suggestion(b);
                     }
                 }
                 Action::Run(id) => self.run(&id, now),

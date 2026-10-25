@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The viewer's measurement runs (docs/a2.6-goruntuleyici-raporu.md §3), on the release binary.
-# Usage: apps/desktop/measure/run.sh <play|scrub|seam|exit|idle|drag|click|keys|versions|tour|reopen> <out dir> <document> [asset…]
+# Usage: apps/desktop/measure/run.sh <play|scrub|seam|exit|idle|drag|click|keys|versions|tour|reopen|director> <out dir> <document> [asset…]
 #   play   8 s of playback after a 2 s hold; the resident size is sampled every half second.
 #   scrub  4 s of synthetic scrubs: a virtual pointer event a tick, uniformly in the last frame.
 #   seam   8 s of programmatic resizing with a magenta window ground and a black backdrop,
@@ -21,6 +21,11 @@
 #          queue to the key window.
 #   reopen three launches on one package: saved, a version named, an edit; reopened, an edit and
 #          its undo, the version beside it, gone back to; reopened, an undo of the going back.
+#   director  the director on recorded replies (ATELIER_BRAIN_REPLAY, or <document>.replies.jsonl
+#          beside it; no model is called): click and say on the first layer, the answer's first
+#          suggestion tried and its proofs, its second change taken through the director moment,
+#          undone, the other reading turned down (ADR 0098–0099). ATELIER_DIRECTOR_ASK changes
+#          the words.
 # Each run writes <out dir>/<mode>-<document>.jsonl and the analyzer's summary beside it.
 # Every launch must end with status 0, no new crash report, and a teardown event: the shell,
 # the child windows and the backdrop released on the main thread while AppKit still runs, so
@@ -48,11 +53,16 @@ case "$mode" in
   reopen)
     rm -rf "$abs/reopen-$name.aurmotion"
     run="wait:3,save:$abs/reopen-$name.aurmotion,name:ilk,edit,wait:2,quit" ;;
+  director)
+    replies=${ATELIER_BRAIN_REPLAY:-${doc%.json}.replies.jsonl}
+    [[ -f "$replies" ]] || { echo "no recorded replies: $replies" >&2; exit 2; }
+    export ATELIER_BRAIN_REPLAY=$replies
+    run="wait:3,ask:${ATELIER_DIRECTOR_ASK:-işaret biraz sağa},try:0,wait:1,take:0:1,wait:5,undo,wait:4,reject:1,wait:1,quit" ;;
   versions)
     # A JSON document is saved as a package first: versions are the package's.
     rm -rf "$abs/versions-$name.aurmotion"
     run="wait:3,save:$abs/versions-$name.aurmotion,name:ölçüm,edit,wait:4,look:ölçüm,report:$abs/versions-$name.hash-report.json,restore:ölçüm,wait:4,quit" ;;
-  *) echo "usage: $0 <play|scrub|seam|exit|idle|drag|click|keys|versions|tour|reopen> <out dir> <document> [asset…]" >&2; exit 2 ;;
+  *) echo "usage: $0 <play|scrub|seam|exit|idle|drag|click|keys|versions|tour|reopen|director> <out dir> <document> [asset…]" >&2; exit 2 ;;
 esac
 reports="$HOME/Library/Logs/DiagnosticReports"
 # Checks how a launch ended: its status, a crash report newer than the marker, the teardown.

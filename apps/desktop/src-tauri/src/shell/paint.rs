@@ -194,6 +194,7 @@ impl Shell {
                     split: c.split,
                     before: &before,
                     note: &note,
+                    right: c.branch.is_some(),
                 })
             }),
             panels: self.panels,

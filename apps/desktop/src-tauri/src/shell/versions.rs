@@ -149,6 +149,7 @@ impl Shell {
             label: c.label.clone(),
             state: c.before.to_hex(),
             version: c.version,
+            branch: c.branch,
             split: c.split,
             done,
             total,

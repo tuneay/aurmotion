@@ -213,6 +213,42 @@ def main(path):
         if e["k"] == "hash_report":
             print(f"hash report: {e['frames']} frames in {e['ms']:.1f} ms, {e['checked']} checked against the proofs")
 
+    # A7.4 (ADR 0098–0099): the director's requests, its answers as suggestion branches, a
+    # suggestion tried beside the current state and its proofs, taking one.
+    for e in events:
+        if e["k"] == "director_ask":
+            print(f"\ndirector: asked «{e['words']}» at frame {e['frame']} (layer {e.get('layer')})")
+        if e["k"] == "director_answer":
+            if "error" in e:
+                print(f"director: no answer after {e['ms']:.0f} ms: {e['error']}")
+                continue
+            what = (
+                f"{e.get('branches')} suggestion branches, changes {e.get('changes')}"
+                if "branches" in e
+                else e.get("declined") or e.get("failed") or e.get("refused")
+            )
+            print(
+                f"director: answer {e['ms']:.0f} ms round trip (brain {e['brain_ms']:.0f} ms), "
+                f"{e['calls']} calls, {e['usd']:.4f} USD list price, tokens in {e['input_tokens']} "
+                f"out {e['output_tokens']} cache read {e['cache_read_tokens']} "
+                f"written {e['cache_write_tokens']}: {what}"
+            )
+            if "branch_ms" in e:
+                print(f"director: its records on branches, checked by the pipeline {e['branch_ms']:.1f} ms")
+        if e["k"] == "suggestion_try":
+            print(f"suggestion {e['branch']}: tried beside the current state in {e['ms']:.1f} ms")
+        if e["k"] == "suggestion_proof":
+            print(
+                f"suggestion {e['branch']}: its proofs {e['ms']:.1f} ms after trying: "
+                f"{e['changed']} changed, {e['unchanged']} the same, {e['outside']} outside; "
+                f"each change alone {e['pieces']}"
+            )
+        if e["k"] == "edit" and e.get("moment"):
+            took = f" in {e['ms']:.2f} ms" if e.get("ms") is not None else ""
+            print(f"suggestion taken by the director moment{took}: {e['label']} (seq {e['seq']})")
+        if e["k"] == "suggestion_reject":
+            print(f"suggestion {e['branch']}: turned down")
+
     print("\ninput-to-photon (MTLDrawable.presentedTime − NSEvent.timestamp)")
     # An input is on screen at the first composited present from the one that drew it on. A
     # present the compositor passed over (a newer one came within its pass) shows nothing: its

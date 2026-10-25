@@ -60,6 +60,139 @@ pub struct Projection {
     /// Where the text tool was pressed: the inspector asks for the words (ADR 0093).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text: Option<TextPoint>,
+    /// The director: asking it, and its suggestion branches (ADR 0098–0099).
+    pub director: DirectorView,
+}
+
+// The director's panel (A7.4, ADR 0098–0099).
+
+/// The director as the panels see it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct DirectorView {
+    /// Why the director cannot be asked in this build, if it cannot.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub off: Option<String>,
+    /// The request on its way.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub asking: Option<AskingView>,
+    /// Where a request points now: the selected layer, the playhead's frame and scene.
+    pub place: PlaceView,
+    /// The suggestions, newest first.
+    pub suggestions: Vec<SuggestionView>,
+    /// What the last answer said when it brought no suggestion.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub said: Option<String>,
+}
+
+/// A request on its way to the director.
+#[derive(Clone, Debug, PartialEq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct AskingView {
+    /// What was asked, in words.
+    pub words: String,
+    /// How long it has been, whole seconds.
+    pub seconds: u64,
+}
+
+/// Where a request points.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct PlaceView {
+    /// The selected layer.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub layer: Option<String>,
+    /// The playhead's frame.
+    pub frame: i64,
+    /// The scene the playhead is in, or `film`.
+    pub scene: String,
+}
+
+/// A suggestion branch (ADR 0098).
+#[derive(Clone, Debug, PartialEq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct SuggestionView {
+    /// Its index: the commands name it by this.
+    pub index: usize,
+    /// What it is.
+    pub title: String,
+    /// `critique` (a file beside the document) or `director` (the brain).
+    pub source: String,
+    /// The request it answers, for the brain's.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ask: Option<String>,
+    /// The other reading of an ambiguous request.
+    pub alternative: bool,
+    /// `open`, `accepted`, `partial` or `rejected`.
+    pub status: String,
+    /// Beside the current state on the sheet now.
+    pub trying: bool,
+    /// Why its changes do not hold together on the current state, if they do not.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub refused: Option<String>,
+    /// Every change together against the current state, while it is tried.
+    pub frames: FramesView,
+    /// Its changes, in order.
+    pub changes: Vec<ChangeView>,
+    /// What its request cost, for the brain's.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cost: Option<CostView>,
+}
+
+/// One change of a suggestion: one record of its branch.
+#[derive(Clone, Debug, PartialEq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ChangeView {
+    /// What it does.
+    pub label: String,
+    /// Taken, once the suggestion is decided.
+    pub taken: bool,
+    /// The change alone against the current state, while the suggestion is tried.
+    pub frames: FramesView,
+}
+
+/// What a change does to the current state's frames, measured from their hashes.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(tag = "state", rename_all = "snake_case", deny_unknown_fields)]
+pub enum FramesView {
+    /// Not measured: the suggestion is not being tried.
+    #[default]
+    Unmeasured,
+    /// The frames are being rendered and hashed.
+    Computing {
+        /// Frames hashed.
+        done: usize,
+        /// Frames needed.
+        total: usize,
+    },
+    /// Measured.
+    Ready {
+        /// Frames whose hash would change.
+        changed: usize,
+        /// Frames that would stay the same, bit for bit.
+        unchanged: usize,
+        /// Changed frames outside what the change names: a leak, said in words.
+        outside: usize,
+    },
+    /// The pipeline refuses it on the current state: why.
+    Refused {
+        /// Why.
+        text: String,
+    },
+}
+
+/// What a request cost: list prices, a measurement (no credit ledger yet, A8).
+#[derive(Clone, Debug, PartialEq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct CostView {
+    /// US dollars.
+    pub usd: f64,
+    /// The brain's time, seconds.
+    pub seconds: f64,
+    /// Model calls.
+    pub calls: u32,
+    /// Tokens in and out, the cache's included.
+    pub tokens: u64,
 }
 
 // Direct editing, the version tree, before and after, the hash report (A7.3, ADR 0093–0094).
@@ -88,6 +221,10 @@ pub struct CompareView {
     pub state: String,
     /// A named version's: going back to it is offered.
     pub version: bool,
+    /// A suggestion tried beside the current state (ADR 0098): its index; its head is right of
+    /// the curtain, the current state left.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub branch: Option<usize>,
     /// Where the curtain is, 0 (all current) to 1 (all earlier).
     pub split: f64,
     /// The frames hashed of both states, and how many there are.
@@ -769,6 +906,38 @@ pub enum Command {
     },
     /// Forget where the text tool was pressed.
     CancelText,
+    /// Click and say (ADR 0099): ask the director, on the current state, at the playhead and
+    /// the selected layer.
+    AskDirector {
+        /// The user's words.
+        words: String,
+    },
+    /// The feel sliders (ADR 0099): ask the director for these feels on the film or a scene.
+    AskFeel {
+        /// Each feel moved and how far.
+        feels: Vec<crate::brain::FeelStep>,
+        /// The scene's id, or `film`.
+        scope: String,
+    },
+    /// Stop the request on its way.
+    StopAsking,
+    /// Put a suggestion beside the current state on the sheet (ADR 0098).
+    TrySuggestion {
+        /// The suggestion's index.
+        index: usize,
+    },
+    /// Take some or all of a suggestion's changes: one history entry.
+    TakeSuggestion {
+        /// The suggestion's index.
+        index: usize,
+        /// The changes, by index.
+        changes: Vec<usize>,
+    },
+    /// Turn a suggestion down: it stays in the package, its marker goes.
+    RejectSuggestion {
+        /// The suggestion's index.
+        index: usize,
+    },
     /// The panel's own measurement for the report: its first animation frame at a size.
     Report {
         /// What was measured.
@@ -809,6 +978,8 @@ struct DesktopBridge {
     command: Command,
     layout: Layout,
     focus: Focus,
+    brain_request: crate::brain::BrainRequest,
+    brain_reply: crate::brain::BrainReply,
 }
 
 /// The keyboard leaves the surface for the panels (Tab or ⇧Tab on the surface): the panel

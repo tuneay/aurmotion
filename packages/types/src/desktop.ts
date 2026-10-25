@@ -2,6 +2,71 @@
 // run scripts/check.sh types.
 
 /**
+ * The director's answer.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "Answer".
+ */
+export type Answer =
+  | {
+      kind: "proposed";
+      /**
+       * One or two readings.
+       */
+      proposals: BrainProposal[];
+    }
+  | {
+      kind: "declined";
+      /**
+       * Why, in the film's language.
+       */
+      words: string;
+    }
+  | {
+      /**
+       * The brain's own words.
+       */
+      detail: string;
+      kind: "failed";
+      /**
+       * What happened and what to do, in Turkish.
+       */
+      words: string;
+    };
+/**
+ * What is asked: the user's words, or the feel sliders.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "Ask".
+ */
+export type Ask =
+  | {
+      kind: "say";
+      /**
+       * What they wrote.
+       */
+      words: string;
+    }
+  | {
+      /**
+       * The feels moved, each 1–3 steps.
+       */
+      feels: FeelStep[];
+      kind: "feel";
+      /**
+       * The scene's id, or `film`.
+       */
+      scope: string;
+    };
+/**
+ * The feels (`urun-akisi.md` §5). Their meaning is the brain's: the feel lexicon is the
+ * directives' (`directives/lexicon/feel.json`, A9); the desktop only says which and how far.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "Feel".
+ */
+export type Feel = "premium" | "energetic" | "calm";
+/**
  * What the panels ask of the shell, through the `command` invoke.
  *
  * This interface was referenced by `DesktopBridge`'s JSON-Schema
@@ -222,6 +287,52 @@ export type Command =
       kind: "cancel_text";
     }
   | {
+      kind: "ask_director";
+      /**
+       * The user's words.
+       */
+      words: string;
+    }
+  | {
+      /**
+       * Each feel moved and how far.
+       */
+      feels: FeelStep[];
+      kind: "ask_feel";
+      /**
+       * The scene's id, or `film`.
+       */
+      scope: string;
+    }
+  | {
+      kind: "stop_asking";
+    }
+  | {
+      /**
+       * The suggestion's index.
+       */
+      index: number;
+      kind: "try_suggestion";
+    }
+  | {
+      /**
+       * The changes, by index.
+       */
+      changes: number[];
+      /**
+       * The suggestion's index.
+       */
+      index: number;
+      kind: "take_suggestion";
+    }
+  | {
+      /**
+       * The suggestion's index.
+       */
+      index: number;
+      kind: "reject_suggestion";
+    }
+  | {
       /**
        * The panel's height in CSS pixels.
        */
@@ -350,6 +461,49 @@ export type AccountView =
       state: "signed_in";
     };
 /**
+ * What a change does to the current state's frames, measured from their hashes.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "FramesView".
+ */
+export type FramesView =
+  | {
+      state: "unmeasured";
+    }
+  | {
+      /**
+       * Frames hashed.
+       */
+      done: number;
+      state: "computing";
+      /**
+       * Frames needed.
+       */
+      total: number;
+    }
+  | {
+      /**
+       * Frames whose hash would change.
+       */
+      changed: number;
+      /**
+       * Changed frames outside what the change names: a leak, said in words.
+       */
+      outside: number;
+      state: "ready";
+      /**
+       * Frames that would stay the same, bit for bit.
+       */
+      unchanged: number;
+    }
+  | {
+      state: "refused";
+      /**
+       * Why.
+       */
+      text: string;
+    };
+/**
  * The proof of the last change (FELSEFE, ilke 7): computed from the engine's frame hashes.
  *
  * This interface was referenced by `DesktopBridge`'s JSON-Schema
@@ -470,10 +624,177 @@ export type ReportView =
  * The bridge's root, for the schema only: every type the panels and the shell share.
  */
 export interface DesktopBridge {
+  brain_reply: BrainReply;
+  brain_request: BrainRequest;
   command: Command;
   focus: Focus;
   layout: Layout;
   projection: Projection;
+}
+/**
+ * What the director answers.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "BrainReply".
+ */
+export interface BrainReply {
+  /**
+   * The answer.
+   */
+  answer: Answer;
+  /**
+   * What it cost: every model call of the request (ADR 0075's ledger).
+   */
+  cost: Cost;
+  /**
+   * The request's id.
+   */
+  id: string;
+}
+/**
+ * One reading of the request and the records written for it.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "BrainProposal".
+ */
+export interface BrainProposal {
+  /**
+   * The agent that wrote the records, `role@version`.
+   */
+  actor: string;
+  /**
+   * Its changes, in order: each is one record; a batch is one change.
+   */
+  changes: BrainChange[];
+  /**
+   * How the director read the request, in the film's language.
+   */
+  reading: string;
+}
+/**
+ * One record the agent wrote.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "BrainChange".
+ */
+export interface BrainChange {
+  /**
+   * What it does, in the film's language.
+   */
+  label: string;
+  /**
+   * The operation (`spec/04` §2): `type` and `payload`.
+   */
+  op: {
+    [k: string]: unknown | undefined;
+  };
+}
+/**
+ * What a request cost (ADR 0075's ledger): list prices; there is no credit ledger yet (A8),
+ * so this is a measurement, not a charge.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "Cost".
+ */
+export interface Cost {
+  /**
+   * Input tokens read from the cache.
+   */
+  cache_read_tokens: number;
+  /**
+   * Input tokens written to the cache.
+   */
+  cache_write_tokens: number;
+  /**
+   * Model calls.
+   */
+  calls: number;
+  /**
+   * Input tokens, uncached.
+   */
+  input_tokens: number;
+  /**
+   * The brain's time, milliseconds.
+   */
+  ms: number;
+  /**
+   * Output tokens.
+   */
+  output_tokens: number;
+  /**
+   * List price, US dollars.
+   */
+  usd: number;
+}
+/**
+ * What the desktop asks the director.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "BrainRequest".
+ */
+export interface BrainRequest {
+  /**
+   * What is asked.
+   */
+  ask: Ask;
+  /**
+   * The current state: the document's canonical JSON (`spec/01`). The brain writes on it.
+   */
+  document: {
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * Its id: the reply carries it back.
+   */
+  id: string;
+  /**
+   * Where the user pointed.
+   */
+  place: Place;
+  /**
+   * The state's hash, hex.
+   */
+  state: string;
+}
+/**
+ * One feel slider moved.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "FeelStep".
+ */
+export interface FeelStep {
+  /**
+   * Which feel.
+   */
+  feel: Feel;
+  /**
+   * How far: 1 a little, 2 clearly, 3 much.
+   */
+  steps: number;
+}
+/**
+ * Where the user pointed when they asked.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "Place".
+ */
+export interface Place {
+  /**
+   * The playhead's frame.
+   */
+  frame: number;
+  /**
+   * The selected layer, if any.
+   */
+  layer?: string;
+  /**
+   * That frame's start in film milliseconds, rounded down.
+   */
+  ms: number;
+  /**
+   * The scene the playhead is in, or `film`.
+   */
+  scene: string;
 }
 /**
  * Milliseconds.
@@ -574,6 +895,10 @@ export interface Projection {
    * An earlier state beside the current one on the sheet, if any (ADR 0094).
    */
   compare?: CompareView;
+  /**
+   * The director: asking it, and its suggestion branches (ADR 0098–0099).
+   */
+  director: DirectorView;
   /**
    * The open document, if any.
    */
@@ -693,6 +1018,11 @@ export interface CanvasState {
  */
 export interface CompareView {
   /**
+   * A suggestion tried beside the current state (ADR 0098): its index; its head is right of
+   * the curtain, the current state left.
+   */
+  branch?: number;
+  /**
    * Once both are hashed: frames whose hash differs.
    */
   changed?: number;
@@ -728,6 +1058,166 @@ export interface CompareView {
    * A named version's: going back to it is offered.
    */
   version: boolean;
+}
+/**
+ * The director as the panels see it.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "DirectorView".
+ */
+export interface DirectorView {
+  /**
+   * The request on its way.
+   */
+  asking?: AskingView;
+  /**
+   * Why the director cannot be asked in this build, if it cannot.
+   */
+  off?: string;
+  /**
+   * Where a request points now: the selected layer, the playhead's frame and scene.
+   */
+  place: PlaceView;
+  /**
+   * What the last answer said when it brought no suggestion.
+   */
+  said?: string;
+  /**
+   * The suggestions, newest first.
+   */
+  suggestions: SuggestionView[];
+}
+/**
+ * A request on its way to the director.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "AskingView".
+ */
+export interface AskingView {
+  /**
+   * How long it has been, whole seconds.
+   */
+  seconds: number;
+  /**
+   * What was asked, in words.
+   */
+  words: string;
+}
+/**
+ * Where a request points.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "PlaceView".
+ */
+export interface PlaceView {
+  /**
+   * The playhead's frame.
+   */
+  frame: number;
+  /**
+   * The selected layer.
+   */
+  layer?: string;
+  /**
+   * The scene the playhead is in, or `film`.
+   */
+  scene: string;
+}
+/**
+ * A suggestion branch (ADR 0098).
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "SuggestionView".
+ */
+export interface SuggestionView {
+  /**
+   * The other reading of an ambiguous request.
+   */
+  alternative: boolean;
+  /**
+   * The request it answers, for the brain's.
+   */
+  ask?: string;
+  /**
+   * Its changes, in order.
+   */
+  changes: ChangeView[];
+  /**
+   * What its request cost, for the brain's.
+   */
+  cost?: CostView;
+  /**
+   * Every change together against the current state, while it is tried.
+   */
+  frames: FramesView;
+  /**
+   * Its index: the commands name it by this.
+   */
+  index: number;
+  /**
+   * Why its changes do not hold together on the current state, if they do not.
+   */
+  refused?: string;
+  /**
+   * `critique` (a file beside the document) or `director` (the brain).
+   */
+  source: string;
+  /**
+   * `open`, `accepted`, `partial` or `rejected`.
+   */
+  status: string;
+  /**
+   * What it is.
+   */
+  title: string;
+  /**
+   * Beside the current state on the sheet now.
+   */
+  trying: boolean;
+}
+/**
+ * One change of a suggestion: one record of its branch.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "ChangeView".
+ */
+export interface ChangeView {
+  /**
+   * The change alone against the current state, while the suggestion is tried.
+   */
+  frames: FramesView;
+  /**
+   * What it does.
+   */
+  label: string;
+  /**
+   * Taken, once the suggestion is decided.
+   */
+  taken: boolean;
+}
+/**
+ * What a request cost: list prices, a measurement (no credit ledger yet, A8).
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "CostView".
+ */
+export interface CostView {
+  /**
+   * Model calls.
+   */
+  calls: number;
+  /**
+   * The brain's time, seconds.
+   */
+  seconds: number;
+  /**
+   * Tokens in and out, the cache's included.
+   */
+  tokens: number;
+  /**
+   * US dollars.
+   */
+  usd: number;
 }
 /**
  * The open document as the panels show it.

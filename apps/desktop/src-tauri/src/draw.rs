@@ -377,14 +377,17 @@ pub struct Selection {
 /// An earlier state on the sheet beside the current one (ADR 0094): left of the curtain.
 #[derive(Clone, Copy)]
 pub struct CompareSheet<'a> {
-    /// The earlier state's frame, or none while it is rendered.
+    /// The other state's frame, or none while it is rendered.
     pub texture: Option<&'a wgpu::Texture>,
     /// Where the curtain is, 0–1 of the sheet's width from its left edge.
     pub split: f64,
-    /// The earlier state's name, on its side of the curtain.
+    /// The other state's name, on its side of the curtain.
     pub before: &'a str,
     /// What the frame's two hashes say, under the curtain.
     pub note: &'a str,
+    /// The other state is right of the curtain: a suggestion tried beside the current state,
+    /// the champion left (ADR 0098). Otherwise an earlier state is left of it (ADR 0094).
+    pub right: bool,
 }
 
 /// The state the surface draws.
@@ -890,10 +893,17 @@ fn draw_compare<'a>(
         reason = "a sheet's width in pixels, small"
     )]
     let split = sh.film.x + px(compare.split.clamp(0.0, 1.0) * sh.film.w as f64);
-    let (from_x, to_x) = (
-        canvas_px.x.max(sh.film.x),
-        (canvas_px.x + canvas_px.w).min(split),
-    );
+    let (from_x, to_x) = if compare.right {
+        (
+            canvas_px.x.max(split),
+            (canvas_px.x + canvas_px.w).min(sh.film.x + sh.film.w),
+        )
+    } else {
+        (
+            canvas_px.x.max(sh.film.x),
+            (canvas_px.x + canvas_px.w).min(split),
+        )
+    };
     let (from_y, to_y) = (
         canvas_px.y.max(sh.film.y),
         (canvas_px.y + canvas_px.h).min(sh.film.y + sh.film.h),
@@ -955,20 +965,25 @@ fn draw_compare<'a>(
     let line_h = pt(style.line_height) * scale;
     let pad_y = pt(space::XXS) * scale;
     let top = float(sh.film.y) + inset + pad_y + line_h / 2.0;
+    let now = "şimdi";
+    let (on_left, on_right) = if compare.right {
+        (now, compare.before)
+    } else {
+        (compare.before, now)
+    };
     list.text(chip_text(
         view,
-        compare.before,
+        on_left,
         left + inset + pt(space::XS) * scale,
         top,
         Anchor::Left,
         (left, right),
     ));
-    let now = "şimdi";
-    let now_w = ((view.measure)(now, style) + pt(space::XS)) * scale;
+    let right_w = ((view.measure)(on_right, style) + pt(space::XS)) * scale;
     list.text(chip_text(
         view,
-        now,
-        right - inset - now_w,
+        on_right,
+        (right - inset - right_w).max(left + inset),
         top,
         Anchor::Left,
         (left, right),
@@ -993,7 +1008,7 @@ fn draw_compare<'a>(
         targets.push(Target {
             rect: sheet,
             what: What::Curtain,
-            label: format!("Perde: solda {}, sağda şimdi", compare.before),
+            label: format!("Perde: solda {on_left}, sağda {on_right}"),
         });
     }
 }
@@ -2075,6 +2090,7 @@ mod tests {
             split: 0.25,
             before: "sürüm 2",
             note: "kare 36 · hash eşit",
+            right: false,
         });
         let d = draw(&v);
         // The earlier frame (its placeholder while it renders) is clipped left of the curtain.
@@ -2099,6 +2115,29 @@ mod tests {
             .find(|q| q.rect[0] == 844.0 && q.rect[2] == 2.0)
             .unwrap();
         assert_eq!(line.color, rgba(atelier_tokens::DARK.selection_line));
+        // A suggestion tried beside the current state is right of the curtain, the champion
+        // left (ADR 0098).
+        v.compare = Some(CompareSheet {
+            texture: None,
+            split: 0.25,
+            before: "öneri: işaret sağa",
+            note: "kare 36 · değişti",
+            right: true,
+        });
+        let tried = draw(&v);
+        assert!(tried.items.iter().any(|(c, i)| {
+            c.is_some_and(|c| c.x == split && c.x + c.w == 524 + 1280)
+                && matches!(i, Item::Quads(_))
+        }));
+        let curtain = tried
+            .targets
+            .iter()
+            .find(|t| t.what == What::Curtain)
+            .unwrap();
+        assert_eq!(
+            curtain.label,
+            "Perde: solda şimdi, sağda öneri: işaret sağa"
+        );
         // A hidden sidebar gives its column to the canvas.
         v.compare = None;
         v.panels = Panels {

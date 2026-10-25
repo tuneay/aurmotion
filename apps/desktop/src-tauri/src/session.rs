@@ -6,7 +6,10 @@
 //! `AppKit` or the GPU. A document opened from a project package saves every record it accepts
 //! there (ADR 0090), and its frame hashes go to the package's cache. On the canvas the hand
 //! moves and resizes a layer and the text tool adds one (ADR 0093); the package's versions are
-//! named, looked at beside the current state and gone back to (ADR 0094).
+//! named, looked at beside the current state and gone back to (ADR 0094). The director's
+//! suggestions are branches (ADR 0098): a critique beside the document or the brain's answer
+//! (ADR 0099) is tried beside the current state with the curtain, each change's frames hashed,
+//! and taken whole or in part, or turned down; all of it stays in the package.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
@@ -20,6 +23,7 @@ use atelier_perception::{Finding, Level};
 use atelier_solver::Solution;
 use atelier_tokens::motion;
 
+use crate::brain::{Ask, BrainProposal, BrainRequest, Cost, Place};
 use crate::bridge::DocumentView;
 use crate::direct::{Corner, Grip, Hand, grip};
 use crate::draw::{Band, Marker, MarkerKind, Think};
@@ -27,6 +31,7 @@ use crate::edit::{Change, ChangeKind, EditError, Editor};
 use crate::engine::{Bounds, Opened};
 use crate::package::{Loaded, Package, PackageError, Version};
 use crate::proof::{Hashes, Proof, Solved, scope};
+use crate::suggest::{Decision, Origin, SuggestionBranch};
 use crate::time::{beat_frames, ease, float, motion_ms};
 use crate::tracks::{KeyId, Track, tracks};
 
@@ -64,8 +69,16 @@ pub enum Status {
 /// Where a marker comes from.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Source {
-    /// A director's critique (A4.1's schema), from the critiques beside the document.
-    Director(Box<Critique>),
+    /// The director: a critique beside the document (A4.1's schema) or the brain's answer
+    /// (ADR 0099). Its suggestion is a branch (ADR 0098), unless it has nothing to take.
+    Director {
+        /// The suggestion branch, by index in [`Session::branches`].
+        branch: Option<usize>,
+        /// The rule a critique names, or `director` for the brain's.
+        rule: String,
+        /// `info`, `warning` or `error`.
+        level: String,
+    },
     /// A linter's finding on the document.
     Lint(Finding),
 }
@@ -75,9 +88,12 @@ pub enum Source {
 pub struct Suggestion {
     /// Its source.
     pub source: Source,
+    /// What its card says.
+    pub words: String,
     /// The frame its marker points at.
     pub frame: i64,
-    /// The writes that apply it: only a fix the pipeline accepts on the current state.
+    /// A linter's fix: only one the pipeline accepts on the current state. The director's are
+    /// its branch's changes.
     pub writes: Option<Vec<(String, Value)>>,
     /// Where it stands.
     pub status: Status,
@@ -88,8 +104,17 @@ impl Suggestion {
     #[must_use]
     pub fn text(&self) -> String {
         match &self.source {
-            Source::Director(c) => c.suggestion.text.to_string(),
+            Source::Director { .. } => self.words.clone(),
             Source::Lint(f) => format!("{}: {}", f.rule, f.detail),
+        }
+    }
+
+    /// The suggestion branch it is, if any.
+    #[must_use]
+    pub fn branch(&self) -> Option<usize> {
+        match self.source {
+            Source::Director { branch, .. } => branch,
+            Source::Lint(_) => None,
         }
     }
 
@@ -97,7 +122,7 @@ impl Suggestion {
     #[must_use]
     pub fn kind(&self, working: bool) -> MarkerKind {
         match self.source {
-            Source::Director(_) => MarkerKind::Director { working },
+            Source::Director { .. } => MarkerKind::Director { working },
             Source::Lint(_) => MarkerKind::Warning,
         }
     }
@@ -106,7 +131,7 @@ impl Suggestion {
     #[must_use]
     pub fn label(&self) -> String {
         match &self.source {
-            Source::Director(_) => "Yönetmen önerisi".into(),
+            Source::Director { .. } => "Yönetmen önerisi".into(),
             Source::Lint(f) => match f.level {
                 Level::Error => format!("Hata: {}", f.rule),
                 Level::Warning => format!("Uyarı: {}", f.rule),
@@ -147,6 +172,8 @@ pub struct Moment {
     pub reduced: bool,
     /// Each track's span before the change, to move from.
     pub from: BTreeMap<String, Range<i64>>,
+    /// A suggestion branch's changes to take; `None` takes them all.
+    pub pieces: Option<Vec<usize>>,
 }
 
 /// What the moment shows now.
@@ -177,18 +204,58 @@ pub struct Predicted {
 }
 
 /// Two states on the sheet at once (ADR 0094): an earlier one left of the curtain, the current
-/// one right of it.
+/// one right of it; or, trying a suggestion (ADR 0098), the current state (the champion) left
+/// and the suggestion's head over it right.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Compare {
-    /// The earlier state.
+    /// The other state: an earlier one, or the suggestion's head.
     pub before: StateHash,
-    /// Its name: a version's, or the last change's before.
+    /// Its name: a version's, the last change's before, or the suggestion's.
     pub label: String,
     /// A version's: it stays while the current state changes. The last change's before goes
     /// with the next change.
     pub version: bool,
-    /// Where the curtain is, 0 (all current) to 1 (all earlier) of the sheet's width.
+    /// A suggestion being tried, by index in [`Session::branches`]: its head is right of the
+    /// curtain and follows the current state.
+    pub branch: Option<usize>,
+    /// Where the curtain is, 0 (all current) to 1 (all the other state) of the sheet's width.
     pub split: f64,
+}
+
+/// What trying a suggestion measures over the current state (ADR 0098): the frames every
+/// change and each change alone may touch, so a change that leaks outside them says so.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Trying {
+    /// The suggestion, by index in [`Session::branches`].
+    pub branch: usize,
+    /// The main state it was worked out over.
+    pub main: StateHash,
+    /// The scope of every change together.
+    pub scope: Vec<Range<i64>>,
+    /// Each change alone: its state and scope, or `None` when the pipeline refuses it here.
+    pub alone: Vec<Option<(StateHash, Vec<Range<i64>>)>>,
+}
+
+/// A request on its way to the director: the state it was made on, where and what.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Asked {
+    /// The request.
+    pub request: BrainRequest,
+    /// The state it was made on, as a snapshot: the suggestion forks from it.
+    pub base: Snapshot,
+    /// The request in words, for the suggestion's origin.
+    pub words: String,
+}
+
+/// What a change may touch, for its proof's scope.
+#[derive(Clone, Debug, PartialEq)]
+enum Reach {
+    /// The paths its history entry writes.
+    Entry,
+    /// Every frame: a state gone back to.
+    Film,
+    /// The paths its records name.
+    Paths(Vec<atelier_doc::Path>),
 }
 
 /// The open film.
@@ -248,6 +315,14 @@ pub struct Session {
     pub predicted: Option<Predicted>,
     /// An earlier state beside the current one on the sheet.
     pub compare: Option<Compare>,
+    /// The director's suggestions, in the order they came (ADR 0098).
+    pub branches: Vec<SuggestionBranch>,
+    /// The suggestion being tried and what it measures.
+    pub trying: Option<Trying>,
+    /// The request on its way to the director.
+    pub asked: Option<Asked>,
+    /// Requests made in this session: each request's id tells it apart.
+    pub requests: u64,
 }
 
 /// The director's critiques of a document (A4.1's `Critique`, a list): the file given, or
@@ -279,6 +354,39 @@ pub fn critiques(given: Option<&Path>, doc: &Path) -> Result<Vec<Critique>, Stri
         .map_err(|e| format!("{}: {e:?}", path.display()))
 }
 
+/// The longest title a suggestion takes from its words.
+const TITLE_CHARS: usize = 72;
+
+/// The ruler's marker of a suggestion branch.
+fn director_marker(b: &SuggestionBranch, i: usize) -> Suggestion {
+    let (rule, words) = match &b.origin {
+        Origin::Critique { rule } => (rule.clone(), b.title.clone()),
+        Origin::Director { reading, .. } => ("director".to_owned(), reading.clone()),
+    };
+    Suggestion {
+        source: Source::Director {
+            branch: Some(i),
+            rule,
+            level: "info".into(),
+        },
+        words,
+        frame: b.frame,
+        writes: None,
+        status: Status::Open,
+    }
+}
+
+/// Whether two suggestions are the same critique's: its rule, its words and its changes.
+fn same_critique(a: &SuggestionBranch, b: &SuggestionBranch) -> bool {
+    matches!((&a.origin, &b.origin), (Origin::Critique { rule: x }, Origin::Critique { rule: y }) if x == y)
+        && a.title == b.title
+        && a.pieces.len() == b.pieces.len()
+        && a.pieces
+            .iter()
+            .zip(&b.pieces)
+            .all(|(p, q)| p.op() == q.op())
+}
+
 /// A frame for a time in milliseconds, the solver's quantization: the nearest frame, ties to
 /// the later one.
 fn frame_of_ms(num: i64, den: i64, fps: Fps) -> i64 {
@@ -302,14 +410,17 @@ impl Session {
         critiques: Vec<Critique>,
         loaded: Option<Box<Loaded>>,
     ) -> Result<Session, String> {
-        let (editor, package) = match loaded {
+        let (editor, package, branches) = match loaded {
             Some(loaded) => {
                 let Loaded {
-                    package, editor, ..
+                    package,
+                    editor,
+                    branches,
+                    ..
                 } = *loaded;
-                (editor, Some(package))
+                (editor, Some(package), branches)
             }
-            None => (Editor::open(&opened.doc)?, None),
+            None => (Editor::open(&opened.doc)?, None, Vec::new()),
         };
         // A document of an older schema was migrated as its branch opened: the session works on
         // the migrated state, whose frames are the same.
@@ -359,29 +470,84 @@ impl Session {
             render_key: None,
             predicted: None,
             compare: None,
+            branches,
+            trying: None,
+            asked: None,
+            requests: 0,
         };
         s.hashes.insert(s.state, Hashes::new(s.frames.clone()));
         s.docs.insert(s.state, Arc::clone(&s.doc));
         s.tracks = tracks(&s.doc, &s.solution, s.fps, None);
-        s.suggestions = critiques
-            .into_iter()
-            .map(|c| {
-                let frame = frame_of_ms(c.start_ms.num, c.start_ms.den, s.fps)
-                    .clamp(s.frames.start, s.frames.end - 1);
-                let writes = c.suggestion.fix.as_ref().and_then(|fix| match &fix.change {
-                    Remedy::Set(v) => Some(vec![(fix.path.clone(), v.clone())]),
-                    _ => None,
-                });
-                Suggestion {
-                    source: Source::Director(Box::new(c)),
-                    frame,
-                    writes,
-                    status: Status::Open,
-                }
-            })
-            .collect();
+        // The package's open suggestions come back on the ruler; a decided one stays in the
+        // package only.
+        for (i, b) in s.branches.iter().enumerate() {
+            if b.decision == Decision::Open {
+                s.suggestions.push(director_marker(b, i));
+            }
+        }
+        s.take_critiques(critiques);
         s.refresh_suggestions();
         Ok(s)
+    }
+
+    /// The critiques beside the document: each one's fix that is one `set` becomes a suggestion
+    /// branch, unless the package has that suggestion already; another kind is only words.
+    fn take_critiques(&mut self, critiques: Vec<Critique>) {
+        for (n, c) in critiques.into_iter().enumerate() {
+            let frame = frame_of_ms(c.start_ms.num, c.start_ms.den, self.fps)
+                .clamp(self.frames.start, self.frames.end - 1);
+            let rule = c.rule.clone();
+            let level = match c.level {
+                atelier_perception::agent::Level::Info => "info",
+                atelier_perception::agent::Level::Warning => "warning",
+                atelier_perception::agent::Level::Error => "error",
+            }
+            .to_owned();
+            let words = c.suggestion.text.to_string();
+            // A critique's fix that is one `set` is a suggestion branch; another kind is only
+            // words (A4.1's fix may be a range or a direction, which no record writes).
+            let op = c.suggestion.fix.as_ref().and_then(|fix| match &fix.change {
+                Remedy::Set(v) => Some(atelier_doc::Op::Set(atelier_doc::Set {
+                    path: atelier_doc::Path::new(&fix.path).ok()?,
+                    value: v.clone(),
+                })),
+                _ => None,
+            });
+            let title: String = words.chars().take(TITLE_CHARS).collect();
+            let made = op.and_then(|op| {
+                SuggestionBranch::new(
+                    &self.editor,
+                    Origin::Critique { rule: rule.clone() },
+                    &title,
+                    frame,
+                    vec![(String::new(), op)],
+                    n as u64,
+                )
+                .ok()
+            });
+            // A critique the package has already is that suggestion: open, its marker is on the
+            // ruler; decided, it is not offered again.
+            if let Some(m) = &made
+                && self.branches.iter().any(|b| same_critique(b, m))
+            {
+                continue;
+            }
+            let branch = made.map(|m| {
+                self.branches.push(m);
+                self.branches.len() - 1
+            });
+            self.suggestions.push(Suggestion {
+                source: Source::Director {
+                    branch,
+                    rule,
+                    level,
+                },
+                words,
+                frame,
+                writes: None,
+                status: Status::Open,
+            });
+        }
     }
 
     /// The frames a node is on in the current state.
@@ -394,7 +560,12 @@ impl Session {
     /// writes against it: a fix the pipeline would refuse is not offered.
     fn refresh_suggestions(&mut self) {
         self.suggestions
-            .retain(|s| matches!(s.source, Source::Director(_)));
+            .retain(|s| matches!(s.source, Source::Director { .. }));
+        for b in &mut self.branches {
+            if b.decision == Decision::Open {
+                b.work_out(&self.editor);
+            }
+        }
         for finding in atelier_perception::lint(&self.doc) {
             let id = finding.path.trim_start_matches("tokens/").to_owned();
             let frame =
@@ -413,6 +584,7 @@ impl Session {
             let writes = library_fix(&finding, &self.doc);
             self.suggestions.push(Suggestion {
                 source: Source::Lint(finding),
+                words: String::new(),
                 frame,
                 writes,
                 status: Status::Open,
@@ -439,7 +611,15 @@ impl Session {
             .suggestions
             .iter()
             .enumerate()
-            .filter(|(i, s)| s.status == Status::Open || working == Some(*i))
+            .filter(|(i, s)| {
+                (s.status == Status::Open
+                    && s.branch().is_none_or(|b| {
+                        self.branches
+                            .get(b)
+                            .is_some_and(|b| b.decision == Decision::Open)
+                    }))
+                    || working == Some(*i)
+            })
             .map(|(i, s)| {
                 (
                     i,
@@ -463,12 +643,13 @@ impl Session {
     /// The changed document does not solve or its view cannot be made (it passed the pipeline,
     /// so this does not happen).
     pub fn take(&mut self, change: Change) -> Result<(), String> {
-        self.take_change(change, false)
+        self.take_change(change, Reach::Entry)
     }
 
-    /// [`Session::take`]; `whole`: the change may touch every frame (a version gone back to),
-    /// so its scope is the film.
-    fn take_change(&mut self, change: Change, whole: bool) -> Result<(), String> {
+    /// [`Session::take`] with the change's reach: the entry's paths, the whole film (a version
+    /// gone back to) or the paths a suggestion's records name (its difference writes the
+    /// root's maps whole; its records name what they meant).
+    fn take_change(&mut self, change: Change, reach: Reach) -> Result<(), String> {
         // The record is saved before anything else is worked out from it.
         self.save();
         let before = (Arc::clone(&self.doc), self.solution.clone());
@@ -476,12 +657,16 @@ impl Session {
         let solution =
             atelier_solver::solve(&doc).map_err(|e| format!("çözülemedi: {:?}", e.issues))?;
         let frames = atelier_engine::film_frames(&doc).map_err(|e| e.to_string())?;
-        let paths: Vec<atelier_doc::Path> = change
-            .entry
-            .writes
-            .iter()
-            .map(|(p, _, _)| p.clone())
-            .collect();
+        let whole = reach == Reach::Film;
+        let paths: Vec<atelier_doc::Path> = match reach {
+            Reach::Paths(paths) => paths,
+            Reach::Entry | Reach::Film => change
+                .entry
+                .writes
+                .iter()
+                .map(|(p, _, _)| p.clone())
+                .collect(),
+        };
         let scope = if whole {
             std::iter::once(self.frames.start.min(frames.start)..self.frames.end.max(frames.end))
                 .collect()
@@ -527,12 +712,21 @@ impl Session {
         }
         self.bounds = None;
         // Keep the two states the proof compares and a version beside the current one; the
-        // others' hashes and documents go.
-        if self.compare.as_ref().is_some_and(|c| !c.version) {
+        // others' hashes and documents go. A suggestion being tried follows the new state.
+        if self
+            .compare
+            .as_ref()
+            .is_some_and(|c| !c.version && c.branch.is_none())
+        {
             self.compare = None;
         }
         let mut keep = vec![change.before, change.after];
-        keep.extend(self.compare.as_ref().map(|c| c.before));
+        keep.extend(
+            self.compare
+                .as_ref()
+                .filter(|c| c.version)
+                .map(|c| c.before),
+        );
         self.hashes.retain(|k, _| keep.contains(k));
         self.docs.retain(|k, _| keep.contains(k));
         self.hashes
@@ -549,6 +743,7 @@ impl Session {
             proof: None,
         });
         self.refresh_suggestions();
+        self.follow_trying();
         self.update_proof();
         Ok(())
     }
@@ -632,6 +827,7 @@ impl Session {
         self.package = Some(package);
         dir.clone_into(&mut self.path);
         self.save_error = None;
+        self.keep_branches();
         self.view.name = dir
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
@@ -712,10 +908,12 @@ impl Session {
             .entry(snapshot.hash)
             .or_insert_with(|| Hashes::new(frames));
         self.preload(snapshot.hash);
+        self.close_trying();
         self.compare = Some(Compare {
             before: snapshot.hash,
             label: version.name,
             version: true,
+            branch: None,
             split: 0.5,
         });
         Ok(ms)
@@ -729,10 +927,14 @@ impl Session {
         if last.after != self.state {
             return false;
         }
+        let before = last.before;
+        let label = format!("önce: {}", last.label);
+        self.close_trying();
         self.compare = Some(Compare {
-            before: last.before,
-            label: format!("önce: {}", last.label),
+            before,
+            label,
             version: false,
+            branch: None,
             split: 0.5,
         });
         true
@@ -740,6 +942,7 @@ impl Session {
 
     /// Takes the earlier state off the sheet.
     pub fn close_compare(&mut self) {
+        self.trying = None;
         if let Some(c) = self.compare.take() {
             let kept = self
                 .last
@@ -779,7 +982,8 @@ impl Session {
         let change = self
             .editor
             .replace(&format!("sürüme dön: {}", version.name), &target)?;
-        self.take_change(change, true).map_err(EditError::Path)
+        self.take_change(change, Reach::Film)
+            .map_err(EditError::Path)
     }
 
     /// Computes the last change's proof once both states are hashed.
@@ -806,6 +1010,9 @@ impl Session {
         }
         if let Some(c) = &self.compare {
             states.extend([self.state, c.before]);
+        }
+        if let Some(t) = &self.trying {
+            states.extend(t.alone.iter().flatten().map(|(state, _)| *state));
         }
         let mut out = Vec::new();
         let mut seen = BTreeSet::new();
@@ -1045,6 +1252,12 @@ impl Session {
         Ok(id)
     }
 
+    /// The scene a request at `frame` is about: [`Session::scene_at`].
+    #[must_use]
+    pub fn place_scene(&self, frame: i64) -> String {
+        self.scene_at(frame)
+    }
+
     /// The scene on `frame`: the shortest one whose span holds it; the film when none does.
     fn scene_at(&self, frame: i64) -> String {
         self.doc
@@ -1139,6 +1352,364 @@ impl Session {
         self.take(change).map_err(EditError::Path)
     }
 
+    /// Whether suggestion `i`'s card offers to apply it: a linter's fix the pipeline accepts, or
+    /// an open suggestion branch whose changes all hold on the current state.
+    #[must_use]
+    pub fn applicable(&self, i: usize) -> bool {
+        let Some(s) = self.suggestions.get(i) else {
+            return false;
+        };
+        match s.branch() {
+            Some(b) => self.branches.get(b).is_some_and(|b| {
+                b.decision == Decision::Open && b.over.as_ref().is_some_and(|o| o.head.is_ok())
+            }),
+            None => s.writes.is_some(),
+        }
+    }
+
+    /// The marker of suggestion branch `b`, if it has one.
+    #[must_use]
+    pub fn suggestion_of(&self, b: usize) -> Option<usize> {
+        self.suggestions.iter().position(|s| s.branch() == Some(b))
+    }
+
+    /// Tries suggestion branch `b` beside the current state (ADR 0098): the current state, the
+    /// champion, left of the curtain; every change of the branch over it right; each change
+    /// alone hashed too, so how many frames each would change is measured.
+    ///
+    /// # Errors
+    ///
+    /// No such open suggestion, or its changes do not hold on the current state (why).
+    pub fn try_branch(&mut self, b: usize) -> Result<(), String> {
+        let branch = self
+            .branches
+            .get_mut(b)
+            .filter(|s| s.decision == Decision::Open)
+            .ok_or_else(|| "Bu öneri için karar verildi.".to_owned())?;
+        branch.work_out(&self.editor);
+        let title = branch.title.clone();
+        if let Some(Err(why)) = branch.over.as_ref().map(|o| &o.head) {
+            return Err(format!("Öneri şimdiki durumda uygulanamıyor: {why}"));
+        }
+        self.compare = Some(Compare {
+            before: self.state,
+            label: format!("öneri: {title}"),
+            version: false,
+            branch: Some(b),
+            split: 0.5,
+        });
+        self.trying = None;
+        self.follow_trying();
+        self.keep_branch(b);
+        Ok(())
+    }
+
+    /// The suggestion being tried follows the current state: its head and each change alone
+    /// over it, their documents for the engine, their scopes for the proof.
+    fn follow_trying(&mut self) {
+        let Some(b) = self.compare.as_ref().and_then(|c| c.branch) else {
+            self.trying = None;
+            return;
+        };
+        if self
+            .trying
+            .as_ref()
+            .is_some_and(|t| t.branch == b && t.main == self.state)
+        {
+            return;
+        }
+        let Some(branch) = self.branches.get_mut(b) else {
+            self.close_compare();
+            return;
+        };
+        if branch.decision != Decision::Open {
+            self.close_compare();
+            return;
+        }
+        branch.work_out(&self.editor);
+        let Some(over) = branch.over.clone() else {
+            return;
+        };
+        let Ok(head) = over.head else {
+            // The changes no longer hold together here: the curtain closes, the list says why.
+            self.close_compare();
+            return;
+        };
+        let solved = |doc: &Document| atelier_solver::solve(doc).ok();
+        let here = Solved {
+            doc: &self.doc,
+            solution: &self.solution,
+            fps: self.fps,
+        };
+        let all: Vec<usize> = (0..branch.pieces.len()).collect();
+        let reach = |pieces: &[usize], doc: &Document| -> Vec<Range<i64>> {
+            let paths = branch.paths(pieces);
+            solved(doc).map_or_else(
+                || vec![self.frames.clone()],
+                |solution| {
+                    scope(
+                        &paths,
+                        &here,
+                        &Solved {
+                            doc,
+                            solution: &solution,
+                            fps: self.fps,
+                        },
+                    )
+                },
+            )
+        };
+        let head_scope = reach(&all, &head.1);
+        let alone: Vec<Option<(StateHash, Vec<Range<i64>>)>> = over
+            .alone
+            .iter()
+            .enumerate()
+            .map(|(i, r)| {
+                r.as_ref()
+                    .ok()
+                    .map(|(state, doc)| (*state, reach(&[i], doc)))
+            })
+            .collect();
+        let mut states = vec![(head.0, Arc::clone(&head.1))];
+        states.extend(over.alone.iter().filter_map(|r| r.as_ref().ok().cloned()));
+        for (state, doc) in states {
+            if let Ok(frames) = atelier_engine::film_frames(&doc) {
+                self.hashes
+                    .entry(state)
+                    .or_insert_with(|| Hashes::new(frames));
+            }
+            self.docs.insert(state, doc);
+            self.preload(state);
+        }
+        if let Some(c) = &mut self.compare {
+            c.before = head.0;
+        }
+        self.trying = Some(Trying {
+            branch: b,
+            main: self.state,
+            scope: head_scope,
+            alone,
+        });
+    }
+
+    /// Stops trying a suggestion; the curtain stays only if it is a version's or the last
+    /// change's.
+    fn close_trying(&mut self) {
+        if self.compare.as_ref().is_some_and(|c| c.branch.is_some()) {
+            self.close_compare();
+        }
+        self.trying = None;
+    }
+
+    /// The proof of a suggestion being tried, once its frames and the current state's are
+    /// hashed: every change together, and each alone (`None` while computing or refused).
+    #[must_use]
+    pub fn trying_proofs(&self) -> Option<(Option<Proof>, Vec<Option<Proof>>)> {
+        let t = self.trying.as_ref()?;
+        let c = self.compare.as_ref()?;
+        let here = self.hashes.get(&self.state)?;
+        let head = self
+            .hashes
+            .get(&c.before)
+            .and_then(|h| crate::proof::proof(here, h, &t.scope));
+        let alone = t
+            .alone
+            .iter()
+            .map(|a| {
+                let (state, scope) = a.as_ref()?;
+                crate::proof::proof(here, self.hashes.get(state)?, scope)
+            })
+            .collect();
+        Some((head, alone))
+    }
+
+    /// Takes `pieces` of suggestion branch `b` (ADR 0098): its records, in its order, on the
+    /// current state, one history entry; the proof's scope is what the records name. The
+    /// decision is kept in the package.
+    ///
+    /// # Errors
+    ///
+    /// No such open suggestion, no piece chosen, or the pipeline refused one: nothing changed.
+    pub fn take_branch(&mut self, b: usize, pieces: &[usize]) -> Result<(), EditError> {
+        let branch = self
+            .branches
+            .get_mut(b)
+            .ok_or_else(|| EditError::Said("Böyle bir öneri yok.".into()))?;
+        let change = branch.take(&mut self.editor, pieces)?;
+        let paths = match &branch.decision {
+            Decision::Taken { pieces, .. } => branch.paths(pieces),
+            _ => Vec::new(),
+        };
+        if let Some(i) = self.suggestion_of(b) {
+            self.suggestions[i].status = Status::Applied;
+        }
+        self.close_trying();
+        self.take_change(change, Reach::Paths(paths))
+            .map_err(EditError::Path)?;
+        self.keep_branch(b);
+        Ok(())
+    }
+
+    /// Turns suggestion branch `b` down: its marker goes, the branch stays in the package.
+    pub fn reject_branch(&mut self, b: usize) {
+        let Some(branch) = self.branches.get_mut(b) else {
+            return;
+        };
+        if branch.decision != Decision::Open {
+            return;
+        }
+        branch.decision = Decision::Rejected;
+        if let Some(i) = self.suggestion_of(b) {
+            self.suggestions[i].status = Status::Dismissed;
+        }
+        if self.compare.as_ref().is_some_and(|c| c.branch == Some(b)) {
+            self.close_compare();
+        }
+        self.keep_branch(b);
+    }
+
+    /// Writes suggestion branch `b` to the package (ADR 0098): the brain's on arrival, a
+    /// critique's once the user has tried or decided it. A plain JSON document keeps them in
+    /// memory until it is saved as a package.
+    fn keep_branch(&mut self, b: usize) {
+        let (Some(package), Some(branch)) = (&mut self.package, self.branches.get(b)) else {
+            return;
+        };
+        if let Err(e) = package.put_branch(branch) {
+            self.save_error = Some(e);
+        }
+    }
+
+    /// Writes every suggestion worth keeping to a package just made: the brain's and the
+    /// decided ones.
+    fn keep_branches(&mut self) {
+        for b in 0..self.branches.len() {
+            let keep = matches!(self.branches[b].origin, Origin::Director { .. })
+                || self.branches[b].decision != Decision::Open;
+            if keep {
+                self.keep_branch(b);
+            }
+        }
+    }
+
+    /// A request to the director on the current state (ADR 0099): what is asked, where the
+    /// playhead is and which layer is selected.
+    ///
+    /// # Errors
+    ///
+    /// A request is on its way already, or the state could not be sent.
+    pub fn ask(&mut self, ask: Ask, words: &str, frame: i64) -> Result<BrainRequest, String> {
+        if self.asked.is_some() {
+            return Err("Yönetmen önceki isteği yanıtlıyor.".into());
+        }
+        let base = self
+            .editor
+            .snapshot()
+            .ok_or_else(|| "Belgenin durumu yok.".to_owned())?;
+        let document: serde_json::Value =
+            serde_json::from_slice(&base.canonical).map_err(|e| e.to_string())?;
+        let ms = i64::try_from(
+            i128::from(frame) * 1000 * i128::from(self.fps.den) / i128::from(self.fps.num.max(1)),
+        )
+        .unwrap_or(0);
+        self.requests += 1;
+        let request = BrainRequest {
+            id: format!("{}-{}", &self.state.to_hex()[..12], self.requests),
+            document,
+            state: self.state.to_hex(),
+            ask,
+            place: Place {
+                frame,
+                ms,
+                layer: self.selected.clone(),
+                scene: self.scene_at(frame),
+            },
+        };
+        self.asked = Some(Asked {
+            request: request.clone(),
+            base,
+            words: words.to_owned(),
+        });
+        Ok(request)
+    }
+
+    /// The director's answer to the request on its way: one suggestion branch per reading,
+    /// forked from the state the request was made on, the most likely first. Returns the new
+    /// branches' indices.
+    ///
+    /// # Errors
+    ///
+    /// The answer is to another request, or none of its readings holds: the pipeline's words.
+    pub fn answer(
+        &mut self,
+        id: &str,
+        proposals: Vec<BrainProposal>,
+        cost: &Cost,
+    ) -> Result<Vec<usize>, String> {
+        let asked = self
+            .asked
+            .take_if(|a| a.request.id == id)
+            .ok_or_else(|| "Bu cevap bekleyen bir isteğin değil.".to_owned())?;
+        let mut made = Vec::new();
+        let mut refused = Vec::new();
+        for (k, p) in proposals.into_iter().enumerate() {
+            let changes: Result<Vec<(String, atelier_doc::Op)>, String> = p
+                .changes
+                .into_iter()
+                .map(|c| {
+                    let bytes = serde_json::to_vec(&c.op).map_err(|e| e.to_string())?;
+                    let value = atelier_doc::parse(&bytes).map_err(|e| e.to_string())?;
+                    let op: atelier_doc::Op =
+                        atelier_doc::from_value(&value).map_err(|e| e.to_string())?;
+                    Ok((c.label, op))
+                })
+                .collect();
+            let origin = Origin::Director {
+                ask: asked.words.clone(),
+                reading: p.reading.clone(),
+                actor: p.actor.clone(),
+                alternative: k > 0,
+                cost: if k == 0 {
+                    cost.clone()
+                } else {
+                    Cost::default()
+                },
+            };
+            let title: String = p.reading.chars().take(TITLE_CHARS).collect();
+            let branch = changes.and_then(|changes| {
+                SuggestionBranch::new_at(
+                    &self.editor,
+                    asked.base.clone(),
+                    origin,
+                    &title,
+                    asked.request.place.frame,
+                    changes,
+                    self.branches.len() as u64,
+                )
+            });
+            match branch {
+                Ok(mut b) => {
+                    b.work_out(&self.editor);
+                    let i = self.branches.len();
+                    self.suggestions.push(director_marker(&b, i));
+                    self.branches.push(b);
+                    self.keep_branch(i);
+                    made.push(i);
+                }
+                Err(why) => refused.push(why),
+            }
+        }
+        if made.is_empty() {
+            return Err(refused.join("; "));
+        }
+        Ok(made)
+    }
+
+    /// Forgets the request on its way: its answer, when it comes, is not taken.
+    pub fn forget_request(&mut self) {
+        self.asked = None;
+    }
+
     /// Passes over a suggestion: its marker goes.
     pub fn dismiss(&mut self, i: usize) {
         if let Some(s) = self.suggestions.get_mut(i) {
@@ -1149,10 +1720,22 @@ impl Session {
     /// Starts the director moment for suggestion `i`, at `now` seconds: its card closes first.
     /// `false` when it has nothing to apply.
     pub fn apply(&mut self, i: usize, reduced: bool, now: f64) -> bool {
+        self.apply_some(i, None, reduced, now)
+    }
+
+    /// [`Session::apply`] taking only `pieces` of a suggestion branch (ADR 0098): the moment is
+    /// the same, the history entry says how many were taken.
+    pub fn apply_some(
+        &mut self,
+        i: usize,
+        pieces: Option<Vec<usize>>,
+        reduced: bool,
+        now: f64,
+    ) -> bool {
         let Some(s) = self.suggestions.get(i) else {
             return false;
         };
-        if s.writes.is_none() || s.status != Status::Open || self.moment.is_some() {
+        if !self.applicable(i) || s.status != Status::Open || self.moment.is_some() {
             return false;
         }
         let from = self
@@ -1166,6 +1749,7 @@ impl Session {
             since: now,
             reduced,
             from,
+            pieces,
         });
         true
     }
@@ -1212,17 +1796,25 @@ impl Session {
                 });
             }
             Phase::Think if t >= step(Phase::Think) => {
-                let writes = self.suggestions[m.suggestion]
-                    .writes
-                    .clone()
-                    .unwrap_or_default();
-                let label = format!("öneri: {}", self.suggestions[m.suggestion].text());
-                match self.editor.set_all(&label, writes, now) {
-                    Ok(change) => self.take(change).map_err(EditError::Path)?,
-                    Err(e) => {
-                        self.moment = None;
-                        return Err(e);
-                    }
+                let taken = if let Some(b) = self.suggestions[m.suggestion].branch() {
+                    let pieces = m
+                        .pieces
+                        .clone()
+                        .unwrap_or_else(|| (0..self.branches[b].pieces.len()).collect());
+                    self.take_branch(b, &pieces)
+                } else {
+                    let writes = self.suggestions[m.suggestion]
+                        .writes
+                        .clone()
+                        .unwrap_or_default();
+                    let label = format!("öneri: {}", self.suggestions[m.suggestion].text());
+                    self.editor
+                        .set_all(&label, writes, now)
+                        .and_then(|change| self.take(change).map_err(EditError::Path))
+                };
+                if let Err(e) = taken {
+                    self.moment = None;
+                    return Err(e);
                 }
                 self.suggestions[m.suggestion].status = Status::Applied;
                 next(self, Phase::Move, due);
@@ -1565,10 +2157,8 @@ mod tests {
         let markers = s.markers();
         assert_eq!(markers.len(), 1);
         assert_eq!(markers[0].1.frame, 42, "1400 ms at 30 fps");
-        assert!(
-            s.suggestions[0].writes.is_some(),
-            "the fix passes the pipeline"
-        );
+        assert!(s.applicable(0), "the fix passes the pipeline");
+        assert_eq!(s.suggestions[0].branch(), Some(0), "a suggestion branch");
         assert!(s.apply(0, false, 10.0));
         let v = s.tick_moment(10.1).unwrap();
         assert!(
@@ -1631,7 +2221,7 @@ mod tests {
         let o = opened(FIRST);
         let mut s =
             Session::open(&o, Path::new("/x/doc.json"), vec![critique(&bad)], None).unwrap();
-        assert!(s.suggestions[0].writes.is_none());
+        assert!(!s.applicable(0));
         assert!(!s.apply(0, false, 0.0));
         s.dismiss(0);
         assert_eq!(s.markers(), Vec::new());
@@ -1707,6 +2297,245 @@ mod tests {
         let proof = s.last.as_ref().unwrap().proof.clone().unwrap();
         assert_eq!((proof.changed, proof.unchanged), (5, 55));
         assert_eq!(s.package.as_ref().unwrap().written(), 4);
+    }
+
+    fn op(path: &str, value: &PropValue) -> serde_json::Value {
+        let v = atelier_doc::to_value(value).unwrap();
+        serde_json::json!({
+            "type": "set",
+            "payload": {
+                "path": path,
+                "value": serde_json::from_slice::<serde_json::Value>(&atelier_doc::encode(&v)).unwrap()
+            }
+        })
+    }
+
+    /// The director's reading: the mark 20 px right, then 10 px larger; two records.
+    fn proposal(reading: &str) -> BrainProposal {
+        BrainProposal {
+            reading: reading.into(),
+            actor: "editor@1".into(),
+            changes: vec![
+                crate::brain::BrainChange {
+                    label: "işaret 20 px sağa".into(),
+                    op: op("nodes/mark/props/x", &PropValue::Px(660)),
+                },
+                crate::brain::BrainChange {
+                    label: "işaret 10 px büyük".into(),
+                    op: op("nodes/mark/props/size", &PropValue::Px(250)),
+                },
+            ],
+        }
+    }
+
+    fn cost() -> Cost {
+        Cost {
+            calls: 4,
+            usd: 0.61,
+            ms: 41_000.0,
+            ..Cost::default()
+        }
+    }
+
+    #[test]
+    fn a_critique_is_a_branch_tried_beside_the_state_with_each_changes_frames() {
+        let o = opened(FIRST);
+        let mut s =
+            Session::open(&o, Path::new("/x/doc.json"), vec![critique(EARLIER)], None).unwrap();
+        assert_eq!(s.branches.len(), 1);
+        let champion = s.state;
+        s.try_branch(0).unwrap();
+        let c = s.compare.clone().unwrap();
+        assert_eq!(c.branch, Some(0));
+        assert_ne!(c.before, champion, "the branch's head is the other side");
+        assert_eq!(s.state, champion, "trying changes nothing");
+        let t = s.trying.clone().unwrap();
+        assert_eq!(t.alone.len(), 1);
+        // The engine keeps the head and each change's state; the proof's frames are theirs.
+        let (_, others) = s.states();
+        assert!(others.iter().any(|(k, _)| *k == c.before));
+        let wanted: BTreeSet<StateHash> = s.proof_frames().iter().map(|(k, _)| *k).collect();
+        assert!(wanted.contains(&champion) && wanted.contains(&c.before));
+        let head = c.before;
+        hash_all(&mut s, |state, n| {
+            u8::from(state == head && (30..60).contains(&n))
+        });
+        let (all, alone) = s.trying_proofs().unwrap();
+        let all = all.unwrap();
+        assert_eq!(all.changed, 30, "the head changes the fade's frames");
+        assert_eq!(all.mismatched, 0, "and nothing outside them");
+        assert_eq!(alone[0].as_ref().unwrap().changed, 30);
+        // Taking it closes the curtain and is one entry; the decision is its own.
+        s.take_branch(0, &[0]).unwrap();
+        assert!(s.compare.is_none() && s.trying.is_none());
+        assert_eq!(s.state, head, "the head, byte for byte");
+        assert_eq!(s.branches[0].decision.status(1), "accepted");
+        assert_eq!(s.markers().len(), 0);
+        assert!(
+            s.try_branch(0).is_err(),
+            "a decided suggestion is not tried again"
+        );
+    }
+
+    #[test]
+    fn the_brains_answer_is_two_readings_taken_in_part_and_undone_in_one() {
+        let o = opened(FIRST);
+        let mut s = Session::open(&o, Path::new("/x/doc.json"), Vec::new(), None).unwrap();
+        s.select(Some("mark".into()));
+        let request = s
+            .ask(
+                Ask::Say {
+                    words: "işaret biraz sağa".into(),
+                },
+                "işaret biraz sağa",
+                12,
+            )
+            .unwrap();
+        assert_eq!(request.place.layer.as_deref(), Some("mark"));
+        assert_eq!(request.place.ms, 400, "frame 12 at 30 fps");
+        assert_eq!(request.state, s.state.to_hex());
+        assert!(
+            s.ask(Ask::Say { words: "x".into() }, "x", 0).is_err(),
+            "one request at a time"
+        );
+        let made = s
+            .answer(
+                &request.id,
+                vec![
+                    proposal("işaret sağa ve büyük"),
+                    proposal("işaret yalnızca sağa"),
+                ],
+                &cost(),
+            )
+            .unwrap();
+        assert_eq!(made, vec![0, 1]);
+        assert!(s.asked.is_none());
+        assert_eq!(s.markers().len(), 2, "both readings on the ruler");
+        assert!(matches!(
+            &s.branches[1].origin,
+            Origin::Director { alternative: true, cost, .. } if cost.usd == 0.0
+        ));
+        assert!(matches!(
+            &s.branches[0].origin,
+            Origin::Director { alternative: false, cost, .. } if (cost.usd - 0.61).abs() < 1e-9
+        ));
+        let before = s.state;
+        let seq = s.editor.seq();
+        s.take_branch(0, &[1]).unwrap();
+        assert_eq!(s.editor.seq(), seq + 1, "one change, one record");
+        assert_eq!(
+            s.last.as_ref().unwrap().label,
+            "öneri (1 / 2): işaret sağa ve büyük"
+        );
+        assert_eq!(
+            s.editor.records().last().unwrap().proposal.actor.kind,
+            atelier_doc::ActorKind::Agent
+        );
+        assert_eq!(s.branches[0].decision.status(2), "partial");
+        assert_eq!(s.markers().len(), 1, "the other reading stays");
+        s.undo().unwrap();
+        assert_eq!(s.state, before, "one undo goes back");
+        s.reject_branch(1);
+        assert_eq!(s.markers().len(), 0);
+        assert_eq!(s.branches[1].decision, Decision::Rejected);
+    }
+
+    #[test]
+    fn an_answer_forks_from_the_state_asked_on_and_works_out_over_the_current_one() {
+        let o = opened(FIRST);
+        let mut s = Session::open(&o, Path::new("/x/doc.json"), Vec::new(), None).unwrap();
+        let asked_seq = s.editor.seq();
+        let request = s
+            .ask(
+                Ask::Say {
+                    words: "sağa".into(),
+                },
+                "sağa",
+                0,
+            )
+            .unwrap();
+        // The user goes on editing while the director works.
+        s.set_prop("mark", "y", &PropValue::Px(300), 0.0).unwrap();
+        let b = s
+            .answer(&request.id, vec![proposal("sağa")], &cost())
+            .unwrap()[0];
+        assert_eq!(s.branches[b].fork, asked_seq, "forked where it was asked");
+        let over = s.branches[b].over.clone().unwrap();
+        assert_eq!(over.main, s.state, "worked out over the current state");
+        assert!(over.head.is_ok());
+        s.take_branch(b, &[0, 1]).unwrap();
+        let y = s
+            .editor
+            .value()
+            .and_then(|v| v.get("nodes"))
+            .and_then(|n| n.get("mark"))
+            .and_then(|m| m.get("props"))
+            .and_then(|p| p.get("y"))
+            .cloned();
+        assert_eq!(y, Some(atelier_doc::to_value(&PropValue::Px(300)).unwrap()));
+        // An answer nobody waits for is not taken.
+        assert!(s.answer("nobody", vec![proposal("x")], &cost()).is_err());
+    }
+
+    #[test]
+    fn the_example_replies_are_two_readings_on_the_first_frame() {
+        let line = include_str!("../../examples/first-frame.replies.jsonl");
+        let reply: crate::brain::BrainReply = serde_json::from_str(line.trim()).unwrap();
+        let crate::brain::Answer::Proposed { proposals } = reply.answer else {
+            panic!("a proposal");
+        };
+        let o = opened(FIRST);
+        let mut s = Session::open(&o, Path::new("/x/doc.json"), Vec::new(), None).unwrap();
+        let request = s.ask(Ask::Say { words: "sağa".into() }, "sağa", 0).unwrap();
+        let made = s.answer(&request.id, proposals, &reply.cost).unwrap();
+        assert_eq!(made.len(), 2);
+        assert!(s.branches[0].title.starts_with("Örnek cevap"), "a stand-in says so");
+        assert_eq!(s.branches[0].pieces.len(), 2);
+        assert!(s.branches.iter().all(|b| b.over.as_ref().unwrap().head.is_ok()));
+    }
+
+    #[test]
+    fn a_package_keeps_the_brains_suggestions_and_opens_them_on_the_ruler() {
+        let root =
+            std::env::temp_dir().join(format!("atelier-session-branch-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        let dir = root.join("film.aurmotion");
+        let o = opened(FIRST);
+        let mut s =
+            Session::open(&o, Path::new("/x/doc.json"), vec![critique(EARLIER)], None).unwrap();
+        let request = s
+            .ask(
+                Ask::Say {
+                    words: "sağa".into(),
+                },
+                "sağa",
+                0,
+            )
+            .unwrap();
+        s.answer(&request.id, vec![proposal("sağa")], &cost())
+            .unwrap();
+        s.reject_branch(0);
+        // A JSON document keeps them in memory until it is a package: then the brain's and
+        // the decided ones go in.
+        s.save_as(&dir, &[]).unwrap();
+        drop(s);
+        let loaded = Package::open(&dir).unwrap();
+        assert_eq!(loaded.branches.len(), 2);
+        let canonical = atelier_doc::canonical_bytes(&loaded.document).unwrap();
+        let o = opened(&canonical);
+        let s = Session::open(&o, &dir, vec![critique(EARLIER)], Some(Box::new(loaded))).unwrap();
+        assert_eq!(
+            s.branches.len(),
+            2,
+            "the rejected critique is that suggestion: not offered again"
+        );
+        assert_eq!(s.markers().len(), 1, "the brain's open suggestion");
+        assert_eq!(
+            s.suggestions[s.markers()[0].0].branch(),
+            Some(1),
+            "on the ruler again"
+        );
     }
 
     fn bounds(s: &Session, frame: i64, layers: &[(&str, [f64; 4])]) -> Bounds {

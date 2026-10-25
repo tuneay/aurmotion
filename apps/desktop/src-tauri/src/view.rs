@@ -102,6 +102,11 @@ pub(crate) struct Ivars {
     resumed: Cell<f64>,
 }
 
+/// The opaque surface experiment's knob (`ATELIER_DESKTOP_OPAQUE=1`): a measurement only.
+fn opaque_probe() -> bool {
+    std::env::var("ATELIER_DESKTOP_OPAQUE").is_ok_and(|v| v == "1")
+}
+
 define_class!(
     /// An accessibility element for one of the surface's own controls: a tool, a marker, a
     /// clip, a key, the ruler; pressing it presses the control.
@@ -164,7 +169,7 @@ define_class!(
 
         #[unsafe(method(isOpaque))]
         fn is_opaque(&self) -> bool {
-            false
+            opaque_probe()
         }
 
         #[unsafe(method_id(makeBackingLayer))]
@@ -172,7 +177,11 @@ define_class!(
             let layer = CAMetalLayer::new();
             layer.setPixelFormat(MTLPixelFormat::BGRA8Unorm);
             layer.setFramebufferOnly(true);
-            layer.setOpaque(false);
+            // The surface is see-through where the panels are (ADR 0068). The measurement knob
+            // `ATELIER_DESKTOP_OPAQUE=1` makes it opaque everywhere, as a canvas on its own opaque
+            // layer would be: the panels go black under it, the first present after rest is
+            // what is measured (A7.4, ADR 0099 §7).
+            layer.setOpaque(opaque_probe());
             // Our codes are sRGB-encoded: tell the compositor so, and it matches the display.
             // SAFETY: reading Core Graphics' color space name constant.
             let srgb = CGColorSpace::with_name(Some(unsafe { kCGColorSpaceSRGB }));

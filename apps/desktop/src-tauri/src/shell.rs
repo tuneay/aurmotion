@@ -7,6 +7,7 @@
 //! engine renders on its own thread and the panels run in the web view.
 
 mod ask;
+mod director;
 mod input;
 mod menu;
 mod paint;
@@ -102,6 +103,9 @@ struct OpenFilm {
     /// The last change's state and when it was made, until its proof is in: the proof's
     /// duration (ADR 0093's measurement).
     proving: Option<(StateHash, f64)>,
+    /// The suggestion tried and when, until every frame its proofs need is hashed (ADR 0098's
+    /// measurement).
+    trying_since: Option<(usize, f64)>,
 }
 
 impl OpenFilm {
@@ -182,6 +186,17 @@ enum Stage {
     Edit,
     /// Saves the document as a new package at this path, as the save panel would.
     SaveAs(PathBuf),
+    /// Asks the director these words, as the panel does, and waits for the answer (ADR 0099).
+    Ask(String),
+    /// Moves one feel slider this many steps on the whole film and asks.
+    Feel(crate::brain::Feel, u8),
+    /// Tries this suggestion beside the current state and waits for its proofs (ADR 0098).
+    Try(usize),
+    /// Takes these changes of this suggestion (all when none is named) through the director
+    /// moment and waits for its end.
+    Take(usize, Option<Vec<usize>>),
+    /// Turns this suggestion down.
+    Reject(usize),
 }
 
 struct Script {
@@ -235,6 +250,25 @@ impl Script {
                             "answer" => Some(Stage::Answer(arg.to_owned())),
                             "text" => Some(Stage::Text(arg.to_owned())),
                             "undo" => Some(Stage::Undo),
+                            "ask" => Some(Stage::Ask(arg.to_owned())),
+                            "feel" => {
+                                let (feel, steps) = arg.split_once(':').unwrap_or((arg, "1"));
+                                let feel = match feel {
+                                    "premium" => crate::brain::Feel::Premium,
+                                    "energetic" => crate::brain::Feel::Energetic,
+                                    _ => crate::brain::Feel::Calm,
+                                };
+                                Some(Stage::Feel(feel, steps.parse().unwrap_or(1)))
+                            }
+                            "try" => arg.parse().ok().map(Stage::Try),
+                            "take" => {
+                                let (n, pieces) = arg.split_once(':').unwrap_or((arg, ""));
+                                let pieces = (!pieces.is_empty()).then(|| {
+                                    pieces.split('+').filter_map(|p| p.parse().ok()).collect()
+                                });
+                                n.parse().ok().map(|n| Stage::Take(n, pieces))
+                            }
+                            "reject" => arg.parse().ok().map(Stage::Reject),
                             _ => None,
                         }
                     })
@@ -389,6 +423,8 @@ struct Shell {
     after_save: Option<Leaving>,
     /// The window is closing or the app quitting after the question: no second question.
     closing: bool,
+    /// The director in the brain (ADR 0099): its carrier and the request on its way.
+    director: crate::brain::Director,
 }
 
 /// The process's processor time so far, every thread, seconds: the scripted idle stage's CPU
@@ -650,6 +686,13 @@ unsafe fn install(
             });
         })
     });
+    // The director's thread pushes its reply to the main thread itself, as the account's does.
+    let director = {
+        let app = handle.clone();
+        crate::brain::Director::new(crate::brain::Carrier::from_env(), move || {
+            let _ = app.run_on_main_thread(director::replied);
+        })
+    };
     let mut projection = Projection::default();
     if account.is_some() {
         projection.account = AccountView::SignedOut { problem: None };
@@ -709,6 +752,7 @@ unsafe fn install(
         asking: false,
         after_save: None,
         closing: false,
+        director,
     };
     let held = match args.split_first() {
         Some((doc, assets)) => {
@@ -1425,6 +1469,12 @@ impl Shell {
             Command::TogglePanel { panel } => self.toggle_panel(&panel),
             Command::InsertText { text } => self.insert_text(&text),
             Command::CancelText => self.cancel_text(),
+            Command::AskDirector { words } => self.ask_director(&words),
+            Command::AskFeel { feels, scope } => self.ask_feel(feels, scope),
+            Command::StopAsking => self.stop_asking(),
+            Command::TrySuggestion { index } => self.try_suggestion(index),
+            Command::TakeSuggestion { index, changes } => self.take_suggestion(index, changes),
+            Command::RejectSuggestion { index } => self.reject_suggestion(index),
             Command::SignIn => self.with_account(|a| a.sign_in(Screen::SignIn)),
             Command::SignUp => self.with_account(|a| a.sign_in(Screen::SignUp)),
             Command::CancelSignIn => self.with_account(AccountWorker::cancel),
@@ -1863,6 +1913,7 @@ impl Shell {
             compare_asked: None,
             text_at: None,
             proving: None,
+            trying_since: None,
         });
         self.reporting = None;
         self.projection.report = crate::bridge::ReportView::None;
@@ -2093,15 +2144,10 @@ impl Shell {
                 .iter()
                 .filter(|x| x.status == crate::session::Status::Open)
                 .map(|x| match &x.source {
-                    Source::Director(c) => FindingView {
+                    Source::Director { rule, level, .. } => FindingView {
                         source: "director".into(),
-                        rule: c.rule.clone(),
-                        level: match c.level {
-                            atelier_perception::agent::Level::Info => "info",
-                            atelier_perception::agent::Level::Warning => "warning",
-                            atelier_perception::agent::Level::Error => "error",
-                        }
-                        .into(),
+                        rule: rule.clone(),
+                        level: level.clone(),
                         text: x.text(),
                         frame: x.frame,
                     },
@@ -2127,6 +2173,7 @@ impl Shell {
         }
         self.projection.edit.versions = self.versions_view();
         self.projection.compare = self.compare_view();
+        self.projection.director = self.director_view();
         let zoom = self
             .sheet
             .map_or(100.0, |s| s.scale.percent(self.view.scale()));
@@ -2176,6 +2223,7 @@ impl Shell {
         self.log_environment();
         self.drain();
         self.log_proof(now);
+        self.log_trying();
         self.take_account();
         self.act(now);
         self.settle_input(now);
@@ -2265,7 +2313,10 @@ impl Shell {
             return;
         }
         let before = film.session.state;
-        match film.session.tick_moment(now) {
+        let started = Self::now();
+        let ticked = film.session.tick_moment(now);
+        let tick_ms = (Self::now() - started) * 1e3;
+        match ticked {
             Ok(view) => {
                 if let Some(open) = view.card {
                     chrome::with(|c| c.card_closing(open));
@@ -2288,6 +2339,7 @@ impl Shell {
         if film.session.state != before {
             self.projection.document = Some(film.session.view.clone());
             self.projection.error = None;
+            film.proving = Some((film.session.state, now));
             telemetry::event(
                 "edit",
                 json!({
@@ -2295,6 +2347,7 @@ impl Shell {
                     "state": film.session.state.to_hex(),
                     "seq": film.session.editor.seq(),
                     "moment": true,
+                    "ms": tick_ms,
                 }),
             );
         }
@@ -2420,6 +2473,67 @@ impl Shell {
             Stage::Text(words) => self.post_text(words, elapsed),
             Stage::Undo => {
                 self.handle(Command::Undo);
+                true
+            }
+            other => self.script_director(other, elapsed),
+        }
+    }
+
+    /// The scripted run's director stages (ADR 0098–0099): with recorded replies
+    /// (`ATELIER_BRAIN_REPLAY`) they cost nothing.
+    fn script_director(&mut self, stage: &Stage, elapsed: f64) -> bool {
+        match stage {
+            Stage::Ask(words) => {
+                if elapsed == 0.0 {
+                    self.ask_director(words);
+                }
+                let waiting = self
+                    .film
+                    .as_ref()
+                    .is_some_and(|f| f.session.asked.is_some());
+                !waiting || elapsed > crate::brain::TIMEOUT.as_secs_f64()
+            }
+            Stage::Feel(feel, steps) => {
+                if elapsed == 0.0 {
+                    self.ask_feel(
+                        vec![crate::brain::FeelStep {
+                            feel: *feel,
+                            steps: *steps,
+                        }],
+                        "film".into(),
+                    );
+                }
+                let waiting = self
+                    .film
+                    .as_ref()
+                    .is_some_and(|f| f.session.asked.is_some());
+                !waiting || elapsed > crate::brain::TIMEOUT.as_secs_f64()
+            }
+            Stage::Try(n) => {
+                if elapsed == 0.0 {
+                    self.try_suggestion(*n);
+                }
+                let proved = self.film.as_ref().is_some_and(|f| f.trying_since.is_none());
+                proved || elapsed > 60.0
+            }
+            Stage::Take(n, pieces) => {
+                if elapsed == 0.0 {
+                    let all = self
+                        .film
+                        .as_ref()
+                        .and_then(|f| f.session.branches.get(*n))
+                        .map_or(0, |b| b.pieces.len());
+                    let changes = pieces.clone().unwrap_or_else(|| (0..all).collect());
+                    self.take_suggestion(*n, changes);
+                }
+                let moving = self
+                    .film
+                    .as_ref()
+                    .is_some_and(|f| f.session.moment.is_some());
+                !moving || elapsed > 30.0
+            }
+            Stage::Reject(n) => {
+                self.reject_suggestion(*n);
                 true
             }
             _ => true,

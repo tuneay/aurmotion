@@ -488,11 +488,121 @@ impl Editor {
         }
     }
 
-    fn actor(kind: ActorKind, id: &str) -> Actor {
-        Actor {
-            kind,
-            id: Source::new(id).unwrap_or_else(|_| unreachable!("a valid source")),
+    /// An actor of `kind` named `id`: a user id, `role@version` for an agent (`spec/04` §1).
+    /// An id outside the source grammar is the local user's: nothing is attributed to a name
+    /// the log cannot hold.
+    #[must_use]
+    pub fn actor(kind: ActorKind, id: &str) -> Actor {
+        match Source::new(id) {
+            Ok(id) => Actor { kind, id },
+            Err(_) => Actor {
+                kind: ActorKind::User,
+                id: Source::new("local").unwrap_or_else(|_| unreachable!("a valid source")),
+            },
         }
+    }
+
+    /// The branch of a suggestion (ADR 0098): a new editor on this one's current state, as
+    /// `seq` this one's last, its records carrying `branch_id`. Its history is empty.
+    ///
+    /// # Errors
+    ///
+    /// This branch has no state.
+    pub fn fork(&self, branch_id: Uuid) -> Result<Editor, String> {
+        let base = self
+            .snapshot()
+            .ok_or_else(|| "the branch has no state".to_owned())?;
+        self.fork_at(base, branch_id)
+    }
+
+    /// The branch of a suggestion forked from `base`, a state this branch had at `base.seq`
+    /// (the state a request to the director was made on).
+    ///
+    /// # Errors
+    ///
+    /// `base` does not read back as a state.
+    pub fn fork_at(&self, base: Snapshot, branch_id: Uuid) -> Result<Editor, String> {
+        let branch = replay(Some(&base), &[], hooks()).map_err(|e| format!("{e:?}"))?;
+        Ok(Editor::resume(
+            Resume {
+                base,
+                branch,
+                states: Vec::new(),
+                document_id: self.document_id.clone(),
+                branch_id,
+            },
+            Vec::new(),
+            Vec::new(),
+        ))
+    }
+
+    /// Logs `op` by `actor` as one record, without a history entry: a suggestion branch's
+    /// record (ADR 0098). Returns the states before and after it.
+    ///
+    /// # Errors
+    ///
+    /// The pipeline refused it; nothing changed.
+    pub fn record(&mut self, op: Op, actor: Actor) -> Result<(StateHash, StateHash), EditError> {
+        self.end_run();
+        self.accept(op, actor)
+    }
+
+    /// Takes `ops` in as records by `actor`, in order, all or none: a suggestion branch's
+    /// records accepted on this branch (`spec/04` §7). They are one history entry, whose writes
+    /// are the difference between the states before and after; its undo is one record.
+    ///
+    /// # Errors
+    ///
+    /// The index of the first operation the pipeline refused and why; nothing changed. No
+    /// operation, or none that changes the state, is [`EditError::Unchanged`].
+    pub fn take(
+        &mut self,
+        label: &str,
+        ops: &[Op],
+        actor: &Actor,
+    ) -> Result<Change, (usize, EditError)> {
+        let before_value = self
+            .value()
+            .cloned()
+            .ok_or((0, EditError::Path("the branch has no state".into())))?;
+        let before = self.state_hash();
+        let mut probe = self.clone();
+        probe.end_run();
+        for (i, op) in ops.iter().enumerate() {
+            probe
+                .accept(op.clone(), actor.clone())
+                .map_err(|e| (i, e))?;
+        }
+        let after_value = probe
+            .value()
+            .cloned()
+            .ok_or((0, EditError::Path("the branch has no state".into())))?;
+        let writes = difference(&before_value, &after_value);
+        if writes.is_empty() {
+            return Err((0, EditError::Unchanged));
+        }
+        let after = probe.state_hash();
+        let document = probe
+            .document()
+            .map_err(|e| (0, EditError::Path(format!("{e:?}"))))?;
+        *self = probe;
+        self.redo.clear();
+        self.touch_redo(0);
+        self.touch_undo(self.undo.len());
+        let entry = Entry {
+            label: label.to_owned(),
+            writes,
+            before,
+            after,
+        };
+        self.undo.push(entry.clone());
+        Ok(Change {
+            before,
+            after,
+            document,
+            entry,
+            kind: ChangeKind::Edit,
+        })
     }
 
     /// Submits `proposal`; the state after it is logged with it.

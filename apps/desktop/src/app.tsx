@@ -3,13 +3,17 @@
 // Every edit is a typed command to the shell, which writes it to the document's operation log
 // and answers with the projection (ADR 0073); the panel keeps no copy of the document. The
 // sidebar also holds the package's versions: name one, look at it beside the current state,
-// go back to it (ADR 0094). Either side panel hides from the title bar (ADR 0091 §3). The
+// go back to it (ADR 0094); and the director: ask it on the current state in words or with
+// the feel sliders, try its suggestion branches beside the current state, take them whole or
+// in part, or turn them down (ADR 0098–0099). Either side panel hides from the title bar
+// (ADR 0091 §3). The
 // canvas, the timeline and what opens over them (the palette, the card, tips) are the engine's
 // and the shell's (ADR 0043, ADR 0068); the holes in the middle and along the bottom are under
 // the surface.
 import type {
   AccountView,
   CompareView,
+  DirectorView,
   DocumentView,
   LayerView,
   Layout,
@@ -19,11 +23,13 @@ import type {
   PropValue,
   ReportView,
   SaveView,
+  SuggestionView,
   TextPoint,
 } from "@atelier/types/desktop";
 import {
   Avatar,
   Button,
+  Checkbox,
   EmptyState,
   Icon,
   IconButton,
@@ -36,13 +42,17 @@ import {
   MenuItem,
   MenuSeparator,
   MenuTrigger,
+  Notice,
   Popover,
+  Progress,
   Proof,
   SceneRow,
   SegmentedControl,
+  Slider,
   StatusBar,
   StatusItem,
   StatusSpacer,
+  TextArea,
   TextField,
   Toggle,
   ValueField,
@@ -59,6 +69,16 @@ import {
 import { setInteractionModality } from "react-aria-components";
 import { cloudStatus, memberRoleName, personColor } from "./account";
 import { onFocusBack, send, useLayout, useProjection } from "./bridge";
+import {
+  costWords,
+  feelRequest,
+  framesWords,
+  placeWords,
+  statusWords,
+  stepWords,
+  takeable,
+  takeWords,
+} from "./director";
 import { around, command, type DragTarget, focusedKind, inDragRegion } from "./keys";
 import { rendered } from "./latency";
 
@@ -345,10 +365,16 @@ function Account({ account }: { readonly account: AccountView }) {
   }
 }
 
-/** The left panel: the scenes, or the package's versions (ADR 0094). */
+/** The left panel: the scenes, the package's versions (ADR 0094) or the director (ADR 0098). */
 function Sidebar({ projection }: { readonly projection: Projection }) {
-  const [tab, setTab] = useState<"scenes" | "versions">("scenes");
+  const [tab, setTab] = useState<"scenes" | "versions" | "director">("scenes");
   const doc = projection.document;
+  // A suggestion put beside the current state (its card's "Dal olarak dene", an answer that
+  // came) shows the director: the user is looking at it.
+  const trying = projection.director.suggestions.find((s) => s.trying)?.index;
+  useEffect(() => {
+    if (trying !== undefined) setTab("director");
+  }, [trying]);
   return (
     <aside className="d-scenes">
       {doc ? (
@@ -358,6 +384,7 @@ function Sidebar({ projection }: { readonly projection: Projection }) {
             segments={[
               { id: "scenes", label: "Sahneler" },
               { id: "versions", label: "Sürümler" },
+              { id: "director", label: "Yönetmen" },
             ]}
             selected={tab}
             onChange={setTab}
@@ -370,6 +397,8 @@ function Sidebar({ projection }: { readonly projection: Projection }) {
       )}
       {tab === "versions" && doc ? (
         <Versions projection={projection} />
+      ) : tab === "director" && doc ? (
+        <Director director={projection.director} compare={projection.compare} />
       ) : (
         <Scenes doc={doc} frame={projection.playback.frame} />
       )}
@@ -450,6 +479,250 @@ function Versions({ projection }: { readonly projection: Projection }) {
         Hash raporu…
       </Button>
     </>
+  );
+}
+
+/**
+ * The director (ADR 0098–0099): click and say on the current state, the feel sliders, and the
+ * suggestion branches its answers became, newest first.
+ */
+function Director({
+  director,
+  compare,
+}: {
+  readonly director: DirectorView;
+  readonly compare: CompareView | undefined;
+}) {
+  const [words, setWords] = useState("");
+  const [levels, setLevels] = useState({ premium: 0, energetic: 0, calm: 0 });
+  const [onScene, setOnScene] = useState<"film" | "scene">("film");
+  const asking = director.asking;
+  const ask = () => {
+    if (words.trim() === "" || asking) return;
+    send({ kind: "ask_director", words });
+    setWords("");
+  };
+  const feel = feelRequest(levels);
+  return (
+    <div className="d-director">
+      {director.off ? <Notice>{director.off}</Notice> : null}
+      <p className="d-note" data-probe="yer">
+        {placeWords(director.place)}
+      </p>
+      <TextArea
+        label="Yönetmene söyle"
+        placeholder="Bu kelime biraz daha geç gelsin"
+        value={words}
+        onChange={setWords}
+        isDisabled={Boolean(director.off)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            ask();
+          }
+        }}
+      />
+      {asking ? (
+        <Asking words={asking.words} seconds={asking.seconds} />
+      ) : (
+        <span className="d-actions">
+          <Button
+            variant="primary"
+            isDisabled={words.trim() === "" || Boolean(director.off)}
+            onPress={ask}
+          >
+            Sor
+          </Button>
+        </span>
+      )}
+      {director.said ? <Notice>{director.said}</Notice> : null}
+      <Group title="His" meta={onScene === "film" ? "bütün film" : director.place.scene}>
+        {(["premium", "energetic", "calm"] as const).map((key) => (
+          <Slider
+            key={key}
+            label={{ premium: "Daha premium", energetic: "Daha enerjik", calm: "Daha sakin" }[key]}
+            value={levels[key]}
+            minValue={0}
+            maxValue={3}
+            step={1}
+            isDisabled={Boolean(director.off) || Boolean(asking)}
+            onChange={(v) => setLevels((l) => ({ ...l, [key]: v }))}
+          />
+        ))}
+        <p className="d-note">
+          {feel.problem ??
+            (feel.feels.length === 0
+              ? "Bir hissi kaydır; istek yönetmene gider, cevap bir öneri dalıdır."
+              : feel.feels
+                  .map(
+                    (f) =>
+                      `${{ premium: "daha premium", energetic: "daha enerjik", calm: "daha sakin" }[f.feel]}: ${stepWords(f.steps)}`,
+                  )
+                  .join(" · "))}
+        </p>
+        <SegmentedControl
+          label="Kapsam"
+          segments={[
+            { id: "film", label: "Bütün film" },
+            { id: "scene", label: "Bu sahne" },
+          ]}
+          selected={onScene}
+          onChange={setOnScene}
+        />
+        <span className="d-actions">
+          <Button
+            isDisabled={feel.feels.length === 0 || Boolean(asking) || Boolean(director.off)}
+            onPress={() => {
+              send({
+                kind: "ask_feel",
+                feels: feel.feels,
+                scope: onScene === "film" ? "film" : director.place.scene,
+              });
+              setLevels({ premium: 0, energetic: 0, calm: 0 });
+            }}
+          >
+            Öner
+          </Button>
+        </span>
+      </Group>
+      {director.suggestions.length > 0 ? (
+        director.suggestions.map((s) => (
+          <Suggestion key={s.index} suggestion={s} compare={compare} />
+        ))
+      ) : (
+        <p className="d-note">
+          Öneri yok. Tuvalde ya da zaman çizelgesinde bir yer seç ve ne istediğini yaz; ya da ⌘K ile
+          “Yönetmene sor”.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** The request on its way: the Kutup line while the director works, and the way to stop it. */
+function Asking({ words, seconds }: { readonly words: string; readonly seconds: number }) {
+  const [since] = useState(() => performance.now() - seconds * 1000);
+  const [now, setNow] = useState(() => performance.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(performance.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <>
+      <Progress
+        label="Yönetmen çalışıyor"
+        variant="ai"
+        valueText={`${whole.format(Math.max(0, Math.floor((now - since) / 1000)))} sn`}
+      />
+      <p className="d-note">«{words}»</p>
+      <span className="d-actions">
+        <Button variant="ghost" onPress={() => send({ kind: "stop_asking" })}>
+          Durdur
+        </Button>
+      </span>
+    </>
+  );
+}
+
+/**
+ * A suggestion branch: what it is, what it cost, each change with the frames it would change
+ * (measured while tried), and the ways to try it, take it whole or in part, or turn it down.
+ */
+function Suggestion({
+  suggestion: s,
+  compare,
+}: {
+  readonly suggestion: SuggestionView;
+  readonly compare: CompareView | undefined;
+}) {
+  const offered = takeable(s);
+  const [chosen, setChosen] = useState<number[]>(offered);
+  const key = offered.join(",");
+  // A change the current state comes to refuse leaves the choice.
+  useEffect(() => {
+    setChosen((c) => c.filter((i) => key.split(",").includes(String(i))));
+  }, [key]);
+  const open = s.status === "open";
+  const all = framesWords(s.frames);
+  const meta = [
+    s.source === "critique" ? "eleştiri" : "yönetmen",
+    s.alternative ? "alternatif" : null,
+    statusWords(s.status),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <Group title={s.title} meta={meta}>
+      {s.ask ? <p className="d-note">«{s.ask}»</p> : null}
+      {s.cost ? <p className="d-note">{costWords(s.cost)} · ölçüm, kredi değil</p> : null}
+      {open && s.refused ? <Notice state="warn">{s.refused}</Notice> : null}
+      {all ? (
+        <p className="d-note" data-state={all.error ? "error" : undefined}>
+          {all.text}
+        </p>
+      ) : null}
+      {s.changes.map((c, i) => {
+        const frames = framesWords(c.frames);
+        return open ? (
+          <Checkbox
+            // biome-ignore lint/suspicious/noArrayIndexKey: a branch's changes never reorder
+            key={i}
+            isSelected={chosen.includes(i)}
+            isDisabled={!offered.includes(i)}
+            onChange={(on) =>
+              setChosen((prev) =>
+                on ? [...prev, i].sort((a, b) => a - b) : prev.filter((x) => x !== i),
+              )
+            }
+            {...(frames ? { description: frames.text } : {})}
+          >
+            {c.label}
+          </Checkbox>
+        ) : (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a branch's changes never reorder
+          <p key={i} className="d-note">
+            {c.taken ? "alındı" : "alınmadı"}: {c.label}
+          </p>
+        );
+      })}
+      {open ? (
+        <span className="d-actions">
+          {s.trying ? (
+            <Button variant="ghost" onPress={() => send({ kind: "close_compare" })}>
+              Perdeyi kapat <Kbd keys={["esc"]} />
+            </Button>
+          ) : (
+            <Button
+              variant="ghost"
+              isDisabled={Boolean(s.refused)}
+              onPress={() => send({ kind: "try_suggestion", index: s.index })}
+            >
+              Dal olarak dene
+            </Button>
+          )}
+          <Button
+            variant="primary"
+            isDisabled={
+              chosen.length === 0 || Boolean(s.refused && chosen.length === offered.length)
+            }
+            onPress={() => send({ kind: "take_suggestion", index: s.index, changes: chosen })}
+          >
+            {takeWords(chosen.length, s.changes.length)}
+          </Button>
+          <Button
+            variant="ghost"
+            onPress={() => send({ kind: "reject_suggestion", index: s.index })}
+          >
+            Reddet
+          </Button>
+        </span>
+      ) : null}
+      {s.trying && compare ? (
+        <p className="d-note">
+          Perdeyi tuvalde sürükle: solda şimdi, sağda öneri. Kare kaydırıcısı zaman çizelgesidir.
+        </p>
+      ) : null}
+    </Group>
   );
 }
 

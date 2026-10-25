@@ -125,4 +125,5 @@ const EMPTY: Projection = {
   findings: [],
   account: { state: "unconfigured" },
   report: { state: "none" },
+  director: { place: { frame: 0, scene: "film" }, suggestions: [] },
 };

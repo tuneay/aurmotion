@@ -55,6 +55,8 @@ pub(crate) enum Kind {
 pub(crate) enum Action {
     /// Apply the suggestion.
     Apply(usize),
+    /// Try the suggestion as a branch beside the current state.
+    Try(usize),
     /// Pass over the suggestion.
     Dismiss(usize),
     /// Run a palette command.
@@ -76,6 +78,8 @@ pub(crate) struct CardSpec {
     pub(crate) body: String,
     /// The primary action's words, when it can be applied.
     pub(crate) apply: Option<String>,
+    /// The words of trying it as a branch beside the current state, when it is one (ADR 0098).
+    pub(crate) try_branch: Option<String>,
 }
 
 /// A palette command.
@@ -614,13 +618,23 @@ impl Chrome {
         );
         let actions_y = body.origin.y + body.size.height + gap;
         let mut buttons = Vec::new();
-        let x = content.origin.x + pad;
+        let mut x = content.origin.x + pad;
         if let Some(apply) = &spec.apply {
             let bw = width(apply, typography::LABEL) + 2.0 * pt(space::M);
             buttons.push(Button {
                 label: apply.clone(),
                 variant: Variant::Primary,
                 action: Action::Apply(spec.suggestion),
+                rect: NSRect::new(NSPoint::new(x, actions_y), NSSize::new(bw, row)),
+            });
+            x += bw + pt(space::XS);
+        }
+        if let Some(words) = &spec.try_branch {
+            let bw = width(words, typography::LABEL) + 2.0 * pt(space::S);
+            buttons.push(Button {
+                label: words.clone(),
+                variant: Variant::Ghost,
+                action: Action::Try(spec.suggestion),
                 rect: NSRect::new(NSPoint::new(x, actions_y), NSSize::new(bw, row)),
             });
         }
@@ -979,7 +993,7 @@ impl Chrome {
 
     fn press(&mut self, action: Action, now: f64) {
         match action {
-            Action::Dismiss(_) => {
+            Action::Dismiss(_) | Action::Try(_) => {
                 self.actions.push(action);
                 self.close_card(now);
             }
@@ -1301,15 +1315,21 @@ fn fold(s: &str) -> String {
         .collect()
 }
 
+/// The id of the palette's "ask the director" command: the shell offers it when the director
+/// can be asked; its row comes from the query (`tasarim-sistemi.md` §14.3).
+pub(crate) const ASK: &str = "ask:";
+
 /// The palette's rows for `query`: each group's title and the commands whose label holds the
-/// query, case folded as Turkish; "Sonuç yok" when none does.
+/// query, case folded as Turkish. When none does, "Yönetmene sor: <query>" if the director can
+/// be asked ([`ASK`] is among the commands), "Sonuç yok" otherwise.
 fn palette_rows(commands: &[Command], query: &str) -> Vec<Row> {
-    let q = fold(query.trim());
+    let words = query.trim();
+    let q = fold(words);
     let mut rows = Vec::new();
     let mut group = None;
     for c in commands
         .iter()
-        .filter(|c| q.is_empty() || fold(&c.label).contains(&q))
+        .filter(|c| c.id != ASK && (q.is_empty() || fold(&c.label).contains(&q)))
     {
         if group != Some(c.group) {
             rows.push(Row::Header(c.group));
@@ -1318,7 +1338,17 @@ fn palette_rows(commands: &[Command], query: &str) -> Vec<Row> {
         rows.push(Row::Command(c.clone()));
     }
     if rows.is_empty() {
-        rows.push(Row::Empty);
+        match commands.iter().find(|c| c.id == ASK) {
+            Some(ask) if !words.is_empty() => {
+                rows.push(Row::Header(ask.group));
+                rows.push(Row::Command(Command {
+                    id: format!("{ASK}{words}"),
+                    label: format!("{}: {words}", ask.label),
+                    ..ask.clone()
+                }));
+            }
+            _ => rows.push(Row::Empty),
+        }
     }
     rows
 }
@@ -1873,5 +1903,38 @@ mod tests {
         );
         assert_eq!(palette_rows(&commands, "izler").len(), 2, "İ folds to i");
         assert_eq!(palette_rows(&commands, "yok böyle"), vec![Row::Empty]);
+    }
+
+    #[test]
+    fn a_query_no_command_matches_asks_the_director_when_it_can_be_asked() {
+        let mut commands = vec![c("undo", "Geri al", "Düzenle")];
+        commands.push(Command {
+            icon: "sparkle",
+            ..c(ASK, "Yönetmene sor", "Yönetmen")
+        });
+        assert_eq!(
+            palette_rows(&commands, "").len(),
+            2,
+            "the template is not a row"
+        );
+        let rows = palette_rows(&commands, " başlık daha geç gelsin ");
+        assert_eq!(
+            rows,
+            vec![
+                Row::Header("Yönetmen"),
+                Row::Command(Command {
+                    id: "ask:başlık daha geç gelsin".into(),
+                    label: "Yönetmene sor: başlık daha geç gelsin".into(),
+                    group: "Yönetmen",
+                    icon: "sparkle",
+                    shortcut: &[],
+                })
+            ]
+        );
+        assert_eq!(
+            palette_rows(&commands, "geri").len(),
+            2,
+            "a command that matches wins"
+        );
     }
 }

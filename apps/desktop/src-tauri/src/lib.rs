@@ -15,6 +15,7 @@
 )]
 
 pub mod account;
+pub mod brain;
 pub mod bridge;
 pub mod cache;
 pub mod direct;
@@ -29,6 +30,7 @@ pub mod package;
 pub mod present;
 pub mod proof;
 pub mod session;
+pub mod suggest;
 pub mod telemetry;
 pub mod time;
 pub mod tracks;

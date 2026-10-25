@@ -23,6 +23,7 @@ use atelier_render::{FrameHash, RenderRecord};
 use rusqlite::{Connection, ErrorCode, OpenFlags, OptionalExtension, params};
 
 use crate::edit::{Editor, Entry, Resume};
+use crate::suggest::{Stored, SuggestionBranch};
 
 /// The package folder's extension: the file name users see (`Lansman Filmi.aurmotion`).
 pub const EXTENSION: &str = "aurmotion";
@@ -30,11 +31,14 @@ pub const EXTENSION: &str = "aurmotion";
 /// The package format this build writes: the folder's layout, `project.sqlite`'s tables and
 /// the history entry's shape. Format 2 (ADR 0094): an entry's write may remove what it wrote
 /// to (its `new` absent), so a node removed and a version gone back to are in the history.
-pub const FORMAT: i64 = 2;
+/// Format 3 (ADR 0098): a suggestion branch's row says what became of it (`status`) and keeps
+/// its words (`meta`); its records and the main state it forked from are rows of `record` and
+/// `snapshot` under its id.
+pub const FORMAT: i64 = 3;
 
 /// The formats this build reads; an older one is brought up to [`FORMAT`] as it opens. A
 /// package of another format is refused, not guessed at.
-pub const FORMATS: [i64; 2] = [1, 2];
+pub const FORMATS: [i64; 3] = [1, 2, 3];
 
 /// `PRAGMA application_id`: the four bytes `ATLR` in the database header, so a stray SQLite
 /// file is not taken for a project.
@@ -55,14 +59,17 @@ const PRAGMAS: [(&str, &str); 4] = [
     ("foreign_keys", "1"),
 ];
 
-/// The tables of format 1.
+/// The tables. Format 3 added `branch.status` and `branch.meta` ([`UPGRADE_3`]); the rest is
+/// format 1's.
 const SCHEMA: &str = "
 CREATE TABLE branch (
     id TEXT PRIMARY KEY NOT NULL,
     document TEXT NOT NULL,
     parent TEXT REFERENCES branch (id),
     fork INTEGER,
-    name TEXT NOT NULL
+    name TEXT NOT NULL,
+    status TEXT CHECK (status IN ('open', 'accepted', 'partial', 'rejected')),
+    meta BLOB
 ) STRICT;
 CREATE TABLE record (
     branch TEXT NOT NULL REFERENCES branch (id),
@@ -94,6 +101,19 @@ CREATE TABLE history (
     entry BLOB NOT NULL,
     PRIMARY KEY (branch, stack, pos)
 ) STRICT, WITHOUT ROWID;
+";
+
+/// Suggestion branches passed over as a package opened: each one's title and why.
+pub type Passed = Vec<(String, String)>;
+
+/// A suggestion branch's row: id, fork, name, status, meta.
+type BranchRow = (String, i64, String, Option<String>, Option<Vec<u8>>);
+
+/// What format 3 adds to an older package's tables (ADR 0098): the main branch has neither,
+/// a suggestion branch both.
+const UPGRADE_3: &str = "
+ALTER TABLE branch ADD COLUMN status TEXT CHECK (status IN ('open', 'accepted', 'partial', 'rejected'));
+ALTER TABLE branch ADD COLUMN meta BLOB;
 ";
 
 /// Why a package did not open, save or write. Each says what happened in a sentence and keeps
@@ -343,6 +363,9 @@ pub struct OpenStats {
     pub migrated: Option<i64>,
     /// The format the package was in when it was brought up to date as it opened.
     pub upgraded: Option<i64>,
+    /// Suggestion branches that did not replay to the states they recorded and were passed
+    /// over: their title and why. The main branch's log is the document; a suggestion is not.
+    pub branches_passed: Passed,
     /// Reading, replaying and bringing up to date, milliseconds.
     pub ms: f64,
 }
@@ -355,6 +378,8 @@ pub struct Loaded {
     pub editor: Editor,
     /// The head state's document.
     pub document: Document,
+    /// The suggestion branches, in the order they came (ADR 0098).
+    pub branches: Vec<SuggestionBranch>,
     /// How the open went.
     pub stats: OpenStats,
 }
@@ -839,19 +864,34 @@ impl Package {
         let upgraded = (version != FORMAT).then_some(version);
         if upgraded.is_some() || manifest.format != FORMAT || manifest.schema != atelier_doc::SCHEMA
         {
-            // The log first, then the database's format, then the manifest: an open that stops
-            // in between finds an older manifest over a newer log, which it reads.
+            // The log first, then the database's tables and format in one transaction, then
+            // the manifest: an open that stops in between finds an older manifest over a newer
+            // log, which it reads.
+            let added: i64 = package
+                .db
+                .query_row(
+                    "SELECT count(*) FROM pragma_table_info('branch') WHERE name = 'status'",
+                    [],
+                    |r| r.get(0),
+                )
+                .map_err(|e| PackageError::db("okunamadı", &path, &e))?;
+            let tables = if added == 0 { UPGRADE_3 } else { "" };
             package
                 .db
-                .pragma_update(None, "user_version", FORMAT)
+                .execute_batch(&format!(
+                    "BEGIN; {tables} PRAGMA user_version = {FORMAT}; COMMIT;"
+                ))
                 .map_err(|e| PackageError::db("yazılamadı", &path, &e))?;
             Manifest::current().write(dir)?;
         }
+        let (branches, passed) = package.branches()?;
         Ok(Loaded {
             package,
             editor,
             document,
+            branches,
             stats: OpenStats {
+                branches_passed: passed,
                 snapshot: snapshot_seq,
                 replayed: count,
                 damaged,
@@ -1156,6 +1196,150 @@ impl Package {
             snapshot: self.snapshot,
             frames: FrameStore::open(dir),
         })
+    }
+
+    /// Writes a suggestion branch (ADR 0098) in one transaction: its row (parent the main
+    /// branch, `fork` the main `seq` it forked from, `name` its title, `status`, `meta`), the
+    /// main state there as its snapshot and its records with the state after each. A branch
+    /// the package has already gets its status and words: its records never change.
+    ///
+    /// # Errors
+    ///
+    /// SQLite refused the transaction; the package is as it was.
+    pub fn put_branch(&mut self, s: &SuggestionBranch) -> Result<(), PackageError> {
+        let path = self.dir.join("project.sqlite");
+        let fail = |e: rusqlite::Error| PackageError::db("yazılamadı", &path, &e);
+        let status = s.decision.status(s.pieces.len());
+        let meta = serde_json::to_vec(&s.meta())
+            .map_err(|e| PackageError::new("Öneri yazılamadı: kodlanamıyor.", e.to_string()))?;
+        let tx = self.db.transaction().map_err(fail)?;
+        let known: bool = tx
+            .query_row(
+                "SELECT count(*) FROM branch WHERE id = ?1",
+                [s.id.as_str()],
+                |r| r.get::<_, i64>(0),
+            )
+            .map_err(fail)?
+            > 0;
+        if known {
+            tx.execute(
+                "UPDATE branch SET status = ?2, meta = ?3 WHERE id = ?1",
+                params![s.id.as_str(), status, meta],
+            )
+            .map_err(fail)?;
+        } else {
+            let document: String = tx
+                .query_row(
+                    "SELECT document FROM branch WHERE id = ?1",
+                    [&self.branch],
+                    |r| r.get(0),
+                )
+                .map_err(fail)?;
+            tx.execute(
+                "INSERT INTO branch (id, document, parent, fork, name, status, meta) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                params![s.id.as_str(), document, self.branch, s.fork, s.title, status, meta],
+            )
+            .map_err(fail)?;
+            tx.execute(
+                "INSERT INTO snapshot (branch, seq, canonical, state) VALUES (?1, ?2, ?3, ?4)",
+                params![
+                    s.id.as_str(),
+                    s.base.seq,
+                    s.base.canonical,
+                    hash_blob(&s.base.hash)
+                ],
+            )
+            .map_err(fail)?;
+            for piece in &s.pieces {
+                let body = record_bytes(&piece.record)
+                    .map_err(|e| PackageError::new("Öneri yazılamadı: kodlanamıyor.", e))?;
+                tx.execute(
+                    "INSERT INTO record (branch, seq, op_id, body, state) VALUES (?1, ?2, ?3, ?4, ?5)",
+                    params![
+                        s.id.as_str(),
+                        piece.record.seq,
+                        piece.record.proposal.op_id.as_str(),
+                        body,
+                        hash_blob(&piece.state)
+                    ],
+                )
+                .map_err(fail)?;
+            }
+        }
+        tx.commit().map_err(fail)
+    }
+
+    /// The suggestion branches, in the order they were written, each replayed on the state it
+    /// forked from and checked against the states it recorded; one that does not hold is passed
+    /// over with its title and why.
+    ///
+    /// # Errors
+    ///
+    /// SQLite could not read the rows.
+    pub fn branches(&self) -> Result<(Vec<SuggestionBranch>, Passed), PackageError> {
+        let path = self.dir.join("project.sqlite");
+        let fail = |e: rusqlite::Error| PackageError::db("okunamadı", &path, &e);
+        let rows: Vec<BranchRow> = {
+            let mut q = self
+                .db
+                .prepare(
+                    "SELECT id, coalesce(fork, 0), name, status, meta FROM branch WHERE parent IS NOT NULL ORDER BY rowid",
+                )
+                .map_err(fail)?;
+            q.query_map([], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))
+            })
+            .map_err(fail)?
+            .collect::<rusqlite::Result<_>>()
+            .map_err(fail)?
+        };
+        let mut out = Vec::new();
+        let mut passed = Vec::new();
+        for (id, fork, name, status, meta) in rows {
+            let read = || -> Result<SuggestionBranch, String> {
+                let meta: serde_json::Value =
+                    serde_json::from_slice(meta.as_deref().unwrap_or(b"null"))
+                        .map_err(|e| e.to_string())?;
+                let (title, frame, origin, labels, decision) =
+                    Stored::words(&meta, status.as_deref().unwrap_or(""))?;
+                let (canonical, state): (Vec<u8>, Vec<u8>) = self
+                    .db
+                    .query_row(
+                        "SELECT canonical, state FROM snapshot WHERE branch = ?1 AND seq = ?2",
+                        params![id, fork],
+                        |r| Ok((r.get(0)?, r.get(1)?)),
+                    )
+                    .map_err(|e| e.to_string())?;
+                let hash = blob_hash(&state).ok_or("its snapshot's hash is not 32 bytes")?;
+                let (records, states) =
+                    read_records_unchecked(&self.db, &path, &id, fork, i64::MAX)
+                        .map_err(|e| e.detail)?;
+                let uuid = Uuid::new(id.clone()).map_err(|e| e.detail)?;
+                if records.iter().any(|r| r.proposal.branch_id != uuid) {
+                    return Err("a record names another branch".into());
+                }
+                SuggestionBranch::restore(Stored {
+                    id: uuid,
+                    base: Snapshot {
+                        seq: fork,
+                        canonical,
+                        hash,
+                    },
+                    records,
+                    states,
+                    title,
+                    frame,
+                    origin,
+                    labels,
+                    decision,
+                })
+            };
+            match read() {
+                Ok(s) => out.push(s),
+                Err(why) => passed.push((name, why)),
+            }
+        }
+        Ok((out, passed))
     }
 
     /// The settings the connection runs with now, for the test that holds them fixed.
@@ -1570,7 +1754,7 @@ mod tests {
         drop(package);
         assert!(Package::open(&dir).is_ok());
         let manifest = std::fs::read_to_string(dir.join("manifest.json")).unwrap();
-        assert!(manifest.contains("\"format\": 2"), "{manifest}");
+        assert!(manifest.contains("\"format\": 3"), "{manifest}");
     }
 
     #[test]
@@ -1638,12 +1822,20 @@ mod tests {
         drop(Package::create(&dir, &mut editor(), &[]).unwrap());
         let path = dir.join("manifest.json");
         let good = std::fs::read_to_string(&path).unwrap();
-        std::fs::write(&path, good.replace("\"format\": 2", "\"format\": 3")).unwrap();
+        let later = FORMAT + 1;
+        std::fs::write(
+            &path,
+            good.replace(
+                &format!("\"format\": {FORMAT}"),
+                &format!("\"format\": {later}"),
+            ),
+        )
+        .unwrap();
         assert!(
             Package::open(&dir)
                 .unwrap_err()
                 .text
-                .contains("3 biçiminde")
+                .contains(&format!("{later} biçiminde"))
         );
         let schema = format!("\"schema\": {}", atelier_doc::SCHEMA);
         std::fs::write(&path, good.replace(&schema, "\"schema\": 99")).unwrap();
@@ -1658,8 +1850,8 @@ mod tests {
         assert!(!is_package(&root.join("nothing")));
     }
 
-    /// Writes the manifest and the database's format as a build before format 2 and schema 2
-    /// left them.
+    /// Writes the manifest, the database's format and its tables as a build before format 2
+    /// and schema 2 left them.
     fn age(dir: &Path, schema: i64) {
         std::fs::write(
             dir.join("manifest.json"),
@@ -1668,7 +1860,12 @@ mod tests {
             ),
         )
         .unwrap();
-        sql(dir).pragma_update(None, "user_version", 1).unwrap();
+        let db = sql(dir);
+        db.pragma_update(None, "user_version", 1).unwrap();
+        db.execute_batch(
+            "ALTER TABLE branch DROP COLUMN meta; ALTER TABLE branch DROP COLUMN status;",
+        )
+        .unwrap();
     }
 
     #[test]
@@ -1707,7 +1904,8 @@ mod tests {
         assert_eq!(e.history(), undo.as_slice(), "the history comes with it");
         let manifest = std::fs::read_to_string(dir.join("manifest.json")).unwrap();
         assert!(
-            manifest.contains("\"format\": 2") && manifest.contains("\"schema\": 2"),
+            manifest.contains(&format!("\"format\": {FORMAT}"))
+                && manifest.contains("\"schema\": 2"),
             "{manifest}"
         );
         let mut e = loaded.editor;
@@ -1725,7 +1923,7 @@ mod tests {
     }
 
     #[test]
-    fn a_format_1_package_of_schema_2_is_brought_up_to_format_2() {
+    fn a_format_1_package_of_schema_2_is_brought_up_to_the_current_format() {
         let root = temp("format-1");
         let dir = root.join("a.aurmotion");
         let mut e = editor();
@@ -1744,6 +1942,163 @@ mod tests {
             loaded.package.settings().unwrap()[5],
             ("user_version".to_owned(), FORMAT.to_string())
         );
+    }
+
+    fn suggestion(main: &Editor, ordinal: u64) -> SuggestionBranch {
+        let set = |path: &str, v: i64| {
+            atelier_doc::Op::Set(atelier_doc::Set {
+                path: atelier_doc::Path::new(path).unwrap(),
+                value: px(v),
+            })
+        };
+        SuggestionBranch::new(
+            main,
+            crate::suggest::Origin::Director {
+                ask: "işaret sağa".into(),
+                reading: "işaret 20 px sağa, 10 px büyük".into(),
+                actor: "editor@1".into(),
+                alternative: false,
+                cost: crate::brain::Cost {
+                    calls: 3,
+                    usd: 0.42,
+                    ..crate::brain::Cost::default()
+                },
+            },
+            "işaret sağa",
+            12,
+            vec![
+                ("x".into(), set("nodes/mark/props/x", 660)),
+                ("boyut".into(), set("nodes/mark/props/size", 250)),
+            ],
+            ordinal,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn a_suggestion_branch_is_kept_with_its_records_and_what_became_of_it() {
+        let root = temp("branch");
+        let dir = root.join("a.aurmotion");
+        let mut e = editor();
+        let mut package = Package::create(&dir, &mut e, &[]).unwrap();
+        edit(&mut e, Some(&mut package), 1, 0.0);
+        let mut s = suggestion(&e, 0);
+        let rejected = suggestion(&e, 1);
+        package.put_branch(&s).unwrap();
+        let mut gone = rejected.clone();
+        gone.decision = crate::suggest::Decision::Rejected;
+        package.put_branch(&gone).unwrap();
+        // Part of it is taken: the main branch's records, and the branch's decision.
+        s.take(&mut e, &[1]).unwrap();
+        package.commit(&mut e).unwrap();
+        package.put_branch(&s).unwrap();
+        let state = e.state_hash();
+        drop(package);
+
+        let loaded = Package::open(&dir).unwrap();
+        assert_eq!(loaded.editor.state_hash(), state);
+        assert_eq!(loaded.stats.branches_passed, Passed::new());
+        assert_eq!(loaded.branches.len(), 2, "in the order they came");
+        let back = &loaded.branches[0];
+        assert_eq!(
+            back,
+            &SuggestionBranch {
+                over: None,
+                ..s.clone()
+            }
+        );
+        assert_eq!(back.decision.status(2), "partial");
+        assert_eq!(
+            loaded.branches[1].decision,
+            crate::suggest::Decision::Rejected
+        );
+        let last = loaded.editor.records().last().unwrap();
+        assert_eq!(last.proposal.actor.id.as_str(), "editor@1");
+        assert_eq!(
+            last.seq,
+            s.fork + 1,
+            "the main log: the migration and the edit, then the change taken"
+        );
+        let fork_at = s.fork;
+        drop(loaded);
+        // The branch's rows: its fork's state, its records, under its own id.
+        let db = sql(&dir);
+        let (status, fork): (String, i64) = db
+            .query_row(
+                "SELECT status, fork FROM branch WHERE id = ?1",
+                [s.id.as_str()],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!((status.as_str(), fork), ("partial", fork_at));
+        let records: i64 = db
+            .query_row(
+                "SELECT count(*) FROM record WHERE branch = ?1",
+                [s.id.as_str()],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(records, 2);
+    }
+
+    #[test]
+    fn a_suggestion_branch_that_does_not_replay_is_passed_over_by_name() {
+        let root = temp("branch-damaged");
+        let dir = root.join("a.aurmotion");
+        let mut e = editor();
+        let mut package = Package::create(&dir, &mut e, &[]).unwrap();
+        let s = suggestion(&e, 0);
+        package.put_branch(&s).unwrap();
+        drop(package);
+        sql(&dir)
+            .execute(
+                "UPDATE record SET state = zeroblob(32) WHERE branch = ?1 AND seq = 2",
+                [s.id.as_str()],
+            )
+            .unwrap();
+        let loaded = Package::open(&dir).unwrap();
+        assert_eq!(loaded.branches.len(), 0);
+        assert_eq!(loaded.stats.branches_passed.len(), 1);
+        assert_eq!(loaded.stats.branches_passed[0].0, "işaret sağa");
+        assert_eq!(
+            loaded.editor.state_hash(),
+            e.state_hash(),
+            "the main log opens"
+        );
+    }
+
+    #[test]
+    fn a_format_2_package_is_brought_up_to_format_3_and_takes_suggestions() {
+        let root = temp("format-2");
+        let dir = root.join("a.aurmotion");
+        let mut e = editor();
+        let mut package = Package::create(&dir, &mut e, &[]).unwrap();
+        edit(&mut e, Some(&mut package), 2, 0.0);
+        drop(package);
+        // As A7.3's build wrote it: format 2, the branch table without status and meta.
+        let manifest = std::fs::read_to_string(dir.join("manifest.json")).unwrap();
+        std::fs::write(
+            dir.join("manifest.json"),
+            manifest.replace(&format!("\"format\": {FORMAT}"), "\"format\": 2"),
+        )
+        .unwrap();
+        let db = sql(&dir);
+        db.execute_batch(
+            "ALTER TABLE branch DROP COLUMN meta; ALTER TABLE branch DROP COLUMN status; PRAGMA user_version = 2;",
+        )
+        .unwrap();
+        drop(db);
+        let mut loaded = Package::open(&dir).unwrap();
+        assert_eq!(loaded.stats.upgraded, Some(2));
+        assert_eq!(loaded.editor.state_hash(), e.state_hash());
+        let s = suggestion(&loaded.editor, 0);
+        loaded.package.put_branch(&s).unwrap();
+        let manifest = std::fs::read_to_string(dir.join("manifest.json")).unwrap();
+        assert!(manifest.contains("\"format\": 3"), "{manifest}");
+        drop(loaded);
+        let again = Package::open(&dir).unwrap();
+        assert_eq!(again.stats.upgraded, None);
+        assert_eq!(again.branches.len(), 1);
     }
 
     #[test]

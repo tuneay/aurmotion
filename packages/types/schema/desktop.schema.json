@@ -93,6 +93,128 @@
         }
       ]
     },
+    "Answer": {
+      "description": "The director's answer.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Records on the state sent: the most likely reading first, another beside it if the\nrequest is ambiguous.",
+          "properties": {
+            "kind": {
+              "const": "proposed",
+              "type": "string"
+            },
+            "proposals": {
+              "description": "One or two readings.",
+              "items": {
+                "$ref": "#/$defs/BrainProposal"
+              },
+              "type": "array"
+            }
+          },
+          "required": ["kind", "proposals"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "No change: the director says why (the request asks for nothing it can write, or what it\nasks is already so).",
+          "properties": {
+            "kind": {
+              "const": "declined",
+              "type": "string"
+            },
+            "words": {
+              "description": "Why, in the film's language.",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "words"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The brain could not answer: a sentence, and the detail behind it.",
+          "properties": {
+            "detail": {
+              "description": "The brain's own words.",
+              "type": "string"
+            },
+            "kind": {
+              "const": "failed",
+              "type": "string"
+            },
+            "words": {
+              "description": "What happened and what to do, in Turkish.",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "words", "detail"],
+          "type": "object"
+        }
+      ]
+    },
+    "Ask": {
+      "description": "What is asked: the user's words, or the feel sliders.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Click and say: the user's words, in their language.",
+          "properties": {
+            "kind": {
+              "const": "say",
+              "type": "string"
+            },
+            "words": {
+              "description": "What they wrote.",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "words"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The feel sliders: each feel and how far, on the whole film or one scene.",
+          "properties": {
+            "feels": {
+              "description": "The feels moved, each 1–3 steps.",
+              "items": {
+                "$ref": "#/$defs/FeelStep"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "const": "feel",
+              "type": "string"
+            },
+            "scope": {
+              "description": "The scene's id, or `film`.",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "feels", "scope"],
+          "type": "object"
+        }
+      ]
+    },
+    "AskingView": {
+      "additionalProperties": false,
+      "description": "A request on its way to the director.",
+      "properties": {
+        "seconds": {
+          "description": "How long it has been, whole seconds.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "words": {
+          "description": "What was asked, in words.",
+          "type": "string"
+        }
+      },
+      "required": ["words", "seconds"],
+      "type": "object"
+    },
     "AssetView": {
       "additionalProperties": false,
       "description": "An asset slot and whether its file came with the document.",
@@ -137,6 +259,107 @@
         }
       },
       "required": ["beats", "div"],
+      "type": "object"
+    },
+    "BrainChange": {
+      "additionalProperties": false,
+      "description": "One record the agent wrote.",
+      "properties": {
+        "label": {
+          "description": "What it does, in the film's language.",
+          "type": "string"
+        },
+        "op": {
+          "description": "The operation (`spec/04` §2): `type` and `payload`."
+        }
+      },
+      "required": ["label", "op"],
+      "type": "object"
+    },
+    "BrainProposal": {
+      "additionalProperties": false,
+      "description": "One reading of the request and the records written for it.",
+      "properties": {
+        "actor": {
+          "description": "The agent that wrote the records, `role@version`.",
+          "type": "string"
+        },
+        "changes": {
+          "description": "Its changes, in order: each is one record; a batch is one change.",
+          "items": {
+            "$ref": "#/$defs/BrainChange"
+          },
+          "type": "array"
+        },
+        "reading": {
+          "description": "How the director read the request, in the film's language.",
+          "type": "string"
+        }
+      },
+      "required": ["reading", "actor", "changes"],
+      "type": "object"
+    },
+    "BrainReply": {
+      "additionalProperties": false,
+      "description": "What the director answers.",
+      "properties": {
+        "answer": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Answer"
+            }
+          ],
+          "description": "The answer."
+        },
+        "cost": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Cost"
+            }
+          ],
+          "description": "What it cost: every model call of the request (ADR 0075's ledger)."
+        },
+        "id": {
+          "description": "The request's id.",
+          "type": "string"
+        }
+      },
+      "required": ["id", "answer", "cost"],
+      "type": "object"
+    },
+    "BrainRequest": {
+      "additionalProperties": false,
+      "description": "What the desktop asks the director.",
+      "properties": {
+        "ask": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Ask"
+            }
+          ],
+          "description": "What is asked."
+        },
+        "document": {
+          "description": "The current state: the document's canonical JSON (`spec/01`). The brain writes on it."
+        },
+        "id": {
+          "description": "Its id: the reply carries it back.",
+          "type": "string"
+        },
+        "place": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Place"
+            }
+          ],
+          "description": "Where the user pointed."
+        },
+        "state": {
+          "description": "The state's hash, hex.",
+          "type": "string"
+        }
+      },
+      "required": ["id", "document", "state", "ask", "place"],
       "type": "object"
     },
     "CacheView": {
@@ -185,6 +408,30 @@
         }
       },
       "required": ["ground", "tool", "zoom", "fit", "role_tints"],
+      "type": "object"
+    },
+    "ChangeView": {
+      "additionalProperties": false,
+      "description": "One change of a suggestion: one record of its branch.",
+      "properties": {
+        "frames": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FramesView"
+            }
+          ],
+          "description": "The change alone against the current state, while the suggestion is tried."
+        },
+        "label": {
+          "description": "What it does.",
+          "type": "string"
+        },
+        "taken": {
+          "description": "Taken, once the suggestion is decided.",
+          "type": "boolean"
+        }
+      },
+      "required": ["label", "taken", "frames"],
       "type": "object"
     },
     "Command": {
@@ -768,6 +1015,120 @@
         },
         {
           "additionalProperties": false,
+          "description": "Click and say (ADR 0099): ask the director, on the current state, at the playhead and\nthe selected layer.",
+          "properties": {
+            "kind": {
+              "const": "ask_director",
+              "type": "string"
+            },
+            "words": {
+              "description": "The user's words.",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "words"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The feel sliders (ADR 0099): ask the director for these feels on the film or a scene.",
+          "properties": {
+            "feels": {
+              "description": "Each feel moved and how far.",
+              "items": {
+                "$ref": "#/$defs/FeelStep"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "const": "ask_feel",
+              "type": "string"
+            },
+            "scope": {
+              "description": "The scene's id, or `film`.",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "feels", "scope"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Stop the request on its way.",
+          "properties": {
+            "kind": {
+              "const": "stop_asking",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Put a suggestion beside the current state on the sheet (ADR 0098).",
+          "properties": {
+            "index": {
+              "description": "The suggestion's index.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "kind": {
+              "const": "try_suggestion",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "index"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Take some or all of a suggestion's changes: one history entry.",
+          "properties": {
+            "changes": {
+              "description": "The changes, by index.",
+              "items": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "index": {
+              "description": "The suggestion's index.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "kind": {
+              "const": "take_suggestion",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "index", "changes"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Turn a suggestion down: it stays in the package, its marker goes.",
+          "properties": {
+            "index": {
+              "description": "The suggestion's index.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "kind": {
+              "const": "reject_suggestion",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "index"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
           "description": "The panel's own measurement for the report: its first animation frame at a size.",
           "properties": {
             "height": {
@@ -798,6 +1159,12 @@
       "additionalProperties": false,
       "description": "Two states on the sheet: an earlier one left of the curtain, the current one right of it.",
       "properties": {
+        "branch": {
+          "description": "A suggestion tried beside the current state (ADR 0098): its index; its head is right of\nthe curtain, the current state left.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
         "changed": {
           "description": "Once both are hashed: frames whose hash differs.",
           "format": "uint",
@@ -845,6 +1212,131 @@
         }
       },
       "required": ["label", "state", "version", "split", "done", "total"],
+      "type": "object"
+    },
+    "Cost": {
+      "additionalProperties": false,
+      "description": "What a request cost (ADR 0075's ledger): list prices; there is no credit ledger yet (A8),\nso this is a measurement, not a charge.",
+      "properties": {
+        "cache_read_tokens": {
+          "description": "Input tokens read from the cache.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "cache_write_tokens": {
+          "description": "Input tokens written to the cache.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "calls": {
+          "description": "Model calls.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "input_tokens": {
+          "description": "Input tokens, uncached.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "ms": {
+          "description": "The brain's time, milliseconds.",
+          "format": "double",
+          "type": "number"
+        },
+        "output_tokens": {
+          "description": "Output tokens.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "usd": {
+          "description": "List price, US dollars.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "calls",
+        "input_tokens",
+        "output_tokens",
+        "cache_read_tokens",
+        "cache_write_tokens",
+        "usd",
+        "ms"
+      ],
+      "type": "object"
+    },
+    "CostView": {
+      "additionalProperties": false,
+      "description": "What a request cost: list prices, a measurement (no credit ledger yet, A8).",
+      "properties": {
+        "calls": {
+          "description": "Model calls.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "seconds": {
+          "description": "The brain's time, seconds.",
+          "format": "double",
+          "type": "number"
+        },
+        "tokens": {
+          "description": "Tokens in and out, the cache's included.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "usd": {
+          "description": "US dollars.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": ["usd", "seconds", "calls", "tokens"],
+      "type": "object"
+    },
+    "DirectorView": {
+      "additionalProperties": false,
+      "description": "The director as the panels see it.",
+      "properties": {
+        "asking": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/AskingView"
+            }
+          ],
+          "description": "The request on its way."
+        },
+        "off": {
+          "description": "Why the director cannot be asked in this build, if it cannot.",
+          "type": "string"
+        },
+        "place": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/PlaceView"
+            }
+          ],
+          "description": "Where a request points now: the selected layer, the playhead's frame and scene."
+        },
+        "said": {
+          "description": "What the last answer said when it brought no suggestion.",
+          "type": "string"
+        },
+        "suggestions": {
+          "description": "The suggestions, newest first.",
+          "items": {
+            "$ref": "#/$defs/SuggestionView"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["place", "suggestions"],
       "type": "object"
     },
     "DocumentView": {
@@ -955,6 +1447,49 @@
         }
       },
       "required": ["can_undo", "can_redo", "entries", "seq", "proof", "save", "versions"],
+      "type": "object"
+    },
+    "Feel": {
+      "description": "The feels (`urun-akisi.md` §5). Their meaning is the brain's: the feel lexicon is the\ndirectives' (`directives/lexicon/feel.json`, A9); the desktop only says which and how far.",
+      "oneOf": [
+        {
+          "const": "premium",
+          "description": "Daha premium.",
+          "type": "string"
+        },
+        {
+          "const": "energetic",
+          "description": "Daha enerjik.",
+          "type": "string"
+        },
+        {
+          "const": "calm",
+          "description": "Daha sakin.",
+          "type": "string"
+        }
+      ]
+    },
+    "FeelStep": {
+      "additionalProperties": false,
+      "description": "One feel slider moved.",
+      "properties": {
+        "feel": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Feel"
+            }
+          ],
+          "description": "Which feel."
+        },
+        "steps": {
+          "description": "How far: 1 a little, 2 clearly, 3 much.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": ["feel", "steps"],
       "type": "object"
     },
     "FilmView": {
@@ -1101,6 +1636,93 @@
       },
       "required": ["num", "den"],
       "type": "object"
+    },
+    "FramesView": {
+      "description": "What a change does to the current state's frames, measured from their hashes.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Not measured: the suggestion is not being tried.",
+          "properties": {
+            "state": {
+              "const": "unmeasured",
+              "type": "string"
+            }
+          },
+          "required": ["state"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The frames are being rendered and hashed.",
+          "properties": {
+            "done": {
+              "description": "Frames hashed.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "state": {
+              "const": "computing",
+              "type": "string"
+            },
+            "total": {
+              "description": "Frames needed.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": ["state", "done", "total"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Measured.",
+          "properties": {
+            "changed": {
+              "description": "Frames whose hash would change.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "outside": {
+              "description": "Changed frames outside what the change names: a leak, said in words.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "state": {
+              "const": "ready",
+              "type": "string"
+            },
+            "unchanged": {
+              "description": "Frames that would stay the same, bit for bit.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": ["state", "changed", "unchanged", "outside"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The pipeline refuses it on the current state: why.",
+          "properties": {
+            "state": {
+              "const": "refused",
+              "type": "string"
+            },
+            "text": {
+              "description": "Why.",
+              "type": "string"
+            }
+          },
+          "required": ["state", "text"],
+          "type": "object"
+        }
+      ]
     },
     "Id": {
       "description": "A node, constraint, motion, keyframe, asset, lock or property name; an enum value.",
@@ -1319,6 +1941,53 @@
       "required": ["kind", "options"],
       "type": "object"
     },
+    "Place": {
+      "additionalProperties": false,
+      "description": "Where the user pointed when they asked.",
+      "properties": {
+        "frame": {
+          "description": "The playhead's frame.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "layer": {
+          "description": "The selected layer, if any.",
+          "type": "string"
+        },
+        "ms": {
+          "description": "That frame's start in film milliseconds, rounded down.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "scene": {
+          "description": "The scene the playhead is in, or `film`.",
+          "type": "string"
+        }
+      },
+      "required": ["frame", "ms", "scene"],
+      "type": "object"
+    },
+    "PlaceView": {
+      "additionalProperties": false,
+      "description": "Where a request points.",
+      "properties": {
+        "frame": {
+          "description": "The playhead's frame.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "layer": {
+          "description": "The selected layer.",
+          "type": "string"
+        },
+        "scene": {
+          "description": "The scene the playhead is in, or `film`.",
+          "type": "string"
+        }
+      },
+      "required": ["frame", "scene"],
+      "type": "object"
+    },
     "PlaybackView": {
       "additionalProperties": false,
       "description": "The playhead.",
@@ -1396,6 +2065,14 @@
           ],
           "description": "An earlier state beside the current one on the sheet, if any (ADR 0094)."
         },
+        "director": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DirectorView"
+            }
+          ],
+          "description": "The director: asking it, and its suggestion branches (ADR 0098–0099)."
+        },
         "document": {
           "allOf": [
             {
@@ -1460,7 +2137,16 @@
           "description": "Where the text tool was pressed: the inspector asks for the words (ADR 0093)."
         }
       },
-      "required": ["playback", "cached", "edit", "canvas", "findings", "account", "report"],
+      "required": [
+        "playback",
+        "cached",
+        "edit",
+        "canvas",
+        "findings",
+        "account",
+        "report",
+        "director"
+      ],
       "type": "object"
     },
     "ProofView": {
@@ -1956,6 +2642,80 @@
       "required": ["frame", "hash", "record", "render_ms"],
       "type": "object"
     },
+    "SuggestionView": {
+      "additionalProperties": false,
+      "description": "A suggestion branch (ADR 0098).",
+      "properties": {
+        "alternative": {
+          "description": "The other reading of an ambiguous request.",
+          "type": "boolean"
+        },
+        "ask": {
+          "description": "The request it answers, for the brain's.",
+          "type": "string"
+        },
+        "changes": {
+          "description": "Its changes, in order.",
+          "items": {
+            "$ref": "#/$defs/ChangeView"
+          },
+          "type": "array"
+        },
+        "cost": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CostView"
+            }
+          ],
+          "description": "What its request cost, for the brain's."
+        },
+        "frames": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FramesView"
+            }
+          ],
+          "description": "Every change together against the current state, while it is tried."
+        },
+        "index": {
+          "description": "Its index: the commands name it by this.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "refused": {
+          "description": "Why its changes do not hold together on the current state, if they do not.",
+          "type": "string"
+        },
+        "source": {
+          "description": "`critique` (a file beside the document) or `director` (the brain).",
+          "type": "string"
+        },
+        "status": {
+          "description": "`open`, `accepted`, `partial` or `rejected`.",
+          "type": "string"
+        },
+        "title": {
+          "description": "What it is.",
+          "type": "string"
+        },
+        "trying": {
+          "description": "Beside the current state on the sheet now.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "index",
+        "title",
+        "source",
+        "alternative",
+        "status",
+        "trying",
+        "frames",
+        "changes"
+      ],
+      "type": "object"
+    },
     "TempoView": {
       "additionalProperties": false,
       "description": "The beat grid (`spec/02` §1.1).",
@@ -2092,6 +2852,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "The bridge's root, for the schema only: every type the panels and the shell share.",
   "properties": {
+    "brain_reply": {
+      "$ref": "#/$defs/BrainReply"
+    },
+    "brain_request": {
+      "$ref": "#/$defs/BrainRequest"
+    },
     "command": {
       "$ref": "#/$defs/Command"
     },
@@ -2105,7 +2871,7 @@
       "$ref": "#/$defs/Projection"
     }
   },
-  "required": ["projection", "command", "layout", "focus"],
+  "required": ["projection", "command", "layout", "focus", "brain_request", "brain_reply"],
   "title": "DesktopBridge",
   "type": "object"
 }
