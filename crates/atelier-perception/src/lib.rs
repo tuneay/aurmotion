@@ -2,7 +2,8 @@
 //! schemas (A3.2, ADR 0081–0083).
 //!
 //! - [`telemetry`]: what every element does on every frame, without rendering; filled by
-//!   [`sample`] (the `eval` feature: the evaluator, natively, ADR 0082).
+//!   [`sample`] (the `eval` feature: the evaluator, natively, ADR 0082). [`report`] is the
+//!   brain's fourth return as one JSON call, `atelier-telemetry` its process.
 //! - [`analyze`]: speed, acceleration and jerk; the measured motions with their curve class,
 //!   their peak and their window (`docs/cozumler.md` Y1.2).
 //! - [`rules`]: the L1 rules and the analyzer's checks on telemetry, as critiques
@@ -27,6 +28,8 @@ pub mod analyze;
 pub mod color;
 pub mod lint;
 pub mod look;
+#[cfg(feature = "eval")]
+pub mod report;
 pub mod rules;
 #[cfg(feature = "eval")]
 pub mod sample;

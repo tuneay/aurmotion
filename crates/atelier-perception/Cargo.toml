@@ -39,3 +39,8 @@ usvg = { workspace = true, optional = true }
 name = "telemetry"
 path = "tests/telemetry/main.rs"
 required-features = ["eval"]
+
+[[bin]]
+name = "atelier-telemetry"
+path = "src/bin/atelier-telemetry.rs"
+required-features = ["eval"]

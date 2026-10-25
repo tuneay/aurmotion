@@ -96,23 +96,19 @@ pub fn measure(
             .then_with(|| x.element.cmp(&y.element))
             .then_with(|| x.property.cmp(&y.property))
     });
-    // Each element's first start, in order; the offset of each from the one before.
-    let mut starts: Vec<(Rational, &Id)> = Vec::new();
-    for e in &events {
-        if !starts.iter().any(|(_, id)| **id == e.element) {
-            starts.push((e.start_ms, &e.element));
-        }
-    }
-    let relations = starts
+    // Elements that start on the same instant are one group; each group's offset from the one
+    // before, first element to first element.
+    let groups = start_groups(&events);
+    let relations = groups
         .windows(2)
         .map(|w| Relation {
             a: EventEdge {
-                element: w[1].1.clone(),
+                element: w[1].1[0].clone(),
                 property: None,
                 edge: Edge::Start,
             },
             b: EventEdge {
-                element: w[0].1.clone(),
+                element: w[0].1[0].clone(),
                 property: None,
                 edge: Edge::Start,
             },
@@ -139,6 +135,28 @@ pub fn measure(
         relations,
         critiques,
     })
+}
+
+/// Each element's first start over its events, the elements grouped by that instant, in time
+/// order; within a group, in event order.
+fn start_groups(events: &[MotionEvent]) -> Vec<(Rational, Vec<Id>)> {
+    let mut firsts: Vec<(Rational, &Id)> = Vec::new();
+    for e in events {
+        match firsts.iter_mut().find(|(_, id)| **id == e.element) {
+            Some(first) if cmp(&e.start_ms, &first.0).is_lt() => first.0 = e.start_ms,
+            Some(_) => {}
+            None => firsts.push((e.start_ms, &e.element)),
+        }
+    }
+    firsts.sort_by(|x, y| cmp(&x.0, &y.0));
+    let mut groups: Vec<(Rational, Vec<Id>)> = Vec::new();
+    for (at, element) in firsts {
+        match groups.last_mut() {
+            Some((t, members)) if cmp(t, &at).is_eq() => members.push(element.clone()),
+            _ => groups.push((at, vec![element.clone()])),
+        }
+    }
+    groups
 }
 
 #[expect(
@@ -195,6 +213,20 @@ pub fn text(spec: &MotionSpec) -> String {
             let _ = write!(out, "; because {}", cause.as_str());
         }
         out.push_str(".\n");
+    }
+    for (at, members) in start_groups(&spec.events) {
+        if let [rest @ .., last] = members.as_slice()
+            && !rest.is_empty()
+        {
+            let names: Vec<&str> = rest.iter().map(Id::as_str).collect();
+            let _ = writeln!(
+                out,
+                "{} and {} start together at {} s.",
+                names.join(", "),
+                last.as_str(),
+                seconds(at)
+            );
+        }
     }
     for r in &spec.relations {
         let _ = writeln!(out, "{}.", relation(r));

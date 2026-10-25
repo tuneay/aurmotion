@@ -791,37 +791,33 @@ fn flashes(t: &Telemetry, out: &mut Vec<Critique>) {
     let mut general = Follower::new();
     let mut red = Follower::new();
     let mut transitions: [Vec<(i64, i8)>; 2] = [Vec::new(), Vec::new()];
-    let mut skipped: Option<(i64, i64)> = None;
+    // The frames left to the pixel gate: their count, the first and the last.
+    let mut skipped: Option<(i64, i64, i64)> = None;
     for f in t.frames.0..t.frames.1 {
-        let mut layers: Vec<&Sample> = t
+        let mut layers: Vec<(&Element, &Sample)> = t
             .elements
             .iter()
-            .filter_map(|e| e.at(f))
-            .filter(|s| s.visible())
+            .filter_map(|e| e.at(f).map(|s| (e, s)))
+            .filter(|(_, s)| s.visible())
             .collect();
-        layers.sort_by_key(|s| s.z);
+        layers.sort_by_key(|(_, s)| s.z);
         let mut c = linear(coded(&t.background));
         let mut covered = 0.0;
         let mut known = true;
-        for s in &layers {
+        let frame = [0.0, 0.0, f64::from(t.width_px), f64::from(t.height_px)];
+        for (e, s) in &layers {
             match (s.drawn, &s.ink) {
                 (Drawn::Fill, Some(ink)) => c = over(c, linear(coded(ink)), s.opacity),
                 (Drawn::Shader, _) => known = false,
-                _ => match s.bounds {
-                    Some(b) => {
-                        covered += intersection(
-                            b,
-                            [0.0, 0.0, f64::from(t.width_px), f64::from(t.height_px)],
-                        );
-                    }
-                    None => known = false,
-                },
+                // Geometry telemetry could not read; no bounds otherwise is nothing drawn.
+                _ if e.bounds.is_err() => known = false,
+                _ => covered += s.bounds.map_or(0.0, |b| intersection(b, frame)),
             }
         }
         if !known || canvas - covered < FLASH_AREA * canvas {
             general = Follower::new();
             red = Follower::new();
-            skipped = Some(skipped.map_or((f, f + 1), |(s, _)| (s, f + 1)));
+            skipped = Some(skipped.map_or((1, f, f + 1), |(n, s, _)| (n + 1, s, f + 1)));
             continue;
         }
         let y = luminance(c);
@@ -867,7 +863,7 @@ fn flashes(t: &Telemetry, out: &mut Vec<Critique>) {
             ));
         }
     }
-    if let Some((s, f)) = skipped
+    if let Some((n, s, f)) = skipped
         && !t.elements.is_empty()
     {
         out.push(critique(
@@ -876,11 +872,15 @@ fn flashes(t: &Telemetry, out: &mut Vec<Critique>) {
             Evidence::Standard,
             (t.ms(s), t.ms(f)),
             Vec::new(),
-            measure("frames", rational(i128::from(f - s), 1), MeasureUnit::Count),
+            measure("frames", rational(i128::from(n), 1), MeasureUnit::Count),
             None,
-            "GRS-14: frames whose flat part is under the flashing area, or that show a shader, are \
-             counted by the engine's pixel gate"
-                .to_owned(),
+            format!(
+                "GRS-14: {n} frames between {} and {} ms show a shader, a layer whose geometry \
+                 was not read, or a flat part under the flashing area; the engine's pixel gate \
+                 counts them",
+                crate::agent::ms(t.ms(s)),
+                crate::agent::ms(t.ms(f))
+            ),
         ));
     }
 }

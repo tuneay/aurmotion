@@ -138,9 +138,8 @@ fn the_measurement_fills_the_plans_schema() {
             .iter()
             .any(|e| e.element.as_str() == "card" && e.property.as_str() == "visible")
     );
-    // Both start on frame 0: the relation says so.
-    assert_eq!(spec.relations.len(), 1);
-    assert_eq!(spec.relations[0].offset_ms, ms(0));
+    // Both start on frame 0: one group, no relation between groups.
+    assert_eq!(spec.relations, vec![]);
     // No such shot.
     assert!(measure(&t, &a, &c, "s9").is_none());
     // The text Claude reads.
@@ -157,7 +156,7 @@ fn the_measurement_fills_the_plans_schema() {
     assert!(words.contains("0.00–0.50 s: veil opacity 0→"), "{words}");
     assert!(words.contains("spring T 500 ms b 0‰"), "{words}");
     assert!(
-        words.contains("veil starts 0 ms after card starts."),
+        words.contains("card and veil start together at 0.00 s."),
         "{words}"
     );
     // The glide leaves at 253 px in its first frame: the strobe rule says so in the same text.
@@ -245,5 +244,33 @@ fn a_planned_motion_on_an_element_the_engine_cannot_evaluate_is_called_unmeasure
             .text
             .as_str()
             .contains("unsupported_channel")
+    );
+}
+
+#[test]
+fn staggered_starts_are_related_and_read_in_order() {
+    // Two marks in a sequence scene: the second starts when the first ends, 400 ms later.
+    let first = mark("a", "s1", 400, (400, 540, 120), "");
+    let second = mark("b", "s1", 400, (800, 540, 120), "");
+    let scene = r#""s1": {
+      "kind": "scene", "parent": "film", "order": "a", "intent": "Sırayla",
+      "product_truth": "Test", "timing": { "mode": "hug" }, "arrange": "sequence"
+    }"#;
+    let doc = film(&[scene.to_owned(), first, second].join(","));
+    let (t, a, c) = measured(&doc);
+    let spec = measure(&t, &a, &c, "s1").unwrap();
+    assert_eq!(spec.relations.len(), 1);
+    assert_eq!(
+        (
+            spec.relations[0].a.element.as_str(),
+            spec.relations[0].b.element.as_str()
+        ),
+        ("b", "a")
+    );
+    assert_eq!(spec.relations[0].offset_ms, ms(400));
+    assert!(
+        text(&spec).contains("b starts 400 ms after a starts."),
+        "{}",
+        text(&spec)
     );
 }

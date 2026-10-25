@@ -9,5 +9,6 @@
 
 mod common;
 mod measure;
+mod report;
 mod rules;
 mod spec;
