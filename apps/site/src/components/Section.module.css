@@ -55,9 +55,3 @@
   line-height: var(--body-line);
   letter-spacing: var(--body-track);
 }
-
-.step {
-  font: var(--type-value);
-  letter-spacing: var(--type-value-tracking);
-  color: var(--color-text-tertiary);
-}

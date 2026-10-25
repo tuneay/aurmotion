@@ -36,21 +36,3 @@ export function WarnMark({ className }: { className?: string | undefined }) {
     </svg>
   );
 }
-
-/** One of the six person colors (tasarim-sistemi.md §5.2). */
-export type Person = 1 | 2 | 3 | 4 | 5 | 6;
-
-/** A pointer in a person's color; the color stays a small mark (§5.2). */
-export function Pointer({ person, className }: { person: Person; className?: string | undefined }) {
-  return (
-    <svg viewBox="0 0 20 20" className={className} aria-hidden="true" focusable="false">
-      <path
-        d="M3 2.5l13 6.2-5.6 1.6-2.3 5.4z"
-        fill={`var(--color-person-${person})`}
-        stroke="var(--color-raised)"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}

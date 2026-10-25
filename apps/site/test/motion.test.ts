@@ -4,7 +4,15 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { motion as ui } from "@atelier/tokens";
 import { spring as motionSpring } from "motion";
-import { readMs, type Spring, spring, springAt, springs, t } from "../src/motion/tokens.ts";
+import {
+  arrival,
+  readMs,
+  type Spring,
+  spring,
+  springAt,
+  springs,
+  t,
+} from "../src/motion/tokens.ts";
 
 const UI_SPRINGS: Record<string, Spring> = {
   quick: ui.quick,
@@ -58,8 +66,8 @@ test("the site's UI springs stay inside ADR 0025's bands", () => {
 
 test("reading time follows TYP-01", () => {
   assert.equal(readMs("ok"), 833);
-  // The hero's first line pair: 29 characters at 17 per second.
-  assert.equal(readMs("Direct motion with keyframes."), 1706);
+  // The hero's headline: 37 characters at 17 per second.
+  assert.equal(readMs("Describe the film. Watch it get made."), 2177);
 });
 
 test("no style sheet sets text in capitals (ADR 0025)", () => {
@@ -76,4 +84,13 @@ test("no style sheet sets text in capitals (ADR 0025)", () => {
   for (const file of files) {
     assert.doesNotMatch(readFileSync(file, "utf8"), /uppercase|small-caps/, file);
   }
+});
+
+test("arrival inverts a token curve: the line reaches each point when the curve says", () => {
+  // A linear ramp arrives everywhere on time; the thinking line, front-loaded, arrives early.
+  assert.ok(Math.abs(arrival(t.linear(1000), 0.3) - 0.3) < 1e-6);
+  const half = arrival(t.think, 0.5);
+  assert.ok(half > 0 && half < 0.5, `thinking line half way at ${half}`);
+  assert.ok(Math.abs(arrival(t.think, 1) - 1) < 1e-6);
+  assert.ok(arrival(t.think, 0) < 1e-6);
 });

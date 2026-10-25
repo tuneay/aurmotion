@@ -18,10 +18,10 @@ import {
   FRAMES,
   identicalFrames,
 } from "../content/proof.ts";
-import { glowMs, t } from "../motion/tokens.ts";
+import { arrival, glowMs, t, uiSprings } from "../motion/tokens.ts";
+import { OkMark, Sparkle } from "./Marks.tsx";
 import styles from "./Proof.module.css";
 import section from "./Section.module.css";
-import { OkMark, Sparkle } from "./scene/Marks.tsx";
 
 /** The frame label keeps clear of the card's edges: its anchor stays within 8–92% of the strip. */
 const LABEL_RANGE = [8, 92] as const;
@@ -33,13 +33,24 @@ const LAST = changedFrames.at(-1) ?? 0;
 const RULER = [0, FILM.seconds / 2, FILM.seconds] as const;
 const ALL_FRAMES = Array.from({ length: FRAMES }, (_, frame) => frame);
 
+/** When the thinking line, running on `motion.think`, arrives over a frame, in seconds. */
+function reach(frame: number): number {
+  return arrival(t.think, (frame + 0.5) / FRAMES) * t.think.duration;
+}
+
+/** Cooling to ink spreads across one quick response, in the frames' order (HRK-03). */
+function coolDelay(n: number): number {
+  return (n / changedFrames.length) * uiSprings.quick.response;
+}
+
 function timecode(seconds: number): string {
   return `0:${String(seconds).padStart(2, "0")}`;
 }
 
 /**
- * The director's moment at full size (tasarim-sistemi.md §3.3): the thinking line passes, the
- * changed frames glow in Kutup for `motion.glow`, then turn into a neutral band and the proof.
+ * The director's moment at full size (tasarim-sistemi.md §3.3): the thinking line passes and each
+ * changed frame lights up in Kutup as it arrives over it; they glow for `motion.glow`, then cool
+ * to a neutral band from left to right, and the proof appears.
  */
 export function Proof() {
   const ref = useRef<HTMLDivElement>(null);
@@ -68,6 +79,9 @@ export function Proof() {
     return Math.floor(((clientX - box.left) / box.width) * FRAMES);
   };
   const described = scrub === null ? null : describeFrame(scrub);
+  const lit = phase === "think" || phase === "glow";
+  // The glow cools calmly, never in a cut; under reduced motion it only fades.
+  const cool = reduce ? t.fade : t.calm;
 
   useEffect(() => {
     if (inView) setRun((n) => (n === 0 ? 1 : n));
@@ -204,7 +218,7 @@ export function Proof() {
                     ? { scaleX: 1, opacity: 1 }
                     : { scaleX: phase === "idle" ? 0 : 1, opacity: 0 }
                 }
-                transition={phase === "think" ? t.think : t.exit}
+                transition={phase === "think" ? t.think : t.smooth}
               />
               <svg
                 className={styles.strip}
@@ -236,32 +250,42 @@ export function Proof() {
                     height="40"
                   />
                 ))}
-                <motion.g
-                  initial={false}
-                  animate={{ opacity: phase === "proof" ? 1 : 0 }}
-                  transition={t.fade}
-                >
-                  {changedFrames.map((i) => (
-                    <rect
-                      key={i}
-                      className={styles.changed}
-                      x={i + 0.2}
+                {/* The band left behind: each changed frame cools from Kutup to ink, left to
+                    right, in the order the line passed them (HRK-03). */}
+                {changedFrames.map((frame, n) => (
+                  <motion.rect
+                    key={frame}
+                    className={styles.changed}
+                    x={frame + 0.2}
+                    width="0.6"
+                    y="0"
+                    height="40"
+                    initial={false}
+                    animate={{ opacity: phase === "proof" ? 1 : 0 }}
+                    transition={
+                      phase === "proof" ? { ...cool, delay: reduce ? 0 : coolDelay(n) } : t.fade
+                    }
+                  />
+                ))}
+                {/* Each changed frame lights up as the thinking line passes over it. */}
+                <g fill={`url(#${gradient})`}>
+                  {changedFrames.map((frame, n) => (
+                    <motion.rect
+                      key={`${run}-${frame}`}
+                      x={frame + 0.2}
                       width="0.6"
                       y="0"
                       height="40"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: lit ? 1 : 0 }}
+                      transition={
+                        lit
+                          ? { ...t.quick, delay: phase === "think" ? reach(frame) : 0 }
+                          : { ...cool, delay: reduce ? 0 : coolDelay(n) }
+                      }
                     />
                   ))}
-                </motion.g>
-                <motion.g
-                  initial={false}
-                  animate={{ opacity: phase === "glow" ? 1 : 0 }}
-                  transition={phase === "glow" ? t.quick : t.fade}
-                  fill={`url(#${gradient})`}
-                >
-                  {changedFrames.map((i) => (
-                    <rect key={i} x={i + 0.2} width="0.6" y="0" height="40" />
-                  ))}
-                </motion.g>
+                </g>
               </svg>
             </div>
           </div>
@@ -274,7 +298,12 @@ export function Proof() {
               className={styles.result}
               initial={false}
               animate={phase === "proof" ? { opacity: 1 } : { opacity: 0 }}
-              transition={phase === "proof" ? t.quick : t.exit}
+              // The proof follows the band's cooling across the strip.
+              transition={
+                phase === "proof"
+                  ? { ...t.quick, delay: reduce ? 0 : uiSprings.quick.response }
+                  : t.exit
+              }
             >
               <OkMark className={styles.ok} />
               {changedFrames.length} frames changed · {identicalFrames} identical, hash equal

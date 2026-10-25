@@ -28,13 +28,15 @@ export function Closing() {
           <AppIcon px={128} play={inView} />
         </div>
         <h2 className={section.title}>Make your first film.</h2>
-        <p className={section.lead}>Make it on the Mac, review it anywhere in the browser.</p>
+        <p className={section.lead}>
+          Start with free credits. Make it on the Mac, review it anywhere in the browser.
+        </p>
         <div className={styles.actions}>
-          <Button href={site.links.download} kind="primary" size="m" icon="mac">
-            Download for Mac
+          <Button href={site.links.signup} kind="primary" size="m">
+            Start free
           </Button>
-          <Button href={site.links.web} kind="secondary" size="m" icon="browser">
-            Open in browser
+          <Button href={site.links.download} kind="secondary" size="m" icon="mac">
+            Download for Mac
           </Button>
         </div>
       </div>
@@ -48,8 +50,11 @@ export function Footer() {
       <div className={styles.footerInner}>
         <Lockup size={16} />
         <nav className={styles.footerLinks} aria-label="Footer">
+          <a href="#pricing">Pricing</a>
+          <a href="#faq">FAQ</a>
           <a href={site.links.download}>Download for Mac</a>
           <a href={site.links.web}>Web app</a>
+          <a href={site.links.signin}>Sign in</a>
         </nav>
         <p className={styles.legal}>© 2026 {site.name}</p>
       </div>

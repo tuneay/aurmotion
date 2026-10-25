@@ -1,0 +1,24 @@
+/* One column on phones; from 735 px a wide film beside a portrait cut, then three in a row. The
+   portrait cut fills the wide film's height (Film's fillRow), so the first row ends on one line. */
+.grid {
+  display: grid;
+  gap: var(--space-2xl) var(--space-l);
+}
+
+@media (min-width: 735px) {
+  .grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .lead {
+    grid-column: span 4;
+  }
+
+  .side {
+    grid-column: span 2;
+  }
+
+  .row {
+    grid-column: span 2;
+  }
+}

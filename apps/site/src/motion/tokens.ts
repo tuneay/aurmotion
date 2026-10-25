@@ -62,17 +62,21 @@ function filmSpring(name: FilmName): Spring {
   return { response: token.duration_ms / 1000, bounce: token.bounce_milli / 1000 };
 }
 
-/** `ease.glide` at a duration inside its token range. */
-function glide(ms: number): TimedTransition {
-  const token = film.tokens["ease.glide"];
+type FilmBezier = "ease.glide";
+
+/** A film Bézier token at a duration inside its token range. */
+function filmEase(name: FilmBezier, ms: number): TimedTransition {
+  const token = film.tokens[name];
   if (ms < token.min_ms || ms > token.max_ms) {
-    throw new Error(`ease.glide allows ${token.min_ms}–${token.max_ms} ms, not ${ms}`);
+    throw new Error(`${name} allows ${token.min_ms}–${token.max_ms} ms, not ${ms}`);
   }
   return bezier(
     [token.x1_milli / 1000, token.y1_milli / 1000, token.x2_milli / 1000, token.y2_milli / 1000],
     ms,
   );
 }
+
+const glide = (ms: number) => filmEase("ease.glide", ms);
 
 /** Film springs the site's choreography uses, by their library names. */
 export const springs = {
@@ -119,6 +123,25 @@ export const t = {
   /** `spring.snappy`: the logo's circle and sparkle (ADR 0023). */
   snappy: spring(springs.snappy),
 } as const;
+
+/**
+ * When an eased move reaches `progress` (0–1) of its way, as a share of its duration: the inverse
+ * of a cubic Bézier easing. Lets something wait for a moving line to arrive over it.
+ */
+export function arrival(transition: TimedTransition, progress: number): number {
+  const [x1, y1, x2, y2] = transition.ease;
+  const at = (a: number, b: number, u: number) =>
+    3 * (1 - u) ** 2 * u * a + 3 * (1 - u) * u ** 2 * b + u ** 3;
+  // y(u) rises monotonically for every curve we use, so bisection finds u, and x(u) is the time.
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    if (at(y1, y2, mid) < progress) lo = mid;
+    else hi = mid;
+  }
+  return at(x1, x2, (lo + hi) / 2);
+}
 
 /** How long changed frames glow before turning into proof (`motion.glow`). */
 export const glowMs = ui.glow.ms;

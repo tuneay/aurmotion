@@ -1,0 +1,251 @@
+.header {
+  justify-items: start;
+}
+
+/* Billing: two options on a recessed track; the raised thumb is the choice. */
+.switch {
+  display: inline-flex;
+  gap: var(--space-2xs);
+  margin: var(--space-s) 0 0;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-fill);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-line);
+}
+
+.legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+  height: 34px;
+  padding: 0 var(--space-l);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--small-size);
+  letter-spacing: var(--small-track);
+  cursor: pointer;
+}
+
+.option:hover,
+.option[aria-pressed="true"] {
+  color: var(--color-text);
+}
+
+.thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-raised);
+  box-shadow: var(--shadow-control);
+}
+
+.optionLabel,
+.saving {
+  position: relative;
+}
+
+.saving {
+  color: var(--color-text-tertiary);
+}
+
+.plans {
+  display: grid;
+  gap: var(--space-l);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 900px) {
+  .plans {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Plans lie on the page; the recommended one is raised off it. */
+.plan {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2xl) var(--space-xl) var(--space-xl);
+  border-radius: var(--radius-2xl);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-line);
+}
+
+.recommended {
+  background: var(--color-raised);
+  box-shadow: var(--shadow-popover);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.name {
+  font-size: var(--card-title-size);
+  line-height: var(--card-title-line);
+  letter-spacing: var(--card-title-track);
+  font-weight: 600;
+}
+
+.badge {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-selected);
+  color: var(--color-text);
+  font-size: var(--caption-size);
+  line-height: 24px;
+  letter-spacing: var(--caption-track);
+  font-weight: 500;
+}
+
+.pitch {
+  min-height: calc(2 * var(--small-line));
+  margin-top: var(--space-s);
+  color: var(--color-text-secondary);
+  font-size: var(--small-size);
+  line-height: var(--small-line);
+  letter-spacing: var(--small-track);
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-s);
+  margin-top: var(--space-xl);
+}
+
+.before {
+  color: var(--color-text-tertiary);
+  font-size: var(--lead-size);
+  letter-spacing: var(--lead-track);
+}
+
+.amount {
+  display: inline-flex;
+  font-size: var(--section-size);
+  line-height: var(--section-line);
+  letter-spacing: var(--section-track);
+  font-weight: 600;
+}
+
+.figure {
+  display: inline-block;
+}
+
+.per {
+  color: var(--color-text-secondary);
+  font-size: var(--small-size);
+  letter-spacing: var(--small-track);
+}
+
+.billed {
+  min-height: var(--small-line);
+  margin-top: var(--space-xs);
+  color: var(--color-text-tertiary);
+  font-size: var(--small-size);
+  line-height: var(--small-line);
+  letter-spacing: var(--small-track);
+}
+
+.action {
+  display: grid;
+  margin-top: var(--space-xl);
+}
+
+/* Holds its line on every plan, so the cards stay aligned. */
+.worth {
+  min-height: var(--small-line);
+  margin-top: var(--space-s);
+  color: var(--color-text-secondary);
+  font-size: var(--small-size);
+  line-height: var(--small-line);
+  letter-spacing: var(--small-track);
+  text-align: center;
+}
+
+.nudge {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-edge);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.nudge:hover {
+  text-decoration-color: currentColor;
+}
+
+.credits {
+  margin-top: var(--space-l);
+  padding-top: var(--space-xl);
+  border-top: var(--size-hairline) solid var(--color-line);
+  font-weight: 600;
+  font-size: var(--small-size);
+  line-height: var(--small-line);
+  letter-spacing: var(--small-track);
+}
+
+.features {
+  display: grid;
+  gap: var(--space-m);
+  margin: var(--space-l) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-secondary);
+  font-size: var(--small-size);
+  line-height: var(--small-line);
+  letter-spacing: var(--small-track);
+}
+
+.includes {
+  color: var(--color-text);
+}
+
+.feature {
+  display: grid;
+  grid-template-columns: 12px 1fr;
+  gap: var(--space-s);
+  align-items: start;
+}
+
+.check {
+  width: 12px;
+  height: 12px;
+  margin-top: 4px;
+  fill: none;
+  stroke: var(--color-text-tertiary);
+  stroke-width: var(--size-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.note {
+  margin-top: var(--space-xl);
+  color: var(--color-text-tertiary);
+  font-size: var(--small-size);
+  line-height: var(--small-line);
+  letter-spacing: var(--small-track);
+}

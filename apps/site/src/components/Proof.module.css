@@ -113,8 +113,9 @@
   fill: var(--color-clip-selected);
 }
 
+/* The changed band, in ink a step quieter than text, so it reads as marked, not as a flash. */
 .changed {
-  fill: var(--color-text-secondary);
+  fill: var(--color-text-tertiary);
 }
 
 .status {

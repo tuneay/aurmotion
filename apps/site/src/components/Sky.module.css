@@ -1,0 +1,65 @@
+/* Kutup falling from the top edge of the page (ADR 0023). The sky starts behind the header's
+   offer strip and navigation, and reaches down onto the reel. It has no edge anywhere: every layer
+   fades out on the same eased curve (--scrim). */
+.sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* One body of light that brightens and settles as one; the director's work moves it. */
+.body {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+}
+
+/* Kutup's two stops run across the light; the eased mask shapes it into a curtain. */
+.core,
+.halo,
+.grain {
+  position: absolute;
+  inset: 0;
+}
+
+.core {
+  background: linear-gradient(100deg, var(--kutup-1) 30%, var(--kutup-2) 70%);
+  mask-image: radial-gradient(600px 520px at 50% 0%, var(--scrim));
+  opacity: 0.34;
+}
+
+/* A wider, fainter spill that reaches the reel's top edge and ties the light to the page. */
+.halo {
+  background: linear-gradient(100deg, var(--kutup-1), var(--kutup-2));
+  mask-image: radial-gradient(1100px 960px at 50% 0%, var(--scrim));
+  opacity: 0.07;
+}
+
+/* Static, seeded film grain over the light, so the gradient is not flat and does not band
+   (GRS-02, GRS-03). Grey noise around mid-grey, blended soft-light: it lifts and sinks the light
+   without tinting it. It reaches past the core's tail, where the last 8-bit step of the light
+   would otherwise draw the core's ellipse as a faint ring; there it dithers that step away. */
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.6 0 0 0 -0.3 1.6 0 0 0 -0.3 1.6 0 0 0 -0.3 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  mix-blend-mode: soft-light;
+  mask-image: radial-gradient(960px 820px at 50% 0%, var(--scrim));
+  opacity: 0.3;
+}
+
+/* On the light frame the same light is a tint, not a glow. */
+@media (prefers-color-scheme: light) {
+  .core {
+    opacity: 0.24;
+  }
+
+  .halo {
+    opacity: 0.06;
+  }
+
+  /* Soft-light grain shows more on a bright frame; held back so it never outlines the light. */
+  .grain {
+    opacity: 0.12;
+  }
+}
