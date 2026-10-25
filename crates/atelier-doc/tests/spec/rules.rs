@@ -9,6 +9,8 @@ const ONE: &str = "01-tek-baslik";
 const TWO: &str = "02-kart-basliktan-sonra";
 const M2: &str = "03-m2-0001-54-67";
 const PIN: &str = "05-elle-sabitleme";
+const DATA: &str = "06-veri-tablosu";
+const SPACE: &str = "07-uzamsal";
 
 /// A change to a document: write JSON at a path, or remove the path.
 #[derive(Clone, Copy, Debug)]
@@ -106,7 +108,8 @@ fn json_rules() {
 
 const TYPE_CASES: &[Case] = &[
     (ONE, &[Put("schema", r#""1""#)], Some(Code::WrongType)),
-    (ONE, &[Put("schema", "2")], Some(Code::SchemaVersion)),
+    (ONE, &[Put("schema", "3")], Some(Code::SchemaVersion)),
+    (ONE, &[Put("schema", "2")], None),
     (
         ONE,
         &[Put("nodes/title/kind", r#""sprite""#)],
@@ -598,4 +601,245 @@ fn range_rules() {
         code(ONE, &[("nodes/title/props/x", Some(long_list))]),
         Some(Code::Range)
     );
+}
+
+// ---- schema 2 (`spec/02` §0, §1.1, §8.1, §11; `spec/03` §10) ----
+
+const KEYFRAME_ON_TITLE_X: &str =
+    r#"{"property":"x","at":{"anchor":"title.start","offset":{"ms":0}},"value":{"px":10}}"#;
+const LOOP: &str =
+    r#"{"kind":"align","from":"subtitle.x","to":"title.x","delta_px":0,"cause":"Döngü"}"#;
+const ROOTED: &str = r#"{"kind":"gap","from":"film.left","to":"title.x","min_px":0,"cause":"Kök"}"#;
+
+const SCHEMA_2_CASES: &[Case] = &[
+    (DATA, &[], None),
+    (SPACE, &[], None),
+    // The shutter and the grain.
+    (
+        SPACE,
+        &[Put("nodes/film/shutter", r#"{"angle_mdeg":0}"#)],
+        Some(Code::Range),
+    ),
+    (
+        SPACE,
+        &[Put("nodes/film/shutter", r#"{"angle_mdeg":360001}"#)],
+        Some(Code::Range),
+    ),
+    (
+        SPACE,
+        &[Put("nodes/film/shutter", r#"{"angle_mdeg":360000}"#)],
+        None,
+    ),
+    (
+        SPACE,
+        &[Put(
+            "nodes/film/shutter",
+            r#"{"angle_mdeg":180000,"phase_mdeg":0}"#,
+        )],
+        Some(Code::UnknownField),
+    ),
+    (
+        DATA,
+        &[Put("nodes/film/grain/sigma_milli", "0")],
+        Some(Code::Range),
+    ),
+    (
+        DATA,
+        &[Put("nodes/film/grain/sigma_milli", "3801")],
+        Some(Code::Range),
+    ),
+    (
+        DATA,
+        &[Put("nodes/film/grain/seed", "-1")],
+        Some(Code::Range),
+    ),
+    (
+        DATA,
+        &[Put("nodes/film/grain/seed", "4294967296")],
+        Some(Code::Range),
+    ),
+    (DATA, &[Put("nodes/film/grain/seed", "4294967295")], None),
+    (
+        DATA,
+        &[Drop("nodes/film/grain/seed")],
+        Some(Code::MissingField),
+    ),
+    // The table asset.
+    (
+        DATA,
+        &[Put("assets/dither_bands/kind", r#""spreadsheet""#)],
+        Some(Code::WrongType),
+    ),
+    // Spatial anchors.
+    (
+        SPACE,
+        &[Put("constraints/title_centered/from", r#""film.middle""#)],
+        Some(Code::SyntaxId),
+    ),
+    (
+        SPACE,
+        &[Put(
+            "constraints/title_centered/from",
+            r#""title.enter.end""#,
+        )],
+        Some(Code::SyntaxId),
+    ),
+    (
+        SPACE,
+        &[Put("constraints/title_centered/from", r#""card.x""#)],
+        Some(Code::DanglingReference),
+    ),
+    (
+        SPACE,
+        &[Put("constraints/title_centered/from", r#""film.x""#)],
+        Some(Code::DanglingReference),
+    ),
+    (
+        SPACE,
+        &[Put("constraints/title_centered/from", r#""s1.x""#)],
+        Some(Code::DanglingReference),
+    ),
+    (
+        SPACE,
+        &[Put(
+            "constraints/subtitle_under_title/from",
+            r#""title.left""#,
+        )],
+        Some(Code::DanglingReference),
+    ),
+    (
+        SPACE,
+        &[Put("nodes/title/props/x", r#"{"milli":5}"#)],
+        Some(Code::DanglingReference),
+    ),
+    (
+        SPACE,
+        &[Put("constraints/title_centered/from", r#""film.center_y""#)],
+        Some(Code::SpaceAxis),
+    ),
+    (
+        SPACE,
+        &[Put("constraints/subtitle_below/to", r#""subtitle.x""#)],
+        Some(Code::SpaceAxis),
+    ),
+    (
+        SPACE,
+        &[Put("nodes/title/keyframes/k", KEYFRAME_ON_TITLE_X)],
+        Some(Code::SpaceKeyframed),
+    ),
+    // Placement: a canvas line is fixed; every position reaches a root.
+    (
+        SPACE,
+        &[
+            Put("constraints/title_centered/from", r#""title.x""#),
+            Put("constraints/title_centered/to", r#""film.center_x""#),
+        ],
+        Some(Code::SpacePlacement),
+    ),
+    (
+        SPACE,
+        &[
+            Drop("constraints/title_centered"),
+            Put("constraints/loop", LOOP),
+        ],
+        Some(Code::SpacePlacement),
+    ),
+    (
+        SPACE,
+        &[
+            Drop("constraints/title_centered"),
+            Put("constraints/loop", LOOP),
+            Put("constraints/rooted", ROOTED),
+        ],
+        None,
+    ),
+    // Ranges and shapes.
+    (
+        SPACE,
+        &[Put("constraints/title_centered/delta_px", "65537")],
+        Some(Code::Range),
+    ),
+    (
+        SPACE,
+        &[Put("constraints/title_centered/delta_px", "-65536")],
+        None,
+    ),
+    (
+        SPACE,
+        &[Put("constraints/subtitle_below/min_px", "-65537")],
+        Some(Code::Range),
+    ),
+    (
+        SPACE,
+        &[Put("constraints/title_centered/min_px", "0")],
+        Some(Code::UnknownField),
+    ),
+    (
+        SPACE,
+        &[Drop("constraints/subtitle_below/min_px")],
+        Some(Code::MissingField),
+    ),
+    (
+        SPACE,
+        &[Put("constraints/subtitle_below/kind", r#""stack""#)],
+        Some(Code::WrongType),
+    ),
+    // A schema 1 document cannot hold a schema 2 construct (`spec/02` §0).
+    (SPACE, &[Put("schema", "1")], Some(Code::SchemaVersion)),
+    (DATA, &[Put("schema", "1")], Some(Code::SchemaVersion)),
+    (
+        ONE,
+        &[Put("nodes/film/shutter", r#"{"angle_mdeg":180000}"#)],
+        Some(Code::SchemaVersion),
+    ),
+    (
+        ONE,
+        &[Put("nodes/film/grain", r#"{"sigma_milli":770,"seed":1}"#)],
+        Some(Code::SchemaVersion),
+    ),
+    (
+        ONE,
+        &[Put("assets/data", r#"{"kind":"table","note":"Veri"}"#)],
+        Some(Code::SchemaVersion),
+    ),
+    (
+        ONE,
+        &[Put(
+            "constraints/c",
+            r#"{"kind":"gap","from":"film.left","to":"title.x","min_px":0,"cause":"Sınır"}"#,
+        )],
+        Some(Code::SchemaVersion),
+    ),
+    (
+        ONE,
+        &[
+            Put("schema", "2"),
+            Put("nodes/film/shutter", r#"{"angle_mdeg":180000}"#),
+            Put(
+                "constraints/c",
+                r#"{"kind":"gap","from":"film.left","to":"title.x","min_px":0,"cause":"Sınır"}"#,
+            ),
+        ],
+        None,
+    ),
+];
+
+#[test]
+fn schema_2_rules() {
+    check(SCHEMA_2_CASES);
+}
+
+/// The schema 1 gate reports the first schema 2 construct in path order, at its path.
+#[test]
+fn the_schema_1_gate_names_the_construct() {
+    let mut doc = parse(&example_bytes(SPACE)).unwrap();
+    apply(&mut doc, "schema", Some(Value::Int(1)));
+    let issues = parse_document(&encode(&doc)).unwrap_err();
+    let first = &issues.as_slice()[0];
+    assert_eq!(first.code, Code::SchemaVersion);
+    assert_eq!(first.path, "constraints/label_safe_left/kind");
+    let mut doc = parse(&example_bytes(DATA)).unwrap();
+    apply(&mut doc, "schema", Some(Value::Int(1)));
+    let issues = parse_document(&encode(&doc)).unwrap_err();
+    assert_eq!(issues.as_slice()[0].path, "assets/dither_bands/kind");
 }

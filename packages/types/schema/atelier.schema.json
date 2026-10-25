@@ -123,6 +123,11 @@
           "const": "vector",
           "description": "A vector drawing.",
           "type": "string"
+        },
+        {
+          "const": "table",
+          "description": "A table of data in `atelier.table@1` (schema 2, `spec/02` §8.1).",
+          "type": "string"
         }
       ]
     },
@@ -201,6 +206,24 @@
       },
       "required": ["width_px", "height_px"],
       "type": "object"
+    },
+    "Cell": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Text"
+            }
+          ],
+          "description": "A text column's cell."
+        },
+        {
+          "description": "A number column's cell: the decimal's digits.",
+          "format": "int64",
+          "type": "integer"
+        }
+      ],
+      "description": "One cell: text in a text column, an integer in a number column."
     },
     "Change": {
       "description": "The kinds of change a remedy proposes.",
@@ -287,6 +310,30 @@
             }
           },
           "required": ["at_least_ms"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Make the pixel count at `path` this or less: an integer field (`delta_px`, `min_px`)\nor a `px` parameter's value.",
+          "properties": {
+            "at_most_px": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["at_most_px"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Make the pixel count at `path` this or more.",
+          "properties": {
+            "at_least_px": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["at_least_px"],
           "type": "object"
         },
         {
@@ -390,8 +437,13 @@
           "type": "string"
         },
         {
+          "const": "not_canonical",
+          "description": "Bytes that parse but are not the canonical encoding (a table asset, `spec/02` §8.1).",
+          "type": "string"
+        },
+        {
           "const": "schema_version",
-          "description": "A schema version this engine does not know, or a record for another version.",
+          "description": "A schema version this engine does not know, a record for another version, or a\nconstruct of a later version in an earlier one (`spec/02` §0).",
           "type": "string"
         },
         {
@@ -485,6 +537,21 @@
           "type": "string"
         },
         {
+          "const": "space_axis",
+          "description": "A spatial constraint whose two ends are on different axes (`spec/03` §10.1).",
+          "type": "string"
+        },
+        {
+          "const": "space_keyframed",
+          "description": "A spatial anchor whose position hand-pinned keyframes manage (`spec/02` §11).",
+          "type": "string"
+        },
+        {
+          "const": "space_placement",
+          "description": "An `align` that places a canvas line, or a position no root reaches (`spec/03` §10.5).",
+          "type": "string"
+        },
+        {
           "const": "locked",
           "description": "An agent record touches a locked path.",
           "type": "string"
@@ -553,6 +620,66 @@
           "const": "time_range",
           "description": "An anchor beyond one hour (A1.3).",
           "type": "string"
+        },
+        {
+          "const": "space_infeasible",
+          "description": "The spatial constraints cannot all hold (`spec/03` §10.6).",
+          "type": "string"
+        },
+        {
+          "const": "space_range",
+          "description": "A spatial position beyond ±65 536 px (`spec/03` §10.5).",
+          "type": "string"
+        }
+      ]
+    },
+    "Column": {
+      "description": "A column: its name and the kind of its cells.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "User-visible text.",
+          "properties": {
+            "id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                }
+              ],
+              "description": "The name primitives refer to."
+            },
+            "kind": {
+              "const": "text",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "id"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Exact decimals: a cell `n` is `n · 10^−scale`.",
+          "properties": {
+            "id": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                }
+              ],
+              "description": "The name primitives refer to."
+            },
+            "kind": {
+              "const": "number",
+              "type": "string"
+            },
+            "scale": {
+              "description": "Decimal places, 0–9: with `scale` 1, the cell `125` is 12.5.",
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": ["kind", "id", "scale"],
+          "type": "object"
         }
       ]
     },
@@ -784,6 +911,88 @@
           },
           "required": ["kind", "anchor", "at_ms", "cause"],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "`to = from + delta_px`, places `to` (schema 2, `spec/03` §10.4).",
+          "properties": {
+            "cause": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Description"
+                }
+              ],
+              "description": "Why."
+            },
+            "delta_px": {
+              "description": "The fixed difference in design pixels, |n| ≤ 65 536.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "from": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/SpaceAnchor"
+                }
+              ],
+              "description": "The reference: a canvas line or a position."
+            },
+            "kind": {
+              "const": "align",
+              "type": "string"
+            },
+            "to": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/SpaceAnchor"
+                }
+              ],
+              "description": "The placed position; its parameter no longer counts."
+            }
+          },
+          "required": ["kind", "from", "to", "delta_px", "cause"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "`to ≥ from + min_px` (schema 2, `spec/03` §10.4).",
+          "properties": {
+            "cause": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Description"
+                }
+              ],
+              "description": "Why."
+            },
+            "from": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/SpaceAnchor"
+                }
+              ],
+              "description": "The earlier position or line."
+            },
+            "kind": {
+              "const": "gap",
+              "type": "string"
+            },
+            "min_px": {
+              "description": "The least difference in design pixels, |n| ≤ 65 536; negative is an upper bound.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "to": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/SpaceAnchor"
+                }
+              ],
+              "description": "The later position or line."
+            }
+          },
+          "required": ["kind", "from", "to", "min_px", "cause"],
+          "type": "object"
         }
       ]
     },
@@ -882,6 +1091,24 @@
           "type": "string"
         }
       ]
+    },
+    "Grain": {
+      "additionalProperties": false,
+      "description": "Film-wide grain (`spec/02` §1.1, schema 2). The grain model's measured constants are the\nengine's (ADR 0049); the document holds the film's strength and seed.",
+      "properties": {
+        "seed": {
+          "description": "The seed, 0–4 294 967 295; with the frame number, the grain's only randomness.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "sigma_milli": {
+          "description": "σ at mid grey in thousandths of an 8-bit code, 1–3 800.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["sigma_milli", "seed"],
+      "type": "object"
     },
     "Grid": {
       "description": "A snap grid.",
@@ -1309,6 +1536,14 @@
               ],
               "description": "Feature film or brand film."
             },
+            "grain": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Grain"
+                }
+              ],
+              "description": "Film-wide grain (schema 2); without it, no grain."
+            },
             "kind": {
               "const": "film",
               "type": "string"
@@ -1328,6 +1563,14 @@
                 }
               ],
               "description": "\"The user does X, the product changes Y, Z happens.\""
+            },
+            "shutter": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Shutter"
+                }
+              ],
+              "description": "The shutter (schema 2); without it, the shutter is closed: no motion blur."
             },
             "tempo": {
               "allOf": [
@@ -2998,6 +3241,14 @@
             }
           ],
           "description": "The rejected record."
+        },
+        "space_conflict": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/SpaceConflict"
+            }
+          ],
+          "description": "The spatial conflict report, for `space_infeasible` (`spec/03` §10.6)."
         }
       },
       "required": ["op_id", "code", "issues"],
@@ -3105,6 +3356,19 @@
       "required": ["by", "to_at_most"],
       "type": "object"
     },
+    "Shutter": {
+      "additionalProperties": false,
+      "description": "The shutter (`spec/02` §1.1, schema 2): open for `angle / 360°` of a frame, centered on the\nframe's instant (ADR 0070).",
+      "properties": {
+        "angle_mdeg": {
+          "description": "The angle in thousandths of a degree, 1–360 000; 180° is 180 000.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": ["angle_mdeg"],
+      "type": "object"
+    },
     "SnapAttempt": {
       "additionalProperties": false,
       "description": "The snap a `snap_blocked` report is about.",
@@ -3142,10 +3406,119 @@
       "pattern": "^[a-z0-9_.:@/-]{1,128}$",
       "type": "string"
     },
+    "SpaceAnchor": {
+      "description": "A position or a canvas line on one axis: `title.x`, `film.safe_left` (`spec/03` §10.1).",
+      "pattern": "^[a-z][a-z0-9_]{0,63}\\.(x|y|left|center_x|right|safe_left|safe_right|top|center_y|bottom|safe_top|safe_bottom)$",
+      "type": "string"
+    },
+    "SpaceConflict": {
+      "additionalProperties": false,
+      "description": "The smallest positive cycle among the spatial constraints of one axis and what would\nbreak it (`spec/03` §10.6): the time report's language, in pixels.",
+      "properties": {
+        "cycle": {
+          "description": "The cycle, from its byte-order smallest anchor, in edge direction.",
+          "items": {
+            "$ref": "#/$defs/SpaceEdge"
+          },
+          "type": "array"
+        },
+        "excess_px": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            }
+          ],
+          "description": "The missing room: the cycle's total weight, > 0."
+        },
+        "remedies": {
+          "description": "Single changes that break this cycle, by edge.",
+          "items": {
+            "$ref": "#/$defs/Remedy"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["excess_px", "cycle", "remedies"],
+      "type": "object"
+    },
+    "SpaceEdge": {
+      "additionalProperties": false,
+      "description": "One edge of a spatial cycle: `to ≥ from + bound_px`.",
+      "properties": {
+        "bound_px": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            }
+          ],
+          "description": "The bound, in design pixels."
+        },
+        "from": {
+          "description": "The anchor the bound starts from.",
+          "type": "string"
+        },
+        "sources": {
+          "description": "Every rule or constraint that gives this bound, by priority, then label bytes:\n`constraint:<id>`, `position:<layer>.<x|y>`, `canvas:<line>`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "to": {
+          "description": "The bounded anchor.",
+          "type": "string"
+        }
+      },
+      "required": ["from", "to", "bound_px", "sources"],
+      "type": "object"
+    },
     "Srgb": {
       "description": "An sRGB color: `#rrggbb`, lowercase.",
       "pattern": "^#[0-9a-f]{6}$",
       "type": "string"
+    },
+    "Table": {
+      "additionalProperties": false,
+      "description": "A table in `atelier.table@1`: as its bytes hold it, and as a logic module receives it\n(ADR 0089).",
+      "properties": {
+        "columns": {
+          "description": "The columns, in order; 1–64, ids unique.",
+          "items": {
+            "$ref": "#/$defs/Column"
+          },
+          "type": "array"
+        },
+        "format": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/TableFormat"
+            }
+          ],
+          "description": "Always `atelier.table@1`."
+        },
+        "rows": {
+          "description": "The rows, in order; 1–65 536, each with one cell per column.",
+          "items": {
+            "items": {
+              "$ref": "#/$defs/Cell"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["columns", "format", "rows"],
+      "type": "object"
+    },
+    "TableFormat": {
+      "description": "The format marker; one value today.",
+      "oneOf": [
+        {
+          "const": "atelier.table@1",
+          "description": "`atelier.table@1`.",
+          "type": "string"
+        }
+      ]
     },
     "Tempo": {
       "additionalProperties": false,
@@ -3649,7 +4022,7 @@
       "type": "object"
     },
     "schema": {
-      "description": "Schema version; `1`.",
+      "description": "Schema version: `1` or `2`.",
       "format": "int64",
       "type": "integer"
     },

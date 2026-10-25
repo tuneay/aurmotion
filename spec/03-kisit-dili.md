@@ -3,6 +3,7 @@
 > Belge "neden"i saklar, çözücü "ne zaman"ı hesaplar (`cekirdek-mimari.md` §2). Bu bölüm çözücünün **sonucunu** tanımlar, algoritmasını değil. Aynı belge her uygulamada aynı sonucu vermelidir.
 > Dil beş yapıdan oluşur: **sıralama**, **örtüşme** (sabit aralık), **en kısa süre** (okuma süresi dahil), **vuruşa yapıştırma** ve **elle sabitleme**. Hepsi iki an arasındaki farka sınır koyar: `b − a ≥ c` ya da `b − a = c`.
 > Bu sınırlama bilinçlidir ve gerekçesi ADR [0018](../docs/adr/0018-kisit-dili-fark-kisitlari.md)'de: çözüm matematikle tanımlı ve tektir, kesin aritmetikle hesaplanır, çelişki her zaman en küçük bir açıklamayla raporlanır.
+> Şema 2 aynı dili uzaya uzatır: hizalama, boşluk ve güvenli alan iki konum arasındaki farka sınır koyar (§10, ADR [0088](../docs/adr/0088-uzamsal-fark-kisitlari.md)).
 
 ---
 
@@ -249,6 +250,8 @@ Bir döngüyü kırmak başka bir döngüyü açığa çıkarabilir. Öneri uygu
 | `keyframe_outside_span` | Anahtar kare, düğümün `[start, end]` aralığının dışında |
 | `keyframe_order` | Bir anahtarın `from`'u, zamanca hemen önceki anahtar değil |
 | `time_range` | Bir çapanın değeri 3 600 000 ms'yi aşıyor ([01](01-kanonik-kodlama.md) §6.3) |
+| `space_infeasible` | Uzamsal kısıtlar birlikte karşılanamıyor; rapor `space_conflict`'te (şema 2, §10.6) |
+| `space_range` | Bir uzamsal konumun değeri ±65 536 px'i aşıyor (şema 2, §10.5) |
 
 ### 7.7 Rapor ne zaman verilir
 
@@ -295,6 +298,132 @@ Toplam 2200 ms eder. Rapor 8 kenarlı bir döngü ve **200 ms eksik** verir. Ön
 | `kart.giriş.easing = @marka.premium` | Kısıt değil; hareketin `curve` alanı (bir token) |
 | `sahne_4.kesme = en_yakın(müzik.ölçü_başı, sahne_3.bitiş)` | `snap`: `anchor` = `s4.start`, `grid` = `bar`. Sahne 3'ün içeriği bitince gelen ilk ölçü başı (§5) |
 | `başlık.süre ≥ okuma_süresi(başlık.metin)` | Örtük (R10); yazmaya gerek yok |
-| `kart.konum = ızgara.merkez + parallax(kamera, z=2)` | Uzamsal; şema 1'de primitif parametresi |
+| `kart.konum = ızgara.merkez + parallax(kamera, z=2)` | Şema 2'de `align`: `from` = `film.center_x`, `to` = `kart.x` (§10). Paralaks ve kamera bu dilde yok (§10.7) |
 
 `ornekler/02` bu dört zamanlama satırının çalışan hâlidir.
+
+## 10. Uzamsal fark kısıtları (şema 2)
+
+Zaman dilinin uzaydaki karşılığıdır: belge hizalamayı, boşluğu ve güvenli alanı niyet olarak yazar; çözücü konumu verir. Dil aynıdır: her kısıt iki konum arasındaki farka sınır koyar, çözüm en erken çözümdür, çelişki en kısa pozitif döngüyle raporlanır (§6, §7). Gerekçe ve seçenekler [ADR 0088](../docs/adr/0088-uzamsal-fark-kisitlari.md)'de.
+
+### 10.1 Uzamsal çapalar
+
+| Çapa | Eksen | Değer |
+|---|---|---|
+| `<katman>.x` | x | Katmanın `x` parametresinin konumu ([02](02-belge-modeli.md) §10, "Konum") |
+| `<katman>.y` | y | Katmanın `y` parametresinin konumu |
+| `film.left` | x | 0: eksenin kökü |
+| `film.center_x` | x | W/2 |
+| `film.right` | x | W |
+| `film.safe_left` | x | W/20 |
+| `film.safe_right` | x | W − W/20 |
+| `film.top` | y | 0: eksenin kökü |
+| `film.center_y` | y | H/2 |
+| `film.bottom` | y | H |
+| `film.safe_top` | y | H/20 |
+| `film.safe_bottom` | y | H − H/20 |
+
+- W ve H kanvasın kenarlarıdır (`film.canvas`). Konumlar kanvasın sol üst köşesinden, aşağı ve sağa doğru tasarım pikselidir.
+- **Güvenli alan** başlık güvenli alanıdır: her kenardan %5, yani kanvasın %90'ı (SMPTE ST 2046-1, EBU R95; GRS-12'nin hata eşiği).
+- **Eksenler ayrıdır.** Bir kısıtın iki ucu aynı eksende olmalıdır (`space_axis`). İki eksen iki ayrı grafiktir; birinin çözümü ötekine dokunmaz.
+- **Yazım:** Uzamsal çapa iki parçalıdır ve son parçası `start` ya da `end` değildir; zaman çapalarıyla karışmaz (§1). Dilbilgisi [01](01-kanonik-kodlama.md) §3.2'de.
+
+### 10.2 Birim
+
+Çözücü tasarım pikselinin 1/20'siyle çalışır. Böylece bütün film çizgileri (W/2, W/20) ve bütün kısıtlar tam sayıdır; aritmetik kesindir. Konumlar rasyonel piksel olarak raporlanır: 1366 px genişliğinde `film.safe_left` = 683/10 px.
+
+### 10.3 Örtük kısıtlar
+
+| # | Kaynak | Kısıt |
+|---|---|---|
+| S1 | Kök | `film.left = 0`, `film.top = 0` |
+| S2 | Kanvas | Her film çizgisi, eksenin köküne §10.1'deki değerle eşit: `film.right = film.left + W` … |
+| S3 | Serbest konum | Yerleştirilmemiş (§10.4) her `<katman>.x` için `<katman>.x ≥ film.left + p`, p katmanın `x` parametresi; `y` için `film.top`'tan aynısı |
+
+S3, belgede yazılı konumun anlamıdır: **katman yazıldığı yerdedir, kısıtlar onu yalnızca sağa ya da aşağı itebilir.** Zamanda her şeyin olabildiği kadar erken olması neyse, uzayda her konumun olabildiği kadar sol üstte, yani yazıldığı yerde olması odur.
+
+### 10.4 Açık kısıtlar
+
+Kök haritadaki `constraints` girdileridir; zaman kısıtlarıyla aynı haritada, aynı `cause` kuralıyla.
+
+**`align`: hizalama ve yerleştirme**
+
+```json
+{ "kind": "align", "from": "film.center_x", "to": "title.x", "delta_px": 0, "cause": "…" }
+```
+
+`to = from + delta_px` demektir; `delta_px` tam sayı, |n| ≤ 65 536.
+- `align` `to`'yu **yerleştirir:** konumu artık `from`'dan gelir. Yerleştirilen konumun `x` (ya da `y`) parametresi geçersizdir; S3 ona uygulanmaz. Parametre belgede kalır ve kısıt kaldırılınca yeniden geçerli olur. Bu, anahtar karelerin statik değeri geçersiz kılmasının aynısıdır ([02](02-belge-modeli.md) §6).
+- `to` bir katman konumudur; film çizgisi sabittir, yerleştirilemez (`space_placement`).
+- Bir konumu birden çok `align` yerleştirebilir; tutarsızlarsa çelişki raporu gelir.
+
+**`gap`: boşluk ve sınır**
+
+```json
+{ "kind": "gap", "from": "title.y", "to": "subtitle.y", "min_px": 120, "cause": "…" }
+```
+
+`to ≥ from + min_px` demektir; `min_px` tam sayı, |n| ≤ 65 536.
+- **Boşluk:** iki katmanın konumları arasında en az `min_px`. Gerekirse `to` itilir.
+- **Alt sınır:** `from` bir film çizgisiyse `to` o çizginin en az `min_px` sağında ya da altındadır. `gap(film.safe_left → title.x, 0)`, başlığın konumunu güvenli alanın soluna taşmaktan korur: gerekirse içeri iter.
+- **Üst sınır:** `to` bir film çizgisiyse: `gap(title.x → film.safe_right, 0)`, `title.x ≤ film.safe_right` demektir. En erken çözüm bir konumu geri çekemez; yazılı konum sınırı aşıyorsa çelişki raporu gelir (§10.6).
+- `gap` yerleştirmez; S3 yerinde kalır.
+
+### 10.5 Çözüm
+
+1. **Kökler:** her yerleştirilmiş konum bir köke bağlanmalıdır: kısıt grafiğinde, eksenin kökünden ona bir yol olmalıdır. Yol yoksa (yalnızca birbirini yerleştiren `align`'lardan oluşan bir öbek) konumun değeri tanımsızdır; belge `space_placement` ile reddedilir ([02](02-belge-modeli.md) §11). Kural yapısaldır, değerlere bakmaz.
+2. **Kısıt grafiği:** her eksen için ayrı; köşeleri o eksenin film çizgileri ve bir uzamsal kısıtta adı geçen konumlardır. Kenarlar §6'daki gibi: `b ≥ a + c` bir kenar, eşitlik iki kenar.
+3. **En erken çözüm:** her konum, eksenin kökünden en uzun yolun ağırlığıdır (§6, 3. adım). Varlık, teklik ve anlam zamandakiyle aynıdır.
+4. **Aralık:** bir konumun değeri ±65 536 px'in dışındaysa belge çözülemez (`space_range`). Sınır en büyük kanvas kenarının dört katıdır: kadraj dışından gelen bir giriş konumuna yeter, bir yazım hatasını yakalar.
+5. **Sıra:** uzamsal çözüm zaman çözümünden (§6) sonra yapılır ve ona dokunmaz. Önce x, sonra y ekseni çözülür; ikisi de çelişkiliyse x'in raporu verilir.
+
+**Sonuç:** uzamsal bir kısıtta adı geçen her konum için kesin bir rasyonel piksel değeri. Kısıtta adı geçmeyen konum, katmanın parametresidir. Uzamsal çözüm zamandan bağımsızdır: dinlenme konumunu verir. Hareketlerin konum kanalı (`translate`) bu dinlenme konumunun üstüne eklenir; değerlendirici konumu çözümden okur.
+
+### 10.6 Çelişki ve öneriler
+
+§7'nin dilidir; yalnızca birim pikseldir. Döngünün seçimi (§7.3) ve yazımı aynıdır.
+
+**Kenarların kaynağı** (§7.2'nin uzamsal tablosu):
+
+| Öncelik | Etiket | Kaynak |
+|---|---|---|
+| 1 | `constraint:<kimlik>` | `align`, `gap` |
+| 2 | `position:<katman>.<x\|y>` | S3: yazılı konum |
+| 3 | `canvas:<çizgi>` | S2: film çizgisi |
+
+**Rapor** (kod `space_infeasible`):
+
+| Alan | Tür | Anlamı |
+|---|---|---|
+| `excess_px` | rasyonel `{num, den}` | Eksik piksel: döngünün ağırlığı |
+| `cycle` | kenar dizisi | Her kenarda `from`, `to`, `bound_px` (rasyonel) ve `sources`. Kenar, `to ≥ from + bound_px` demektir |
+| `remedies` | öneri dizisi | Bu döngüyü tek başına kıran değişiklikler |
+
+Rapor reddin `space_conflict` alanındadır; zaman raporu (`conflict`) ayrı kalır. Yapay zekâ hangi dilin kırıldığını koddan ve alandan okur.
+
+**Öneriler** (§7.5'in kuralıyla: bir kenar ancak bütün kaynakları gevşetilebiliyorsa):
+
+| Kaynak | Öneri |
+|---|---|
+| `align` | `delta_px`'i kenar yönüne göre en az `excess` kadar değiştir ya da kısıtı kaldır |
+| `gap` | `min_px`'i en az `excess` kadar azalt ya da kısıtı kaldır |
+| `position` | Katmanın konum parametresini en az `excess` kadar sola ya da yukarı al (`nodes/<katman>/props/x`) |
+| `canvas` | Yapısal; öneri yok |
+
+Sınır değerleri tam piksele, gereken yöne yuvarlanır. Değeri ±65 536 dışına düşen seçenek yazılmaz.
+
+### 10.7 Bu dilde yazılamayanlar
+
+| Yazılamaz | Neden | Yerine |
+|---|---|---|
+| Katmanın kutusu: sol kenar, genişlik, "metnin kutusu güvenli alanda" | Metnin genişliği font şekillendirmesine bağlıdır. Çözücü fontsuz ve sunucuda da çalışır (kabul hattı, ADR 0003); bir belgenin çözülebilirliği bir varlığın baytlarına bağlı olamaz | Konumu güvenli alan çizgilerine göre yaz (`text@1`'de `align` = `start` iken `x` satırın başıdır). Kutunun güvenli alanda olduğunu GRS-12 linter'ı render edilmiş kutudan ölçer (A3.2) |
+| Oran: "iki konumun ortası", üçte bir ızgarası | Fark kısıtı değil (§8) | Ortayı editör ya da yapay zekâ hesaplar ve `align` yazar |
+| Izgaraya yapıştırma (8 px ızgarası) | İlk sürümde ihtiyaç ölçülmedi | Konumu ızgarada yaz |
+| Paralaks, kamera, derinlik | Zamana bağlı ve oranlı | Hareket (`translate`) ya da primitif |
+| Konumu geri çekmek ("taşıyorsa içeri al") | En erken çözümde bir konum yalnızca itilir (§10.3) | Rapor taşan pikseli söyler; konumu düzelt |
+
+**Yeniden açma koşulu:** ADR 0088'de.
+
+### 10.8 Örnek
+
+[`ornekler/07-uzamsal.json`](ornekler/07-uzamsal.json): başlık kanvasın ortasına, alt başlık onun 120 px altına, işaret güvenli alanın sağ alt köşesine yerleşir; etiket güvenli alanın soluna itilir. Beklenen konumlar ve bir çelişki çeşidi [`ornekler/README.md`](ornekler/README.md)'de.

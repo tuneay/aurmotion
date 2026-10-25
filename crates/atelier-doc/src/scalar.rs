@@ -115,6 +115,11 @@ grammar_type!(
     r"^[a-z][a-z0-9_]{0,63}(\.(?!(start|end)\.)[a-z][a-z0-9_]{0,63})?\.(start|end)$"
 );
 grammar_type!(
+    /// A position or a canvas line on one axis: `title.x`, `film.safe_left` (`spec/03` §10.1).
+    SpaceAnchor, "spatial anchor", is_space_anchor,
+    r"^[a-z][a-z0-9_]{0,63}\.(x|y|left|center_x|right|safe_left|safe_right|top|center_y|bottom|safe_top|safe_bottom)$"
+);
+grammar_type!(
     /// A place in the state: 1–6 `/`-separated `TokenId` parts (`spec/04` §3).
     Path, "path", text::is_path,
     r"^(?=[a-z0-9_.]{1,64}(/|$))[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*(/(?=[a-z0-9_.]{1,64}(/|$))[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*){0,5}$"
@@ -129,6 +134,26 @@ impl Anchor {
     #[must_use]
     pub fn parts(&self) -> Option<text::AnchorParts<'_>> {
         text::anchor_parts(&self.0)
+    }
+}
+
+impl ContentHash {
+    /// The plain BLAKE3 of `bytes`, as an asset's content hash (`spec/05` §2).
+    #[must_use]
+    pub fn of(bytes: &[u8]) -> ContentHash {
+        ContentHash(blake3::hash(bytes).to_hex().to_string())
+    }
+}
+
+fn is_space_anchor(s: &str) -> bool {
+    text::space_anchor_parts(s).is_some()
+}
+
+impl SpaceAnchor {
+    /// The anchor's parts; always `Some`, since the grammar was checked on construction.
+    #[must_use]
+    pub fn parts(&self) -> Option<text::SpaceAnchorParts<'_>> {
+        text::space_anchor_parts(&self.0)
     }
 }
 

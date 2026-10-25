@@ -38,7 +38,7 @@ Belge kayan noktalı tek bir değer bile taşımaz. Kesir gereken her nicelik, b
 ### 3.1 Metin
 
 - **Kodlama:** UTF-8.
-- **Unicode sürümü:** Şema 1, **Unicode 16.0.0**'ı kullanır. NFC denetimi ve "atanmış mı" denetimi bu sürümün verisiyle yapılır.
+- **Unicode sürümü:** Şema 1 ve şema 2, **Unicode 16.0.0**'ı kullanır. NFC denetimi ve "atanmış mı" denetimi bu sürümün verisiyle yapılır.
   - Unicode 16.0.0'da atanmamış kod noktaları (genel kategori Cn) yasaktır.
   - Neden: Atanmamış bir kod noktası, farklı Unicode tabloları kullanan iki ev sahibinde farklı NFC kararı alabilir. Bir motor güncellemesi de aynı belgenin kararını değiştirebilirdi. Sürüm sabitlenince karar her yerde ve her zaman aynıdır.
   - Unicode sürümünü yükseltmek yeni bir şema sürümüdür ([05](05-hash-ve-surumleme.md) §3.2).
@@ -57,6 +57,7 @@ Belge kayan noktalı tek bir değer bile taşımaz. Kesir gereken her nicelik, b
 | `TokenId` | `Id` parçaları noktayla; toplam ≤ 64: `spring.smooth` | Token haritası |
 | `PrimitiveRef` | `^[a-z][a-z0-9_]{0,63}@[1-9][0-9]{0,8}$`: `text@1`. Sürümde başta sıfır yok; `text@01` yasak | Katmanın primitifi |
 | `Anchor` | [03](03-kisit-dili.md) §1 | Kısıtlar ve anahtar kareler |
+| `SpaceAnchor` | `<düğüm>.x`, `<düğüm>.y` ya da `film.<çizgi>`: `^[a-z][a-z0-9_]{0,63}\.(x\|y\|left\|center_x\|right\|safe_left\|safe_right\|top\|center_y\|bottom\|safe_top\|safe_bottom)$`. Çizgi adları yalnızca `film` için, `x` ve `y` yalnızca katman için anlamlıdır ([03](03-kisit-dili.md) §10.1); bu ayrım yapısal doğrulamadadır | Uzamsal kısıtlar (şema 2) |
 | `Path` | [04](04-operasyonlar.md) §3 | Operasyonlar ve kilitler |
 | `Order` | `^[0-9a-z]{1,64}$`, son karakter `0` olamaz | Kardeş sırası (kesirli indeks) |
 | `Hash` | `^[0-9a-f]{64}$` | Varlık içerik hash'i |
@@ -139,7 +140,7 @@ Belge zamanı **milisaniye** ve **vuruş** olarak tutar. Kare sayısı belgenin 
 - **Sınır kanıtı:**
   - En büyük çapa değeri 3 600 000 · 192 · 400 000 ≈ 2,8·10¹⁴ tiktir (< 2⁴⁹). Çapa değerleri i64'e sığar.
   - Kare indeksi hesabındaki çarpım (§6.4) en fazla ≈ 6,6·10¹⁹'dur. Çelişki raporundaki yürüyüş toplamları ([03](03-kisit-dili.md) §7.3) en fazla köşe sayısı × 2⁴⁹ olur. İkisi de i128'e sığar.
-  - Bu yüzden i128, şema 1'in bütün ara hesapları için kanıtlanmış olarak yeterlidir. Hiçbir ev sahibi aynı belgeyi taşma yüzünden farklı yargılayamaz.
+  - Bu yüzden i128, şema 1'in ve şema 2'nin bütün ara hesapları için kanıtlanmış olarak yeterlidir. Hiçbir ev sahibi aynı belgeyi taşma yüzünden farklı yargılayamaz.
 - **Raporlarda** zaman, tik değerinin sadeleştirilmiş rasyonel ms karşılığıyla yazılır: `{num, den}`.
 
 ### 6.4 Kareye niceleme
@@ -198,7 +199,7 @@ Bir belgenin kanonik kodlaması şu kurallarla üretilen tek bayt dizisidir:
 6. Metinler çift tırnak içinde. Yalnızca üç karakter kaçışlanır: `"` → `\"`, `\` → `\\`, U+000A → `\n`. Diğer her karakter olduğu gibi UTF-8 yazılır; `\u` kaçışı kullanılmaz.
 7. Mantıksal değerler `true` ve `false`.
 
-**JCS uyumu:** Şema 1'in değer alanında bu kurallar, RFC 8785'in (JSON Canonicalization Scheme) çıktısıyla bayt bayt aynıdır:
+**JCS uyumu:** Şema 1'in ve şema 2'nin değer alanında bu kurallar, RFC 8785'in (JSON Canonicalization Scheme) çıktısıyla bayt bayt aynıdır:
 - Anahtarlar ASCII olduğu için bayt sırası UTF-16 sırasıyla aynıdır.
 - Tam sayılar 2⁵³'ün altındadır; JCS'nin sayı yazımıyla aynı basamakları verir.
 - JCS'nin kaçışladığı diğer denetim karakterleri zaten yasaktır.
@@ -247,9 +248,9 @@ Bunun dışında ayrıştırıcı katıdır ve şunları **reddeder**:
 | `forbidden_char` | §3.1'deki yasak karakterler ya da Unicode 16.0.0'da atanmamış kod noktası |
 | `syntax_id` | Kimlik ya da biçimli dizge dilbilgisine uymuyor (§3.2) |
 | `not_reduced` | Rasyonel en sade biçimde değil |
-| `schema_version` | `schema` değeri motorun bildiği bir sürüm değil; şema 1'de yalnızca `1` ([05](05-hash-ve-surumleme.md) §3.3) |
+| `schema_version` | `schema` değeri motorun bildiği bir sürüm değil (motor `1` ve `2`'yi bilir, [05](05-hash-ve-surumleme.md) §3.3); ya da `schema` değeri `1` olan bir belgede şema 2'nin bir yapısı ([02](02-belge-modeli.md) §0). Yapı tanınır ama o sürümde yoktur; ret o yapının yolundadır |
 
-- **Derinlik:** Kök nesne 1. düzeydir; her iç içe nesne ya da dizi bir düzey ekler. Sınır, ayrıştırıcının hiçbir girdide çökmemesi içindir; şema 1'in bir belgesi ya da kaydı bu sınıra ancak 25'ten fazla düzey iç içe `list` ile varır. Sınır kayıtlara da (günlük zarfı dahil) aynen uygulanır.
+- **Derinlik:** Kök nesne 1. düzeydir; her iç içe nesne ya da dizi bir düzey ekler. Sınır, ayrıştırıcının hiçbir girdide çökmemesi içindir; şema 1'in ve şema 2'nin bir belgesi ya da kaydı bu sınıra ancak 25'ten fazla düzey iç içe `list` ile varır. Sınır kayıtlara da (günlük zarfı dahil) aynen uygulanır.
 - **Uzunluk:** Metin uzunluğu (§3.1) bir alan aralığıdır; ihlali `range` ile reddedilir ([02](02-belge-modeli.md) §11).
 
 **Gidiş-dönüş özelliği:** Her geçerli belge için `kodla(ayrıştır(b))`, b'nin üye sırası ve boşluğu ne olursa olsun aynı bayt dizisini verir. `ayrıştır(kodla(x)) = x` olur. A1.2 bunu özellik tabanlı testle ve bulanık girdiyle (fuzzing) doğrular. Bulanık girdi ayrıştırıcıyı çökertemez; sonuç ya kabul ya da kodlu bir rettir.

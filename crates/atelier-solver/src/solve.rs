@@ -1,4 +1,5 @@
-//! The solution of a document (`spec/03` §6): least solution, snapping, keyframe checks.
+//! The solution of a document (`spec/03` §6): least solution, snapping, keyframe checks; then
+//! space (`spec/03` §10).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -14,6 +15,7 @@ use crate::graph::{Graph, Model, ORIGIN, RawEdge, Rule, anchor_node, equal};
 use crate::longest::Search;
 use crate::report::{Attempt, conflict};
 use crate::snap::grid_point;
+use crate::space::{self, SPACE_TICKS_PER_PX};
 
 /// The largest anchor value: one hour (`spec/01` §6.3).
 const MAX_MS: i128 = 3_600_000;
@@ -25,6 +27,7 @@ pub struct Solution {
     anchors: BTreeMap<String, i128>,
     snaps: Vec<Snapped>,
     keyframes: BTreeMap<String, i128>,
+    space: BTreeMap<String, i128>,
 }
 
 /// One snap as step 4 placed it.
@@ -85,6 +88,20 @@ impl Solution {
     pub fn snaps(&self) -> &[Snapped] {
         &self.snaps
     }
+
+    /// Every spatial anchor a spatial constraint names, with the canvas lines of its axis, and
+    /// its value in ticks of 1/20 px ([`SPACE_TICKS_PER_PX`]), in byte order (`spec/03` §10.5).
+    /// Empty for a document without spatial constraints.
+    pub fn space_anchors(&self) -> impl Iterator<Item = (&str, i128)> {
+        self.space.iter().map(|(a, &t)| (a.as_str(), t))
+    }
+
+    /// A spatial anchor's value in exact design pixels: `title.x`, `film.safe_left`. `None` if
+    /// no spatial constraint names it; a layer's position is then its `x` or `y` parameter.
+    #[must_use]
+    pub fn px(&self, anchor: &str) -> Option<Rational> {
+        ms(*self.space.get(anchor)?, SPACE_TICKS_PER_PX)
+    }
 }
 
 /// Solves a document: validation and the primitive contracts (`spec/02` §11), then
@@ -100,6 +117,7 @@ pub fn solve(doc: &Document) -> Result<Solution, Unsolvable> {
         return Err(Unsolvable {
             issues,
             conflict: None,
+            space_conflict: None,
         });
     }
     solve_valid(doc)
@@ -110,7 +128,8 @@ pub fn solve(doc: &Document) -> Result<Solution, Unsolvable> {
 ///
 /// # Errors
 ///
-/// `infeasible` or `snap_blocked` with the conflict report; `time_range`; `keyframe_*`.
+/// `infeasible` or `snap_blocked` with the conflict report; `time_range`; `keyframe_*`; then
+/// `space_infeasible` with the spatial report, or `space_range`.
 pub fn solve_valid(doc: &Document) -> Result<Solution, Unsolvable> {
     let model = Model::new(doc).map_err(one)?;
     let graph = model.graph(&[]).map_err(one)?;
@@ -181,11 +200,13 @@ pub fn solve_valid(doc: &Document) -> Result<Solution, Unsolvable> {
     }
 
     let keyframes = keyframes(&model, &graph, &values)?;
+    let space = space::solve(doc)?;
     Ok(Solution {
         ticks_per_ms: model.tpm,
         anchors: graph.anchors.iter().cloned().zip(values).collect(),
         snaps,
         keyframes,
+        space,
     })
 }
 
@@ -193,6 +214,7 @@ fn one(issue: Issue) -> Unsolvable {
     Unsolvable {
         issues: vec![issue],
         conflict: None,
+        space_conflict: None,
     }
 }
 
@@ -247,6 +269,7 @@ fn unsolvable(
     Unsolvable {
         issues: vec![Issue::new(code, path, detail)],
         conflict: report,
+        space_conflict: None,
     }
 }
 
@@ -357,6 +380,7 @@ fn keyframes(
         Err(Unsolvable {
             issues,
             conflict: None,
+            space_conflict: None,
         })
     }
 }

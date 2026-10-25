@@ -10,6 +10,8 @@
 //!   (`spec/03` §7). Its type, [`atelier_doc::Conflict`], travels in the rejection.
 //! - [`Solver`]: the accept pipeline's solvability hook.
 //! - [`frame()`] and [`Curve`]: frame quantization and frame-pure curve evaluation.
+//! - Space (schema 2, `spec/03` §10): the same least solution and cycle report over positions,
+//!   per axis; [`Solution::px`] gives a layer's resting position.
 //!
 //! Architecture: `docs/cekirdek-mimari.md` §2, §4, §8.1.
 
@@ -22,12 +24,14 @@ mod primitive;
 mod report;
 mod snap;
 mod solve;
+mod space;
 
 use atelier_doc::{Document, Solvability, Unsolvable};
 
 pub use curve::{Curve, cubic_bezier, exp_in, spring};
 pub use frame::{TICKS_PER_BEAT, frame, ms};
 pub use solve::{Snapped, Solution, solve, solve_valid};
+pub use space::SPACE_TICKS_PER_PX;
 
 /// The solvability hook of the accept pipeline (`spec/04` §4 step 5).
 #[derive(Clone, Copy, Debug, Default)]

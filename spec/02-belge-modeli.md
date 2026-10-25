@@ -12,7 +12,7 @@ Belge tek bir kayıttır:
 
 | Alan | Tür | Anlamı |
 |---|---|---|
-| `schema` | tam sayı ≥ 1 | Şema sürümü; bu şartname `1` ([05](05-hash-ve-surumleme.md) §3) |
+| `schema` | tam sayı ≥ 1 | Şema sürümü; bu şartname `2`, motor `1`'i de okur ([05](05-hash-ve-surumleme.md) §3) |
 | `nodes` | harita `Id` → Node | Düğümler. Düz bir haritadır; ağaç yapısı `parent` alanıyla kurulur (§1) |
 | `constraints` | harita `Id` → Constraint | Açık kısıtlar ([03](03-kisit-dili.md) §3) |
 | `tokens` | harita `TokenId` → Token | Belgenin kullandığı token'ların değerleri (§7) |
@@ -24,6 +24,17 @@ Belge tek bir kayıttır:
 - **Dış bağlantılar değişmezdir.** Primitiflere değişmez sürümle (`text@1`), varlıklara içerik hash'iyle bağlanılır (`veri-mimarisi.md` §0, ilke 3 ve 4).
 - **Belge kendi kimliğini taşımaz.** `document_id` ve `branch_id` günlük kaydının zarfındadır ([04](04-operasyonlar.md) §1). Aynı içerikli iki belge aynı hash'i verir; varyantlar önbelleği paylaşabilir.
 - **Çözülmüş anahtar kareler belgede değildir.** Onlar çözücünün çıktısıdır. Belgede yalnızca **elle sabitlenmiş** anahtar kareler vardır (§6).
+
+**Şema 1 ve şema 2.** Şema 2, şema 1'in üstüne yalnızca ekler; hiçbir alanı kaldırmaz, yeniden adlandırmaz, anlamını değiştirmez ([ADR 0087](../docs/adr/0087-sema-2-icerik-ve-goc.md)). Şema 2'nin getirdikleri:
+
+| Ne | Nerede |
+|---|---|
+| Obtüratör: `film.shutter` | §1.1 |
+| Film geneli gren: `film.grain` | §1.1 |
+| Tablo varlığı: `table` türü ve `atelier.table@1` biçimi | §8, §8.1 |
+| Uzamsal fark kısıtları: `align` ve `gap` | [03](03-kisit-dili.md) §10 |
+
+`schema` alanı `1` olan bir belge bunların hiçbirini taşıyamaz. Taşırsa okuyucu yapının yolunda `schema_version` ile reddeder: yapıyı tanır, ama o sürümde yoktur ([01](01-kanonik-kodlama.md) §8).
 
 ## 1. Düğümler
 
@@ -50,6 +61,8 @@ Kimliği her zaman `film`'dir. `parent` ve `order` alanı yoktur.
 | `fps` | `{num, den}` | ✓ | Ana kare hızı: final render'ın hızı. Önizleme başka hızda olabilir. num ≤ 240 000; den ∈ {1, 1001}; 1 ≤ num/den ≤ 240 ([01](01-kanonik-kodlama.md) §6.4) | HRK-22 |
 | `background` | `TokenId` (color) | ✓ | Kanvasın zemini | GRS-07 |
 | `tempo` | Tempo | — | Vuruş ızgarası ([03](03-kisit-dili.md) §5). Yoksa vuruş cinsinden süre ve `snap` yasaktır | |
+| `shutter` | Shutter | — | Obtüratör (şema 2). Yoksa obtüratör kapalıdır: hareket bulanıklığı yok | `render-mimarisi.md` §7, ADR 0070 |
+| `grain` | Grain | — | Film geneli gren (şema 2). Yoksa gren yok | `render-mimarisi.md` §8, ADR 0049, 0071 |
 | `timing` | `hug` \| `fixed` | ✓ | §2. `fill` kökte yasak | |
 | `arrange` | `sequence` \| `parallel` | ✓ | §2 | |
 
@@ -60,6 +73,26 @@ Kimliği her zaman `film`'dir. `parent` ve `order` alanı yoktur.
 | `bpm_milli` | tam sayı, 20 000–400 000 | ✓ | Tempo; 90 BPM = 90 000 |
 | `origin_ms` | tam sayı, \|n\| ≤ 3 600 000 | ✓ | Bir ölçü başının film zamanı. Izgara bu andan iki yöne uzanır |
 | `beats_per_bar` | tam sayı, 1–16 | ✓ | Ölçüdeki vuruş sayısı |
+
+**Shutter** (şema 2):
+
+| Alan | Tür | | Anlamı |
+|---|---|---|---|
+| `angle_mdeg` | tam sayı, 1–360 000 | ✓ | Obtüratör açısı, derecenin binde biri. Kare süresinin `açı / 360°`'i boyunca obtüratör açıktır; açık aralık karenin anının çevresinde ortalanır. 180° = `180000` |
+
+- Hareket bulanıklığı açık bir karardır; arayüz filmlerinde çoğu zaman kapalıdır (`render-mimarisi.md` §7). Bu yüzden alanın yokluğu "kapalı" demektir; motorun bir varsayılan açısı yoktur.
+- Bulanıklığın nasıl hesaplandığı (anlar, an sayısı, katman başına biriktirme) motorundur ve render kaydında yazılır ([ADR 0070](../docs/adr/0070-hareket-bulanikligi.md)). Belge yalnızca açıyı taşır.
+
+**Grain** (şema 2):
+
+| Alan | Tür | | Anlamı |
+|---|---|---|---|
+| `sigma_milli` | tam sayı, 1–3 800 | ✓ | Grenin şiddeti: orta griye (sRGB 0,5) düşen greni σ, 8 bit kodun binde biri. ADR 0049'un kaynak aralığı 0,70–3,8 kod, teslim sonrası hedefi 0,77 kod |
+| `seed` | tam sayı, 0–4 294 967 295 | ✓ | Tohum. Grenin rastgeleliği yalnızca bundan ve kare numarasından gelir (§10, madde 6) |
+
+- Gren bütün kareye, çıktı dönüşümünden önce uygulanır (`render-mimarisi.md` §1, §8).
+- Grenin ölçülmüş modeli motorundur ve render kaydında yazılır: çıktı pikseli başına beyaz gren, her karede yeni çekim, ışığa yanıt (`L^0,58`), renk greninin luma'ya oranı 0,46 ([ADR 0049](../docs/adr/0049-gorunum-tokenlari.md)). Belge yalnızca filmin seçtiği şiddeti ve tohumu taşır.
+- Gren bir katmanın alanında da olabilir (`grain_gradient@2`, [ADR 0071](../docs/adr/0071-shader-dugumu-abi.md)). Film geneli gren ondan bağımsızdır; ikisi birlikteyse ikisi de uygulanır.
 
 ### 1.2 `scene`: çekim
 
@@ -251,12 +284,48 @@ Kütüphanenin verisi `crates/atelier-motion/library/atelier.motion@1.json`'dad�
 
 | Alan | Tür | | Anlamı |
 |---|---|---|---|
-| `kind` | `"font"` \| `"image"` \| `"video"` \| `"audio"` \| `"vector"` | ✓ | |
+| `kind` | `"font"` \| `"image"` \| `"video"` \| `"audio"` \| `"vector"` \| `"table"` | ✓ | `table` şema 2'dedir (§8.1) |
 | `hash` | `Hash` | — | İçeriğin BLAKE3 hash'i ([05](05-hash-ve-surumleme.md) §2). Yoksa varlık **istenmiş ama henüz sağlanmamıştır** |
 | `note` | metin | ✓ | Ne olduğu ve nereden geldiği, ör. Figma karesinin adresi |
 
 - **Hash'siz varlık belgeyi geçersiz kılmaz.** Belge çözülür ve düzenlenir; ama render ve dışa aktarım kapısı (L0) varlık bağlanana kadar kapalıdır. Böylece eksik bir ekran ya da logo uydurulmaz, kullanıcıdan istenir (GRS-10).
 - **Lisans kaydı** belgenin değil, varlık kaydının (`assets` tablosu, hash'le) parçasıdır (`veri-mimarisi.md` §5; TYP-10, SES-17).
+
+### 8.1 Tablo varlığı (`table`, şema 2)
+
+Veriye bağlı grafiğin kaynağıdır ([ADR 0052](../docs/adr/0052-kodlu-primitif-ciktilari.md) §2, [ADR 0089](../docs/adr/0089-tablo-varligi-ve-bicimi.md)). Belge tabloyu içinde taşımaz; öbür varlıklar gibi içerik hash'iyle bağlanır. Böylece hash sayıları sabitler: tablo değişirse hash değişir, belge sessizce başka bir grafik çizmez.
+
+**Biçim: `atelier.table@1`.** Tablonun dosyası, belgenin kanonik kodlamasıyla ([01](01-kanonik-kodlama.md) §7) yazılmış tek bir JSON nesnesidir:
+
+```json
+{"columns":[{"id":"quarter","kind":"text"},{"id":"revenue","kind":"number","scale":1}],"format":"atelier.table@1","rows":[["Ç1",125],["Ç2",180]]}
+```
+
+| Alan | Tür | | Anlamı |
+|---|---|---|---|
+| `format` | `"atelier.table@1"` | ✓ | Biçimin adı ve sürümü |
+| `columns` | dizi, 1–64 sütun | ✓ | Sütunlar, sırayla |
+| `rows` | dizi, 1–65 536 satır | ✓ | Satırlar, sırayla. Her satır, sütun sayısı kadar hücreli bir dizidir |
+
+**Sütun:**
+
+| Alan | Tür | | Anlamı |
+|---|---|---|---|
+| `id` | `Id` | ✓ | Sütunun adı; tabloda benzersiz. Primitif sütuna bu adla başvurur |
+| `kind` | `"text"` \| `"number"` | ✓ | Hücrelerin türü |
+| `scale` | tam sayı, 0–9 | `number` ise ✓, `text` ise yasak | Ondalık basamak sayısı. Hücredeki n tam sayısı n · 10⁻ˢᶜᵃˡᵉ değerindedir: `scale` 1 iken `125` = 12,5 |
+
+**Hücre:** `text` sütununda kullanıcıya görünen metin (`{"text": …}`'in kuralları: NFC, 1–500 skaler değer, [01](01-kanonik-kodlama.md) §3.1). `number` sütununda tam sayı ([01](01-kanonik-kodlama.md) §2). Boş hücre yoktur; `null` yasaktır.
+
+**Kurallar:**
+- **Bayt sayılır.** Dosya kanonik bayt dizisi değilse reddedilir (`not_canonical`): aynı tablo tek bir bayt dizisine, dolayısıyla tek bir hash'e karşılık gelir. Ayrıştırma kuralları belgeninkilerdir ([01](01-kanonik-kodlama.md) §8).
+- **Kesir tam sayıdır.** Kayan nokta yoktur; ondalık değer `scale` ile kesin yazılır. Grafikteki geometri veriyle kesin karşılaştırılabilir: veri doğruluğu (GRS-16) bir yuvarlama payına değil sayının kendisine bakar.
+- **Hash:** varlığın `hash`'i, bu baytların düz BLAKE3'üdür ([05](05-hash-ve-surumleme.md) §2).
+- **Ret kodları:** ayrıştırma kodları ([01](01-kanonik-kodlama.md) §8); biçim sürümü bilinmiyorsa `schema_version`; aralık dışı sütun, satır, `scale` ya da sütun sayısından farklı uzunlukta satır `range`; yinelenen sütun adı `duplicate_id`; sütunun türüne uymayan hücre `wrong_type`; kanonik olmayan bayt `not_canonical`; hash'i tutmayan bayt `dangling_reference`.
+
+**Primitife nasıl gelir:** Tablo okuyan bir primitif, onu `{"asset": {"kinds": ["table"]}}` türünde bir parametreyle alır (§10). Kodlu primitifin mantık modülü tabloyu çözülmüş hâliyle, bu bölümdeki biçimde ve hash'iyle alır ([ADR 0046](../docs/adr/0046-mantik-modulu-api-ve-yazim-aninda-derleme.md), 0089). Belgenin denetimi yalnızca varlığın türüne bakar; tablonun baytları kabul hattına girmez, varlığı sağlayan (editör, beyin, varlık deposu) ve okuyan (değerlendirici, linter) denetler.
+
+**CSV neden değil:** CSV'nin tip sistemi yoktur (sayı mı metin mi), ondalık ayırıcısı yerele bağlıdır (Türkçede `1.234,5`), satır sonu, tırnak ve BOM yazımları çoktur: aynı tablo birçok bayt dizisine ve hash'e karşılık gelir. Elektronik tablodan gelen CSV, girişte bu biçime çevrilir; belirsiz ondalık ayırıcı kullanıcıya sorulur. Çeviri editörün ve beynin işidir, NFC normalleştirmesi gibi ([01](01-kanonik-kodlama.md) §3.1).
 
 ## 9. Kilitler (`Lock`)
 
@@ -280,6 +349,10 @@ Primitif biçimi A1.4'ün işidir. Ama şartname bir primitiften şunları bekle
 
 Örnek belgeler bu sözleşmenin taslak hallerini kullanır; varsayımlar [`ornekler/README.md`](ornekler/README.md)'de açıkça yazılı.
 
+**Şema 2'nin iki bağı** (sözleşmenin biçimi değişmez):
+- **Konum:** Bir primitif konumunu `x` ve `y` adlı `px` parametreleriyle taşıyorsa (kanvasın sol üst köşesinden tasarım pikseli), o konum uzamsal kısıtlara açıktır ([03](03-kisit-dili.md) §10). `x` ve `y`'nin katmanın hangi noktası olduğunu primitif söyler: `text@1`'de satırın hizalama noktası ve büyük harf–taban kutusunun ortası, `mark@1`'de şeklin merkezi. Bugün konumlanan her primitif (`text@1`, `word_swap@1`, `mark@1`, `iris@1`, `burst@1`) bu adları kullanır.
+- **Tablo:** Tablo okuyan primitif onu `table` türünde bir varlık parametresiyle alır (§8.1).
+
 ## 11. Doğrulama
 
 Bir belge, ayrıştırma kurallarından ([01](01-kanonik-kodlama.md) §8) sonra şu yapısal kurallara uymalıdır. Çözücüye bağlı denetimler [03](03-kisit-dili.md) §7'de.
@@ -302,3 +375,13 @@ Bir belge, ayrıştırma kurallarından ([01](01-kanonik-kodlama.md) §8) sonra 
 | `tempo_missing` | Vuruş cinsinden süre ya da `snap` var ama `tempo` yok |
 | `range` | Bir değer alanının aralığı dışında; metin uzunluğu ([01](01-kanonik-kodlama.md) §3.1) dahil |
 | `reading_window` | Sabit süreli bir okuma penceresi, metnin sert okuma süresinden kısa ([03](03-kisit-dili.md) §4) |
+
+Şema 2'nin uzamsal kısıtları için ([03](03-kisit-dili.md) §10):
+
+| Kod | Kural |
+|---|---|
+| `dangling_reference` | Uzamsal çapa var olan bir şeyi gösteriyor: `<katman>.x` ve `<katman>.y` için düğüm bir katman ve o adda bir `px` parametresi var; `film.<çizgi>` için çizgi [03](03-kisit-dili.md) §10.1'in tablosunda |
+| `space_axis` | Bir uzamsal kısıtın iki ucu aynı eksende değil |
+| `space_keyframed` | Uzamsal çapanın konumu elle anahtar karelerle yönetiliyor (§6): konumu ya anahtar kareler ya kısıtlar verir |
+| `space_placement` | Bir `align`'ın `to`'su bir film çizgisi; ya da bir konum hiçbir köke bağlanmıyor: yalnızca birbirini yerleştiren `align`'lardan oluşan, ne bir film çizgisine ne yerleştirilmemiş bir konuma varan öbek ([03](03-kisit-dili.md) §10.5) |
+| `range` | `delta_px` ya da `min_px` ±65 536'nın dışında |

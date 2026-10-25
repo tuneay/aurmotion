@@ -6,8 +6,9 @@ use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use atelier_doc::{
-    ActorKind, Branch, Value, accept, canonical_bytes, encode, parse, parse_document,
-    parse_proposal, parse_record, validate,
+    ActorKind, Branch, Cell, Column, NumberColumn, Table, TableFormat, Text, TextColumn, Value,
+    accept, canonical_bytes, encode, parse, parse_document, parse_proposal, parse_record,
+    parse_table, to_value, validate,
 };
 use proptest::prelude::*;
 
@@ -23,6 +24,70 @@ fn m2() -> &'static atelier_doc::State {
         );
         branch.state().unwrap().clone()
     })
+}
+
+fn table_bytes() -> Vec<u8> {
+    let path = format!(
+        "{}/../../spec/ornekler/tablolar/06-dither-bantlari.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    std::fs::read(&path).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+/// A table parses or is rejected with a code; what parses writes back its own bytes.
+fn check_table_bytes(bytes: &[u8]) {
+    match parse_table(bytes) {
+        Err(issues) => assert_eq!(issues.code(), issues.as_slice()[0].code),
+        Ok(table) => assert_eq!(encode(&to_value(&table).unwrap()), bytes),
+    }
+}
+
+/// A valid table: 1–5 columns, 1–6 rows, cells of the column's kind.
+fn table() -> impl Strategy<Value = Table> {
+    let column = (any::<bool>(), 0i64..=9);
+    (prop::collection::vec(column, 1..6), 1usize..7, any::<u64>()).prop_map(
+        |(kinds, rows, seed)| {
+            let columns: Vec<Column> = kinds
+                .iter()
+                .enumerate()
+                .map(|(i, &(text, scale))| {
+                    let id = atelier_doc::Id::new(format!("c{i}")).unwrap();
+                    if text {
+                        Column::Text(TextColumn { id })
+                    } else {
+                        Column::Number(NumberColumn { id, scale })
+                    }
+                })
+                .collect();
+            let mut x = seed;
+            let mut next = || {
+                x = x
+                    .wrapping_mul(6_364_136_223_846_793_005)
+                    .wrapping_add(1_442_695_040_888_963_407);
+                x >> 11
+            };
+            let rows = (0..rows)
+                .map(|_| {
+                    columns
+                        .iter()
+                        .map(|c| match c {
+                            Column::Text(_) => {
+                                Cell::Text(Text::new(format!("Çeyrek {}", next() % 100)).unwrap())
+                            }
+                            Column::Number(_) => {
+                                Cell::Number(i64::try_from(next() % 2_000_001).unwrap() - 1_000_000)
+                            }
+                        })
+                        .collect()
+                })
+                .collect();
+            Table {
+                columns,
+                format: TableFormat::V1,
+                rows,
+            }
+        },
+    )
 }
 
 /// A rejection always names a code: `Issues` is never empty, by construction.
@@ -304,5 +369,23 @@ proptest! {
             }
             let _ = accept(None, &proposal, hooks());
         }
+    }
+
+    #[test]
+    fn random_and_mutated_tables_never_crash(
+        bytes in prop::collection::vec(any::<u8>(), 0..256),
+        mutations in prop::collection::vec(mutation(), 1..6),
+    ) {
+        check_table_bytes(&bytes);
+        check_table_bytes(&mutate(table_bytes(), &mutations));
+    }
+
+    #[test]
+    fn valid_tables_round_trip_through_their_canonical_bytes(t in table()) {
+        let bytes = encode(&to_value(&t).unwrap());
+        prop_assert_eq!(parse_table(&bytes).unwrap(), t);
+        // The same table written loosely is a different byte sequence: refused, not rewritten.
+        let loose = String::from_utf8(bytes).unwrap().replacen(',', ", ", 1);
+        prop_assert_eq!(parse_table(loose.as_bytes()).unwrap_err().code(), atelier_doc::Code::NotCanonical);
     }
 }

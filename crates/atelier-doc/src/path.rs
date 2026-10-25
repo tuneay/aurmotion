@@ -66,6 +66,8 @@ const ATOMIC_MAP: Shape = Shape::Map {
 };
 
 const TEMPO: Shape = Shape::Record(&[f("bpm_milli", A), f("origin_ms", A), f("beats_per_bar", A)]);
+const SHUTTER: Shape = Shape::Record(&[f("angle_mdeg", A)]);
+const GRAIN: Shape = Shape::Record(&[f("sigma_milli", A), f("seed", A)]);
 const TRANSITION: Shape = Shape::Record(&[
     f("bond", A),
     optional("via", A),
@@ -99,6 +101,8 @@ const NODE: Shape = Shape::Tagged(&[
             f("fps", A),
             f("background", A),
             optional("tempo", TEMPO),
+            optional("shutter", SHUTTER),
+            optional("grain", GRAIN),
             f("timing", A),
             f("arrange", A),
         ],
@@ -189,6 +193,26 @@ const CONSTRAINT: Shape = Shape::Tagged(&[
     (
         "pin",
         &[fixed("kind"), f("anchor", A), f("at_ms", A), f("cause", A)],
+    ),
+    (
+        "align",
+        &[
+            fixed("kind"),
+            f("from", A),
+            f("to", A),
+            f("delta_px", A),
+            f("cause", A),
+        ],
+    ),
+    (
+        "gap",
+        &[
+            fixed("kind"),
+            f("from", A),
+            f("to", A),
+            f("min_px", A),
+            f("cause", A),
+        ],
     ),
 ]);
 

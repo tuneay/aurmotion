@@ -7,12 +7,12 @@ use atelier_doc::{
     Path, Proposal, RemoveNode, State, Unset, Value, accept, parse, replay,
 };
 
-use crate::common::{birth, example, hooks, proposal, set};
+use crate::common::{birth_proposal, example, hooks, proposal, set};
 
 fn born(name: &str) -> Branch {
     let mut branch = Branch::new();
     assert_eq!(
-        branch.submit(proposal(1, ActorKind::User, birth(&example(name))), hooks()),
+        branch.submit(birth_proposal(1, ActorKind::User, &example(name)), hooks()),
         Outcome::Accepted(1)
     );
     branch
@@ -28,9 +28,12 @@ fn json(text: &str) -> Value {
 
 /// The rejection code of `op` by `kind` against `state`, or `None` if accepted.
 fn code_of(state: &State, kind: ActorKind, op: Op) -> Option<Code> {
-    accept(Some(state), &proposal(99, kind, op), hooks())
-        .err()
-        .map(|r| r.code)
+    let schema_ver = state.value().get("schema").and_then(Value::as_int).unwrap();
+    let p = Proposal {
+        schema_ver,
+        ..proposal(99, kind, op)
+    };
+    accept(Some(state), &p, hooks()).err().map(|r| r.code)
 }
 
 fn user(state: &State, op: Op) -> Option<Code> {
@@ -247,17 +250,25 @@ fn migration_and_versions() {
         code_of(&s, ActorKind::System, migrate(1, 3)),
         Some(Code::SchemaVersion)
     );
-    // Schema 2 is not published, so there is nothing to migrate to.
+    // `from` must be the document's version; 2 → 3 is not published.
     assert_eq!(
-        code_of(&s, ActorKind::System, migrate(1, 2)),
+        code_of(&s, ActorKind::System, migrate(2, 3)),
         Some(Code::SchemaVersion)
     );
+    assert_eq!(code_of(&s, ActorKind::System, migrate(1, 2)), None);
     let mut p = proposal(
         7,
         ActorKind::User,
         set("nodes/title/props/x", json(r#"{"px":1}"#)),
     );
+    // A record for another version than the document's.
     p.schema_ver = 2;
+    assert_eq!(
+        accept(Some(&s), &p, hooks()).unwrap_err().code,
+        Code::SchemaVersion
+    );
+    // A version this engine does not know.
+    p.schema_ver = 3;
     assert_eq!(
         accept(Some(&s), &p, hooks()).unwrap_err().code,
         Code::SchemaVersion
@@ -457,12 +468,115 @@ fn every_writable_path_round_trips() {
         "02-kart-basliktan-sonra",
         "03-m2-0001-54-67",
         "05-elle-sabitleme",
+        "06-veri-tablosu",
+        "07-uzamsal",
     ] {
         let s = state(name);
         let mut written = Vec::new();
         walk(&s, "", s.value().as_object().unwrap(), false, &mut written);
         assert!(written.len() > 50, "{name}: only {} paths", written.len());
     }
+}
+
+/// The rows of `spec/04` §3's path table that schema 2 and A4.2's report added: the
+/// transition, the shutter, the grain and the spatial constraints' fields.
+#[test]
+fn the_path_table_of_spec_04_section_3() {
+    let two = state("02-kart-basliktan-sonra");
+    let tr = r#"{"bond":"persistent_element","via":"closing","overlap":{"ms":0},"cause":"Kapanış cümlesi kalır"}"#;
+    assert_eq!(user(&two, set("nodes/s2/transition_in", json(tr))), None);
+    assert_eq!(user(&two, unset("nodes/s2/transition_in")), None);
+    assert_eq!(
+        user(
+            &two,
+            set("nodes/s2/transition_in/overlap", json(r#"{"ms":60}"#))
+        ),
+        None
+    );
+    assert_eq!(
+        user(
+            &two,
+            set("nodes/s2/transition_in/via", json(r#""closing""#))
+        ),
+        None
+    );
+    // From a bond to `none`, `via` goes in the same batch.
+    assert_eq!(
+        user(&two, set("nodes/s2/transition_in/bond", json(r#""none""#))),
+        Some(Code::ViaScope)
+    );
+    assert_eq!(
+        user(
+            &two,
+            batch(vec![
+                set("nodes/s2/transition_in/bond", json(r#""none""#)),
+                unset("nodes/s2/transition_in/via"),
+            ])
+        ),
+        None
+    );
+    assert_eq!(
+        user(&two, unset("nodes/s2/transition_in/overlap")),
+        Some(Code::RequiredField)
+    );
+    // The first scene has no transition to write into.
+    assert_eq!(
+        user(
+            &two,
+            set("nodes/s1/transition_in/overlap", json(r#"{"ms":0}"#))
+        ),
+        Some(Code::UnwritablePath)
+    );
+
+    let space = state("07-uzamsal");
+    assert_eq!(user(&space, unset("nodes/film/shutter")), None);
+    assert_eq!(
+        user(&space, set("nodes/film/shutter/angle_mdeg", json("90000"))),
+        None
+    );
+    assert_eq!(
+        user(
+            &space,
+            set("constraints/title_centered/delta_px", json("-40"))
+        ),
+        None
+    );
+    assert_eq!(
+        user(
+            &space,
+            set("constraints/subtitle_below/min_px", json("160"))
+        ),
+        None
+    );
+    assert_eq!(
+        user(&space, set("constraints/title_centered/min_px", json("0"))),
+        Some(Code::UnwritablePath)
+    );
+    let data = state("06-veri-tablosu");
+    assert_eq!(
+        user(&data, set("nodes/film/grain/sigma_milli", json("1000"))),
+        None
+    );
+    assert_eq!(
+        user(&data, unset("nodes/film/grain/seed")),
+        Some(Code::RequiredField)
+    );
+    assert_eq!(
+        user(
+            &data,
+            set("nodes/film/shutter", json(r#"{"angle_mdeg":180000}"#))
+        ),
+        None
+    );
+    // A schema 1 document refuses the same write: the shutter is schema 2.
+    let one = state("01-tek-baslik");
+    assert_eq!(
+        user(
+            &one,
+            set("nodes/film/shutter", json(r#"{"angle_mdeg":180000}"#))
+        ),
+        Some(Code::SchemaVersion)
+    );
 }
 
 #[test]

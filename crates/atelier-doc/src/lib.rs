@@ -1,12 +1,14 @@
 //! Intent document: schema, typed operation log, canonical encoding and state hash.
 //!
-//! The binding definition is `spec/` (schema 1); this crate implements `spec/01`, `02`, `04`
-//! and `05`. Where the code and the spec disagree, the code is wrong.
+//! The binding definition is `spec/` (schema 2; schema 1 is still read); this crate implements
+//! `spec/01`, `02`, `04` and `05`. Where the code and the spec disagree, the code is wrong.
 //!
 //! - [`parse_document`]: bytes → [`Document`] under the parse rules (`spec/01` §8).
 //! - [`validate`]: the structural rules (`spec/02` §11).
 //! - [`accept`] and [`Branch`]: the accept pipeline and the log (`spec/04`).
 //! - [`State::hash`] and [`Snapshot`]: the state hash (`spec/05` §1).
+//! - [`migrate_proposal`] and the `migrate_schema` operation: schema 1 → 2 (`spec/05` §3.4).
+//! - [`parse_table`] and [`verify_table`]: the table asset (`spec/02` §8.1).
 //!
 //! Architecture: `docs/cekirdek-mimari.md` §2–§3, `docs/veri-mimarisi.md` §3.
 
@@ -22,16 +24,18 @@ mod path;
 mod scalar;
 mod schema;
 mod ser;
+mod table;
 pub mod text;
 pub mod time;
 mod validate;
 
 pub use accept::{
     Branch, Hooks, Outcome, PrimitiveContracts, ReplayError, Snapshot, Solvability, State,
-    Unsolvable, accept, replay,
+    Unsolvable, accept, migrate_proposal, replay,
 };
 pub use conflict::{
     Change, Conflict, ConflictCode, CycleEdge, Fix, Rational, Remedy, Shorten, SnapAttempt,
+    SpaceConflict, SpaceEdge,
 };
 pub use error::{Code, Issue, Issues, Rejection};
 pub use hash::{STATE_HASH_CONTEXT, StateHash};
@@ -42,11 +46,15 @@ pub use op::{
     RemoveNode, Set, Unset,
 };
 pub use scalar::{
-    Anchor, ContentHash, Description, Id, Language, Order, Path, PrimitiveRef, Source, Srgb, Text,
-    TokenId, Uuid,
+    Anchor, ContentHash, Description, Id, Language, Order, Path, PrimitiveRef, Source, SpaceAnchor,
+    Srgb, Text, TokenId, Uuid,
 };
 pub use schema::{json_schema, tidy as tidy_schema};
 pub use ser::{SerError, to_value};
+pub use table::{
+    Cell, Column, MAX_COLUMNS, MAX_ROWS, MAX_SCALE, NumberColumn, TABLE_FORMAT, Table, TableFormat,
+    TextColumn, parse_table, verify_table,
+};
 pub use validate::validate;
 
 /// Types a parsed value as a document and checks its schema version.

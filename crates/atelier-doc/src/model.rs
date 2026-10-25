@@ -11,18 +11,21 @@ use serde::{Deserialize, Deserializer, Serialize};
 use crate::de::{self, DeError, coded, from_value, no_fields};
 use crate::error::Code;
 use crate::scalar::{
-    Anchor, ContentHash, Description, Id, Language, Order, Path, PrimitiveRef, Source, Srgb, Text,
-    TokenId,
+    Anchor, ContentHash, Description, Id, Language, Order, Path, PrimitiveRef, Source, SpaceAnchor,
+    Srgb, Text, TokenId,
 };
 
-/// The schema version this crate reads and writes (`spec/05` §3).
-pub const SCHEMA: i64 = 1;
+/// The schema version this crate writes: the current one (`spec/05` §3.5).
+pub const SCHEMA: i64 = 2;
+
+/// Every schema version this crate reads (`spec/05` §3.3, §3.5).
+pub const SCHEMAS: [i64; 2] = [1, 2];
 
 /// The root record (`spec/02` §0).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Document {
-    /// Schema version; `1`.
+    /// Schema version: `1` or `2`.
     pub schema: i64,
     /// Nodes, flat; the tree is built by `parent`.
     pub nodes: BTreeMap<Id, Node>,
@@ -143,6 +146,12 @@ pub struct Film {
     /// The beat grid; without it, beat durations and `snap` are not allowed.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tempo: Option<Tempo>,
+    /// The shutter (schema 2); without it, the shutter is closed: no motion blur.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shutter: Option<Shutter>,
+    /// Film-wide grain (schema 2); without it, no grain.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub grain: Option<Grain>,
     /// `hug` or `fixed`.
     pub timing: Timing,
     /// How the children are laid out in time.
@@ -209,6 +218,26 @@ pub struct Tempo {
     pub origin_ms: i64,
     /// Beats in a bar, 1–16.
     pub beats_per_bar: i64,
+}
+
+/// The shutter (`spec/02` §1.1, schema 2): open for `angle / 360°` of a frame, centered on the
+/// frame's instant (ADR 0070).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Shutter {
+    /// The angle in thousandths of a degree, 1–360 000; 180° is 180 000.
+    pub angle_mdeg: i64,
+}
+
+/// Film-wide grain (`spec/02` §1.1, schema 2). The grain model's measured constants are the
+/// engine's (ADR 0049); the document holds the film's strength and seed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Grain {
+    /// σ at mid grey in thousandths of an 8-bit code, 1–3 800.
+    pub sigma_milli: i64,
+    /// The seed, 0–4 294 967 295; with the frame number, the grain's only randomness.
+    pub seed: i64,
 }
 
 /// A shot (`spec/02` §1.2).
@@ -739,6 +768,8 @@ pub enum AssetKind {
     Audio,
     /// A vector drawing.
     Vector,
+    /// A table of data in `atelier.table@1` (schema 2, `spec/02` §8.1).
+    Table,
 }
 
 /// "Do not touch", for agents (`spec/02` §9, `spec/04` §5).
@@ -763,6 +794,10 @@ pub enum Constraint {
     Snap(Snap),
     /// `anchor = at_ms`.
     Pin(Pin),
+    /// `to = from + delta_px`, places `to` (schema 2, `spec/03` §10.4).
+    Align(AlignConstraint),
+    /// `to ≥ from + min_px` (schema 2, `spec/03` §10.4).
+    Gap(GapConstraint),
 }
 
 impl<'de> Deserialize<'de> for Constraint {
@@ -771,12 +806,14 @@ impl<'de> Deserialize<'de> for Constraint {
             d,
             "kind",
             None,
-            &["order", "offset", "snap", "pin"],
+            &["order", "offset", "snap", "pin", "align", "gap"],
             |kind, rest| match kind {
                 "order" => from_value(rest).map(Constraint::Order),
                 "offset" => from_value(rest).map(Constraint::Offset),
                 "snap" => from_value(rest).map(Constraint::Snap),
-                _ => from_value(rest).map(Constraint::Pin),
+                "pin" => from_value(rest).map(Constraint::Pin),
+                "align" => from_value(rest).map(Constraint::Align),
+                _ => from_value(rest).map(Constraint::Gap),
             },
         )
     }
@@ -842,6 +879,34 @@ pub struct Pin {
     pub anchor: Anchor,
     /// Milliseconds from the film's start, 0–3 600 000.
     pub at_ms: i64,
+    /// Why.
+    pub cause: Description,
+}
+
+/// Alignment and placement in space: `to = from + delta_px` (`spec/03` §10.4).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct AlignConstraint {
+    /// The reference: a canvas line or a position.
+    pub from: SpaceAnchor,
+    /// The placed position; its parameter no longer counts.
+    pub to: SpaceAnchor,
+    /// The fixed difference in design pixels, |n| ≤ 65 536.
+    pub delta_px: i64,
+    /// Why.
+    pub cause: Description,
+}
+
+/// Room and bounds in space: `to ≥ from + min_px` (`spec/03` §10.4).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct GapConstraint {
+    /// The earlier position or line.
+    pub from: SpaceAnchor,
+    /// The later position or line.
+    pub to: SpaceAnchor,
+    /// The least difference in design pixels, |n| ≤ 65 536; negative is an upper bound.
+    pub min_px: i64,
     /// Why.
     pub cause: Description,
 }

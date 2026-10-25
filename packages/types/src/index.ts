@@ -14,7 +14,7 @@ export type ContentHash = string;
  * This interface was referenced by `Document`'s JSON-Schema
  * via the `definition` "AssetKind".
  */
-export type AssetKind = "font" | "image" | "video" | "audio" | "vector";
+export type AssetKind = "font" | "image" | "video" | "audio" | "vector" | "table";
 /**
  * A reason or description (`cause`, `intent`, `note`…): 1–500 scalar values, one line.
  *
@@ -103,6 +103,44 @@ export type Constraint =
        */
       cause: Description;
       kind: "pin";
+    }
+  | {
+      /**
+       * Why.
+       */
+      cause: Description;
+      /**
+       * The fixed difference in design pixels, |n| ≤ 65 536.
+       */
+      delta_px: number;
+      /**
+       * The reference: a canvas line or a position.
+       */
+      from: SpaceAnchor;
+      kind: "align";
+      /**
+       * The placed position; its parameter no longer counts.
+       */
+      to: SpaceAnchor;
+    }
+  | {
+      /**
+       * Why.
+       */
+      cause: Description;
+      /**
+       * The earlier position or line.
+       */
+      from: SpaceAnchor;
+      kind: "gap";
+      /**
+       * The least difference in design pixels, |n| ≤ 65 536; negative is an upper bound.
+       */
+      min_px: number;
+      /**
+       * The later position or line.
+       */
+      to: SpaceAnchor;
     };
 /**
  * An instant the solver computes: `title.enter.end`, `film.start` (`spec/03` §1).
@@ -125,6 +163,13 @@ export type Time = Ms | Beats;
  * via the `definition` "Grid".
  */
 export type Grid = "beat" | "bar";
+/**
+ * A position or a canvas line on one axis: `title.x`, `film.safe_left` (`spec/03` §10.1).
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "SpaceAnchor".
+ */
+export type SpaceAnchor = string;
 /**
  * A place in the state: 1–6 `/`-separated `TokenId` parts (`spec/04` §3).
  *
@@ -163,6 +208,10 @@ export type Node =
        * Feature film or brand film.
        */
       genre: Genre;
+      /**
+       * Film-wide grain (schema 2); without it, no grain.
+       */
+      grain?: Grain;
       kind: "film";
       /**
        * The language the film's text is set in (`spec/02` §1.1).
@@ -172,6 +221,10 @@ export type Node =
        * "The user does X, the product changes Y, Z happens."
        */
       narrative_contract: Description;
+      /**
+       * The shutter (schema 2); without it, the shutter is closed: no motion blur.
+       */
+      shutter?: Shutter;
       /**
        * The beat grid; without it, beat durations and `snap` are not allowed.
        */
@@ -652,6 +705,13 @@ export type JsonValue =
       [k: string]: JsonValue | undefined;
     };
 /**
+ * One cell: text in a text column, an integer in a number column.
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "Cell".
+ */
+export type Cell = Text | number;
+/**
  * The kinds of change a remedy proposes.
  *
  * This interface was referenced by `Document`'s JSON-Schema
@@ -681,6 +741,12 @@ export type Change =
       at_least_ms: number;
     }
   | {
+      at_most_px: number;
+    }
+  | {
+      at_least_px: number;
+    }
+  | {
       spring_at_most: number;
     }
   | {
@@ -708,6 +774,7 @@ export type Code =
   | "forbidden_char"
   | "syntax_id"
   | "not_reduced"
+  | "not_canonical"
   | "schema_version"
   | "root"
   | "tree_cycle"
@@ -727,6 +794,9 @@ export type Code =
   | "tempo_missing"
   | "range"
   | "reading_window"
+  | "space_axis"
+  | "space_keyframed"
+  | "space_placement"
   | "locked"
   | "actor_not_allowed"
   | "duplicate_id"
@@ -740,7 +810,34 @@ export type Code =
   | "keyframe_collision"
   | "keyframe_outside_span"
   | "keyframe_order"
-  | "time_range";
+  | "time_range"
+  | "space_infeasible"
+  | "space_range";
+/**
+ * A column: its name and the kind of its cells.
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "Column".
+ */
+export type Column =
+  | {
+      /**
+       * The name primitives refer to.
+       */
+      id: Id;
+      kind: "text";
+    }
+  | {
+      /**
+       * The name primitives refer to.
+       */
+      id: Id;
+      kind: "number";
+      /**
+       * Decimal places, 0–9: with `scale` 1, the cell `125` is 12.5.
+       */
+      scale: number;
+    };
 /**
  * Why the constraints cannot all hold.
  *
@@ -1245,6 +1342,13 @@ export type Record =
       seq: number;
       type: "migrate_schema";
     };
+/**
+ * The format marker; one value today.
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "TableFormat".
+ */
+export type TableFormat = "atelier.table@1";
 
 /**
  * The root record (`spec/02` §0).
@@ -1275,7 +1379,7 @@ export interface Document {
     [k: string]: Node | undefined;
   };
   /**
-   * Schema version; `1`.
+   * Schema version: `1` or `2`.
    */
   schema: number;
   /**
@@ -1386,6 +1490,36 @@ export interface Fps {
    * Numerator.
    */
   num: number;
+}
+/**
+ * Film-wide grain (`spec/02` §1.1, schema 2). The grain model's measured constants are the
+ * engine's (ADR 0049); the document holds the film's strength and seed.
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "Grain".
+ */
+export interface Grain {
+  /**
+   * The seed, 0–4 294 967 295; with the frame number, the grain's only randomness.
+   */
+  seed: number;
+  /**
+   * σ at mid grey in thousandths of an 8-bit code, 1–3 800.
+   */
+  sigma_milli: number;
+}
+/**
+ * The shutter (`spec/02` §1.1, schema 2): open for `angle / 360°` of a frame, centered on the
+ * frame's instant (ADR 0070).
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "Shutter".
+ */
+export interface Shutter {
+  /**
+   * The angle in thousandths of a degree, 1–360 000; 180° is 180 000.
+   */
+  angle_mdeg: number;
 }
 /**
  * The beat grid (`spec/02` §1.1, `spec/03` §5).
@@ -1832,4 +1966,75 @@ export interface Rejection {
    * The rejected record.
    */
   op_id: Uuid;
+  /**
+   * The spatial conflict report, for `space_infeasible` (`spec/03` §10.6).
+   */
+  space_conflict?: SpaceConflict;
+}
+/**
+ * The smallest positive cycle among the spatial constraints of one axis and what would
+ * break it (`spec/03` §10.6): the time report's language, in pixels.
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "SpaceConflict".
+ */
+export interface SpaceConflict {
+  /**
+   * The cycle, from its byte-order smallest anchor, in edge direction.
+   */
+  cycle: SpaceEdge[];
+  /**
+   * The missing room: the cycle's total weight, > 0.
+   */
+  excess_px: Rational;
+  /**
+   * Single changes that break this cycle, by edge.
+   */
+  remedies: Remedy[];
+}
+/**
+ * One edge of a spatial cycle: `to ≥ from + bound_px`.
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "SpaceEdge".
+ */
+export interface SpaceEdge {
+  /**
+   * The bound, in design pixels.
+   */
+  bound_px: Rational;
+  /**
+   * The anchor the bound starts from.
+   */
+  from: string;
+  /**
+   * Every rule or constraint that gives this bound, by priority, then label bytes:
+   * `constraint:<id>`, `position:<layer>.<x|y>`, `canvas:<line>`.
+   */
+  sources: string[];
+  /**
+   * The bounded anchor.
+   */
+  to: string;
+}
+/**
+ * A table in `atelier.table@1`: as its bytes hold it, and as a logic module receives it
+ * (ADR 0089).
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "Table".
+ */
+export interface Table {
+  /**
+   * The columns, in order; 1–64, ids unique.
+   */
+  columns: Column[];
+  /**
+   * Always `atelier.table@1`.
+   */
+  format: TableFormat;
+  /**
+   * The rows, in order; 1–65 536, each with one cell per column.
+   */
+  rows: Cell[][];
 }

@@ -83,6 +83,12 @@ export type Change =
       at_least_ms: number;
     }
   | {
+      at_most_px: number;
+    }
+  | {
+      at_least_px: number;
+    }
+  | {
       spring_at_most: number;
     }
   | {
@@ -256,7 +262,7 @@ export type Genre = "feature" | "brand";
 /**
  * An asset kind.
  */
-export type AssetKind = "font" | "image" | "video" | "audio" | "vector";
+export type AssetKind = "font" | "image" | "video" | "audio" | "vector" | "table";
 /**
  * `Id` parts joined by dots: `spring.smooth`.
  */

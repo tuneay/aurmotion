@@ -1,6 +1,6 @@
 # 0071. Shader düğümü: kodlu primitifin WGSL modülü render grafiğinde çalışır; ABI piksel, tuval, zaman, kare tohumu ve 32 değer yuvası; motor kendi girişini ekler, birlikte doğrular; ilk primitif `grain_gradient@2`, gren doğrusal ışıkta ve ışığa bağlı
 
-- **Durum:** Kabul edildi (2026-10-25, kullanıcı onayı)
+- **Durum:** Kabul edildi (2026-10-25, kullanıcı onayı). Film geneli gren şema 2'de: `film.grain` ([0087](0087-sema-2-icerik-ve-goc.md)); çıktı dönüşümünden önceki aşama A3.3/A3.5'te
 - **Tarih:** 2026-10-25
 - **Kaynak:** [`render-mimarisi.md`](../render-mimarisi.md) §1, §2 ("Shader"), §8 ("Film greni"); [0028](0028-primitif-sozlesmesi-ve-hareket-kutuphanesi.md) §4, [0029](0029-kodlu-primitifler-birinci-sinif.md), [0046](0046-mantik-modulu-api-ve-yazim-aninda-derleme.md), [0047](0047-wgsl-modulleri-naga-ile-dogrulanir.md), [0049](0049-gorunum-tokenlari.md); `crates/atelier-code/src/shader.rs`, `crates/atelier-eval/src/code.rs`, `crates/atelier-render/src/{graph,compositor}.rs`, `crates/atelier-motion/primitives/grain_gradient@2{.json,/draw.wgsl}`, `crates/atelier-engine/tests/frames/shader.rs`
 

@@ -1,6 +1,6 @@
 # 0070. Hareket bulanıklığı: hareket eden katman obtüratör açıkken anlarının ortalamasıdır; an sayısı kaymadan, bir pikselde bir; anlar çözümün ızgarasında, değerlendirici kesirli kareyi okur; belge obtüratör taşıyana kadar obtüratör kapalı
 
-- **Durum:** Kabul edildi (2026-10-25, kullanıcı onayı)
+- **Durum:** Kabul edildi (2026-10-25, kullanıcı onayı). Belgedeki alan şema 2'de: `film.shutter` ([0087](0087-sema-2-icerik-ve-goc.md)); motorun okuması A3.3/A3.5'te
 - **Tarih:** 2026-10-25
 - **Kaynak:** [`render-mimarisi.md`](../render-mimarisi.md) §1, §7, §9; [0030](0030-degerlendirici-ve-cozulmus-sahne.md), [0055](0055-cpu-referansi-ve-kenar-dogrulugu.md), [0069](0069-dither-ve-super-ornekleme.md); `crates/atelier-eval/src/clock.rs`, `crates/atelier-engine/src/exposure.rs`, `crates/atelier-render/src/{graph,compositor}.rs`, `crates/atelier-render/src/resolve.wgsl`, `crates/atelier-engine/tests/frames/blur.rs`
 

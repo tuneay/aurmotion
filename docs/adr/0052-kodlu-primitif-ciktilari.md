@@ -1,6 +1,6 @@
 # 0052. Kodlu primitifin çıktı türleri: `content` kanalının üstüne veri varlığı, deterministik benzetim ve uzamsal düzen; film başına kod projeyle taşınır
 
-- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı)
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı). §2'nin biçimi [0089](0089-tablo-varligi-ve-bicimi.md)'da; §4'ün sırası [0088](0088-uzamsal-fark-kisitlari.md)'de A4.2'nin ölçümüyle kapandı: uzamsal fark kısıtları şema 2'de (2026-10-25)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`oneriler/2026-10-mimari-sicrama.md`](../oneriler/2026-10-mimari-sicrama.md) §1.4, §4 Ö2; [`mimari.md`](../mimari.md) §3.3; ADR [0018](0018-kisit-dili-fark-kisitlari.md), [0028](0028-primitif-sozlesmesi-ve-hareket-kutuphanesi.md) §4, [0029](0029-kodlu-primitifler-birinci-sinif.md), [0031](0031-render-grafigi-ve-dogrusal-kompozitor.md), [0034](0034-varlik-ustalastirma.md), [0051](0051-film-yazim-sdk.md); [0046](0046-mantik-modulu-api-ve-yazim-aninda-derleme.md) (mantık modülü API'si: `content` kanalında vektör çizim); `spec/02` §10, `spec/05` §3
 

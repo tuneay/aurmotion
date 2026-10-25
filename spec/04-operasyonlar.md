@@ -17,7 +17,7 @@ Günlüğün bir satırı bir **kayıttır**. Zarf, `veri-mimarisi.md` §3.1 ve 
 | `parent_seq` | tam sayı ≥ 0 | İstemcinin kaydı üretirken gördüğü son `seq` |
 | `actor` | `{kind, id}` | `kind`: `user`, `agent` ya da `system`. Ajanın `id`'si `rol@direktif_sürümü` biçimindedir. `id`, `Source` dilbilgisindedir ([01](01-kanonik-kodlama.md) §3.2) |
 | `hlc` | `{ms, counter}` | Hibrit mantıksal saat: `ms` Unix milisaniyesi (0 ≤ ms < 2⁴⁸), `counter` sayaç (0–65 535). Yalnızca çevrimdışı kayıtları sıralamak içindir. JSON'da iki ayrı alandır, çünkü paketli 64 bitlik değer TypeScript'in güvenli tam sayı aralığını ([01](01-kanonik-kodlama.md) §2) aşar. Veritabanı `ms · 2¹⁶ + counter` biçiminde tek bir `bigint` saklayabilir (`veri-mimarisi.md` §8) |
-| `schema_ver` | tam sayı | Kaydın yazıldığı şema sürümü |
+| `schema_ver` | tam sayı | Kaydın yazıldığı şema sürümü: `1` ya da `2` |
 | `type`, `payload` | | Operasyon (§2) |
 
 - **Hash dışında:** Zarf durum hash'ine girmez ([05](05-hash-ve-surumleme.md) §1). Hash, durumun kimliğidir; onu kimin, ne zaman ürettiği değil.
@@ -36,7 +36,7 @@ Yedi tür vardır. Her biri tek bir yapısal değişikliktir. Bütünlük deneti
 | `set` | `{path, value}` | Yazılabilir bir yola (§3) değer yazar. Harita girdisi yoksa ekler | Yol yazılabilir değil ya da yolun ebeveyni yok (`unwritable_path`) |
 | `unset` | `{path}` | İsteğe bağlı bir alanı ya da bir harita girdisini kaldırır | Yol zorunlu bir alan (`required_field`) ya da yazılabilir değil (`unwritable_path`). Girdi ya da yolun ebeveyni zaten yoksa etkisizdir |
 | `batch` | `{ops: [operasyon, …]}` | En az iki operasyonu sırayla uygular; hepsi ya da hiçbiri | Tek operasyonlu, iç içe ya da `migrate_schema` içeren `batch` (`batch_shape`) |
-| `migrate_schema` | `{from, to}` | Belgeyi bir sonraki şema sürümüne çevirir ([05](05-hash-ve-surumleme.md) §3.4) | Aktör `system` değil (`actor_not_allowed`) ya da `to ≠ from + 1` (`schema_version`) |
+| `migrate_schema` | `{from, to}` | Belgeyi bir sonraki şema sürümüne çevirir ([05](05-hash-ve-surumleme.md) §3.4). Yayımlanmış tek göç `{"from": 1, "to": 2}`'dir | Aktör `system` değil (`actor_not_allowed`); `to ≠ from + 1`, `from` belgenin sürümü değil ya da bu göç yayımlanmamış (`schema_version`) |
 
 **Örnekler:**
 
@@ -54,7 +54,8 @@ Yedi tür vardır. Her biri tek bir yapısal değişikliktir. Bütünlük deneti
 
 Son örnek neden `batch`: Kartı silmek, ona başvuran kısıtı da silmeyi gerektirir. İkisi ayrı kayıt olsaydı, aradaki durum geçersiz olurdu (kırık başvuru). `batch` ara durumları doğrulamadan geçirir; yalnızca sonucu doğrular.
 
-**Belgenin doğuşu:** Boş durum `{"schema": N, "nodes": {}, "constraints": {}, "tokens": {}, "assets": {}, "locks": {}}`'dir. N, ilk kaydın `schema_ver`'idir. Boş durum doğrulanmaz. İlk kayıt, geçerli bir belge üreten bir `batch`'tir: en azından `film` düğümü ve onun `background` token'ı.
+**Belgenin doğuşu:** Boş durum `{"schema": N, "nodes": {}, "constraints": {}, "tokens": {}, "assets": {}, "locks": {}}`'dir. N, ilk kaydın `schema_ver`'idir: `1` ya da `2`. Boş durum doğrulanmaz. İlk kayıt, geçerli bir belge üreten bir `batch`'tir: en azından `film` düğümü ve onun `background` token'ı.
+- **Hangi sürümde doğar:** Yeni belge güncel sürümde, şema 2'de doğar; yazma yalnızca güncel sürümle yapılır ([05](05-hash-ve-surumleme.md) §3.5). Kabul hattı şema 1 doğuşunu da kabul eder, çünkü şema 1'le başlamış bir günlük yeniden oynatılabilmelidir. Bir yazarı (editör, SDK) şema 2'ye geçirmek o yazarın işidir.
 
 ## 3. Yollar
 
@@ -72,6 +73,14 @@ Yol, durumun içindeki bir yeri gösterir. Parçalar `/` ile ayrılır: `nodes/c
 | `nodes/card/props/text` | Bir parametre |
 | `assets/logo_mark/hash` | Kullanıcı dosyayı sağlayınca hash |
 | `nodes/film/tempo` | Tempo kaydının tamamı |
+| `nodes/s2/transition_in` | Geçişin tamamı: `{bond, via, overlap, cause}` ([02](02-belge-modeli.md) §3). Geçiş bu yolla eklenir ve `unset` ile kaldırılır |
+| `nodes/s2/transition_in/bond` | Yalnızca bağ türü. `none`'dan bir bağa geçerken `via` aynı `batch`'te yazılır; bağdan `none`'a geçerken `via` aynı `batch`'te `unset` edilir |
+| `nodes/s2/transition_in/via` | Bağı taşıyan eleman |
+| `nodes/s2/transition_in/overlap` | Yalnızca örtüşme |
+| `nodes/film/shutter` | Obtüratörün tamamı (şema 2). `unset` obtüratörü kapatır |
+| `nodes/film/grain/sigma_milli` | Yalnızca gren şiddeti (şema 2) |
+| `constraints/title_centered/delta_px` | Bir `align`'ın kayması (şema 2) |
+| `constraints/subtitle_below/min_px` | Bir `gap`'in en küçük boşluğu (şema 2) |
 
 **İstisnalar:**
 - **Atomik değerlerin içine inilmez.** Atomik değerlerin tam listesi: `Time`, `Timing`, `PropValue`, `fps`, `canvas`, anahtar karenin `at`'i ve bütün diziler. Bunlar bütün olarak yazılır. Örneğin `nodes/s2/timing/mode` diye bir yol yoktur. Dizilerde indeks yolu yoktur.
@@ -96,7 +105,7 @@ Her kayıt için sırasıyla:
 5. **Çöz:** Sonuç durumu çözülebilir olmalı ([03](03-kisit-dili.md) §6).
 6. **Kabul:** Sunucu `seq` verir, kaydı günlüğe yazar.
 
-Herhangi bir adım başarısız olursa kayıt **bütünüyle reddedilir**; durum değişmez. Ret, gönderene şunu döner: `op_id`, hata kodu ve ayrıntı. Ayrıntı, doğrulama hatalarının listesi ya da bir çelişki raporudur ([03](03-kisit-dili.md) §7.4).
+Herhangi bir adım başarısız olursa kayıt **bütünüyle reddedilir**; durum değişmez. Ret, gönderene şunu döner: `op_id`, hata kodu ve ayrıntı. Ayrıntı, doğrulama hatalarının listesi ya da bir çelişki raporudur: zamanınki `conflict` ([03](03-kisit-dili.md) §7.4), uzayınki `space_conflict` alanında ([03](03-kisit-dili.md) §10.6).
 - **Ayrıştırma** ilk hatada durur; ayrıntıda tek hata vardır.
 - **Yapısal doğrulama** bütün hataları toplar. Liste, hatanın yoluna, sonra koduna göre bayt sırasıyla sıralanır. Ret kodu, listenin ilk hatasının kodudur. Böylece aynı kayıt her ev sahibinde aynı reddi alır.
 
@@ -104,11 +113,11 @@ Herhangi bir adım başarısız olursa kayıt **bütünüyle reddedilir**; durum
 
 | Adım | Kodlar | Tanımı |
 |---|---|---|
-| 1 | `schema_version` | Bu bölüm |
+| 1 | `schema_version` | Bu bölüm. Ayrıca 4. adımda: `schema` değeri `1` olan bir sonuç durumunda şema 2'nin bir yapısı ([02](02-belge-modeli.md) §0) |
 | 2 | `locked`, `actor_not_allowed` | §5, §2 |
 | 3 | `duplicate_id`, `not_found`, `root_immutable`, `unwritable_path`, `required_field`, `batch_shape` | §2, §3 |
-| 4 | Ayrıştırma ve yapısal kodlar | [01](01-kanonik-kodlama.md) §8, [02](02-belge-modeli.md) §11 |
-| 5 | `infeasible`, `snap_blocked`, `keyframe_*`, `time_range` | [03](03-kisit-dili.md) §7 |
+| 4 | Ayrıştırma ve yapısal kodlar; şema 2'de `space_axis`, `space_keyframed`, `space_placement` | [01](01-kanonik-kodlama.md) §8, [02](02-belge-modeli.md) §11 |
+| 5 | `infeasible`, `snap_blocked`, `keyframe_*`, `time_range`; şema 2'de `space_infeasible`, `space_range` | [03](03-kisit-dili.md) §7, §10 |
 
 Doğrulamanın hangi crate'te koştuğu (`atelier-doc` mı, çözücüyü de çağıran motor mu) A1.2 ve A1.3'ün kararıdır. Senkron sunucusu masaüstüyle aynı kodu çalıştırır (ADR 0003).
 
@@ -151,3 +160,4 @@ A1.2'nin bitti tanımı için asgari testler:
 | Aynı yola eşzamanlı yazılar, `seq` sırasına göre aynı sonuca varır | Son yazan kazanır kuralı belirlenimcidir |
 | Bulanık kayıt ve belge girdisi ayrıştırıcıyı ve uygulayıcıyı çökertmez | Her girdi ya kabul ya da kodlu ret |
 | `ornekler/` altındaki her belge, tek bir doğuş `batch`'iyle kurulabilir ve aynı kanonik baytları verir | Örnekler operasyonlarla tutarlıdır |
+| Şema 1 örneklerinin her biri `migrate_schema` kaydıyla beklenen şema 2 baytlarına göçer; bekleyen şema 1 kayıtları kayıt göçüyle şema 2'ye çevrilir ([05](05-hash-ve-surumleme.md) §3.4) | Göç belirlenimci ve toplamdır |

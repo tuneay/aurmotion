@@ -168,7 +168,8 @@ impl Remedies<'_, '_> {
                 }
                 return out;
             }
-            None => return out,
+            // Spatial constraints never give a time edge (`crate::space`).
+            Some(Constraint::Align(_) | Constraint::Gap(_)) | None => return out,
         }
         out.push(fix(p, Change::Remove));
         out
@@ -239,11 +240,13 @@ impl Remedies<'_, '_> {
                     }
                 }
             }
-            // R11 is `primitive`'s; the rest is structure.
+            // R11 is `primitive`'s; the rest is structure. Space's rules are `crate::space`'s.
             Rule::Primitive { .. }
             | Rule::MotionRole { .. }
             | Rule::Containment { .. }
-            | Rule::Span(_) => {}
+            | Rule::Span(_)
+            | Rule::Position { .. }
+            | Rule::Canvas(_) => {}
         }
         out
     }

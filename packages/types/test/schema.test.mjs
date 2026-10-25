@@ -14,7 +14,8 @@ const validateProposal = ajv.getSchema("#/$defs/Proposal");
 
 async function exampleDocuments() {
   const names = (await readdir(examples)).filter((n) => n.endsWith(".json")).sort();
-  assert.equal(names.length, 5);
+  // Five of schema 1, two of schema 2 (A1.5).
+  assert.equal(names.length, 7);
   return Promise.all(
     names.map(async (name) => [name, JSON.parse(await readFile(new URL(name, examples), "utf8"))]),
   );
@@ -24,6 +25,17 @@ test("every example document matches the schema", async () => {
   for (const [name, doc] of await exampleDocuments()) {
     assert.ok(validateDocument(doc), `${name}: ${ajv.errorsText(validateDocument.errors)}`);
   }
+});
+
+test("the table asset matches the schema's Table (spec/02 §8.1)", async () => {
+  const validateTable = ajv.getSchema("#/$defs/Table");
+  const table = JSON.parse(
+    await readFile(new URL("tablolar/06-dither-bantlari.json", examples), "utf8"),
+  );
+  assert.ok(validateTable(table), ajv.errorsText(validateTable.errors));
+  assert.equal(validateTable({ ...table, format: "atelier.table@2" }), false, "unknown format");
+  assert.equal(validateTable({ ...table, rows: [[null, 1, 2]] }), false, "null cell");
+  assert.equal(validateTable({ ...table, rows: [["a", 1.5, 2]] }), false, "fraction");
 });
 
 test("the schema rejects what the document model forbids", async () => {

@@ -17,6 +17,11 @@ pub(crate) fn hooks() -> Hooks<'static> {
 }
 
 pub(crate) fn proposal(n: u64, op: Op) -> Proposal {
+    proposal_at(1, n, op)
+}
+
+/// A record written at `schema_ver`.
+pub(crate) fn proposal_at(schema_ver: i64, n: u64, op: Op) -> Proposal {
     Proposal {
         op_id: Uuid::new(format!("0192e4c8-0000-7000-8000-{n:012x}")).unwrap(),
         document_id: Uuid::new("0192e4c8-0000-7000-8000-00000000d0c0").unwrap(),
@@ -30,7 +35,7 @@ pub(crate) fn proposal(n: u64, op: Op) -> Proposal {
             ms: 1_761_264_000_000 + i64::try_from(n).unwrap(),
             counter: 0,
         },
-        schema_ver: 1,
+        schema_ver,
         op,
     }
 }
@@ -146,7 +151,13 @@ pub(crate) fn remedy_op(doc: &Document, fix: &Fix) -> Op {
                 ("duration", to_value(t).unwrap()),
             ]),
         ),
-        Change::AtMostMs(n) | Change::AtLeastMs(n) => set(path, Value::Int(*n)),
+        // A pixel change at a prop path is the prop's `px` value (`spec/03` §10.6).
+        Change::AtMostPx(n) | Change::AtLeastPx(n) if path.contains("/props/") => {
+            set(path, object(vec![("px", Value::Int(*n))]))
+        }
+        Change::AtMostMs(n) | Change::AtLeastMs(n) | Change::AtMostPx(n) | Change::AtLeastPx(n) => {
+            set(path, Value::Int(*n))
+        }
         Change::SpringAtMost(t) | Change::SpringAtLeast(t) => {
             let token = get(&state, path).and_then(Value::as_str).unwrap();
             let bounce = get(&state, &format!("tokens/{token}/bounce_milli")).unwrap();

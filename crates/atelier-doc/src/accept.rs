@@ -6,12 +6,12 @@
 
 use std::collections::BTreeMap;
 
-use crate::conflict::Conflict;
+use crate::conflict::{Conflict, SpaceConflict};
 use crate::de::from_value;
 use crate::error::{Code, Issue, Issues, Rejection};
 use crate::hash::StateHash;
 use crate::json::{self, Value};
-use crate::model::{Document, SCHEMA};
+use crate::model::{AssetKind, Constraint, Document, Node, SCHEMA, SCHEMAS};
 use crate::op::{
     ActorKind, Batch, InsertNode, MigrateSchema, MoveNode, Op, Proposal, Record, RemoveNode, Set,
     Unset,
@@ -33,8 +33,8 @@ pub trait Solvability {
     ///
     /// # Errors
     ///
-    /// The findings (`infeasible`, `snap_blocked`, `keyframe_*`, `time_range`) and, for a
-    /// cycle, the conflict report.
+    /// The findings (`infeasible`, `snap_blocked`, `keyframe_*`, `time_range`,
+    /// `space_infeasible`, `space_range`) and, for a cycle, the conflict report.
     fn check(&self, doc: &Document) -> Result<(), Unsolvable>;
 }
 
@@ -45,6 +45,8 @@ pub struct Unsolvable {
     pub issues: Vec<Issue>,
     /// The cycle report for `infeasible` and `snap_blocked` (`spec/03` §7.4).
     pub conflict: Option<Box<Conflict>>,
+    /// The cycle report for `space_infeasible` (`spec/03` §10.6).
+    pub space_conflict: Option<Box<SpaceConflict>>,
 }
 
 /// The checks this crate does not own, wired in by the engine.
@@ -146,7 +148,7 @@ pub fn accept(
     // 1. Version.
     let base = match state {
         Some(s) => s.value.clone(),
-        None if proposal.schema_ver == SCHEMA => empty(SCHEMA),
+        None if SCHEMAS.contains(&proposal.schema_ver) => empty(proposal.schema_ver),
         None => {
             return Err(one(
                 Code::SchemaVersion,
@@ -222,6 +224,7 @@ pub fn accept(
     // 5. Solve.
     hooks.solver.check(&doc).map_err(|unsolvable| Rejection {
         conflict: unsolvable.conflict,
+        space_conflict: unsolvable.space_conflict,
         ..reject(unsolvable.issues)
     })?;
 
@@ -295,21 +298,61 @@ fn apply(state: &mut Value, op: &Op, top: bool) -> Result<(), Issue> {
             }
         }
         Op::MigrateSchema(MigrateSchema { from, to }) => {
-            let current = state
-                .get("schema")
-                .and_then(Value::as_int)
-                .unwrap_or(SCHEMA);
+            let current = state.get("schema").and_then(Value::as_int);
             let detail = if to.checked_sub(*from) != Some(1) {
                 "`to` must be `from + 1`".to_owned()
-            } else if *from != current {
-                format!("the document is at schema {current}")
-            } else {
+            } else if Some(*from) != current {
+                format!("the document is at schema {}", current.unwrap_or(SCHEMA))
+            } else if (*from, *to) != (1, 2) {
                 format!("no migration from schema {from} to {to} is published")
+            } else {
+                migrate_1_to_2(state);
+                return Ok(());
             };
             return Err(Issue::new(Code::SchemaVersion, "payload", detail));
         }
     }
     Ok(())
+}
+
+/// The state migration from schema 1 to 2 (`spec/05` §3.4): schema 2 only adds, so the only
+/// byte that changes is the version.
+fn migrate_1_to_2(state: &mut Value) {
+    if let Some(root) = state.as_object_mut() {
+        root.insert("schema".into(), Value::Int(2));
+    }
+}
+
+/// The record migration (`spec/05` §3.4): a pending record written at schema `from` becomes
+/// one at `from + 1`. From 1 to 2 the operation stays as it is: every schema 1 operation,
+/// path and value means the same in schema 2.
+///
+/// # Errors
+///
+/// `schema_version` for a record that is not at a version with a published migration, and for
+/// a `migrate_schema` record, which the server writes once and is never carried over.
+pub fn migrate_proposal(proposal: &Proposal) -> Result<Proposal, Issue> {
+    if matches!(proposal.op, Op::MigrateSchema(_)) {
+        return Err(Issue::new(
+            Code::SchemaVersion,
+            "type",
+            "a schema migration is not carried over to the next version",
+        ));
+    }
+    if proposal.schema_ver != 1 {
+        return Err(Issue::new(
+            Code::SchemaVersion,
+            "schema_ver",
+            format!(
+                "no migration from schema {} is published",
+                proposal.schema_ver
+            ),
+        ));
+    }
+    Ok(Proposal {
+        schema_ver: 2,
+        ..proposal.clone()
+    })
 }
 
 fn nodes(state: &mut Value) -> Result<&mut BTreeMap<String, Value>, Issue> {
@@ -475,15 +518,55 @@ pub fn replay(
     Ok(branch)
 }
 
-/// Types a parsed state value; `from_value` with the schema version check.
+/// Types a parsed state value; `from_value` with the schema version checks.
 pub(crate) fn decode(value: &Value) -> Result<Document, Issues> {
     let doc: Document = from_value(value).map_err(|e| Issues::one(e.into_issue()))?;
-    if doc.schema != SCHEMA {
+    if !SCHEMAS.contains(&doc.schema) {
         return Err(Issues::one(Issue::new(
             Code::SchemaVersion,
             "schema",
             format!("schema {} is not one this engine knows", doc.schema),
         )));
     }
+    if doc.schema == 1
+        && let Some(issue) = schema_2_constructs(&doc).into_iter().next()
+    {
+        return Err(Issues::one(issue));
+    }
     Ok(doc)
+}
+
+/// The schema 2 constructs in a document, in path order (`spec/02` §0): a schema 1 document
+/// cannot hold them. The reader knows them, so the code is `schema_version`, at their path.
+fn schema_2_constructs(doc: &Document) -> Vec<Issue> {
+    let later = |path: String, what: &str| {
+        Issue::new(
+            Code::SchemaVersion,
+            path,
+            format!("{what} is schema 2; this document is schema 1"),
+        )
+    };
+    let mut out = Vec::new();
+    for (id, asset) in &doc.assets {
+        if asset.kind == AssetKind::Table {
+            out.push(later(format!("assets/{id}/kind"), "a `table` asset"));
+        }
+    }
+    for (id, constraint) in &doc.constraints {
+        let kind = match constraint {
+            Constraint::Align(_) => "an `align` constraint",
+            Constraint::Gap(_) => "a `gap` constraint",
+            _ => continue,
+        };
+        out.push(later(format!("constraints/{id}/kind"), kind));
+    }
+    if let Some(Node::Film(film)) = doc.nodes.get("film") {
+        if film.grain.is_some() {
+            out.push(later("nodes/film/grain".into(), "film grain"));
+        }
+        if film.shutter.is_some() {
+            out.push(later("nodes/film/shutter".into(), "the shutter"));
+        }
+    }
+    out
 }
