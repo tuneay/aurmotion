@@ -210,6 +210,16 @@ impl Shell {
         self.dirty = true;
     }
 
+    /// Shows the director's box: the side panel opens on its tab and the box takes the
+    /// keyboard (the palette's "Yönetmene sor").
+    pub(super) fn focus_director(&mut self) {
+        if !self.panels.sidebar {
+            self.toggle_panel("sidebar");
+        }
+        self.projection.director.focus += 1;
+        self.dirty = true;
+    }
+
     /// Stops the request on its way: the brain is stopped, its answer is not taken.
     pub(super) fn stop_asking(&mut self) {
         self.director.stop();
@@ -378,6 +388,7 @@ impl Shell {
         let Some(film) = &self.film else {
             return DirectorView {
                 off,
+                focus: self.projection.director.focus,
                 ..DirectorView::default()
             };
         };
@@ -414,6 +425,7 @@ impl Shell {
             },
             suggestions,
             said: self.projection.director.said.clone(),
+            focus: self.projection.director.focus,
         }
     }
 

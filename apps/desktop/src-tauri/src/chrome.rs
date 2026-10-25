@@ -1320,17 +1320,22 @@ fn fold(s: &str) -> String {
 pub(crate) const ASK: &str = "ask:";
 
 /// The palette's rows for `query`: each group's title and the commands whose label holds the
-/// query, case folded as Turkish. When none does, "Yönetmene sor: <query>" if the director can
-/// be asked ([`ASK`] is among the commands), "Sonuç yok" otherwise.
+/// query, case folded as Turkish. [`ASK`] is a row only when its own words hold the query (it
+/// opens the director's box); when no command holds it, "Yönetmene sor: <query>" if the
+/// director can be asked ([`ASK`] is among the commands), "Sonuç yok" otherwise.
 fn palette_rows(commands: &[Command], query: &str) -> Vec<Row> {
     let words = query.trim();
     let q = fold(words);
     let mut rows = Vec::new();
     let mut group = None;
-    for c in commands
-        .iter()
-        .filter(|c| c.id != ASK && (q.is_empty() || fold(&c.label).contains(&q)))
-    {
+    for c in commands.iter().filter(|c| {
+        let holds = fold(&c.label).contains(&q);
+        if c.id == ASK {
+            !q.is_empty() && holds
+        } else {
+            q.is_empty() || holds
+        }
+    }) {
         if group != Some(c.group) {
             rows.push(Row::Header(c.group));
             group = Some(c.group);
@@ -1935,6 +1940,11 @@ mod tests {
             palette_rows(&commands, "geri").len(),
             2,
             "a command that matches wins"
+        );
+        // Its own words find it: it opens the director's box, it asks nothing.
+        assert_eq!(
+            palette_rows(&commands, "yö"),
+            vec![Row::Header("Yönetmen"), Row::Command(commands[1].clone())]
         );
     }
 }

@@ -64,6 +64,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useRef,
   useState,
 } from "react";
 import { setInteractionModality } from "react-aria-components";
@@ -375,6 +376,11 @@ function Sidebar({ projection }: { readonly projection: Projection }) {
   useEffect(() => {
     if (trying !== undefined) setTab("director");
   }, [trying]);
+  // The palette's "Yönetmene sor" opens the director's box.
+  const focus = projection.director.focus;
+  useEffect(() => {
+    if (focus > 0) setTab("director");
+  }, [focus]);
   return (
     <aside className="d-scenes">
       {doc ? (
@@ -503,8 +509,12 @@ function Director({
     setWords("");
   };
   const feel = feelRequest(levels);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (director.focus > 0) box.current?.querySelector("textarea")?.focus();
+  }, [director.focus]);
   return (
-    <div className="d-director">
+    <div className="d-director" ref={box}>
       {director.off ? <Notice>{director.off}</Notice> : null}
       <p className="d-note" data-probe="yer">
         {placeWords(director.place)}

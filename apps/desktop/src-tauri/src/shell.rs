@@ -1880,8 +1880,10 @@ impl Shell {
             .iter()
             .map(|s| (s.id.clone(), s.first_frame))
             .collect();
-        self.projection.document = Some(opened.view.clone());
-        self.projection.error = missing_assets(&opened.view)
+        // The session's view, not the open's: a requested asset a given file provided is the
+        // session's first record (`spec/02` §8), and the open's view still lacks its hash.
+        self.projection.document = Some(session.view.clone());
+        self.projection.error = missing_assets(&session.view)
             .or_else(|| opened.notes.clone())
             .or(critique_error);
         // The window carries the document: its name in the Window menu and Mission Control, its

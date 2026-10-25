@@ -797,7 +797,8 @@ impl Shell {
             "scenes",
             &["⌘", "O"],
         ));
-        if self.film.is_some() && self.director.off().is_none() {
+        if self.film.is_some() && self.director.off().is_none() && self.director.asking().is_none()
+        {
             // Its row comes from the query when no command matches it (§14.3).
             out.push(c(
                 chrome::ASK.into(),
@@ -830,7 +831,11 @@ impl Shell {
             return;
         }
         if let Some(words) = id.strip_prefix(chrome::ASK) {
-            self.ask_director(words);
+            if words.is_empty() {
+                self.focus_director();
+            } else {
+                self.ask_director(words);
+            }
             return;
         }
         match id {

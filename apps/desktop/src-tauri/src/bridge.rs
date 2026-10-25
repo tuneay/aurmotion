@@ -83,6 +83,9 @@ pub struct DirectorView {
     /// What the last answer said when it brought no suggestion.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub said: Option<String>,
+    /// Counts the times the palette asked for the director's box: the panel shows its tab and
+    /// gives the box the keyboard when it changes.
+    pub focus: u64,
 }
 
 /// A request on its way to the director.

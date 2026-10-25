@@ -497,19 +497,18 @@ impl Session {
     }
 
     /// Writes the requested assets a given file provides (`spec/02` §8): each slot's hash as the
-    /// user's record, one history entry each, so it is undone, saved and kept like any edit.
+    /// user's record, saved and kept like an edit, but not a history entry: opening with the
+    /// file did it, and undo does not take the film's font away (the canvas found that out).
     fn provide(&mut self, provided: &[(String, String)]) -> Result<(), String> {
         for (id, hash) in provided {
             let change = self
                 .editor
-                .set(
+                .record_set(
                     &format!("varlık: {id}"),
                     &format!("assets/{id}/hash"),
                     Value::String(hash.clone()),
-                    0.0,
                 )
                 .map_err(|e| e.words())?;
-            self.editor.end_run();
             self.take(change)?;
         }
         Ok(())
@@ -2625,6 +2624,10 @@ mod tests {
             .cloned();
         assert_eq!(written, Some(Value::String(hash)));
         assert_eq!(s.editor.edits(), 1, "the user's: a save is asked for");
+        assert!(
+            !s.editor.can_undo(),
+            "not a history entry: undo keeps the font"
+        );
         assert_eq!(
             crate::engine::kind_of(Path::new("/f/Fraunces.TTF")),
             Some(atelier_doc::AssetKind::Font)

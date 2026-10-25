@@ -547,6 +547,53 @@ impl Editor {
         self.accept(op, actor)
     }
 
+    /// Writes `value` at `path` as one record by the user without a history entry: what
+    /// opening a document does for the user (a requested asset the file they gave provides,
+    /// `spec/02` §8), as the migration is the system's. Undo does not take it back; the log
+    /// keeps it, and it is an edit to save.
+    ///
+    /// # Errors
+    ///
+    /// The path does not parse, or the pipeline refused the write; nothing changed.
+    pub fn record_set(
+        &mut self,
+        label: &str,
+        path: &str,
+        value: Value,
+    ) -> Result<Change, EditError> {
+        let path = Path::new(path).map_err(|_| EditError::Path(path.to_owned()))?;
+        let old = self
+            .value()
+            .and_then(|state| value_at(state, &path))
+            .cloned();
+        if old.as_ref() == Some(&value) {
+            return Err(EditError::Unchanged);
+        }
+        self.end_run();
+        let (before, after) = self.accept(
+            Op::Set(Set {
+                path: path.clone(),
+                value: value.clone(),
+            }),
+            Editor::actor(ActorKind::User, "local"),
+        )?;
+        let document = self
+            .document()
+            .map_err(|e| EditError::Path(format!("{e:?}")))?;
+        Ok(Change {
+            before,
+            after,
+            document,
+            entry: Entry {
+                label: label.to_owned(),
+                writes: vec![(path, old, Some(value))],
+                before,
+                after,
+            },
+            kind: ChangeKind::Edit,
+        })
+    }
+
     /// Takes `ops` in as records by `actor`, in order, all or none: a suggestion branch's
     /// records accepted on this branch (`spec/04` §7). They are one history entry, whose writes
     /// are the difference between the states before and after; its undo is one record.

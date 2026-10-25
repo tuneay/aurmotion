@@ -1071,6 +1071,11 @@ export interface DirectorView {
    */
   asking?: AskingView;
   /**
+   * Counts the times the palette asked for the director's box: the panel shows its tab and
+   * gives the box the keyboard when it changes.
+   */
+  focus: number;
+  /**
    * Why the director cannot be asked in this build, if it cannot.
    */
   off?: string;

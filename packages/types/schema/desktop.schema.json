@@ -1312,6 +1312,12 @@
           ],
           "description": "The request on its way."
         },
+        "focus": {
+          "description": "Counts the times the palette asked for the director's box: the panel shows its tab and\ngives the box the keyboard when it changes.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
         "off": {
           "description": "Why the director cannot be asked in this build, if it cannot.",
           "type": "string"
@@ -1336,7 +1342,7 @@
           "type": "array"
         }
       },
-      "required": ["place", "suggestions"],
+      "required": ["place", "suggestions", "focus"],
       "type": "object"
     },
     "DocumentView": {
