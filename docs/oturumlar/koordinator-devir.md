@@ -12,6 +12,7 @@
 
 ## 2. Kurallar (yaşanarak öğrenildi)
 
+- **Kurucu devri (2026-10-25 sabahı):** kurucu, "onlar bana bir şey sormasa sen birleştirsen her şeyi en son" dedi. Adım içi kararları ve ADR'leri oturumlar kendileri verir ("Kabul edildi (tarih; kurucu devri: oturum kararı)"), koordinatör birleştirmede gözden geçirir ve kurucuya sonunda toplu rapor verir. Kurucuya yine sorulur: GitHub'a push; para harcayan iş (model çağrısı bütçesi, bulut hesabı, ücretli hizmet); dış hizmete veri gönderme. Bağımlılık ve araç kurulumu koordinatörün onayıyla (tam sürüm, lisans); indirme yok.
 - **Push yok.** GitHub'a yalnızca kullanıcı isteyince gönderilir. Yerel `main` origin'in çok önünde; CI'daki lavapipe koşusu ve altın kare kayıtları ilk push'ta görülecek (ADR 0056: ilk koşu kırmızı olacak).
 - **Paralel oturumlar kendi çalışma kopyasında** (`use_worktree: true`), `main`'den dalla; birleştirmeyi koordinatör yapar.
 - **Kurucunun site oturumu** (`apps/site`) ana klasörde, bağımsız olarak çalışabilir. Ana klasörde commit atarken yalnızca kendi dosyalarını al: `git commit -m … -- <yollar>`.
@@ -47,21 +48,18 @@
 
 Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar ADR 0064'te; karar gelene kadar 422 HQ); iki Vello gölgelendirici yamasının yukarı bildirimi (dış hizmete veri gönderir, yapılmadı).
 
-**Sıradaki işler, sırayla** (kurucuyla 2026-10-25 sabahı kararlaştırılan düzen: motor hattı tek sıra, ürün hattı paralel tek yazar, beyin hattı P kolunu bekler):
-1. **A8.2** · Kimlik: çalışıyor (`local_64f848ec-9d84-4fa1-8098-60ba7fefc10f`, Opus), ADR 0079–0080; kurucudan WorkOS hesabı ve yerel Postgres onayı bekler.
-2. **A3.2** · Algı modülü (motor hattı): prompt hazır (`docs/oturumlar/a3.2-algi-modulu.md`, A4.2'nin notları eklendi), ADR 0081–0083; kart sunuldu. Sonra A3.3 (hareket primitifleri: beynin filmleri çizilebilir olur) → P9 → P7 → M2 demosu.
-3. **A7.2** · Proje paketi (ürün hattı): prompt `docs/oturumlar/a7.2-proje-paketi.md`; başlamadan dört karar: sürüklerken eşitlemesiz sunum varsayılan mı; tek tık ve tuştaki 16 ms açığı (p50 28–34 ms) kabul mü, deney mi; küçük pencerede paneller (K3) ve yüksek kontrast ile arayüz ölçeği (K4); SQLite bağımlılığı. A7.1'in canlı turu ("Sonra") A7.2'nin ilk işi.
-4. **A4.3** · Yapay zekâ kod yazar: prompt hazır (`docs/oturumlar/a4.3-yapay-zeka-kod-yazar.md`); yol haritası gereği P7, P9 ve P10'dan sonra. Açık karar: ayrı iddia aracının ürüne alınması (0075'i değiştirir, yeni ADR).
-5. A8.5 (Stripe, kredi) A8.2'den sonra; A8.1 (Terraform) üretim ortamı gerekince.
+**Çalışanlar (2026-10-25 sabahı, kurucu devriyle, hepsi Opus, kendi çalışma kopyalarında):**
+1. **A3.2** · Algı modülü (`atelier-perception`), ADR 0081–0083.
+2. **A3.3** · İlk primitifler (`atelier-eval`, `atelier-motion`, `atelier-render`, `atelier-text`), prompt `docs/oturumlar/a3.3-ilk-primitifler.md`, ADR 0084–0086; beynin filmlerini çizilebilir kılar; A3.4 ve A3.5 promptlarını yazar.
+3. **A1.5** · Şema 2 (`spec/`, `atelier-doc`, `atelier-solver`, `packages/types`), prompt `docs/oturumlar/a1.5-sema-2.md`, ADR 0087–0089.
+4. **A7.2** · Proje paketi (`apps/desktop`), prompt `docs/oturumlar/a7.2-proje-paketi.md`, ADR 0090–0091; dört kararı oturum kendisi verir.
+5. **A8.2** · Kimlik (`services/api-brain`, masaüstünün hesap kısmı), ADR 0079–0080; WorkOS hesabı ve yerel Postgres kurucudan (dış hesap ve kurulum).
 
-**A4.2'nin canlı testinden bulgular** (2026-10-25, kurucuyla; A3.3 ve A4.3 promptlarına girer):
-- **Motor beynin yazdığı filmleri çizemiyor.** Değerlendirici yalnızca `solid@1`, `mark@1`, `text@1` (ve kodlu primitifler ile shader düğümünden `grain_gradient@2`) çiziyor; hareket için yalnızca giriş ve çıkışta opaklık kanalı var. `text@1`'in `reveal` ve `accelerate_out`'u (bulanıklık, öteleme, ölçek, maske), `word_swap@1`, `iris@1` ve `grain_gradient@1` `unsupported_primitive` ile düşüyor; kütüphane kartları ve SDK kurucuları altısını da sunduğu için her beyin filmi bunları kullanıyor. A3.3'ün işi; o güne kadar beyin neyin çizildiğini bilmeli (kütüphane kartında render bayrağı ya da bir `ENGINE_FACTS` satırı: A4.2'nin devamı ya da A4.3). Kurucu uçtan uca film testini A3.3'ten sonra yapacak.
-- **Beyin varlık hash'lerini boş bırakıyor.** Görünüş font dosyasını adlandırıyor ama `assets/<id>/hash` hiç yazılmıyor; görüntüleyici fontu bağlayamıyor. Testte hash kullanıcı operasyonuyla verildi (`spec/04` §3). Ürün tarafında varlık akışının (P10 ya da A7) işi, ya da beyin marka kitinin lisans kaydından yazar: A4.3 ve P10 promptlarında karar.
-- Demo brief'i 0,96 USD'de (8 çağrı) durduruldu; commit yok.
+**Sırada:** P9 ve P7 A3.3'ten sonra (motor hattı tek sıra); A3.4 (M2 denemesi) ve A3.5 A3.3'ten sonra; A4.3 P7, P9 ve P10'dan sonra; P10 model bütçesi ve Figma hesabı ister (kurucu); A8.5 A8.2'den sonra. Birleştirmede anlam çakışması beklenir (aynı `struct`'a paralel alan, `Op` varyantı): deneme kontrolü şart.
 
 **A8.2 · Kimlik** (kurucu isteği, 2026-10-25 sabahı): prompt `docs/oturumlar/a8.2-kimlik.md`, ADR 0079–0080; WorkOS AuthKit, yerel Postgres'e karşı geliştirme, A8.1'i beklemez; web kaydı AuthKit'in sayfalarıyla, `apps/web` A9'da. Üyelik satışı A8.5 (Stripe).
 
-**Paralel yürüyebilecekler:** **A4.2** beyin servisi (prompt hazır, `a4.2-beyin-servisi.md`; başlamadan kurucu kararları: A3.2 telemetrinin sırası, Claude API erişimi ve `@anthropic-ai/sdk`, wasm32 hedefi; ajanların modeli kurucu tercihiyle Opus 5.5); P9 (prompt hazır); P7 (P6 bitti, A3.1 bekliyor); P10. Çalışan: A8.2 (Opus).
+**Paralel yürüyebilecekler:** **A4.2** beyin servisi (prompt hazır, `a4.2-beyin-servisi.md`; başlamadan kurucu kararları: A3.2 telemetrinin sırası, Claude API erişimi ve `@anthropic-ai/sdk`, wasm32 hedefi; ajanların modeli kurucu tercihiyle Opus 5.5); P9 (prompt hazır); P7 (P6 bitti, A3.1 bekliyor); P10. Çalışanlar yukarıda.
 
 **Oturumlar (2026-10-24):** A2.5 `local_c5b0aa23-f917-4998-a691-e94024ca589f`, A4.0 `local_249984b2-aca2-468a-ab04-617d5632eaf4`, A6.5 `local_99d39a9d-7981-4910-829b-6664035ca94b`. A6.5'in galeri sunucusu (3200) açık kalmış olabilir.
 
@@ -71,7 +69,7 @@ Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar A
 
 - **`main`'de:** 0001–0043 ve 0045–0078. **0044 kullanılmadı** (dizinde notu var).
 - **Dalda bekleyen:** yok.
-- **Ayrılmış** (dizinde satırı var): A8.2 0079–0080, A3.2 0081–0083. **Sıradaki boş numara:** 0084. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
+- **Ayrılmış** (dizinde satırı var): A8.2 0079–0080, A3.2 0081–0083, A3.3 0084–0086, A1.5 0087–0089, A7.2 0090–0091. **Sıradaki boş numara:** 0092. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
 
 ## 5. Temizlik
 
