@@ -1,6 +1,6 @@
 # 0080. API'nin yeri, kimlik veri modeli ve migrasyonlar: API `services/api-brain`'in içinde, ayrı bir giriş noktasıyla; kimlik tabloları WorkOS'un yansımasıdır, mezar taşlıdır ve satır düzeyinde güvenlikle okunur; şema düz SQL'dir, migrasyonlar sürümlü ve SHA-256 ile sabitlenir, küçük bir koşturucuyla uygulanır; testler gerçek Postgres'e karşı koşar
 
-- **Durum:** Önerildi (kurucu onayı bekleniyor)
+- **Durum:** Kabul edildi (2026-10-25; kurucu devri: oturum kararı)
 - **Tarih:** 2026-10-25
 - **Kaynak:** [`teknoloji-yigini.md`](../teknoloji-yigini.md) §1, §2, §5; [`veri-mimarisi.md`](../veri-mimarisi.md) §0, §4, §5, §6, §7, §8, §9; [`urun-akisi.md`](../urun-akisi.md) §7; [0009](0009-aws-bulut-yigini.md), [0010](0010-kredi-tabanli-fiyat.md), [0075](0075-arac-yuzeyi-ve-onbellek-duzeni.md), [0079](0079-kimlik-akisi-ve-belirtec-saklama.md); WorkOS belgeleri (olaylar, webhook'lar, Events API, organizasyonlar, üyelikler, roller; 2026-10-25'te okundu); `services/api-brain/migrations/`, `src/db/`, `src/identity/`, `src/api/`, `test/api/`
 
@@ -59,7 +59,7 @@ Sistem kaydı Postgres'tir (üretimde Aurora, [0009](0009-aws-bulut-yigini.md)).
    - web geri çağrısı,
    - ilk `GET /me`.
 
-   Tekillik iki katmanda sağlanır. Bu servisin kendi denemeleri kişi başına bir danışman kilitle sıraya girer. Süreçler arası ikinci deneme ise ilk denemenin organizasyonunu WorkOS'un `external_id`'si (`personal-<WorkOS kullanıcı kimliği>`) ile bulur ve yeni bir tane yaratmaz. Organizasyonun adı kişinin adıdır, ad yoksa e-postasıdır. WorkOS'ta etkin bir üyeliği olan (davetli) kişiye organizasyon yapılmaz.
+   Tekillik iki katmanda sağlanır. Bu servisin kendi denemeleri kişi başına bir danışman kilitle sıraya girer. Süreçler arası ikinci deneme ise ilk denemenin organizasyonunu WorkOS'un `external_id`'si (`personal-<WorkOS kullanıcı kimliği>`) ile bulur ve yeni bir tane yaratmaz. Organizasyonun adı kişinin adıdır, ad yoksa e-postasıdır; kişi onu WorkOS'ta değiştirebilir. WorkOS'ta etkin bir üyeliği olan kişiye organizasyon yapılmaz. Daveti henüz kabul etmemiş kişi (üyeliği `pending`) kendi organizasyonunu alır: daveti kabul edene kadar da çalışabilir, kabul edince ikisinin de üyesidir.
 
 6. **Satır düzeyinde güvenlik.**
    - `atelier_app` girişsiz bir roldür.

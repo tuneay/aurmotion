@@ -1,6 +1,6 @@
 # 0079. Kimlik akışı ve belirteç saklama: masaüstü AuthKit'in sayfasını sistem tarayıcısında PKCE ile açar, cevabı loopback'te bekler, kodu doğrudan WorkOS'a götürür; yenileme belirteci yalnızca anahtar zincirinde, erişim belirteci bellekte; API her isteğin belirtecini JWKS ile kendisi doğrular ve çıkışta oturumu bitirir; web AuthKit'in barındırılan sayfalarıyla
 
-- **Durum:** Önerildi (kurucu onayı bekleniyor)
+- **Durum:** Kabul edildi (2026-10-25; kurucu devri: oturum kararı)
 - **Tarih:** 2026-10-25
 - **Kaynak:** [`teknoloji-yigini.md`](../teknoloji-yigini.md) §2, [`veri-mimarisi.md`](../veri-mimarisi.md) §4–§5, [`urun-akisi.md`](../urun-akisi.md) §1, §7, [`tasarim-sistemi.md`](../tasarim-sistemi.md) §14.1; [0009](0009-aws-bulut-yigini.md), [0067](0067-apps-desktop-iskeleti-ve-kabuk-motor-koprusu.md), [0073](0073-masaustunde-duzenleme-gunluk-ve-kanit.md), [0080](0080-api-yeri-kimlik-veri-modeli-ve-migrasyonlar.md); WorkOS belgeleri (AuthKit yetki adresi, kod ve yenileme, oturum belirteçleri, yönlendirme adresleri, oturum iptali; 2026-10-25'te okundu); `apps/desktop/src-tauri/src/account.rs` ve `account/`, `services/api-brain/src/identity/`, `services/api-brain/src/api/`
 
@@ -49,7 +49,12 @@ Kimlik sağlayıcı WorkOS AuthKit'tir ([0009](0009-aws-bulut-yigini.md)). Ürü
    - Son 60 saniyesindeki erişim belirteci kullanılmadan önce yenilenir.
    - HTTP isteği, ephemeral yapılandırmalı `NSURLSession` ile gider: belirteç taşıyan cevaplar diske önbelleklenmez ve çerez bırakmaz.
 
-3. **Oturum ömrü WorkOS ortamınındır.** Erişim belirtecinin süresi, oturumun azami süresi ve hareketsizlik süresi WorkOS panelinde ayarlanır. WorkOS'un belgelediği örnekte erişim belirteci 300 saniyedir; azami süre kurucunun kararıdır. Uygulama ve API bu sürelerin hiçbirini koda yazmaz: uygulama süreyi belirtecin `exp`'inden okur.
+3. **Oturum ömrü WorkOS ortamınındır.** Süreler WorkOS panelinde ayarlanır; uygulama ve API hiçbirini koda yazmaz, uygulama süreyi belirtecin `exp`'inden okur. Ayarlanacak değerler:
+   - **Erişim belirteci: 5 dakika.** WorkOS'un belgelediği değer budur. Çıkışı oturum kaydından okumayan bir servis, iptal edilmiş bir oturumun belirtecini en çok bu kadar kabul eder.
+   - **Hareketsizlik: 14 gün.** Haftada bir açan kişi oturumda kalır; iki hafta açılmayan bir cihazın belirteci ölür.
+   - **Azami oturum: 30 gün.** Çalınan bir yenileme belirtecinin ömrünü sınırlar. Kişi ayda bir yeniden girer; AuthKit'in oturumu tarayıcıda açıksa bu tek tıklıktır.
+
+   Değerleri WorkOS hesabının sahibi olarak kurucu girer. Kurumsal müşterinin kendi SSO politikası bunları kısaltabilir.
 
 4. **Açılış ve çevrimdışı.** Açılışta anahtar zincirindeki belirteç yenilenir ve `/me` çağrılır.
    - Ağ yoksa ya da 5xx gelirse görünüm "Çevrimdışı" olur. Belirteç saklanır ve dakikada bir yeniden denenir.
