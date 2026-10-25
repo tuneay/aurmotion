@@ -12,7 +12,7 @@ Zaman çözücü (A1.3): en erken çözüm, vuruşa yapıştırma, çelişki rap
 | `snap` | Vuruş ızgarası | 03 §5 |
 | `cycle` | Raporlanan döngü | 03 §7.3 |
 | `report` | Rapor ve öneriler; R11'in gevşetmesi | 03 §7.4–§7.5 |
-| `solve` | Sıra: çöz, aralık, yapıştır, anahtar kare denetimleri; `Solution` | 03 §6, §7.6 |
+| `solve` | Sıra: çöz, aralık, yapıştır, anahtar kare denetimleri (filmin kamerasınınkiler dahil: `camera_keyframe`); `Solution` | 03 §6, §7.6 |
 | `frame` | Tik → ms ve kare | 01 §6.3–§6.4 |
 | `curve` | Yay, bezier, `exp_in`, doğrusal; kare-saf | 01 §6.4–§6.5, 02 §7 |
 | `space` | Uzamsal fark kısıtları: eksen başına grafik (kanvas çizgileri, yazılı konumlar, `align`, `gap`), en erken çözüm, `space_range`, uzamsal rapor ve öneriler | 03 §10 |
@@ -27,6 +27,7 @@ Rapor tipleri (`Conflict`, `Remedy`, `Change`…) `atelier-doc`'un `conflict` mo
 - **Artımlı arama** şu değişmeze dayanır: önceki çözüm bütün eski kenarları karşılar. Kenar yalnızca eklenir. Kenar silen ya da gevşeten bir değişiklik baştan çözülür.
 - **Primitif bilgisi yalnızca sözleşmeden gelir** (`atelier_motion::contract`). Çözücüde primitif adı ya da parametre adı yazılmaz; okuma penceresinin metni de, R11'in sınırı da sözleşmenin adlandırdığı parametredir.
 - **R11'in önerisi döngünün tamamında ölçülür.** Bir zaman parametresi aynı döngüde birden çok kenarı sınırlayabilir (`word_swap@1`'in `every`'si). Öneri, parametrenin döngüdeki katsayılarının toplamı (κ) üzerinden hesaplanır ve parametrenin sınırladığı ilk kenarda bir kez yazılır. Parametrenin oynatmadığı başka bir kaynağın da tuttuğu kenar bu yolla gevşemez: öneri yok.
+- **Kameranın anahtar kareleri** (şema 3, ADR 0096) bir katmanınkiler gibi denetlenir, aralık filmin aralığıdır. Tek fark: aynı ana bir varış (`from`'lu) ve bir kesme (`from`'suz) düşebilir; o anda varış önce sıralanır, sonraki anahtarın `from`'u kesmedir. `Solution` anlarını `film/camera/<anahtar>` altında tutar: düğüm kimliği `/` taşımaz, katmanınkilerle çakışmaz.
 - **Prop yolundaki zaman değişikliği** (`nodes/<id>/props/<param>`, `at_most`/`at_least`) prop'un `time` değerine uygulanır.
 - **`solve`, `validate` ve sözleşme denetimini çalıştırır; `solve_valid` ve `Solver` (kabul hattının kancası) çalıştırmaz.** Doğrulanmamış bir belge bile çökertmez; `dangling_reference` gibi kodlu bir ret döner.
 - **Bir öneri seçeneği yazılabilir bir yol ve tipli bir değişikliktir.** Atomik değerlerin içine inilmez (`spec/04` §3). Örnek: sabit süre için yol `nodes/<id>/timing`'dir. Yeni bir öneri türü `every_remedy_is_writable_and_breaks_its_cycle` testinden geçer.
@@ -39,7 +40,7 @@ Rapor tipleri (`Conflict`, `Remedy`, `Change`…) `atelier-doc`'un `conflict` mo
   - önceki çözümden sürmek baştan çözmekle aynıdır
 - **Entegrasyon:** tek bir test ikilisi, `tests/solver/`:
   - `examples`: `spec/ornekler/README.md`'deki her beklenen çapa, kare, yapıştırma ve okuma penceresi; 02'nin yeniden çözümleri
-  - `conflicts`: 04'ün raporunun tamamı, 05'in sabitleme sınırı, `snap_blocked`, `time_range`, `keyframe_*`; her önerinin uygulanabilirliği
+  - `conflicts`: 04'ün raporunun tamamı, 05'in sabitleme sınırı, `snap_blocked`, `time_range`, `keyframe_*` (kameranınkiler dahil: varış ve kesme); her önerinin uygulanabilirliği
   - `pipeline`: çözücü kabul hattında, gerçek sözleşme denetimiyle
   - `props`, `fuzz`: rastgele filmler (`films`; her katman sözleşmesine uyar, uymazsa üretici hatasıdır) ve düzenlenmiş örnekler. Her sonuç ya bağımsız bir kural denetçisinden (`oracle`) geçer ya da kodlu ve tutarlı bir rapordur.
   - `space`: `ornekler/07`'nin katmanları üstünde rastgele yerleşimler. Çözülen her yerleşim `oracle::space`'in bağımsız Bellman–Ford değerlerine eşittir; çelişen her yerleşimin raporu tutarlıdır ve her önerisi döngüyü kırar.

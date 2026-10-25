@@ -6,7 +6,7 @@ Motorun hareket kütüphanesi (`atelier.motion@N`) ve primitif sözleşmeleri (A
 
 | Yer | İş |
 |---|---|
-| `library/atelier.motion@1.json` | Hareket kütüphanesi. Her token belgedeki yazımının aynısıdır, `source` dahil |
+| `library/atelier.motion@<N>.json` | Hareket kütüphanesi. Her token belgedeki yazımının aynısıdır, `source` dahil. `@2` = `@1`'in bütün token'ları aynı değerle + filmin kamerasının üç ölçülmüş eğrisi (`ease.into_cut`, `ease.from_cut`, `ease.pull_out`; ADR 0096) |
 | `primitives/<ad>@<sürüm>.json` | Bir primitifin sözleşmesi: parametreler, yuvalar, canlandırılabilir özellikler, okuma penceresi, R11 kuralları, rastgelelik, `behavior` (veri ya da kod) |
 | `primitives/<ad>@<sürüm>/` | Kodlu primitifin modülleri: `logic.ts` ve derlenmiş `logic.js` (ADR 0046); `tsconfig.json` denetler, `tsconfig.emit.json` derler |
 | `src/contract.rs` | Sözleşme dosyasının tipleri |
@@ -23,7 +23,7 @@ Kim okur:
 
 - **Yayımlanmış dosya değişmez.** Bir token'ın ya da bir sözleşmenin anlamı değişecekse yeni sürüm yazılır (`atelier.motion@2`, `text@3`). Belgeler eski sürüme bağlı kalır (`spec/02` §0). Tek istisna, bir kez ([ADR 0086](../../docs/adr/0086-yeni-ve-kesinlesen-primitifler-ve-surumleme.md)): taslağın ya da hiç çizilmemiş bir yuvanın anlamı konduğunda `does` o anlama getirilir ve `stage` `defined` olur; hiçbir piksel değişmez, çünkü önce yoktu. A3.3 bütün taslakları böyle kesinleştirdi; bundan sonra dosya donar.
 - **Yerini alan sürüm** `superseded_by` ile söylenir (`grain_gradient@1` → `@2`): aynı primitif, daha büyük, yayımlanmış sürüm (test). Eski sürüm çizilmeye devam eder; kütüphane kartı yeni belgeyi halefle yazar. Kabulü genişleten değişiklik (bir `uses` listesine halefin eklenmesi) hiçbir belgeyi geçersiz kılmaz.
-- **Kütüphane iki belgeyle birebir:** `docs/mimari.md` §3.2 ve `spec/02` §7. `tests/motion/tables.rs` üçünü karşılaştırır; biri değişirse ötekiler de aynı committe değişir.
+- **Kütüphane iki belgeyle birebir:** `docs/mimari.md` §3.2 ve `spec/02` §7 en yeni sürümü (`latest`) gösterir. `tests/motion/tables.rs` üçünü karşılaştırır; biri değişirse ötekiler de aynı committe değişir. Yeni sürüm yalnızca ekler: `version_2_keeps_every_token_of_version_1`.
 - **Her sayı bir kaynağa bağlıdır.** Yeni bir token ya da aralık, ölçümüyle (`references/…/motion-measurements.json`) ya da araştırma raporundaki kaynağıyla gelir.
 - **Yeni primitif:** dosyayı `primitives/` altına yaz, `registry.rs`'teki listeye ekle. Tutarlılık testi her adın tanımlı ve doğru türde olduğunu denetler. Belgelerde kullanılacaksa `spec/ornekler` testleri onunla da geçmeli.
 - **Sözleşme alanları:** hepsi zorunlu; yalnızca aralık sınırları, `uses`, `repeat`, `content_change` ve `superseded_by` yazılmayabilir. Belgedeki "varsayılan değer yok" kuralı primitif parametrelerine de uygulanır: isteğe bağlı parametre yoktur.

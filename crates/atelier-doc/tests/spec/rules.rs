@@ -108,8 +108,9 @@ fn json_rules() {
 
 const TYPE_CASES: &[Case] = &[
     (ONE, &[Put("schema", r#""1""#)], Some(Code::WrongType)),
-    (ONE, &[Put("schema", "3")], Some(Code::SchemaVersion)),
+    (ONE, &[Put("schema", "4")], Some(Code::SchemaVersion)),
     (ONE, &[Put("schema", "2")], None),
+    (ONE, &[Put("schema", "3")], None),
     (
         ONE,
         &[Put("nodes/title/kind", r#""sprite""#)],
@@ -842,4 +843,229 @@ fn the_schema_1_gate_names_the_construct() {
     apply(&mut doc, "schema", Some(Value::Int(1)));
     let issues = parse_document(&encode(&doc)).unwrap_err();
     assert_eq!(issues.as_slice()[0].path, "assets/dither_bands/kind");
+}
+
+// ---- schema 3 (`spec/02` §0, §1.1, §1.4, §11) ----
+
+const GLIDE: &str = r#"{"kind":"bezier","x1_milli":0,"y1_milli":250,"x2_milli":0,"y2_milli":950,"min_ms":360,"max_ms":780,"source":"atelier.motion@2"}"#;
+const SMOOTH: &str =
+    r#"{"kind":"spring","duration_ms":500,"bounce_milli":0,"source":"atelier.motion@2"}"#;
+const PUSH: &str = r#"{"keyframes":{"rest":{"property":"zoom","at":{"anchor":"title.start","offset":{"ms":0}},"value":{"milli":1000}},"in":{"property":"zoom","at":{"anchor":"title.start","offset":{"ms":600}},"value":{"milli":1250},"from":"rest","curve":"ease.glide"},"left":{"property":"x","at":{"anchor":"title.start","offset":{"ms":0}},"value":{"px":960}}}}"#;
+
+const SCHEMA_3_CASES: &[Case] = &[
+    (SPACE, &[Put("schema", "3")], None),
+    (
+        SPACE,
+        &[
+            Put("schema", "3"),
+            Put("nodes/film/camera", r#"{"keyframes":{}}"#),
+        ],
+        None,
+    ),
+    (
+        SPACE,
+        &[
+            Put("schema", "3"),
+            Put("tokens/ease.glide", GLIDE),
+            Put("nodes/film/camera", PUSH),
+            Put("nodes/mark/depth_milli", "2000"),
+        ],
+        None,
+    ),
+    // The camera's record.
+    (
+        SPACE,
+        &[Put("schema", "3"), Put("nodes/film/camera", "{}")],
+        Some(Code::MissingField),
+    ),
+    (
+        SPACE,
+        &[
+            Put("schema", "3"),
+            Put("nodes/film/camera", r#"{"keyframes":{},"lens":{}}"#),
+        ],
+        Some(Code::UnknownField),
+    ),
+    (
+        SPACE,
+        &[
+            Put("schema", "3"),
+            Put("tokens/ease.glide", GLIDE),
+            Put("nodes/film/camera", PUSH),
+            Put("nodes/film/camera/keyframes/left/property", r#""roll""#),
+        ],
+        Some(Code::WrongType),
+    ),
+    // Each property's unit and range.
+    (
+        SPACE,
+        &[
+            Put("schema", "3"),
+            Put("tokens/ease.glide", GLIDE),
+            Put("nodes/film/camera", PUSH),
+            Put("nodes/film/camera/keyframes/rest/value", r#"{"px":1000}"#),
+        ],
+        Some(Code::WrongType),
+    ),
+    (
+        SPACE,
+        &[
+            Put("schema", "3"),
+            Put("tokens/ease.glide", GLIDE),
+            Put("nodes/film/camera", PUSH),
+            Put("nodes/film/camera/keyframes/left/value", r#"{"milli":960}"#),
+        ],
+        Some(Code::WrongType),
+    ),
+    (
+        SPACE,
+        &[
+            Put("schema", "3"),
+            Put("tokens/ease.glide", GLIDE),
+            Put("nodes/film/camera", PUSH),
+            Put("nodes/film/camera/keyframes/rest/value", r#"{"milli":0}"#),
+        ],
+        Some(Code::Range),
+    ),
+    (
+        SPACE,
+        &[
+            Put("schema", "3"),
+            Put("tokens/ease.glide", GLIDE),
+            Put("nodes/film/camera", PUSH),
+            Put(
+                "nodes/film/camera/keyframes/in/value",
+                r#"{"milli":1000001}"#,
+            ),
+        ],
+        Some(Code::Range),
+    ),
+    (
+        SPACE,
+        &[
+            Put("schema", "3"),
+            Put("tokens/ease.glide", GLIDE),
+            Put("nodes/film/camera", PUSH),
+            Put("nodes/film/camera/keyframes/left/value", r#"{"px":-65537}"#),
+        ],
+        Some(Code::Range),
+    ),
+    // References: the anchor, `from` on the same property, the curve.
+    (
+        SPACE,
+        &[
+            Put("schema", "3"),
+            Put("tokens/ease.glide", GLIDE),
+            Put("nodes/film/camera", PUSH),
+            Put(
+                "nodes/film/camera/keyframes/left/at",
+                r#"{"anchor":"nobody.start","offset":{"ms":0}}"#,
+            ),
+        ],
+        Some(Code::DanglingReference),
+    ),
+    (
+        SPACE,
+        &[
+            Put("schema", "3"),
+            Put("tokens/ease.glide", GLIDE),
+            Put("nodes/film/camera", PUSH),
+            Put("nodes/film/camera/keyframes/in/from", r#""left""#),
+        ],
+        Some(Code::DanglingReference),
+    ),
+    (
+        SPACE,
+        &[Put("schema", "3"), Put("nodes/film/camera", PUSH)],
+        Some(Code::DanglingReference),
+    ),
+    (
+        SPACE,
+        &[
+            Put("schema", "3"),
+            Put("tokens/ease.glide", GLIDE),
+            Put("nodes/film/camera", PUSH),
+            Drop("nodes/film/camera/keyframes/in/curve"),
+        ],
+        Some(Code::KeyframeCurve),
+    ),
+    (
+        SPACE,
+        &[
+            Put("schema", "3"),
+            Put("tokens/ease.glide", SMOOTH),
+            Put("nodes/film/camera", PUSH),
+        ],
+        Some(Code::KeyframeCurve),
+    ),
+    // A layer's depth.
+    (
+        SPACE,
+        &[Put("schema", "3"), Put("nodes/mark/depth_milli", "-1")],
+        Some(Code::Range),
+    ),
+    (
+        SPACE,
+        &[Put("schema", "3"), Put("nodes/mark/depth_milli", "1000001")],
+        Some(Code::Range),
+    ),
+    (
+        SPACE,
+        &[Put("schema", "3"), Put("nodes/mark/depth_milli", "1000000")],
+        None,
+    ),
+    // A schema 1 or 2 document cannot hold a schema 3 construct.
+    (
+        SPACE,
+        &[Put("nodes/film/camera", r#"{"keyframes":{}}"#)],
+        Some(Code::SchemaVersion),
+    ),
+    (
+        SPACE,
+        &[Put("nodes/mark/depth_milli", "0")],
+        Some(Code::SchemaVersion),
+    ),
+    (
+        ONE,
+        &[Put("nodes/film/camera", r#"{"keyframes":{}}"#)],
+        Some(Code::SchemaVersion),
+    ),
+];
+
+#[test]
+fn schema_3_rules() {
+    check(SCHEMA_3_CASES);
+}
+
+/// The gate reports a schema 3 construct at its path, in a schema 2 and a schema 1 document,
+/// and orders it among schema 2's by path.
+#[test]
+fn the_schema_2_gate_names_the_construct() {
+    let mut doc = parse(&example_bytes(SPACE)).unwrap();
+    apply(
+        &mut doc,
+        "nodes/film/camera",
+        Some(parse(br#"{"keyframes":{}}"#).unwrap()),
+    );
+    apply(&mut doc, "nodes/title/depth_milli", Some(Value::Int(0)));
+    let issues = parse_document(&encode(&doc)).unwrap_err();
+    let first = &issues.as_slice()[0];
+    assert_eq!(first.code, Code::SchemaVersion);
+    assert_eq!(first.path, "nodes/film/camera");
+    assert!(
+        first.detail.contains("schema 3; this document is schema 2"),
+        "{}",
+        first.detail
+    );
+    let mut one = parse(&example_bytes(ONE)).unwrap();
+    apply(&mut one, "nodes/title/depth_milli", Some(Value::Int(0)));
+    let issues = parse_document(&encode(&one)).unwrap_err();
+    assert_eq!(issues.as_slice()[0].path, "nodes/title/depth_milli");
+    // Among schema 2's constructs, by path: the spatial constraint comes first.
+    apply(&mut doc, "schema", Some(Value::Int(1)));
+    let issues = parse_document(&encode(&doc)).unwrap_err();
+    assert_eq!(
+        issues.as_slice()[0].path,
+        "constraints/label_safe_left/kind"
+    );
 }

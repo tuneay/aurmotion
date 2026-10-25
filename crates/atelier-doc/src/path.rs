@@ -88,6 +88,14 @@ const KEYFRAME: Shape = Shape::Record(&[
     optional("from", A),
     optional("curve", A),
 ]);
+/// A camera keyframe has a layer keyframe's fields (`spec/02` §1.1).
+const CAMERA: Shape = Shape::Record(&[f(
+    "keyframes",
+    Shape::Map {
+        entries: true,
+        of: &KEYFRAME,
+    },
+)]);
 
 const NODE: Shape = Shape::Tagged(&[
     (
@@ -103,6 +111,7 @@ const NODE: Shape = Shape::Tagged(&[
             optional("tempo", TEMPO),
             optional("shutter", SHUTTER),
             optional("grain", GRAIN),
+            optional("camera", CAMERA),
             f("timing", A),
             f("arrange", A),
         ],
@@ -155,6 +164,7 @@ const NODE: Shape = Shape::Tagged(&[
                     of: &KEYFRAME,
                 },
             ),
+            optional("depth_milli", A),
         ],
     ),
 ]);

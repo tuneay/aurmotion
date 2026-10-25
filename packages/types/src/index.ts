@@ -197,6 +197,10 @@ export type Node =
        */
       background: TokenId;
       /**
+       * The film's camera (schema 3); without it, the frame is the canvas.
+       */
+      camera?: Camera;
+      /**
        * The design canvas.
        */
       canvas: Canvas;
@@ -290,6 +294,11 @@ export type Node =
     }
   | {
       /**
+       * How far behind the design plane it sits, in thousandths of the camera's distance at
+       * rest (schema 3); without it, on the design plane. Only the film's camera reads it.
+       */
+      depth_milli?: number;
+      /**
        * Hand-pinned keyframes.
        */
       keyframes: {
@@ -344,6 +353,39 @@ export type Arrange = "sequence" | "parallel";
  */
 export type TokenId = string;
 /**
+ * A node, constraint, motion, keyframe, asset, lock or property name; an enum value.
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "Id".
+ */
+export type Id = string;
+/**
+ * What a camera keyframe frames.
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "CameraProperty".
+ */
+export type CameraProperty = "x" | "y" | "zoom";
+/**
+ * The values a keyframe may hold (`spec/02` §6).
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "KeyframeValue".
+ */
+export type KeyframeValue =
+  | {
+      px: number;
+    }
+  | {
+      milli: number;
+    }
+  | {
+      mdeg: number;
+    }
+  | {
+      token: TokenId;
+    };
+/**
  * Feature films show the real interface; brand films show its metaphor.
  *
  * This interface was referenced by `Document`'s JSON-Schema
@@ -386,38 +428,12 @@ export type Timing =
  */
 export type Order = string;
 /**
- * A node, constraint, motion, keyframe, asset, lock or property name; an enum value.
- *
- * This interface was referenced by `Document`'s JSON-Schema
- * via the `definition` "Id".
- */
-export type Id = string;
-/**
  * What ties two shots together (FELSEFE principle 5).
  *
  * This interface was referenced by `Document`'s JSON-Schema
  * via the `definition` "Bond".
  */
 export type Bond = "persistent_element" | "match_cut" | "camera_move" | "none";
-/**
- * The values a keyframe may hold (`spec/02` §6).
- *
- * This interface was referenced by `Document`'s JSON-Schema
- * via the `definition` "KeyframeValue".
- */
-export type KeyframeValue =
-  | {
-      px: number;
-    }
-  | {
-      milli: number;
-    }
-  | {
-      mdeg: number;
-    }
-  | {
-      token: TokenId;
-    };
 /**
  * A self-describing value: one key, the key names the type (`spec/02` §4).
  *
@@ -1379,7 +1395,7 @@ export interface Document {
     [k: string]: Node | undefined;
   };
   /**
-   * Schema version: `1` or `2`.
+   * Schema version: `1`, `2` or `3`.
    */
   schema: number;
   /**
@@ -1458,6 +1474,71 @@ export interface Lock {
    * The locked path or path prefix.
    */
   path: Path;
+}
+/**
+ * The film's camera (`spec/02` §1.1, schema 3): its framing over the film, hand-pinned like a
+ * layer's properties. A property without keyframes rests: the frame's center on the canvas's,
+ * zoom 1.
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "Camera".
+ */
+export interface Camera {
+  /**
+   * Keyframes on `x`, `y` and `zoom`; a cut is one without `from` after another on its
+   * property.
+   */
+  keyframes: {
+    [k: string]: CameraKeyframe | undefined;
+  };
+}
+/**
+ * A keyframe of the film's camera (`spec/02` §1.1): a layer keyframe's fields on one of the
+ * camera's three properties.
+ *
+ * This interface was referenced by `undefined`'s JSON-Schema definition
+ * via the `patternProperty` "^[a-z][a-z0-9_]{0,63}$".
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "CameraKeyframe".
+ */
+export interface CameraKeyframe {
+  /**
+   * The instant: an anchor plus an offset.
+   */
+  at: KeyframeAt;
+  /**
+   * The curve from `from`; required with `from`, forbidden without; never a spring.
+   */
+  curve?: TokenId;
+  /**
+   * The previous keyframe of the same property, if the framing travels from it.
+   */
+  from?: Id;
+  /**
+   * What it frames.
+   */
+  property: CameraProperty;
+  /**
+   * `px` for `x` and `y`, `milli` for `zoom`.
+   */
+  value: KeyframeValue;
+}
+/**
+ * A keyframe's instant.
+ *
+ * This interface was referenced by `Document`'s JSON-Schema
+ * via the `definition` "KeyframeAt".
+ */
+export interface KeyframeAt {
+  /**
+   * The anchor it rides on.
+   */
+  anchor: Anchor;
+  /**
+   * The offset from the anchor.
+   */
+  offset: Time;
 }
 /**
  * The design canvas in design pixels; each side 16–16 384.
@@ -1595,22 +1676,6 @@ export interface Keyframe {
    * The value.
    */
   value: KeyframeValue;
-}
-/**
- * A keyframe's instant.
- *
- * This interface was referenced by `Document`'s JSON-Schema
- * via the `definition` "KeyframeAt".
- */
-export interface KeyframeAt {
-  /**
-   * The anchor it rides on.
-   */
-  anchor: Anchor;
-  /**
-   * The offset from the anchor.
-   */
-  offset: Time;
 }
 /**
  * A motion intent (`spec/02` §5).

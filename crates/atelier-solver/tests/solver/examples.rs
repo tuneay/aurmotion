@@ -291,3 +291,52 @@ fn ornek_07_safe_area_is_exact_on_an_odd_canvas() {
     // 1366 − 68.3 − 80.
     assert_eq!(s.px("mark.x"), Some(r(12_177, 10)));
 }
+
+/// Example 08 (schema 3): the camera's keyframes on the film's span, the cut's arrival and the
+/// cut at one instant, and its scene on its own fixed length.
+#[test]
+fn ornek_08_camera() {
+    let s = solve(&example("08-kamera")).unwrap();
+    let both = |f60, f30| [(FPS60, f60), (FPS30, f30)];
+    at(&s, "s1.start", r(0, 1), &both(0, 0));
+    at(&s, "film.end", r(3000, 1), &both(180, 90));
+    let tpm = s.ticks_per_ms();
+    for (k, ms, f60) in [
+        ("x_hold", 1100, 66),
+        ("x_into", 1500, 90),
+        ("x_cut", 1500, 90),
+        ("y_hold", 1100, 66),
+        ("y_into", 1500, 90),
+        ("y_cut", 1500, 90),
+        ("zoom_hold", 2400, 144),
+        ("zoom_out", 2683, 161),
+    ] {
+        assert_eq!(s.camera_keyframe(k), Some(i128::from(ms) * tpm), "{k}");
+        assert_eq!(s.camera_keyframe_frame(k, FPS60), Some(f60), "{k}");
+    }
+    assert_eq!(s.camera_keyframe("nothing"), None);
+}
+
+/// Schema 1 and 2 documents open at schema 3 after the migration (`spec/05` §3.4) and solve
+/// the same: the version byte is the only change, and nothing reads it.
+#[test]
+fn every_example_solves_the_same_at_schema_3() {
+    for name in [
+        "01-tek-baslik",
+        "02-kart-basliktan-sonra",
+        "03-m2-0001-54-67",
+        "05-elle-sabitleme",
+        "06-veri-tablosu",
+        "07-uzamsal",
+    ] {
+        let doc = example(name);
+        let mut migrated = doc.clone();
+        migrated.schema = 3;
+        assert_eq!(solve(&migrated).unwrap(), solve(&doc).unwrap(), "{name}");
+    }
+    // 04 does not solve, at either version, with the same report.
+    let doc = example("04-celiski");
+    let mut migrated = doc.clone();
+    migrated.schema = 3;
+    assert_eq!(solve(&migrated).unwrap_err(), solve(&doc).unwrap_err());
+}

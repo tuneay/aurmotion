@@ -250,12 +250,19 @@ fn migration_and_versions() {
         code_of(&s, ActorKind::System, migrate(1, 3)),
         Some(Code::SchemaVersion)
     );
-    // `from` must be the document's version; 2 → 3 is not published.
+    // `from` must be the document's version: 2 → 3 is published, but this one is at 1.
     assert_eq!(
         code_of(&s, ActorKind::System, migrate(2, 3)),
         Some(Code::SchemaVersion)
     );
     assert_eq!(code_of(&s, ActorKind::System, migrate(1, 2)), None);
+    // At schema 2, 2 → 3 is published and 3 → 4 is not.
+    let at_two = state("07-uzamsal");
+    assert_eq!(code_of(&at_two, ActorKind::System, migrate(2, 3)), None);
+    assert_eq!(
+        code_of(&at_two, ActorKind::System, migrate(3, 4)),
+        Some(Code::SchemaVersion)
+    );
     let mut p = proposal(
         7,
         ActorKind::User,
@@ -268,7 +275,7 @@ fn migration_and_versions() {
         Code::SchemaVersion
     );
     // A version this engine does not know.
-    p.schema_ver = 3;
+    p.schema_ver = 4;
     assert_eq!(
         accept(Some(&s), &p, hooks()).unwrap_err().code,
         Code::SchemaVersion

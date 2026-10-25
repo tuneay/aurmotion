@@ -5206,6 +5206,171 @@
               }
             }
           ]
+        },
+        "camera_3_3c": {
+          "measured_by": "3.3c session, 2026-10-25 (docs/a3.3c-film-kamerasi-raporu.md)",
+          "method": "FFmpeg 8-bit gray frames 1040-1150 of source.mp4. A rigid pan is the shift of the whole interface (cursor included) between a frame and a reference frame: column and row darkness profiles (255 - Y summed over the other axis), 1-D sum-of-squared-differences cross-correlation, parabolic sub-pixel refinement, the search window led by the last frame's speed. Fits by Nelder-Mead with the segment's start on a frame and its end at the cut, as the engine's keyframes sit on frames. Python standard library only.",
+          "pan_before_cut": {
+            "reference_frame": 1048,
+            "direction": "content up-left at 45 degrees: dx = dy to 0.05 px on every frame",
+            "travel_px_by_frame": {
+              "1046": 0.0,
+              "1047": 0.001,
+              "1048": 0.0,
+              "1049": 0.001,
+              "1050": 0.011,
+              "1051": 0.176,
+              "1052": 0.387,
+              "1053": 0.837,
+              "1054": 1.304,
+              "1055": 1.86,
+              "1056": 2.718,
+              "1057": 3.7,
+              "1058": 4.689,
+              "1059": 6.094,
+              "1060": 7.748,
+              "1061": 9.635,
+              "1062": 11.866,
+              "1063": 14.469,
+              "1064": 17.672,
+              "1065": 21.505,
+              "1066": 26.181,
+              "1067": 32.143,
+              "1068": 39.801,
+              "1069": 50.549,
+              "1070": 65.27,
+              "1071": 78.723
+            },
+            "fit": {
+              "type": "cubic-bezier",
+              "params": {
+                "x1": 0.998,
+                "y1": -0.021,
+                "x2": 0.838,
+                "y2": 0.808,
+                "start_frame": 1048,
+                "end_frame": 1072,
+                "travel_at_end_px": 85.436
+              },
+              "rmse": {
+                "px": 0.032
+              }
+            },
+            "alternatives": [
+              {
+                "type": "exponential-ease-in",
+                "params": {
+                  "start_frame": 1048,
+                  "end_frame": 1072,
+                  "tau_ms": 78.17,
+                  "travel_at_end_px": 97.64
+                },
+                "rmse": {
+                  "px": 0.639
+                }
+              },
+              {
+                "type": "exponential-ease-in (atelier.motion@1 ease.exit, tau 125 ms)",
+                "params": {
+                  "start_ms_after_1048": 160.5,
+                  "duration_ms": 229.9
+                },
+                "rmse": {
+                  "px": 2.611
+                }
+              }
+            ],
+            "note": "the move never reaches its end: 78.72 px at 1071, the cut at 1072 replaces the frame. The bezier is the token ease.into_cut (atelier.motion@2)."
+          },
+          "pan_after_cut": {
+            "reference_frame": 1072,
+            "travel_px_by_frame": {
+              "1072": 0.0,
+              "1073": 18.13,
+              "1074": 46.028,
+              "1075": 65.949,
+              "1076": 81.974,
+              "1077": 94.95,
+              "1078": 105.812,
+              "1079": 115.802,
+              "1080": 124.396,
+              "1081": 132.096,
+              "1082": 138.932,
+              "1083": 145.2,
+              "1084": 150.263,
+              "1085": 155.548,
+              "1086": 160.321,
+              "1087": 164.648,
+              "1088": 168.63,
+              "1089": 172.295,
+              "1090": 175.741,
+              "1091": 178.883,
+              "1092": 181.767,
+              "1093": 184.327,
+              "1094": 186.753,
+              "1095": 188.958,
+              "1096": 190.9,
+              "1097": 192.763,
+              "1098": 194.38,
+              "1099": 195.85,
+              "1100": 197.155,
+              "1101": 198.293,
+              "1102": 199.368,
+              "1103": 200.287,
+              "1104": 200.946,
+              "1105": 201.723,
+              "1106": 202.22,
+              "1107": 202.705,
+              "1108": 203.011,
+              "1109": 203.247,
+              "1110": 203.352,
+              "1111": 203.369,
+              "1112": 203.372,
+              "1113": 203.372,
+              "1114": 203.373,
+              "1115": 203.397
+            },
+            "at_rest_dx_dy_px": [
+              -163.064,
+              -121.576
+            ],
+            "fit": {
+              "type": "cubic-bezier",
+              "params": {
+                "x1": 0.061,
+                "y1": 0.022,
+                "x2": 0.0,
+                "y2": 0.915,
+                "start_frame": 1072,
+                "duration_ms": 580.265,
+                "travel_px": 203.133
+              },
+              "rmse": {
+                "px": 0.214
+              }
+            },
+            "note": "measured from the cut: the camera already moves on frame 1072 (20 px to 1073, 28 px to 1074), which the 1074-based fit above leaves out. The bezier is the token ease.from_cut (atelier.motion@2). The cursor moves on its own and is in the profiles; its share is small against the whole interface."
+          },
+          "zoom_out_frame_aligned": {
+            "fit": {
+              "type": "exponential-ease-in",
+              "params": {
+                "tau_ms": 49.042,
+                "start_frame": 1128,
+                "end_frame": 1145,
+                "start": 1.0,
+                "end": 0.724
+              }
+            },
+            "rmse": {
+              "scale": 0.0125
+            },
+            "worst": {
+              "scale": 0.0405,
+              "frame": 1144
+            },
+            "note": "the exponential fit above ends at about 1144.5; keyframes sit on frames, so the last steep frame is off by up to 0.04. tau 49 ms is the token ease.pull_out (atelier.motion@2)."
+          }
         }
       },
       "depth_blur_0006": {

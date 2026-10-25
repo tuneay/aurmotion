@@ -9,10 +9,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::error::{Code, Issue};
 use crate::model::{
-    Arrange, Asset, AssetKind, Bond, Constraint, Document, Film, Keyframe, KeyframeValue, Layer,
-    Motion, Node, PropValue, Role, Tempo, Time, Timing, Token,
+    Arrange, Asset, AssetKind, Bond, Camera, CameraKeyframe, CameraProperty, Constraint, Document,
+    Film, Keyframe, KeyframeValue, Layer, Motion, Node, PropValue, Role, Tempo, Time, Timing,
+    Token,
 };
-use crate::scalar::{Anchor, Id, Order, SpaceAnchor};
+use crate::scalar::{Anchor, Id, Order, SpaceAnchor, TokenId};
 use crate::text::{AnchorParts, SpaceAnchorParts};
 use crate::time::{self, DIVISORS};
 
@@ -49,8 +50,13 @@ struct Validator<'a> {
 }
 
 const MAX_MS: i64 = 3_600_000;
-/// The largest |px| of a spatial difference or position (`spec/03` §10.4–§10.5).
+/// The largest |px| of a spatial difference or position (`spec/03` §10.4–§10.5), and of the
+/// camera's framing (`spec/02` §1.1).
 const MAX_PX: i64 = 65_536;
+/// The camera's zoom, thousandths: from a thousandth of the design plane to a thousand times.
+const ZOOM_MILLI: (i64, i64) = (1, 1_000_000);
+/// A layer's depth behind the design plane, thousandths of the camera's distance at rest.
+const DEPTH_MILLI: (i64, i64) = (0, 1_000_000);
 
 impl<'a> Validator<'a> {
     fn push(&mut self, code: Code, path: impl Into<String>, detail: impl Into<String>) {
@@ -349,6 +355,54 @@ impl<'a> Validator<'a> {
             self.range(&gp, "sigma_milli", grain.sigma_milli, 1, 3_800);
             self.range(&gp, "seed", grain.seed, 0, i64::from(u32::MAX));
         }
+        if let Some(camera) = &film.camera {
+            for (name, keyframe) in &camera.keyframes {
+                self.camera_keyframe(&format!("{p}/camera/keyframes/{name}"), keyframe, camera);
+            }
+        }
+    }
+
+    /// A camera keyframe (`spec/02` §1.1): a layer keyframe's rules on the camera's own
+    /// properties, `x` and `y` in px, `zoom` in thousandths.
+    fn camera_keyframe(&mut self, kp: &str, keyframe: &CameraKeyframe, camera: &Camera) {
+        self.anchor(&format!("{kp}/at"), &keyframe.at.anchor);
+        self.time(&format!("{kp}/at"), &keyframe.at.offset, false);
+        let vp = format!("{kp}/value");
+        match (keyframe.property, &keyframe.value) {
+            (CameraProperty::X | CameraProperty::Y, KeyframeValue::Px(n)) => {
+                self.range(&vp, "px", *n, -MAX_PX, MAX_PX);
+            }
+            (CameraProperty::Zoom, KeyframeValue::Milli(n)) => {
+                self.range(&vp, "milli", *n, ZOOM_MILLI.0, ZOOM_MILLI.1);
+            }
+            (property, _) => self.push(
+                Code::WrongType,
+                vp,
+                match property {
+                    CameraProperty::Zoom => "the camera's `zoom` is a `milli` value",
+                    CameraProperty::X | CameraProperty::Y => {
+                        "the camera's `x` and `y` are `px` values"
+                    }
+                },
+            ),
+        }
+        if let Some(from) = &keyframe.from {
+            let same = camera
+                .keyframes
+                .get(from)
+                .is_some_and(|k| k.property == keyframe.property);
+            if !same {
+                self.push(
+                    Code::DanglingReference,
+                    format!("{kp}/from"),
+                    format!(
+                        "no keyframe `{from}` of `{}` on the camera",
+                        keyframe.property.as_str()
+                    ),
+                );
+            }
+        }
+        self.segment(kp, keyframe.from.as_ref(), keyframe.curve.as_ref());
     }
 
     fn layer(&mut self, base: &str, layer: &Layer) {
@@ -385,6 +439,15 @@ impl<'a> Validator<'a> {
         }
         for (name, keyframe) in &layer.keyframes {
             self.keyframe(&format!("{base}/keyframes/{name}"), keyframe, layer);
+        }
+        if let Some(depth) = layer.depth_milli {
+            self.range(
+                &format!("{base}/depth_milli"),
+                "depth_milli",
+                depth,
+                DEPTH_MILLI.0,
+                DEPTH_MILLI.1,
+            );
         }
     }
 
@@ -474,13 +537,19 @@ impl<'a> Validator<'a> {
                 );
             }
         }
-        match (&keyframe.from, &keyframe.curve) {
+        self.segment(kp, keyframe.from.as_ref(), keyframe.curve.as_ref());
+    }
+
+    /// A keyframe's travel from `from` on `curve` (`spec/02` §6): the two come together, and the
+    /// curve is a bezier, `exp_in` or linear token.
+    fn segment(&mut self, kp: &str, from: Option<&Id>, curve: Option<&TokenId>) {
+        match (from, curve) {
             (Some(_), None) | (None, Some(_)) => {
                 self.push(Code::KeyframeCurve, kp, "`from` and `curve` come together");
             }
             _ => {}
         }
-        if let Some(curve) = &keyframe.curve {
+        if let Some(curve) = curve {
             match self.doc.tokens.get(curve.as_str()) {
                 Some(Token::Spring(_)) => self.push(
                     Code::KeyframeCurve,

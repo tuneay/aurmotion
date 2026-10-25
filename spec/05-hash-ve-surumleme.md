@@ -20,7 +20,7 @@
 
 **Bağlam dizgesi şema sürümüyle değişmez.** Şema sürümü zaten hash'lenen baytların içindedir (`schema` alanı). Dizge yalnızca hash'in **yapısı** değişirse değişir; o zaman sonundaki `v1`, `v2` olur.
 
-**Şema 2'de de aynıdır:** kanonik kodlama ([01](01-kanonik-kodlama.md) §7), işlev, bağlam dizgesi ve kapsam değişmez. Şema 2'nin yeni alanları (`film.shutter`, `film.grain`, `table` türündeki varlık yuvası, `align` ve `gap` kısıtları) belgenin öbür alanları gibi hash'e girer. Aynı içerik şema 1'de ve şema 2'de farklı hash verir, çünkü `schema` alanı farklıdır (§3.1).
+**Şema 2'de de aynıdır:** kanonik kodlama ([01](01-kanonik-kodlama.md) §7), işlev, bağlam dizgesi ve kapsam değişmez. Şema 2'nin yeni alanları (`film.shutter`, `film.grain`, `table` türündeki varlık yuvası, `align` ve `gap` kısıtları) belgenin öbür alanları gibi hash'e girer. Aynı içerik şema 1'de ve şema 2'de farklı hash verir, çünkü `schema` alanı farklıdır (§3.1). **Şema 3'te de** (`film.camera`, katmanın `depth_milli`'si) aynı kural geçerlidir.
 
 **Bağımsız doğrulama:**
 1. Belgenin kanonik baytlarını bir JCS uygulamasıyla üret ([01](01-kanonik-kodlama.md) §7).
@@ -64,6 +64,19 @@ Bayt sayıları A1.5'te düzeltildi (2026-10-25): tablo A2.2'den önceki sayıla
 | `03-m2-0001-54-67`, göçten sonra | 10 074 | `57379d53d8e3edcbb6d5a4b42eb789c54da01f168f8dffd97abb80f99da60441` |
 | `04-celiski`, göçten sonra | 4201 | `32750bc889c9cf713afe7023171422a931bf2d32af36486ee04deec272e2f997` |
 | `05-elle-sabitleme`, göçten sonra | 2958 | `72c4c1541bb08c487284c4d327890b1764f8e64d2d2546a7ea7cbdee3fcef87b` |
+
+**Şema 3'ün altın değerleri** (3.3c, 2026-10-25): kamerayı ve derinliği taşıyan yeni örnek ve yedi şema 2 belgesinin göçten sonraki hâli (§3.4). Göçürülmüş baytlar `crates/atelier-doc/tests/golden/sema-3/` altında; şema 2 baytlarından tek farkları `"schema":3`'tür.
+
+| Belge | Kanonik bayt | Durum hash'i |
+|---|---|---|
+| `08-kamera` | 3242 | `22cd909879cd4aebb409fe871cd192acc49be93848ad9f165a8ae5e71d419c9b` |
+| `01-tek-baslik`, iki göçten sonra | 2069 | `2f4886abade3cb1d1026fe8ecfe78f182ac60390ce5d0b4684937fef0c69321a` |
+| `02-kart-basliktan-sonra`, iki göçten sonra | 4201 | `d78505a57609326596c0104e11189e4aeed2d66fa61a4bae5abe29ba19bd6462` |
+| `03-m2-0001-54-67`, iki göçten sonra | 10 074 | `6c84bd58517769b9937568deaab9b5fc266eae9b1d10f6a896e7e2dc62c80c7d` |
+| `04-celiski`, iki göçten sonra | 4201 | `2d09b0a90d2da09ca46aadce2c190c9484c9199ff601ceaeb32ef9a0d799727f` |
+| `05-elle-sabitleme`, iki göçten sonra | 2958 | `b37d4297dcb95b16509d323ba2d36fe9a93d3522b8c23953caca31d1d401301f` |
+| `06-veri-tablosu`, göçten sonra | 5506 | `5b583248a62ab390553864ffcb5ab4685f9822b405243d2ddc5f0d5da75bd408` |
+| `07-uzamsal`, göçten sonra | 4090 | `57107c7f0f941048267c3ed9f8b276216b76f642fc907cf43e98023895ededb6` |
 
 Örnek 06'nın tablo varlığı (`ornekler/tablolar/06-dither-bantlari.json`, 263 bayt) düz BLAKE3 ile `62d9288be2fb97d410b5b678ab09f88a219395032502ee84cadb651dd02fbf03`'tür; belgedeki `assets/dither_bands/hash` budur.
 
@@ -117,7 +130,7 @@ Bir test aynı yolu izler: FFmpeg PNG'yi çözer, baytlar boyutla birlikte hash'
 
 ### 3.1 `schema` alanı
 
-Pozitif bir tam sayıdır; bu şartname **2**'dir, motor **1**'i de okur. Hash'e girer. Aynı içerik farklı şema sürümünde farklı bir belgedir, çünkü aynı alanlar farklı anlamlara gelebilir.
+Pozitif bir tam sayıdır; bu şartname **3**'tür, motor **1** ve **2**'yi de okur. Hash'e girer. Aynı içerik farklı şema sürümünde farklı bir belgedir, çünkü aynı alanlar farklı anlamlara gelebilir.
 
 ### 3.2 Ne zaman yeni sürüm
 
@@ -164,6 +177,19 @@ N'den N+1'e her geçiş, iki saf işlevle birlikte yayımlanır:
 - **Geri göç yok.** Şema 2 belgesi şema 1'e çevrilmez; yeni bir yapı taşıyorsa çevrilemez de.
 - **Altın test:** beş örneğin şema 2 baytları ve hash'leri §1'de; göç kaydının çıktısı bunlara bayt bayt eşittir.
 
+#### Şema 2 → 3
+
+Şema 3 yalnızca ekler ([02](02-belge-modeli.md) §0): filmin kamerası (`film.camera`) ve katmanın derinliği (`depth_milli`), ikisi de isteğe bağlı. Şema 2'nin hiçbir alanı kaldırılmaz, yeniden adlandırılmaz, anlamı değişmez. Göç 1 → 2'ninkiyle aynı biçimdedir ([ADR 0096](../docs/adr/0096-sema-3-film-kamerasi.md)):
+
+| İşlev | Ne yapar |
+|---|---|
+| **Durum göçü** | `schema` alanını `2`'den `3`'e çevirir; kanonik baytlarda değişen tek şey `"schema":2` → `"schema":3`'tür |
+| **Kayıt göçü** | Kaydın `schema_ver`'ini `2`'den `3`'e çevirir; operasyon aynı kalır. `migrate_schema` kaydı göçürülmez |
+
+- **Basamak basamak:** Göç bir sürüm atlar (`to` = `from + 1`); şema 1 belgesi önce 2'ye, sonra 3'e göçer, her biri ayrı bir `migrate_schema` kaydıyla.
+- **Toplamlık:** Geçerli ve çözülebilir her şema 2 belgesi, göçten sonra geçerli ve çözülebilir bir şema 3 belgesidir ve **aynı çözümü** verir: kamera ve derinlik taşımaz; kamerasız belgenin karesi bit bit aynıdır.
+- **Altın test:** yedi şema 2 belgesinin şema 3 baytları ve hash'leri §1'de; göç kaydının çıktısı bunlara bayt bayt eşittir. Örneklerin çözümü göçten önce ve sonra aynıdır (`atelier-solver`).
+
 ### 3.5 Tarihî hash'ler
 
 - Adlandırılmış bir sürüm ("müşteriye gönderilen") bir `seq`'e ve o andaki durum hash'ine bağlıdır.
@@ -176,3 +202,4 @@ N'den N+1'e her geçiş, iki saf işlevle birlikte yayımlanır:
 |---|---|---|
 | 1 | 2026-10-23 | İlk sürüm (A1.1) |
 | 2 | 2026-10-25 | Obtüratör (`film.shutter`), film geneli gren (`film.grain`), tablo varlığı (`table`, `atelier.table@1`), uzamsal fark kısıtları (`align`, `gap`); göç §3.4 (A1.5, ADR [0087](../docs/adr/0087-sema-2-icerik-ve-goc.md)–[0089](../docs/adr/0089-tablo-varligi-ve-bicimi.md)) |
+| 3 | 2026-10-25 | Filmin kamerası (`film.camera`: `x`, `y`, `zoom` anahtar kareleri, kesmeler), katmanın derinliği (`depth_milli`); göç §3.4 (3.3c, ADR [0096](../docs/adr/0096-sema-3-film-kamerasi.md)) |

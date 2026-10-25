@@ -246,9 +246,9 @@ Bir döngüyü kırmak başka bir döngüyü açığa çıkarabilir. Öneri uygu
 
 | Kod | Ne |
 |---|---|
-| `keyframe_collision` | Aynı özellikte iki anahtar kare tam olarak aynı ana düştü |
-| `keyframe_outside_span` | Anahtar kare, düğümün `[start, end]` aralığının dışında |
-| `keyframe_order` | Bir anahtarın `from`'u, zamanca hemen önceki anahtar değil |
+| `keyframe_collision` | Aynı özellikte iki anahtar kare tam olarak aynı ana düştü. Filmin kamerasında (şema 3) aynı ana yalnızca bir varış (`from`'lu) ve bir kesme (`from`'suz) düşebilir ([02](02-belge-modeli.md) §1.1) |
+| `keyframe_outside_span` | Anahtar kare, düğümün `[start, end]` aralığının dışında; kameranınki filmin aralığının dışında |
+| `keyframe_order` | Bir anahtarın `from`'u, zamanca hemen önceki anahtar değil. Kamerada, bir kesmenin anında varış önce, kesme sonra gelir: sonraki anahtar kesmeden yola çıkar |
 | `time_range` | Bir çapanın değeri 3 600 000 ms'yi aşıyor ([01](01-kanonik-kodlama.md) §6.3) |
 | `space_infeasible` | Uzamsal kısıtlar birlikte karşılanamıyor; rapor `space_conflict`'te (şema 2, §10.6) |
 | `space_range` | Bir uzamsal konumun değeri ±65 536 px'i aşıyor (şema 2, §10.5) |

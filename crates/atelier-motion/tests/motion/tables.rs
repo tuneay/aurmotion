@@ -1,10 +1,10 @@
-//! `atelier.motion@1` is the table of `docs/mimari.md` §3.2 and of `spec/02` §7, value for
-//! value. The documents are read as written; a change on either side breaks this test.
+//! The newest `atelier.motion@N` is the table of `docs/mimari.md` §3.2 and of `spec/02` §7,
+//! value for value. The documents are read as written; a change on either side breaks this test.
 
 use std::collections::BTreeMap;
 
 use atelier_doc::Token;
-use atelier_motion::library;
+use atelier_motion::latest;
 
 use crate::repo_file;
 
@@ -28,13 +28,15 @@ fn section<'a>(text: &'a str, from: &str, to: &str) -> &'a str {
     &rest[..end]
 }
 
-/// A decimal written with `,` or `.` as thousandths: `0,15` → 150, `0.25` → 250, `1` → 1000.
+/// A decimal written with `,` or `.` as thousandths: `0,15` → 150, `0.25` → 250, `1` → 1000,
+/// `-0.021` → −21.
 fn milli(s: &str) -> i64 {
     let s = s.trim();
+    let (sign, s) = s.strip_prefix('-').map_or((1, s), |rest| (-1, rest));
     let (int, frac) = s.split_once([',', '.']).unwrap_or((s, ""));
     assert!(frac.len() <= 3, "`{s}` has more than three decimals");
     let frac = format!("{frac:0<3}");
-    int.parse::<i64>().unwrap() * 1000 + frac.parse::<i64>().unwrap()
+    sign * (int.parse::<i64>().unwrap() * 1000 + frac.parse::<i64>().unwrap())
 }
 
 fn cells(line: &str) -> Vec<&str> {
@@ -76,8 +78,7 @@ fn points(text: &str, scale: fn(&str) -> i64) -> [i64; 4] {
 }
 
 fn from_library() -> BTreeMap<String, Row> {
-    library(1)
-        .unwrap()
+    latest()
         .tokens
         .iter()
         .map(|(id, token)| {
@@ -181,6 +182,7 @@ fn the_library_is_the_architecture_table() {
             Row {
                 kind: "exp_in",
                 tau_ms: Some(tau.trim_end_matches(" ms").parse().unwrap()),
+                range: range(c[2]),
                 ..Row::default()
             }
         };
@@ -223,4 +225,9 @@ fn the_parsers_read_what_they_should() {
     assert_eq!(range("~600 ms (360–780)"), Some((360, 780)));
     assert_eq!(range("Kesmeye kadar"), None);
     assert_eq!(points("(0, 0.25, 0, 0.95)", milli), [0, 250, 0, 950]);
+    assert_eq!(milli("-0.021"), -21);
+    assert_eq!(
+        points("(998, -21, 838, 808)", |s| s.parse().unwrap()),
+        [998, -21, 838, 808]
+    );
 }

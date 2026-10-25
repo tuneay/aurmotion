@@ -1,0 +1,125 @@
+{
+  "source": "atelier.motion@2",
+  "tokens": {
+    "spring.smooth": {
+      "kind": "spring",
+      "duration_ms": 500,
+      "bounce_milli": 0,
+      "source": "atelier.motion@2"
+    },
+    "spring.calm": {
+      "kind": "spring",
+      "duration_ms": 550,
+      "bounce_milli": 0,
+      "source": "atelier.motion@2"
+    },
+    "spring.snappy": {
+      "kind": "spring",
+      "duration_ms": 500,
+      "bounce_milli": 150,
+      "source": "atelier.motion@2"
+    },
+    "spring.momentum": {
+      "kind": "spring",
+      "duration_ms": 300,
+      "bounce_milli": 200,
+      "source": "atelier.motion@2"
+    },
+    "spring.bouncy": {
+      "kind": "spring",
+      "duration_ms": 500,
+      "bounce_milli": 300,
+      "source": "atelier.motion@2"
+    },
+    "spring.interactive": {
+      "kind": "spring",
+      "duration_ms": 150,
+      "bounce_milli": 140,
+      "source": "atelier.motion@2"
+    },
+    "ease.glide": {
+      "kind": "bezier",
+      "x1_milli": 0,
+      "y1_milli": 250,
+      "x2_milli": 0,
+      "y2_milli": 950,
+      "min_ms": 360,
+      "max_ms": 780,
+      "source": "atelier.motion@2"
+    },
+    "ease.exit": {
+      "kind": "exp_in",
+      "tau_ms": 125,
+      "min_ms": 270,
+      "max_ms": 700,
+      "source": "atelier.motion@2"
+    },
+    "ease.layout": {
+      "kind": "bezier",
+      "x1_milli": 920,
+      "y1_milli": 30,
+      "x2_milli": 60,
+      "y2_milli": 980,
+      "min_ms": 586,
+      "max_ms": 700,
+      "source": "atelier.motion@2"
+    },
+    "ease.system_enter": {
+      "kind": "bezier",
+      "x1_milli": 0,
+      "y1_milli": 0,
+      "x2_milli": 580,
+      "y2_milli": 1000,
+      "min_ms": 100,
+      "max_ms": 500,
+      "source": "atelier.motion@2"
+    },
+    "ease.system_exit": {
+      "kind": "bezier",
+      "x1_milli": 420,
+      "y1_milli": 0,
+      "x2_milli": 1000,
+      "y2_milli": 1000,
+      "min_ms": 100,
+      "max_ms": 500,
+      "source": "atelier.motion@2"
+    },
+    "ease.system_standard": {
+      "kind": "bezier",
+      "x1_milli": 420,
+      "y1_milli": 0,
+      "x2_milli": 580,
+      "y2_milli": 1000,
+      "min_ms": 100,
+      "max_ms": 500,
+      "source": "atelier.motion@2"
+    },
+    "ease.into_cut": {
+      "kind": "bezier",
+      "x1_milli": 998,
+      "y1_milli": -21,
+      "x2_milli": 838,
+      "y2_milli": 808,
+      "min_ms": 384,
+      "max_ms": 416,
+      "source": "atelier.motion@2"
+    },
+    "ease.from_cut": {
+      "kind": "bezier",
+      "x1_milli": 61,
+      "y1_milli": 22,
+      "x2_milli": 0,
+      "y2_milli": 915,
+      "min_ms": 564,
+      "max_ms": 597,
+      "source": "atelier.motion@2"
+    },
+    "ease.pull_out": {
+      "kind": "exp_in",
+      "tau_ms": 49,
+      "min_ms": 256,
+      "max_ms": 289,
+      "source": "atelier.motion@2"
+    }
+  }
+}

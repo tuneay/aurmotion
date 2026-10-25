@@ -7,8 +7,9 @@ use atelier_doc::{
     Proposal, Set, Solvability, Source, Unsolvable, Uuid, Value, to_value,
 };
 
-/// The example documents of `spec/ornekler/`, by file stem: five of schema 1, two of schema 2.
-pub(crate) const EXAMPLES: [&str; 7] = [
+/// The example documents of `spec/ornekler/`, by file stem: five of schema 1, two of schema 2,
+/// one of schema 3.
+pub(crate) const EXAMPLES: [&str; 8] = [
     "01-tek-baslik",
     "02-kart-basliktan-sonra",
     "03-m2-0001-54-67",
@@ -16,6 +17,7 @@ pub(crate) const EXAMPLES: [&str; 7] = [
     "05-elle-sabitleme",
     "06-veri-tablosu",
     "07-uzamsal",
+    "08-kamera",
 ];
 
 pub(crate) fn example_bytes(name: &str) -> Vec<u8> {

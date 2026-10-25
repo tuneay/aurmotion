@@ -16,16 +16,16 @@ use crate::scalar::{
 };
 
 /// The schema version this crate writes: the current one (`spec/05` §3.5).
-pub const SCHEMA: i64 = 2;
+pub const SCHEMA: i64 = 3;
 
 /// Every schema version this crate reads (`spec/05` §3.3, §3.5).
-pub const SCHEMAS: [i64; 2] = [1, 2];
+pub const SCHEMAS: [i64; 3] = [1, 2, 3];
 
 /// The root record (`spec/02` §0).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Document {
-    /// Schema version: `1` or `2`.
+    /// Schema version: `1`, `2` or `3`.
     pub schema: i64,
     /// Nodes, flat; the tree is built by `parent`.
     pub nodes: BTreeMap<Id, Node>,
@@ -152,6 +152,9 @@ pub struct Film {
     /// Film-wide grain (schema 2); without it, no grain.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub grain: Option<Grain>,
+    /// The film's camera (schema 3); without it, the frame is the canvas.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub camera: Option<Camera>,
     /// `hug` or `fixed`.
     pub timing: Timing,
     /// How the children are laid out in time.
@@ -240,6 +243,62 @@ pub struct Grain {
     pub seed: i64,
 }
 
+/// The film's camera (`spec/02` §1.1, schema 3): its framing over the film, hand-pinned like a
+/// layer's properties. A property without keyframes rests: the frame's center on the canvas's,
+/// zoom 1.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Camera {
+    /// Keyframes on `x`, `y` and `zoom`; a cut is one without `from` after another on its
+    /// property.
+    pub keyframes: BTreeMap<Id, CameraKeyframe>,
+}
+
+/// A keyframe of the film's camera (`spec/02` §1.1): a layer keyframe's fields on one of the
+/// camera's three properties.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct CameraKeyframe {
+    /// What it frames.
+    pub property: CameraProperty,
+    /// The instant: an anchor plus an offset.
+    pub at: KeyframeAt,
+    /// `px` for `x` and `y`, `milli` for `zoom`.
+    pub value: KeyframeValue,
+    /// The previous keyframe of the same property, if the framing travels from it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from: Option<Id>,
+    /// The curve from `from`; required with `from`, forbidden without; never a spring.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub curve: Option<TokenId>,
+}
+
+/// What a camera keyframe frames.
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum CameraProperty {
+    /// The design point at the frame's center, x.
+    X,
+    /// The design point at the frame's center, y.
+    Y,
+    /// How large the design plane shows, in thousandths: 1000 shows it as designed.
+    Zoom,
+}
+
+impl CameraProperty {
+    /// Its name in the document.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            CameraProperty::X => "x",
+            CameraProperty::Y => "y",
+            CameraProperty::Zoom => "zoom",
+        }
+    }
+}
+
 /// A shot (`spec/02` §1.2).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -299,6 +358,10 @@ pub struct Layer {
     pub motions: BTreeMap<Id, Motion>,
     /// Hand-pinned keyframes.
     pub keyframes: BTreeMap<Id, Keyframe>,
+    /// How far behind the design plane it sits, in thousandths of the camera's distance at
+    /// rest (schema 3); without it, on the design plane. Only the film's camera reads it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub depth_milli: Option<i64>,
 }
 
 /// What a layer's text is for (TYP-01).

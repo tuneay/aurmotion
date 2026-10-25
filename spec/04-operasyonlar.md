@@ -81,6 +81,9 @@ Yol, durumun içindeki bir yeri gösterir. Parçalar `/` ile ayrılır: `nodes/c
 | `nodes/film/grain/sigma_milli` | Yalnızca gren şiddeti (şema 2) |
 | `constraints/title_centered/delta_px` | Bir `align`'ın kayması (şema 2) |
 | `constraints/subtitle_below/min_px` | Bir `gap`'in en küçük boşluğu (şema 2) |
+| `nodes/film/camera` | Filmin kamerasının tamamı (şema 3). `unset` kamerayı kaldırır: kare tuvale döner |
+| `nodes/film/camera/keyframes/x_cut` | Bir kamera anahtar karesi (şema 3); `…/value` yalnızca değeri |
+| `nodes/card/depth_milli` | Katmanın derinliği (şema 3). `unset` onu tasarım düzlemine getirir |
 
 **İstisnalar:**
 - **Atomik değerlerin içine inilmez.** Atomik değerlerin tam listesi: `Time`, `Timing`, `PropValue`, `fps`, `canvas`, anahtar karenin `at`'i ve bütün diziler. Bunlar bütün olarak yazılır. Örneğin `nodes/s2/timing/mode` diye bir yol yoktur. Dizilerde indeks yolu yoktur.

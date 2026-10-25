@@ -1,5 +1,5 @@
 //! Golden canonical bytes and state hashes of the examples (`spec/05` §1, `spec/04` §8), and
-//! of the schema 1 → 2 migration (`spec/05` §3.4). The hashes are also written in `spec/05` §1
+//! of the schema 1 → 2 and 2 → 3 migrations (`spec/05` §3.4). The hashes are also written in `spec/05` §1
 //! and `spec/ornekler/README.md`. A change here is a change of the document format: it needs a
 //! new schema version or a new hash context.
 
@@ -66,6 +66,45 @@ const MIGRATED: [(&str, &str); 5] = [
     (
         "05-elle-sabitleme",
         "72c4c1541bb08c487284c4d327890b1764f8e64d2d2546a7ea7cbdee3fcef87b",
+    ),
+];
+
+/// The schema 3 example (`spec/ornekler/08`): the film's camera and a layer's depth.
+const GOLDEN_3: [(&str, &str); 1] = [(
+    "08-kamera",
+    "22cd909879cd4aebb409fe871cd192acc49be93848ad9f165a8ae5e71d419c9b",
+)];
+
+/// The seven schema 2 documents (06, 07 and the five migrated) after `migrate_schema` 2 → 3:
+/// the same bytes but `"schema":3`.
+const MIGRATED_3: [(&str, &str); 7] = [
+    (
+        "01-tek-baslik",
+        "2f4886abade3cb1d1026fe8ecfe78f182ac60390ce5d0b4684937fef0c69321a",
+    ),
+    (
+        "02-kart-basliktan-sonra",
+        "d78505a57609326596c0104e11189e4aeed2d66fa61a4bae5abe29ba19bd6462",
+    ),
+    (
+        "03-m2-0001-54-67",
+        "6c84bd58517769b9937568deaab9b5fc266eae9b1d10f6a896e7e2dc62c80c7d",
+    ),
+    (
+        "04-celiski",
+        "2d09b0a90d2da09ca46aadce2c190c9484c9199ff601ceaeb32ef9a0d799727f",
+    ),
+    (
+        "05-elle-sabitleme",
+        "b37d4297dcb95b16509d323ba2d36fe9a93d3522b8c23953caca31d1d401301f",
+    ),
+    (
+        "06-veri-tablosu",
+        "5b583248a62ab390553864ffcb5ab4685f9822b405243d2ddc5f0d5da75bd408",
+    ),
+    (
+        "07-uzamsal",
+        "57107c7f0f941048267c3ed9f8b276216b76f642fc907cf43e98023895ededb6",
     ),
 ];
 
@@ -256,7 +295,8 @@ fn pending_records_migrate() {
         v1.replacen(r#""schema":1"#, r#""schema":2"#, 1).as_bytes(),
         b.canonical()
     );
-    // A migration record is not carried over; a schema 2 record has nowhere to go.
+    // A migration record is not carried over; a schema 2 record goes to schema 3, a schema 3
+    // record has nowhere to go.
     let migrate = proposal(
         4,
         ActorKind::System,
@@ -275,8 +315,138 @@ fn pending_records_migrate() {
         ),
     );
     at_two.schema_ver = 2;
+    let at_three = migrate_proposal(&at_two).unwrap();
+    assert_eq!(at_three.schema_ver, 3);
+    assert_eq!(at_three.op, at_two.op);
     assert_eq!(
-        migrate_proposal(&at_two).unwrap_err().code,
+        migrate_proposal(&at_three).unwrap_err().code,
         Code::SchemaVersion
     );
+}
+
+fn schema_3_bytes(name: &str) -> Vec<u8> {
+    let path = format!(
+        "{}/tests/golden/sema-3/{name}.canonical.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    std::fs::read(&path).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+/// A schema 2 document's bytes: the example's own, or a schema 1 example's after 1 → 2.
+fn schema_2_bytes(name: &str) -> Vec<u8> {
+    if GOLDEN_2.iter().any(|(n, _)| *n == name) {
+        golden_bytes(name)
+    } else {
+        migrated_bytes(name)
+    }
+}
+
+#[test]
+fn the_schema_3_example_is_pinned_and_born_from_one_batch() {
+    for (name, hash) in GOLDEN_3 {
+        let golden = golden_bytes(name);
+        let doc = example(name);
+        assert_eq!(doc.schema, 3, "{name}");
+        assert_eq!(
+            canonical_bytes(&doc).unwrap(),
+            golden,
+            "{name}: canonical bytes"
+        );
+        assert_eq!(StateHash::of(&golden).to_hex(), hash, "{name}: state hash");
+        assert_eq!(
+            encode(&parse(&golden).unwrap()),
+            golden,
+            "{name}: not canonical"
+        );
+        let mut branch = Branch::new();
+        let outcome = branch.submit(birth_proposal(1, ActorKind::User, &doc), hooks());
+        assert_eq!(outcome, Outcome::Accepted(1), "{name}");
+        assert_eq!(branch.state().unwrap().canonical(), golden, "{name}");
+    }
+}
+
+/// `migrate_schema` 2 → 3 turns each schema 2 document into its schema 3 bytes; only the
+/// version byte changes (`spec/05` §3.4). A schema 1 document takes both steps.
+#[test]
+fn every_schema_2_document_migrates_to_its_golden_bytes() {
+    for (name, hash) in MIGRATED_3 {
+        let start = atelier_doc::parse_document(&schema_2_bytes(name)).unwrap();
+        let mut branch = Branch::new();
+        assert_eq!(
+            branch.submit(birth_proposal(1, ActorKind::User, &start), hooks()),
+            Outcome::Accepted(1),
+            "{name}"
+        );
+        let migrate = Op::MigrateSchema(MigrateSchema { from: 2, to: 3 });
+        assert_eq!(
+            branch.submit(
+                proposal_at(2, 2, ActorKind::System, migrate.clone()),
+                hooks()
+            ),
+            Outcome::Accepted(2),
+            "{name}"
+        );
+        let state = branch.state().unwrap().clone();
+        let expected = schema_3_bytes(name);
+        assert_eq!(state.canonical(), expected, "{name}");
+        assert_eq!(state.hash().to_hex(), hash, "{name}");
+        let v2 = String::from_utf8(schema_2_bytes(name)).unwrap();
+        assert_eq!(
+            v2.replacen(r#""schema":2"#, r#""schema":3"#, 1)
+                .into_bytes(),
+            expected,
+            "{name}: only the version changes"
+        );
+        // A schema 2 record is refused after it; a schema 3 one lands.
+        let edit = |n, ver| {
+            proposal_at(
+                n,
+                ver,
+                ActorKind::User,
+                set(
+                    "locks/l",
+                    parse(r#"{"path":"nodes","cause":"Onaylı"}"#.as_bytes()).unwrap(),
+                ),
+            )
+        };
+        match branch.submit(edit(3, 2), hooks()) {
+            Outcome::Rejected(r) => assert_eq!(r.code, Code::SchemaVersion, "{name}"),
+            other @ Outcome::Accepted(_) => panic!("{name}: {other:?}"),
+        }
+        assert_eq!(
+            branch.submit(edit(4, 3), hooks()),
+            Outcome::Accepted(3),
+            "{name}"
+        );
+        let again = replay(None, branch.records(), hooks()).unwrap();
+        assert_eq!(
+            again.state().unwrap().hash(),
+            branch.state().unwrap().hash(),
+            "{name}"
+        );
+    }
+    // A schema 1 example migrates twice: 1 → 2 → 3, the version byte each time.
+    let mut branch = Branch::new();
+    branch.submit(
+        proposal(1, ActorKind::User, birth(&example("01-tek-baslik"))),
+        hooks(),
+    );
+    for (seq, from) in [(2, 1), (3, 2)] {
+        let op = Op::MigrateSchema(MigrateSchema { from, to: from + 1 });
+        assert_eq!(
+            branch.submit(proposal_at(seq, from, ActorKind::System, op), hooks()),
+            Outcome::Accepted(i64::try_from(seq).unwrap())
+        );
+    }
+    assert_eq!(
+        branch.state().unwrap().canonical(),
+        schema_3_bytes("01-tek-baslik")
+    );
+}
+
+/// A proposal at schema `ver`.
+fn proposal_at(n: u64, ver: i64, kind: ActorKind, op: Op) -> atelier_doc::Proposal {
+    let mut p = proposal(n, kind, op);
+    p.schema_ver = ver;
+    p
 }

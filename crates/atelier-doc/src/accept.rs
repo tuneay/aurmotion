@@ -303,10 +303,10 @@ fn apply(state: &mut Value, op: &Op, top: bool) -> Result<(), Issue> {
                 "`to` must be `from + 1`".to_owned()
             } else if Some(*from) != current {
                 format!("the document is at schema {}", current.unwrap_or(SCHEMA))
-            } else if (*from, *to) != (1, 2) {
+            } else if !matches!((*from, *to), (1, 2) | (2, 3)) {
                 format!("no migration from schema {from} to {to} is published")
             } else {
-                migrate_1_to_2(state);
+                migrate_version(state, *to);
                 return Ok(());
             };
             return Err(Issue::new(Code::SchemaVersion, "payload", detail));
@@ -315,17 +315,17 @@ fn apply(state: &mut Value, op: &Op, top: bool) -> Result<(), Issue> {
     Ok(())
 }
 
-/// The state migration from schema 1 to 2 (`spec/05` §3.4): schema 2 only adds, so the only
-/// byte that changes is the version.
-fn migrate_1_to_2(state: &mut Value) {
+/// The state migrations from schema 1 to 2 and from 2 to 3 (`spec/05` §3.4): each later schema
+/// only adds, so the only byte that changes is the version.
+fn migrate_version(state: &mut Value, to: i64) {
     if let Some(root) = state.as_object_mut() {
-        root.insert("schema".into(), Value::Int(2));
+        root.insert("schema".into(), Value::Int(to));
     }
 }
 
 /// The record migration (`spec/05` §3.4): a pending record written at schema `from` becomes
-/// one at `from + 1`. From 1 to 2 the operation stays as it is: every schema 1 operation,
-/// path and value means the same in schema 2.
+/// one at `from + 1`. From 1 to 2 and from 2 to 3 the operation stays as it is: every
+/// operation, path and value of a schema means the same in the next.
 ///
 /// # Errors
 ///
@@ -339,7 +339,7 @@ pub fn migrate_proposal(proposal: &Proposal) -> Result<Proposal, Issue> {
             "a schema migration is not carried over to the next version",
         ));
     }
-    if proposal.schema_ver != 1 {
+    if !matches!(proposal.schema_ver, 1 | 2) {
         return Err(Issue::new(
             Code::SchemaVersion,
             "schema_ver",
@@ -350,7 +350,7 @@ pub fn migrate_proposal(proposal: &Proposal) -> Result<Proposal, Issue> {
         ));
     }
     Ok(Proposal {
-        schema_ver: 2,
+        schema_ver: proposal.schema_ver + 1,
         ..proposal.clone()
     })
 }
@@ -528,24 +528,65 @@ pub(crate) fn decode(value: &Value) -> Result<Document, Issues> {
             format!("schema {} is not one this engine knows", doc.schema),
         )));
     }
-    if doc.schema == 1
-        && let Some(issue) = schema_2_constructs(&doc).into_iter().next()
-    {
+    if let Some(issue) = later_constructs(&doc).into_iter().next() {
         return Err(Issues::one(issue));
     }
     Ok(doc)
 }
 
-/// The schema 2 constructs in a document, in path order (`spec/02` §0): a schema 1 document
-/// cannot hold them. The reader knows them, so the code is `schema_version`, at their path.
+/// The constructs of a later schema in a document, in path order (`spec/02` §0): a schema 1
+/// document cannot hold schema 2's or 3's, a schema 2 document cannot hold schema 3's. The
+/// reader knows them, so the code is `schema_version`, at their path.
+fn later_constructs(doc: &Document) -> Vec<Issue> {
+    let mut out = Vec::new();
+    if doc.schema < 2 {
+        out.extend(schema_2_constructs(doc));
+    }
+    if doc.schema < 3 {
+        out.extend(schema_3_constructs(doc));
+    }
+    out.sort_by(|a, b| a.path.cmp(&b.path));
+    out
+}
+
+/// An issue for a construct of schema `of` in this document.
+fn too_late(doc: &Document, of: i64, path: String, what: &str) -> Issue {
+    Issue::new(
+        Code::SchemaVersion,
+        path,
+        format!(
+            "{what} is schema {of}; this document is schema {}",
+            doc.schema
+        ),
+    )
+}
+
+/// The schema 3 constructs (`spec/02` §0): the film's camera and a layer's depth.
+fn schema_3_constructs(doc: &Document) -> Vec<Issue> {
+    let mut out = Vec::new();
+    for (id, node) in &doc.nodes {
+        match node {
+            Node::Film(film) if film.camera.is_some() => {
+                out.push(too_late(doc, 3, "nodes/film/camera".into(), "the camera"));
+            }
+            Node::Layer(layer) if layer.depth_milli.is_some() => {
+                out.push(too_late(
+                    doc,
+                    3,
+                    format!("nodes/{id}/depth_milli"),
+                    "a layer's depth",
+                ));
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+/// The schema 2 constructs (`spec/02` §0): a table asset, a spatial constraint, the shutter,
+/// film grain.
 fn schema_2_constructs(doc: &Document) -> Vec<Issue> {
-    let later = |path: String, what: &str| {
-        Issue::new(
-            Code::SchemaVersion,
-            path,
-            format!("{what} is schema 2; this document is schema 1"),
-        )
-    };
+    let later = |path: String, what: &str| too_late(doc, 2, path, what);
     let mut out = Vec::new();
     for (id, asset) in &doc.assets {
         if asset.kind == AssetKind::Table {

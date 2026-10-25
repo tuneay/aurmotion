@@ -83,6 +83,18 @@ impl Solution {
         frame(self.keyframe(layer, keyframe)?, self.ticks_per_ms, fps)
     }
 
+    /// A camera keyframe's instant in ticks (`spec/02` §1.1): its anchor plus its offset.
+    #[must_use]
+    pub fn camera_keyframe(&self, keyframe: &str) -> Option<i128> {
+        self.keyframes.get(&camera_key(keyframe)).copied()
+    }
+
+    /// The frame a camera keyframe falls on at `fps`.
+    #[must_use]
+    pub fn camera_keyframe_frame(&self, keyframe: &str, fps: Fps) -> Option<i64> {
+        frame(self.camera_keyframe(keyframe)?, self.ticks_per_ms, fps)
+    }
+
     /// The snaps, in the order step 4 placed them.
     #[must_use]
     pub fn snaps(&self) -> &[Snapped] {
@@ -208,6 +220,11 @@ pub fn solve_valid(doc: &Document) -> Result<Solution, Unsolvable> {
         keyframes,
         space,
     })
+}
+
+/// A camera keyframe's key among the layers' (`<layer>/<keyframe>`): no node id holds a `/`.
+fn camera_key(keyframe: &str) -> String {
+    format!("film/camera/{keyframe}")
 }
 
 fn one(issue: Issue) -> Unsolvable {
@@ -374,6 +391,7 @@ fn keyframes(
             }
         }
     }
+    camera_keyframes(model, &at, &mut issues, &mut out);
     if issues.is_empty() {
         Ok(out)
     } else {
@@ -382,5 +400,93 @@ fn keyframes(
             conflict: None,
             space_conflict: None,
         })
+    }
+}
+
+/// The camera's keyframe checks (`spec/02` §1.1, `spec/03` §7.6): a layer keyframe's, the film's
+/// span for the layer's. Two keyframes of a property may share an instant only as a cut: the
+/// one reached `from` another arrives, the one without `from` cuts away; at that instant the
+/// arrival comes first, and a later keyframe travels from the cut.
+fn camera_keyframes(
+    model: &Model<'_>,
+    at: &dyn Fn(&str) -> Option<i128>,
+    issues: &mut Vec<Issue>,
+    out: &mut BTreeMap<String, i128>,
+) {
+    let Some(Node::Film(film)) = model.doc.nodes.get("film") else {
+        return;
+    };
+    let Some(camera) = &film.camera else {
+        return;
+    };
+    let (Some(start), Some(end)) = (at("film.start"), at("film.end")) else {
+        return;
+    };
+    let mut by_property: BTreeMap<_, Vec<(i128, bool, &Id)>> = BTreeMap::new();
+    for (k, kf) in &camera.keyframes {
+        let path = format!("nodes/film/camera/keyframes/{k}");
+        let Some(base) = at(kf.at.anchor.as_str()) else {
+            issues.push(Issue::new(
+                Code::DanglingReference,
+                format!("{path}/at/anchor"),
+                format!("anchor `{}` points at nothing", kf.at.anchor),
+            ));
+            continue;
+        };
+        let t = match model.ticks(&kf.at.offset, &format!("{path}/at/offset")) {
+            Ok(offset) => base + offset,
+            Err(issue) => {
+                issues.push(issue);
+                continue;
+            }
+        };
+        if t < start || t > end {
+            issues.push(Issue::new(
+                Code::KeyframeOutsideSpan,
+                path,
+                format!(
+                    "at {}, outside the film's {} – {}",
+                    show(t, model.tpm),
+                    show(start, model.tpm),
+                    show(end, model.tpm)
+                ),
+            ));
+        }
+        by_property
+            .entry(kf.property)
+            .or_default()
+            .push((t, kf.from.is_none(), k));
+        out.insert(camera_key(k.as_str()), t);
+    }
+    for list in by_property.values_mut() {
+        // At one instant the arrival (`from`) before the cut.
+        list.sort_by(|a, b| (a.0, a.1, a.2.as_str()).cmp(&(b.0, b.1, b.2.as_str())));
+        for pair in list.windows(2) {
+            let ((t0, cut0, _), (t1, cut1, k1)) = (pair[0], pair[1]);
+            if t0 == t1 && (cut0 || !cut1) {
+                issues.push(Issue::new(
+                    Code::KeyframeCollision,
+                    format!("nodes/film/camera/keyframes/{k1}"),
+                    format!(
+                        "at the same instant as `{}`, {}; only an arrival and a cut may share one",
+                        pair[0].2,
+                        show(t0, model.tpm)
+                    ),
+                ));
+            }
+        }
+        for (i, &(_, _, k)) in list.iter().enumerate() {
+            let Some(from) = camera.keyframes.get(k).and_then(|kf| kf.from.as_ref()) else {
+                continue;
+            };
+            let ok = i.checked_sub(1).is_some_and(|j| list[j].2 == from);
+            if !ok {
+                issues.push(Issue::new(
+                    Code::KeyframeOrder,
+                    format!("nodes/film/camera/keyframes/{k}"),
+                    format!("`from` is `{from}`, not the keyframe just before"),
+                ));
+            }
+        }
     }
 }

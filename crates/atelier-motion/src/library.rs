@@ -8,8 +8,12 @@ use atelier_doc::{Issue, Token, TokenId, Value, from_value, parse};
 use serde::Deserialize;
 
 /// Every published version, oldest first. A published file never changes; a change is a new
-/// version.
-const VERSIONS: &[(u32, &str)] = &[(1, include_str!("../library/atelier.motion@1.json"))];
+/// version. `@2` is `@1`, value for value, and the film camera's three measured curves
+/// (0001's T18, ADR 0096).
+const VERSIONS: &[(u32, &str)] = &[
+    (1, include_str!("../library/atelier.motion@1.json")),
+    (2, include_str!("../library/atelier.motion@2.json")),
+];
 
 /// The `source` prefix of a library token: `atelier.motion@<N>`.
 pub const LIBRARY: &str = "atelier.motion";
@@ -82,6 +86,13 @@ pub fn versions() -> impl Iterator<Item = u32> {
     VERSIONS.iter().map(|&(v, _)| v)
 }
 
+/// The newest published version: what a new document copies its tokens from.
+#[must_use]
+pub fn latest() -> &'static Library {
+    let (version, _) = VERSIONS[VERSIONS.len() - 1];
+    &LIBRARIES[&version]
+}
+
 /// The library version a token `source` claims: `Some(Some(n))` for `atelier.motion@<n>`,
 /// `Some(None)` for a malformed claim on the library (`atelier.motion`, `atelier.motion@x`),
 /// `None` for any other source.
@@ -107,9 +118,32 @@ mod tests {
         for (version, bytes) in VERSIONS {
             assert!(read_library(*version, bytes).is_ok(), "version {version}");
         }
-        assert_eq!(versions().collect::<Vec<_>>(), [1]);
+        assert_eq!(versions().collect::<Vec<_>>(), [1, 2]);
         assert!(library(1).unwrap().token("spring.smooth").is_some());
-        assert!(library(2).is_none());
+        assert!(library(3).is_none());
+        assert_eq!(latest().source, "atelier.motion@2");
+    }
+
+    /// A later version only adds: every token of `@1` is in `@2` with the same values.
+    #[test]
+    fn version_2_keeps_every_token_of_version_1() {
+        let (one, two) = (library(1).unwrap(), library(2).unwrap());
+        let values = |token: &Token| {
+            let mut value = atelier_doc::to_value(token).unwrap();
+            value.as_object_mut().unwrap().remove("source");
+            value
+        };
+        for (id, token) in &one.tokens {
+            let later = two.token(id.as_str()).unwrap_or_else(|| panic!("{id}"));
+            assert_eq!(values(later), values(token), "{id}");
+        }
+        let added: Vec<&str> = two
+            .tokens
+            .keys()
+            .filter(|id| one.token(id.as_str()).is_none())
+            .map(TokenId::as_str)
+            .collect();
+        assert_eq!(added, ["ease.from_cut", "ease.into_cut", "ease.pull_out"]);
     }
 
     #[test]

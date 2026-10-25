@@ -69,6 +69,23 @@ fn schema_2_examples_are_accepted_with_the_real_contracts() {
     }
 }
 
+/// Example 08's camera and depth pass the pipeline with the real contracts and solver; a cut
+/// edited onto its arrival's other side is refused with the keyframe's code.
+#[test]
+fn the_schema_3_example_is_accepted_with_the_real_contracts() {
+    let mut branch = Branch::new();
+    let outcome = branch.submit(proposal_at(3, 1, birth(&example("08-kamera"))), hooks());
+    assert_eq!(outcome, Outcome::Accepted(1));
+    let early = atelier_doc::parse(br#"{"anchor":"s1.start","offset":{"ms":1000}}"#).unwrap();
+    let Outcome::Rejected(rejection) = branch.submit(
+        proposal_at(3, 2, set("nodes/film/camera/keyframes/x_into/at", early)),
+        hooks(),
+    ) else {
+        panic!("the edit must be rejected");
+    };
+    assert_eq!(rejection.code, Code::KeyframeOrder);
+}
+
 /// A spatial edit that cannot hold is rejected with its report in `space_conflict`; the time
 /// report stays empty (`spec/03` §10.6).
 #[test]

@@ -14,8 +14,8 @@ const validateProposal = ajv.getSchema("#/$defs/Proposal");
 
 async function exampleDocuments() {
   const names = (await readdir(examples)).filter((n) => n.endsWith(".json")).sort();
-  // Five of schema 1, two of schema 2 (A1.5).
-  assert.equal(names.length, 7);
+  // Five of schema 1, two of schema 2 (A1.5), one of schema 3 (3.3c).
+  assert.equal(names.length, 8);
   return Promise.all(
     names.map(async (name) => [name, JSON.parse(await readFile(new URL(name, examples), "utf8"))]),
   );
@@ -61,6 +61,28 @@ test("the schema rejects what the document model forbids", async () => {
       },
     ],
     ["bad id", { ...doc, nodes: { ...doc.nodes, Title: title } }],
+    ["null depth", { ...doc, nodes: { ...doc.nodes, title: { ...title, depth_milli: null } } }],
+    [
+      "camera property",
+      {
+        ...doc,
+        nodes: {
+          ...doc.nodes,
+          film: {
+            ...doc.nodes.film,
+            camera: {
+              keyframes: {
+                k: {
+                  property: "roll",
+                  at: { anchor: "film.start", offset: { ms: 0 } },
+                  value: { mdeg: 0 },
+                },
+              },
+            },
+          },
+        },
+      },
+    ],
   ];
   for (const [what, bad] of cases) {
     assert.equal(validateDocument(bad), false, what);

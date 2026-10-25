@@ -1,6 +1,6 @@
 # Örnek Belgeler
 
-> Elle yazılmış yedi niyet belgesi ve beklenen çözümleri: beşi şema 1, ikisi şema 2 (A1.5). A1.2 bunları ayrıştırma, kanonik kodlama ve hash için; A1.3 çözücü için **altın test** olarak kullanır.
+> Elle yazılmış sekiz niyet belgesi ve beklenen çözümleri: beşi şema 1, ikisi şema 2 (A1.5), biri şema 3 (3.3c). A1.2 bunları ayrıştırma, kanonik kodlama ve hash için; A1.3 çözücü için **altın test** olarak kullanır.
 > Beklenen değerler, şartnamenin anlamını uygulayan geçici bir referans çözücüyle kesin rasyonel aritmetikle hesaplandı ve elle doğrulandı. Bu çözücü depoya girmedi; `atelier-solver` A1.3'te aynı sonuçları vermelidir.
 > Dosyalar okunur bir alan sırasıyla yazıldı. Kanonik biçim, anahtarları sıralanmış ve boşlukları atılmış hâlleridir ([01](../01-kanonik-kodlama.md) §7).
 
@@ -13,6 +13,7 @@
 | [`05-elle-sabitleme.json`](05-elle-sabitleme.json) | `pin` ile elle sabitlenmiş an, ona bağlanan bir çıkış ve çapaya binen elle sabitlenmiş anahtar kareler |
 | [`06-veri-tablosu.json`](06-veri-tablosu.json) | **Şema 2:** içerik hash'li tablo varlığı ([02](../02-belge-modeli.md) §8.1) ve film geneli gren. Tablo, ADR 0069'un kendi ölçümüdür: [`tablolar/06-dither-bantlari.json`](tablolar/06-dither-bantlari.json) |
 | [`07-uzamsal.json`](07-uzamsal.json) | **Şema 2:** uzamsal fark kısıtları ([03](../03-kisit-dili.md) §10): ortalama, yerleştirme, boşluk, güvenli alan; obtüratör. Çelişki çeşidi ve raporu |
+| [`08-kamera.json`](08-kamera.json) | **Şema 3:** filmin kamerası ([02](../02-belge-modeli.md) §1.1): kesmeye hızlanan pan, varış ve kesme aynı anda, bekleme işareti, uzaklaşma; bir katmanın derinliği |
 
 ## Primitif sözleşmeleri
 
@@ -54,6 +55,12 @@ Taslak sözleşmelerde **bütün parametreler zorunludur**; isteğe bağlı para
 |---|---|
 | `06-veri-tablosu` | `6f6dcd66a19908c0972de60e23091158dbb8eef60a033f2953539fb2bc44dd19` |
 | `07-uzamsal` | `527c65e72ac505b92e7fe66468fffc0fa827f091eac192c8485852e22b86d2aa` |
+
+**Şema 3'ün altın değeri** (3.3c, 2026-10-25; [05](../05-hash-ve-surumleme.md) §1): 08 doğuş `batch`'iyle `schema_ver` 3'te kurulur. Yedi şema 2 belgesi `migrate_schema` 2 → 3 kaydıyla göçer; baytlarında değişen tek şey `"schema":3`'tür, çözümleri aynı kalır.
+
+| Belge | Durum hash'i |
+|---|---|
+| `08-kamera` | `22cd909879cd4aebb409fe871cd192acc49be93848ad9f165a8ae5e71d419c9b` |
 
 Tablolarda zamanlar film başından ms'dir. Rasyonel değerler kesirle birlikte verilir; kareler [01](../01-kanonik-kodlama.md) §6.4'e göre nicelenmiştir.
 
@@ -317,3 +324,21 @@ Tek çekim, dört katman: başlık, alt başlık, güvenli alanın sol üstünde
   3 numaralı kenar kanvastır, yapısaldır.
 - **İnsan dilinde:** "Etiket 1900 px'te yazılı, ama güvenli alanın sağ çizgisi 1824 px'te. 76 px taşıyor. Etiketi en çok 1824'e al ya da sınırı kaldır."
 
+## 08 · Kamera (şema 3)
+
+Tek çekim, 3000 ms, 60 fps. Adımları söyleyen cümle ortada, onay düğmesinin yazısı kadrajın altında (y 1380, ilk çerçevelemenin dışında), bir doku satırı derinlikte (`depth_milli` 3000). Kamera 0001'in T18'inin dilini kendi içeriğimizle yazar ([ADR 0096](../../docs/adr/0096-sema-3-film-kamerasi.md)).
+
+**Kameranın anahtar kareleri** (`s1.start`'tan; 60 fps'te kare):
+
+| Anahtar | Özellik | An | Değer | Nasıl gelinir |
+|---|---|---|---|---|
+| `x_hold`, `y_hold` | `x`, `y` | 1100 ms, kare 66 | 960, 540 | İlk anahtar: o ana kadar kamera dinlenir |
+| `x_into`, `y_into` | `x`, `y` | 1500 ms, kare 90 | 1020, 600 | `ease.into_cut` ile: kesmeye hızlanan pan (varış) |
+| `x_cut`, `y_cut` | `x`, `y` | 1500 ms, kare 90 | 1140, 1380 | `from` yok: **kesme**; varışın değeri hiç görünmez |
+| `zoom_hold` | `zoom` | 2400 ms, kare 144 | 1000 | İlk anahtar |
+| `zoom_out` | `zoom` | 2683 ms, kare 161 | 724 | `ease.pull_out` ile: 0,724×'e uzaklaşma |
+
+- **Kesme karesi 90:** çerçeveleme tek karede düğmeye geçer. Kare 89 varışın yolundadır (24 karelik yolun 23'ü; `ease.into_cut`'ın ilerlemesiyle), kare 90 kesmenin değerindedir. Telemetri kesmeyi okur (`cuts` = [90]); obtüratör açık olsaydı kare 90'ın anları kesmeden sonraki çerçevelemeyi görürdü.
+- **Çözücünün denetimleri:** varış ile kesme aynı ana düşebilir; iki varış ya da iki kesme düşemez (`keyframe_collision`). Kesmeden sonra gelen bir anahtar kesmeden yola çıkar (`keyframe_order`). Kamera anahtarı filmin aralığının dışına düşemez (`keyframe_outside_span`).
+- **Derinlik:** `far` katmanı tasarım düzleminin üç kamera uzaklığı arkasında: pan onu `1 / 4`'ü kadar kaydırır, 0,724× uzaklaşma onu `0,724 · 4 / (1 + 3 · 0,724)` = 0,914 kat gösterir.
+- **Süreler** token aralıklarında: 400 ms (`ease.into_cut`, 384–416), 283 ms (`ease.pull_out`, 256–289).

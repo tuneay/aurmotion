@@ -1,0 +1,169 @@
+{
+  "schema": 3,
+  "nodes": {
+    "film": {
+      "kind": "film",
+      "genre": "feature",
+      "narrative_contract": "Kullanıcı adımları okur, onay düğmesine geçer, onaylar; kamera kesmeyle düğmeye taşır, onaydan sonra geri çekilir.",
+      "language": "tr",
+      "canvas": { "width_px": 1920, "height_px": 1080 },
+      "fps": { "num": 60, "den": 1 },
+      "background": "color.paper",
+      "camera": {
+        "keyframes": {
+          "x_hold": {
+            "property": "x",
+            "at": { "anchor": "s1.start", "offset": { "ms": 1100 } },
+            "value": { "px": 960 }
+          },
+          "x_into": {
+            "property": "x",
+            "at": { "anchor": "s1.start", "offset": { "ms": 1500 } },
+            "value": { "px": 1020 },
+            "from": "x_hold",
+            "curve": "ease.into_cut"
+          },
+          "x_cut": {
+            "property": "x",
+            "at": { "anchor": "s1.start", "offset": { "ms": 1500 } },
+            "value": { "px": 1140 }
+          },
+          "y_hold": {
+            "property": "y",
+            "at": { "anchor": "s1.start", "offset": { "ms": 1100 } },
+            "value": { "px": 540 }
+          },
+          "y_into": {
+            "property": "y",
+            "at": { "anchor": "s1.start", "offset": { "ms": 1500 } },
+            "value": { "px": 600 },
+            "from": "y_hold",
+            "curve": "ease.into_cut"
+          },
+          "y_cut": {
+            "property": "y",
+            "at": { "anchor": "s1.start", "offset": { "ms": 1500 } },
+            "value": { "px": 1380 }
+          },
+          "zoom_hold": {
+            "property": "zoom",
+            "at": { "anchor": "s1.start", "offset": { "ms": 2400 } },
+            "value": { "milli": 1000 }
+          },
+          "zoom_out": {
+            "property": "zoom",
+            "at": { "anchor": "s1.start", "offset": { "ms": 2683 } },
+            "value": { "milli": 724 },
+            "from": "zoom_hold",
+            "curve": "ease.pull_out"
+          }
+        }
+      },
+      "timing": { "mode": "hug" },
+      "arrange": "sequence"
+    },
+    "s1": {
+      "kind": "scene",
+      "parent": "film",
+      "order": "a",
+      "intent": "Onaydan önce adımları, sonra onayın kendisini göster",
+      "product_truth": "Prosedür insan onayıyla çalışır; onay tek düğmedir",
+      "timing": { "mode": "fixed", "duration": { "ms": 3000 } },
+      "arrange": "parallel"
+    },
+    "steps": {
+      "kind": "layer",
+      "parent": "s1",
+      "order": "b",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": { "mode": "fill" },
+      "props": {
+        "text": { "text": "Önce doğrula, sonra yanıtla" },
+        "style": { "token": "type.display" },
+        "color": { "token": "color.ink" },
+        "align": { "enum": "center" },
+        "x": { "px": 960 },
+        "y": { "px": 540 }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "approve": {
+      "kind": "layer",
+      "parent": "s1",
+      "order": "c",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": { "mode": "fill" },
+      "props": {
+        "text": { "text": "Onayla" },
+        "style": { "token": "type.display" },
+        "color": { "token": "color.ink" },
+        "align": { "enum": "center" },
+        "x": { "px": 1140 },
+        "y": { "px": 1380 }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "far": {
+      "kind": "layer",
+      "parent": "s1",
+      "order": "a",
+      "use": "text@1",
+      "text_role": "texture",
+      "timing": { "mode": "fill" },
+      "props": {
+        "text": { "text": "adım · adım · adım" },
+        "style": { "token": "type.display" },
+        "color": { "token": "color.mist" },
+        "align": { "enum": "center" },
+        "x": { "px": 960 },
+        "y": { "px": 900 }
+      },
+      "motions": {},
+      "keyframes": {},
+      "depth_milli": 3000
+    }
+  },
+  "constraints": {},
+  "tokens": {
+    "ease.into_cut": {
+      "kind": "bezier",
+      "x1_milli": 998,
+      "y1_milli": -21,
+      "x2_milli": 838,
+      "y2_milli": 808,
+      "min_ms": 384,
+      "max_ms": 416,
+      "source": "atelier.motion@2"
+    },
+    "ease.pull_out": {
+      "kind": "exp_in",
+      "tau_ms": 49,
+      "min_ms": 256,
+      "max_ms": 289,
+      "source": "atelier.motion@2"
+    },
+    "type.display": {
+      "kind": "type",
+      "font": "font_display",
+      "size_px": 96,
+      "weight": 600,
+      "tracking_milli_em": -15,
+      "line_height_milli": 1050,
+      "source": "document"
+    },
+    "color.paper": { "kind": "color", "srgb": "#f2efe8", "source": "document" },
+    "color.ink": { "kind": "color", "srgb": "#141311", "source": "document" },
+    "color.mist": { "kind": "color", "srgb": "#c9c4b8", "source": "document" }
+  },
+  "assets": {
+    "font_display": {
+      "kind": "font",
+      "note": "Görüntü yazısı; P2'de doğrulanan çekirdek aileden atanacak"
+    }
+  },
+  "locks": {}
+}

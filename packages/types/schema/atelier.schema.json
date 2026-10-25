@@ -189,6 +189,92 @@
         }
       ]
     },
+    "Camera": {
+      "additionalProperties": false,
+      "description": "The film's camera (`spec/02` §1.1, schema 3): its framing over the film, hand-pinned like a\nlayer's properties. A property without keyframes rests: the frame's center on the canvas's,\nzoom 1.",
+      "properties": {
+        "keyframes": {
+          "additionalProperties": false,
+          "description": "Keyframes on `x`, `y` and `zoom`; a cut is one without `from` after another on its\nproperty.",
+          "patternProperties": {
+            "^[a-z][a-z0-9_]{0,63}$": {
+              "$ref": "#/$defs/CameraKeyframe"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": ["keyframes"],
+      "type": "object"
+    },
+    "CameraKeyframe": {
+      "additionalProperties": false,
+      "description": "A keyframe of the film's camera (`spec/02` §1.1): a layer keyframe's fields on one of the\ncamera's three properties.",
+      "properties": {
+        "at": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/KeyframeAt"
+            }
+          ],
+          "description": "The instant: an anchor plus an offset."
+        },
+        "curve": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/TokenId"
+            }
+          ],
+          "description": "The curve from `from`; required with `from`, forbidden without; never a spring."
+        },
+        "from": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Id"
+            }
+          ],
+          "description": "The previous keyframe of the same property, if the framing travels from it."
+        },
+        "property": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CameraProperty"
+            }
+          ],
+          "description": "What it frames."
+        },
+        "value": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/KeyframeValue"
+            }
+          ],
+          "description": "`px` for `x` and `y`, `milli` for `zoom`."
+        }
+      },
+      "required": ["property", "at", "value"],
+      "type": "object"
+    },
+    "CameraProperty": {
+      "description": "What a camera keyframe frames.",
+      "oneOf": [
+        {
+          "const": "x",
+          "description": "The design point at the frame's center, x.",
+          "type": "string"
+        },
+        {
+          "const": "y",
+          "description": "The design point at the frame's center, y.",
+          "type": "string"
+        },
+        {
+          "const": "zoom",
+          "description": "How large the design plane shows, in thousandths: 1000 shows it as designed.",
+          "type": "string"
+        }
+      ]
+    },
     "Canvas": {
       "additionalProperties": false,
       "description": "The design canvas in design pixels; each side 16–16 384.",
@@ -1512,6 +1598,14 @@
               ],
               "description": "The canvas ground: a color token."
             },
+            "camera": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Camera"
+                }
+              ],
+              "description": "The film's camera (schema 3); without it, the frame is the canvas."
+            },
             "canvas": {
               "allOf": [
                 {
@@ -1726,6 +1820,11 @@
           "additionalProperties": false,
           "description": "An instance of a primitive.",
           "properties": {
+            "depth_milli": {
+              "description": "How far behind the design plane it sits, in thousandths of the camera's distance at\nrest (schema 3); without it, on the design plane. Only the film's camera reads it.",
+              "format": "int64",
+              "type": "integer"
+            },
             "keyframes": {
               "additionalProperties": false,
               "description": "Hand-pinned keyframes.",
@@ -4022,7 +4121,7 @@
       "type": "object"
     },
     "schema": {
-      "description": "Schema version: `1` or `2`.",
+      "description": "Schema version: `1`, `2` or `3`.",
       "format": "int64",
       "type": "integer"
     },

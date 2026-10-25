@@ -435,6 +435,66 @@ fn keyframe_checks() {
     assert_eq!(keyframe_offsets(400, 0), [(Code::KeyframeOrder, to)]);
 }
 
+/// The camera's keyframes of example 08 moved: `x_into` (reached from `x_hold`) and `x_cut`
+/// (no `from`), on `s1.start`; `x_after` (from `x_cut`) added at `after_ms` if given.
+fn camera_offsets(into_ms: i64, cut_ms: i64, after: Option<(i64, &str)>) -> Vec<(Code, String)> {
+    let mut doc = example("08-kamera");
+    let Some(Node::Film(film)) = doc.nodes.get_mut("film") else {
+        unreachable!()
+    };
+    let camera = film.camera.as_mut().unwrap();
+    for (k, ms) in [("x_into", into_ms), ("x_cut", cut_ms)] {
+        let kf = camera.keyframes.get_mut(k).unwrap();
+        kf.at.offset = Time::ms(ms);
+    }
+    if let Some((ms, from)) = after {
+        let mut later = camera.keyframes["x_into"].clone();
+        later.at.offset = Time::ms(ms);
+        later.from = Some(Id::new(from).unwrap());
+        camera.keyframes.insert(Id::new("x_after").unwrap(), later);
+    }
+    match solve(&doc) {
+        Ok(_) => Vec::new(),
+        Err(e) => e.issues.into_iter().map(|i| (i.code, i.path)).collect(),
+    }
+}
+
+/// The camera's keyframes are checked like a layer's on the film's span; one instant holds two
+/// keyframes of a property only as an arrival and a cut (`spec/02` §1.1).
+#[test]
+fn camera_keyframe_checks() {
+    let path = |k: &str| format!("nodes/film/camera/keyframes/{k}");
+    // The example's cut: the arrival and the cut share 1500 ms.
+    assert_eq!(camera_offsets(1500, 1500, None), []);
+    // A cut apart from its arrival is a jump later on.
+    assert_eq!(camera_offsets(1500, 1800, None), []);
+    // A keyframe after the cut travels from the cut, not from the arrival.
+    assert_eq!(camera_offsets(1500, 1500, Some((1900, "x_cut"))), []);
+    assert_eq!(
+        camera_offsets(1500, 1500, Some((1900, "x_into"))),
+        [(Code::KeyframeOrder, path("x_after"))]
+    );
+    // Two arrivals, or two cuts, cannot share an instant.
+    assert_eq!(
+        camera_offsets(1500, 1500, Some((1500, "x_hold"))),
+        [
+            (Code::KeyframeCollision, path("x_into")),
+            (Code::KeyframeOrder, path("x_into")),
+        ]
+    );
+    // The span is the film's: 0–3000 ms, closed.
+    assert_eq!(camera_offsets(1500, 3000, None), []);
+    assert_eq!(
+        camera_offsets(1500, 3001, None),
+        [(Code::KeyframeOutsideSpan, path("x_cut"))]
+    );
+    // The arrival before its `from`.
+    assert_eq!(
+        camera_offsets(1000, 1500, None),
+        [(Code::KeyframeOrder, path("x_into"))]
+    );
+}
+
 /// Every option is a record the pipeline accepts at a writable path, and once applied the
 /// reported cycle is gone: the document solves, or reports another cycle.
 #[test]

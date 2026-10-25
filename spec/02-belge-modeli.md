@@ -12,7 +12,7 @@ Belge tek bir kayıttır:
 
 | Alan | Tür | Anlamı |
 |---|---|---|
-| `schema` | tam sayı ≥ 1 | Şema sürümü; bu şartname `2`, motor `1`'i de okur ([05](05-hash-ve-surumleme.md) §3) |
+| `schema` | tam sayı ≥ 1 | Şema sürümü; bu şartname `3`, motor `1` ve `2`'yi de okur ([05](05-hash-ve-surumleme.md) §3) |
 | `nodes` | harita `Id` → Node | Düğümler. Düz bir haritadır; ağaç yapısı `parent` alanıyla kurulur (§1) |
 | `constraints` | harita `Id` → Constraint | Açık kısıtlar ([03](03-kisit-dili.md) §3) |
 | `tokens` | harita `TokenId` → Token | Belgenin kullandığı token'ların değerleri (§7) |
@@ -35,6 +35,15 @@ Belge tek bir kayıttır:
 | Uzamsal fark kısıtları: `align` ve `gap` | [03](03-kisit-dili.md) §10 |
 
 `schema` alanı `1` olan bir belge bunların hiçbirini taşıyamaz. Taşırsa okuyucu yapının yolunda `schema_version` ile reddeder: yapıyı tanır, ama o sürümde yoktur ([01](01-kanonik-kodlama.md) §8).
+
+**Şema 3.** Şema 3, şema 2'nin üstüne yalnızca ekler ([ADR 0096](../docs/adr/0096-sema-3-film-kamerasi.md)):
+
+| Ne | Nerede |
+|---|---|
+| Filmin kamerası: `film.camera` | §1.1 |
+| Katmanın derinliği: `depth_milli` | §1.4 |
+
+`schema` alanı `1` ya da `2` olan bir belge bunları taşıyamaz; taşırsa ret yine yapının yolunda `schema_version`'dır. Okuyucu bir belgenin bütün sonraki sürüm yapılarını yol sırasıyla dizer, ilkini bildirir.
 
 ## 1. Düğümler
 
@@ -63,6 +72,7 @@ Kimliği her zaman `film`'dir. `parent` ve `order` alanı yoktur.
 | `tempo` | Tempo | — | Vuruş ızgarası ([03](03-kisit-dili.md) §5). Yoksa vuruş cinsinden süre ve `snap` yasaktır | |
 | `shutter` | Shutter | — | Obtüratör (şema 2). Yoksa obtüratör kapalıdır: hareket bulanıklığı yok | `render-mimarisi.md` §7, ADR 0070 |
 | `grain` | Grain | — | Film geneli gren (şema 2). Yoksa gren yok | `render-mimarisi.md` §8, ADR 0049, 0071 |
+| `camera` | Camera | — | Filmin kamerası (şema 3). Yoksa kare tuvalin kendisidir | ADR 0096 |
 | `timing` | `hug` \| `fixed` | ✓ | §2. `fill` kökte yasak | |
 | `arrange` | `sequence` \| `parallel` | ✓ | §2 | |
 
@@ -93,6 +103,33 @@ Kimliği her zaman `film`'dir. `parent` ve `order` alanı yoktur.
 - Gren bütün kareye, çıktı dönüşümünden önce uygulanır (`render-mimarisi.md` §1, §8).
 - Grenin ölçülmüş modeli motorundur ve render kaydında yazılır: çıktı pikseli başına beyaz gren, her karede yeni çekim, ışığa yanıt (`L^0,58`), renk greninin luma'ya oranı 0,46 ([ADR 0049](../docs/adr/0049-gorunum-tokenlari.md)). Belge yalnızca filmin seçtiği şiddeti ve tohumu taşır.
 - Gren bir katmanın alanında da olabilir (`grain_gradient@2`, [ADR 0071](../docs/adr/0071-shader-dugumu-abi.md)). Film geneli gren ondan bağımsızdır; ikisi birlikteyse ikisi de uygulanır.
+
+**Camera** (şema 3, [ADR 0096](../docs/adr/0096-sema-3-film-kamerasi.md)):
+
+| Alan | Tür | | Anlamı |
+|---|---|---|---|
+| `keyframes` | harita `Id` → CameraKeyframe | ✓ | Çerçevelemenin elle sabitlenmiş anahtar kareleri. Boş harita dinlenen kameradır |
+
+**CameraKeyframe:** bir katman anahtar karesinin alanları (§6), kameranın üç özelliğinde:
+
+| Alan | Tür | | Anlamı |
+|---|---|---|---|
+| `property` | `"x"` \| `"y"` \| `"zoom"` | ✓ | `x`, `y`: karenin ortasındaki tasarım noktası. `zoom`: tasarım düzleminin ne kadar büyük göründüğü, binde bir; 1000 tasarlandığı gibi |
+| `at` | `{anchor, offset}` | ✓ | An: bir çapa + `Time` kayması (§6) |
+| `value` | PropValue | ✓ | `x` ve `y` için `px` (±65 536), `zoom` için `milli` (1–1 000 000) |
+| `from` | `Id` (kamera anahtar karesi) | — | Bu anahtara gelinen önceki anahtar; aynı özellikte olmalı |
+| `curve` | `TokenId` (bezier, exp_in, linear) | `from` varsa ✓, yoksa yasak | `from` ile bu anahtar arasındaki eğri. Yay yasaktır (§6) |
+
+- **Yokluk anlamdır:** `camera` yoksa kare tuvalin kendisidir. Anahtarı olmayan özellik dinlenir: `x` tuvalin yatay ortası, `y` dikey ortası, `zoom` 1000. Dinlenen kamera kareye dokunmaz: kare, kamerasız belgeninkiyle bit bit aynıdır. Motorun varsayılan bir kamera hareketi yoktur.
+- **Değer** §6'daki gibidir: ilk anahtardan önce ilkinin değeri; `from`'lu anahtara eğriyle gelinir, `from`'suz anahtarda sıçranır. Anahtar karelerin anı kareye nicelenir; kamera yolu çözücünün çapalarına biner, çapa kayınca kayar.
+- **Görüntü:** Kamera `x`, `y`'ye bakar ve `zoom` kat yakındır: tasarım düzleminin `q` noktası karede `merkez + zoom · (q − (x, y))`'dedir. Kamera bütün katmanlara uygulanır: yerleşime, bulanıklığa, maskelere ve kırpmalara. Shader zemini de kameranın görüşüyle çizilir ([ADR 0096](../docs/adr/0096-sema-3-film-kamerasi.md)); tek renkli dolgu (`solid@1`) her yerleşimde karenin tamamıdır.
+- **Kesme:** `from`'suz bir anahtar, özelliğin ondan önce tuttuğu değeri değiştiriyorsa **kesmedir**: çerçeveleme tek karede değişir. Aynı değeri tutan `from`'suz anahtar bir bekleme işaretidir, kesme değildir.
+  - Hareket hâlindeki kamera kesilirken iki anahtar aynı ana düşer: önceki yolun `from`'lu **varış** anahtarı ve `from`'suz **kesme** anahtarı. O anda varış önce, kesme sonra gelir; sonraki anahtar kesmeden yola çıkar (`from`'u kesmedir). Aynı özellikte aynı ana başka bir anahtar düşemez ([03](03-kisit-dili.md) §7.6).
+  - Varışın değeri hiç görünmez: kesme karesinde kesmenin değeri geçerlidir. Varış, kesmeye hızlanan yolun bittiği yeri ve eğrisini söyler; kamera kesmede durmaz (`mimari.md` §3.2).
+- **Obtüratör:** Kamera hareketi obtüratörle bulanır (Shutter). Kesme bulanmaz: kesme karesinin obtüratör anları kesmeden sonraki çerçevelemeyi görür.
+- **Derinlik:** Bir katmanın `depth_milli`'si (§1.4) onu tasarım düzleminin arkasındaki bir düzleme koyar. İğne delikli bir kamera dinlenirken her düzlemi tasarlandığı gibi görür; hareket edince uzak düzlem daha az hareket eder (paralaks): `d = depth_milli / 1000` için tasarım düzlemindeki `Δ` kaydırma o düzlemde `Δ / (1 + d)`'dir, `zoom` ise o düzlemi `zoom · (1 + d) / (1 + d · zoom)` kat gösterir (kamera uzaklığının `1 / zoom`'una gelmiştir).
+- **Alan derinliği** (merceğin bulanıklığı, odak) kamerada yoktur: P7'nin fiziksel kamerasıdır (`render-mimarisi.md` §8.1). Bugünkü derinlik bulanıklığı `focus@1`'in `depth`'idir ([ADR 0097](../docs/adr/0097-focus-1-kameranin-kisayolu.md)).
+- Bir sahnenin kendi kamerası yoktur: sahne düzeyindeki çerçeveleme, sahnenin çapalarına binen film anahtarlarıyla yazılır (`s2.start`).
 
 ### 1.2 `scene`: çekim
 
@@ -130,6 +167,7 @@ Bir primitifin örneğidir. Çocuğu olmaz.
 | `props` | harita `Id` → PropValue | ✓ | Primitifin parametreleri (§4) | |
 | `motions` | harita `Id` → Motion | ✓ | Hareket niyetleri; anahtar, primitifin hareket yuvasının adıdır (§5) | |
 | `keyframes` | harita `Id` → Keyframe | ✓ | Elle sabitlenmiş anahtar kareler (§6) | |
+| `depth_milli` | tam sayı, 0–1 000 000 | — | Tasarım düzleminin arkasındaki uzaklığı, kameranın dinlenmedeki uzaklığının binde biri (şema 3). Yoksa tasarım düzlemindedir. Yalnızca filmin kamerası okur (§1.1): uzak düzlem kamerayla daha az kayar ve büyür | ADR 0096 |
 
 ## 2. Zaman boyutu ve düzen
 
@@ -259,7 +297,7 @@ Her token'ın bir `kind`'ı ve bir `source`'u vardır. `source` token'ın nerede
 | `palette` | `srgb`: dizi | 1–16 eleman, sıralı | Renk sırası (ör. gradyan durakları) |
 | `type` | `font` (varlık, `font` türü), `size_px`, `weight`, `tracking_milli_em`, `line_height_milli` | boyut 1–2000; ağırlık 1–1000; tracking −200–200; satır yüksekliği 500–3000 | Yazı stili |
 
-**Motorun hareket kütüphanesi** (`atelier.motion@1`, A1.4'te yayımlandı). Bu tablo, `docs/mimari.md` §3.2'deki token'ların tam sayı karşılığıdır:
+**Motorun hareket kütüphanesi** (`atelier.motion@2`; `@1` A1.4'te yayımlandı, `@2` onun bütün token'larını aynı değerlerle taşır ve film kamerasının üç ölçülmüş eğrisini ekler, 3.3c, [ADR 0096](../docs/adr/0096-sema-3-film-kamerasi.md)). Bu tablo, `docs/mimari.md` §3.2'deki token'ların tam sayı karşılığıdır:
 
 | Token | `kind` | Değerler | Kaynak |
 |---|---|---|---|
@@ -275,8 +313,11 @@ Her token'ın bir `kind`'ı ve bir `source`'u vardır. `source` token'ın nerede
 | `ease.system_enter` | bezier | (0, 0, 580, 1000); 100–500 ms | Apple `easeOut`, giriş. Süre: arayüz hareketi bandı |
 | `ease.system_exit` | bezier | (420, 0, 1000, 1000); 100–500 ms | Apple `easeIn`, çıkış |
 | `ease.system_standard` | bezier | (420, 0, 580, 1000); 100–500 ms | Apple `easeInEaseOut`, yerinde |
+| `ease.into_cut` | bezier | (998, -21, 838, 808); 384–416 ms | `@2`. 0001 ölçümü (T18): kesmeye hızlanan pan, kare 1048–1072, 400 ms; aralık ± bir kaynak karesi |
+| `ease.from_cut` | bezier | (61, 22, 0, 915); 564–597 ms | `@2`. 0001 ölçümü (T18): kesmeden çıkan yavaşlayan pan, kare 1072'den, 580 ms |
+| `ease.pull_out` | exp_in | τ 49; 256–289 ms | `@2`. 0001 ölçümü (T18): tıklamadan sonra 0,724×'e uzaklaşma, τ 49 ms, 272,5 ms |
 
-Kütüphanenin verisi `crates/atelier-motion/library/atelier.motion@1.json`'dadır; bir test bu tabloyu ve `docs/mimari.md` §3.2'yi onunla karşılaştırır (ADR 0028).
+Kütüphanenin verisi `crates/atelier-motion/library/atelier.motion@<N>.json`'dadır; bir test bu tabloyu ve `docs/mimari.md` §3.2'yi en yeni sürümle karşılaştırır, bir başkası `@2`'nin `@1`'in her token'ını aynı değerle taşıdığını denetler (ADR 0028, 0096).
 
 **Linter:** `source` değeri `atelier.motion@N` olan bir token'ın değerleri, kütüphanenin N. sürümündekiyle aynı olmalıdır. Aksi halde biri `spring.smooth` adıyla zıplayan bir yay yazmış demektir.
 
@@ -385,3 +426,15 @@ Bir belge, ayrıştırma kurallarından ([01](01-kanonik-kodlama.md) §8) sonra 
 | `space_keyframed` | Uzamsal çapanın konumu elle anahtar karelerle yönetiliyor (§6): konumu ya anahtar kareler ya kısıtlar verir |
 | `space_placement` | Bir `align`'ın `to`'su bir film çizgisi; ya da bir konum hiçbir köke bağlanmıyor: yalnızca birbirini yerleştiren `align`'lardan oluşan, ne bir film çizgisine ne yerleştirilmemiş bir konuma varan öbek ([03](03-kisit-dili.md) §10.5) |
 | `range` | `delta_px` ya da `min_px` ±65 536'nın dışında |
+
+Şema 3'ün kamerası ve derinliği için (§1.1, §1.4):
+
+| Kod | Kural |
+|---|---|
+| `wrong_type` | Kamera anahtarının `property`'si `x`, `y`, `zoom` değil; ya da değeri özelliğinin türünde değil: `x` ve `y` `px`, `zoom` `milli` |
+| `range` | Kameranın `x` ya da `y`'si ±65 536'nın, `zoom`'u 1–1 000 000'in, bir katmanın `depth_milli`'si 0–1 000 000'in dışında |
+| `dangling_reference` | Kamera anahtarının çapası, `from`'u (kamerada ve aynı özellikte) ya da eğrisi |
+| `keyframe_curve` | Kamera anahtarında `from` ve `curve` birlikte değil; ya da `curve` bir yay |
+| `schema_version` | Şema 1 ya da 2 belgesinde `film.camera` ya da bir katmanın `depth_milli`'si |
+
+Kameranın anahtar kare denetimleri (filmin aralığı, çarpışma, sıra) çözücünündür ([03](03-kisit-dili.md) §7.6).
