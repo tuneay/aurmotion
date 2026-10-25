@@ -60,3 +60,5 @@ Belirleyici gerekçe: kabul hattı tek kapıdır; düzenleme, öneri ve geri al 
   - Kanıt süresi düzenleme akışını yavaşlatırsa (kurucunun ölçümüyle): kapsam dışını örnekleyen bir kanıt değil, daha hızlı render tartılır.
   - A7.4 yönetmenin önerisini başka bir biçimle getirirse.
   - Oynatmada panel gecikmesi 100 ms'yi aşarsa: oynatma durumu ayrı olaya alınır.
+
+**Değişti (2026-10-25, A7.4, [0098](0098-oneri-dallari.md) ve [0099](0099-masaustu-ile-beyin-tikla-soyle-ve-his.md)):** yeniden açma koşulu ("A7.4 yönetmenin önerisini başka bir biçimle getirirse") tuttu. Yönetmenin önerisi artık bir öneri dalıdır: beynin cevabı ajanın kayıtlarıdır, eleştiri dosyasının tek `set`'li düzeltmesi tek değişiklikli bir daldır (kullanıcının kaydı). Kartın "Uygula"sı dalın bütün değişikliklerini yönetmen anıyla alır, "Dal olarak dene" perdeyi açar; 5. madde (öneri kaynağı eleştiri dosyası) yerini 0099'a bıraktı, eleştiri dosyası yine okunur.

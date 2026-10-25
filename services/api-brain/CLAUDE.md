@@ -10,11 +10,12 @@ Yapay zekâ beyni v1 (A4.2): yönetmen, sanat yönetmeni ve hareket tasarımcıs
 | `src/engine/bundle.ts` | SDK ile betiği kum havuzunun tek modülüne bağlar; tipler yerinde silinir, satırlar korunur |
 | `src/engine/sandbox.ts` | Betiği `atelier-code-run` sürecinde derler: batch ve kaynak haritası, ya da satırına konmuş hata |
 | `src/tools/session.ts` | Bir filmin oturumu: `compile`, `revise` (kaçışlı harfi harf olarak da okur), `apply`, `lint`, `telemetry` (dört dönüş), deneyin ikinci ölçümü için ayrı `claim`; model metinleri |
+| `src/tools/patch.ts` | Masaüstünün belgesinde yama oturumu (ADR 0099): belge çekirdeğe doğuşu olarak girer (durum hash'i masaüstününkiyle aynı olmalı), her okumanın değişiklikleri sırayla birer kayıt, `lint` gönderilen belgedeki bulguları ayırır |
 | `src/tools/measure.ts` | Telemetri gelene kadar ölçümün zaman tarafı: çözülmüş zaman çizelgesinden olaylar |
 | `src/model/client.ts` | Tek model (`claude-opus-5-5`), rol başına effort, akış, defter ve liste fiyatıyla maliyet, `count_tokens` |
 | `src/model/prompt.ts` | Katmanlar: 1–2 tek sistem bloğu (bütün roller aynı bayt), 3 ikinci blok, 4–6 ilk kullanıcı bloğu; her biri bir saatlik önbellek kesiti |
 | `src/model/schema.ts` | Üretilmiş `agent.schema.json`'dan strict şema: yalnızca strict modun söyleyemediği kısıtlar düşer |
-| `src/agents/` | `director` (rotalar, çekim listesi), `swap` (ürün takası kapısı), `art-director` (görünüş), `motion-designer` (betik + iddialar, araç döngüsü), `structured` (iki kez tutulan yapılandırılmış çıktı), `loop` (araç döngüsü) |
+| `src/agents/` | `director` (rotalar, çekim listesi), `swap` (ürün takası kapısı), `art-director` (görünüş), `motion-designer` (betik + iddialar, araç döngüsü), `suggest` (masaüstünün isteğine editörün cevabı: okumalar ve kayıtları, ADR 0099), `structured` (iki kez tutulan yapılandırılmış çıktı), `loop` (araç döngüsü) |
 | `src/pipeline.ts` | Brief → rotalar → (⏸ sabit seçim) → çekim listesi + takas kapısı → görünüş → betik → belge, animatik, köken kaydı |
 | `src/animatic.ts` | Çözülmüş zamanlamadan SVG animatik |
 | `src/ci-author.ts` | Direktif CI'ının model yazarı, kum havuzu derleyicisi, çekirdek uygulayıcısı |
@@ -22,7 +23,7 @@ Yapay zekâ beyni v1 (A4.2): yönetmen, sanat yönetmeni ve hareket tasarımcıs
 | `src/identity/` | Kimlik: `token.ts` (RS256, JWKS, `iss`, `exp`), `session.ts` (istek → principal, aktör), `workos.ts` (SDK'sız WorkOS istemcisi), `store.ts` (yansıma yazmaları, oturumlar, RLS altında `/me`), `mirror.ts` (olaylar bir kez, sırasız teslimat, Events API çekmesi), `provision.ts` (kişinin kendi organizasyonu), `webhook.ts` (imza) |
 | `src/db/migrate.ts`, `migrations/` | Düz SQL migrasyonlar, tek işlem, SHA-256 sabitleme, danışman kilit |
 | `src/experiment/` | ADR 0062 §3 deneyi: iki kol (`run.ts`), ham kolun oturumu (`raw.ts`), kollar arası eşit referanslar (`reference.ts`), düzenleme biçimi ve okumaları (`edits.ts`), on düzenleme (`edits-a42.ts`) |
-| `scripts/` | `smoke`, `film`, `directive-ci`, `experiment`, `latency`; API için `serve`, `migrate`, `events` (Events API çekmesi); anahtarlar `env.ts` ile |
+| `scripts/` | `smoke`, `film`, `directive-ci`, `experiment`, `latency`, `suggest` (masaüstünün süreci: stdin istek, stdout cevap; koşunun kaydı `runs/suggest/<istek>/`); API için `serve`, `migrate`, `events` (Events API çekmesi); anahtarlar `env.ts` ile |
 | `experiment/a4.2/` | Deneyin brief'i ve kayıtları |
 
 ## Kurallar
@@ -48,6 +49,7 @@ node services/api-brain/scripts/serve.ts          # API: migrasyonlar, sonra 340
 node services/api-brain/scripts/events.ts         # WorkOS olaylarını Events API'den çekip yansıtır (geliştirme)
 node services/api-brain/scripts/latency.ts        # düzenleme → dönüşler, model yok
 node services/api-brain/scripts/smoke.ts          # tek ücretli prova
+node services/api-brain/scripts/suggest.ts < istek.json   # masaüstünün bir isteği (ücretli; anahtar yoksa sözle cevap, çağrı yok)
 node services/api-brain/scripts/film.ts services/api-brain/experiment/a4.2/brief.json <çıktı>
 node services/api-brain/scripts/directive-ci.ts <etiket> [--champion <rapor.json>]
 node services/api-brain/scripts/experiment.ts <film-çıktısı> <çıktı> [--arms sdk,raw] [--edits N]
