@@ -892,6 +892,75 @@ fn base64(bytes: &[u8]) -> String {
 mod tests {
     use super::*;
 
+    const FIRST: &[u8] =
+        include_bytes!("../../../../crates/atelier-engine/tests/frames/first-frame.json");
+    const SPARKLE: &[u8] =
+        include_bytes!("../../../../crates/atelier-engine/tests/frames/sparkle.svg");
+
+    #[test]
+    fn a_package_opens_with_its_assets_and_names_a_missing_or_damaged_one() {
+        let root =
+            std::env::temp_dir().join(format!("atelier-engine-package-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        let svg = root.join("sparkle.svg");
+        std::fs::write(&svg, SPARKLE).unwrap();
+        let dir = root.join("film.aurmotion");
+        let doc = parse_document(FIRST).unwrap();
+        let mut editor = crate::edit::Editor::open(&doc).unwrap();
+        drop(package::Package::create(&dir, &mut editor, std::slice::from_ref(&svg)).unwrap());
+        // The file beside the package would be found by hash; it goes, so only the store counts.
+        std::fs::remove_file(&svg).unwrap();
+        let request = OpenRequest {
+            path: dir.clone(),
+            assets: Vec::new(),
+        };
+        let sparkle = |o: &Opened| o.view.assets.iter().find(|a| a.id == "sparkle").cloned();
+        let (_, opened, loaded) = open_document(&request, 1).unwrap();
+        assert!(loaded.is_some());
+        // The package holds its file while it is open.
+        drop(loaded);
+        assert!(
+            sparkle(&opened).unwrap().supplied,
+            "from the package's store"
+        );
+        assert_eq!(opened.notes, None);
+
+        let hash = blake3::hash(SPARKLE).to_hex().to_string();
+        let stored = package::asset_path(&dir, &hash);
+        let mut bad = SPARKLE.to_vec();
+        bad[0] ^= 1;
+        std::fs::write(&stored, &bad).unwrap();
+        let (_, opened, _) = open_document(&request, 2).unwrap();
+        let asset = sparkle(&opened).unwrap();
+        assert!(!asset.supplied, "a damaged file is not the asset");
+        let notes = opened.notes.unwrap();
+        assert!(
+            notes.text.contains("bozuk") && notes.text.contains(&hash[..12]),
+            "{notes:?}"
+        );
+
+        std::fs::remove_file(&stored).unwrap();
+        let (_, opened, _) = open_document(&request, 3).unwrap();
+        // Missing: the shell says it by the asset's id and kind (`missing_assets`).
+        assert_eq!(
+            (
+                sparkle(&opened).unwrap().supplied,
+                sparkle(&opened).unwrap().kind.as_str()
+            ),
+            (false, "vector")
+        );
+        // Given again, it goes back into the store.
+        std::fs::write(&svg, SPARKLE).unwrap();
+        let again = OpenRequest {
+            path: dir.clone(),
+            assets: vec![svg],
+        };
+        let (_, opened, _) = open_document(&again, 4).unwrap();
+        assert!(sparkle(&opened).unwrap().supplied);
+        assert_eq!(package::read_asset(&dir, &hash).unwrap().unwrap(), SPARKLE);
+    }
+
     #[test]
     fn base64_is_standard() {
         assert_eq!(base64(b""), "");
