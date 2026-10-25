@@ -23,6 +23,18 @@ export type AgentOutput =
     }
   | {
       calibration_pair: CalibrationPair;
+    }
+  | {
+      shot_list: ShotList;
+    }
+  | {
+      look: Look;
+    }
+  | {
+      swap_answer: SwapAnswer;
+    }
+  | {
+      submission: Submission;
     };
 /**
  * Where a token came from (`atelier.motion@1`, `document`); also an actor id.
@@ -237,6 +249,155 @@ export type PairOrigin = "library" | "own";
  * Whether a pair can be judged yet.
  */
 export type PairStatus = "pending" | "ready";
+/**
+ * Feature films show the real interface; brand films show its metaphor.
+ */
+export type Genre = "feature" | "brand";
+/**
+ * An asset kind.
+ */
+export type AssetKind = "font" | "image" | "video" | "audio" | "vector";
+/**
+ * `Id` parts joined by dots: `spring.smooth`.
+ */
+export type TokenId = string;
+/**
+ * A token's value, copied into the document (`spec/02` §7).
+ */
+export type Token =
+  | {
+      /**
+       * b, 0–999 thousandths.
+       */
+      bounce_milli: number;
+      /**
+       * T, 1–5000 ms.
+       */
+      duration_ms: number;
+      kind: "spring";
+      /**
+       * Where it was copied from.
+       */
+      source: Source;
+    }
+  | {
+      kind: "bezier";
+      /**
+       * Longest allowed duration; ≤ 10 000.
+       */
+      max_ms: number;
+      /**
+       * Shortest allowed duration; 1 ≤ min ≤ max.
+       */
+      min_ms: number;
+      /**
+       * Where it was copied from.
+       */
+      source: Source;
+      /**
+       * 0–1000.
+       */
+      x1_milli: number;
+      /**
+       * 0–1000.
+       */
+      x2_milli: number;
+      /**
+       * −1000–2000.
+       */
+      y1_milli: number;
+      /**
+       * −1000–2000.
+       */
+      y2_milli: number;
+    }
+  | {
+      kind: "exp_in";
+      /**
+       * Longest allowed duration.
+       */
+      max_ms: number;
+      /**
+       * Shortest allowed duration.
+       */
+      min_ms: number;
+      /**
+       * Where it was copied from.
+       */
+      source: Source;
+      /**
+       * τ, 1–5000 ms.
+       */
+      tau_ms: number;
+    }
+  | {
+      kind: "linear";
+      /**
+       * Longest allowed duration.
+       */
+      max_ms: number;
+      /**
+       * Shortest allowed duration.
+       */
+      min_ms: number;
+      /**
+       * Where it was copied from.
+       */
+      source: Source;
+    }
+  | {
+      kind: "color";
+      /**
+       * Where it was copied from.
+       */
+      source: Source;
+      /**
+       * The color.
+       */
+      srgb: Srgb;
+    }
+  | {
+      kind: "palette";
+      /**
+       * Where it was copied from.
+       */
+      source: Source;
+      /**
+       * 1–16 colors, in order.
+       */
+      srgb: Srgb[];
+    }
+  | {
+      /**
+       * A `font` asset.
+       */
+      font: Id;
+      kind: "type";
+      /**
+       * Thousandths, 500–3000.
+       */
+      line_height_milli: number;
+      /**
+       * 1–2000.
+       */
+      size_px: number;
+      /**
+       * Where it was copied from.
+       */
+      source: Source;
+      /**
+       * Thousandths of an em, −200–200.
+       */
+      tracking_milli_em: number;
+      /**
+       * The `wght` axis value, 1–1000.
+       */
+      weight: number;
+    };
+/**
+ * An sRGB color: `#rrggbb`, lowercase.
+ */
+export type Srgb = string;
 
 /**
  * The motion spec: one shot's motion as plan, measurement or critique, in one schema
@@ -720,4 +881,221 @@ export interface Clip {
    * The window's start in the source, milliseconds.
    */
   start_ms: number;
+}
+/**
+ * The director's shot list for the chosen route (`roles/director.md`, Output 2–3): the film's
+ * contract and genre, and per shot what it says, what it proves, what the eye follows, how
+ * long it lasts, its copy, how it is bonded to the shot before and its plan. The motion
+ * designer copies the words verbatim and names its layers by the plan's elements.
+ */
+export interface ShotList {
+  /**
+   * A feature film shows the real interface; a brand film shows a metaphor.
+   */
+  genre: Genre;
+  /**
+   * "The user does X, the product changes Y, Z happens", in the film's language.
+   */
+  narrative_contract: Description;
+  /**
+   * The chosen route.
+   */
+  route: Id;
+  /**
+   * The shots, in order.
+   */
+  shots: ShotPlan[];
+}
+/**
+ * One shot of a [`ShotList`].
+ */
+export interface ShotPlan {
+  /**
+   * How the shot is joined to the one before: a persistent element, a match cut or a
+   * camera move (`SRK-01`); absent for the first shot only.
+   */
+  bond_in?: Description;
+  /**
+   * The copy, one entry per card: at most five words each (`TYP-14`).
+   */
+  copy: Description[];
+  /**
+   * How long, normally in beats.
+   */
+  duration: Time;
+  /**
+   * The layer the eye follows (FELSEFE, principle 4).
+   */
+  focus: Id;
+  /**
+   * The shot's node id in the document.
+   */
+  id: Id;
+  /**
+   * What the shot is for, in the film's language.
+   */
+  intent: Description;
+  /**
+   * The relations and events the shot must show; the analyzer measures against it.
+   */
+  plan: MotionSpec;
+  /**
+   * What only this product does here; it must not survive the product swap (ADR 0054 §2).
+   */
+  product_truth: Description;
+}
+/**
+ * The art director's look (`roles/art-director.md`, Output 1–2): the tokens every script
+ * declares, the library curves the brand moves on, the assets the tokens need and the brand's
+ * motion identity as ranges and behaviours.
+ */
+export interface Look {
+  /**
+   * The assets the tokens use, by id: fonts with their licence, the logo.
+   */
+  assets: LookAsset[];
+  /**
+   * The library curves this brand uses, by name (`spring.smooth`); a script copies them with
+   * `f.lib` (ADR 0058 §2).
+   */
+  curves: TokenId[];
+  /**
+   * How this brand moves (`docs/cozumler.md` Y13.2).
+   */
+  identity: Identity;
+  /**
+   * Colours, palettes and type styles by the document's names (`color.paper`), each with
+   * the reason it is this brand's. Never a curve: curves come from the library.
+   */
+  tokens: LookToken[];
+}
+/**
+ * One asset of a [`Look`].
+ */
+export interface LookAsset {
+  /**
+   * Its kind and note; no hash until the file is provided.
+   */
+  asset: Asset;
+  /**
+   * The document's id for it.
+   */
+  id: Id;
+}
+/**
+ * An asset slot (`spec/02` §8).
+ */
+export interface Asset {
+  /**
+   * The content's BLAKE3 hash; absent while the asset is asked for but not provided.
+   */
+  hash?: ContentHash;
+  /**
+   * What it is.
+   */
+  kind: AssetKind;
+  /**
+   * What it is and where it came from.
+   */
+  note: Description;
+}
+/**
+ * A brand's motion identity: every field a range or a behaviour rule, never a single value,
+ * so two films of the brand can differ and still be hers (`roles/art-director.md`).
+ */
+export interface Identity {
+  /**
+   * The range of the breath before a section change (`SES-10`).
+   */
+  breath_ms: Span;
+  /**
+   * How colour behaves.
+   */
+  color: Description;
+  /**
+   * How cut density behaves over the film.
+   */
+  cut_density: Description;
+  /**
+   * The motifs, each with when it leads, supports or vanishes (`MRK-03`).
+   */
+  motifs: Description[];
+  /**
+   * The motion personality in one line, derived from the logo, the product and the voice.
+   */
+  personality: Description;
+  /**
+   * The range of shot lengths.
+   */
+  shot_ms: Span;
+  /**
+   * The signature transition, derived from the brand's own material.
+   */
+  signature_transition: Description;
+  /**
+   * How the brand sounds; carried to the sound designer (A5).
+   */
+  sound: Description;
+  /**
+   * How type behaves.
+   */
+  typography: Description;
+}
+/**
+ * A closed range of milliseconds.
+ */
+export interface Span {
+  /**
+   * The longest; at least `min_ms`.
+   */
+  max_ms: number;
+  /**
+   * The shortest.
+   */
+  min_ms: number;
+}
+/**
+ * One token of a [`Look`].
+ */
+export interface LookToken {
+  /**
+   * Why it is this brand's, in the film's language.
+   */
+  because: Description;
+  /**
+   * The document's name for it.
+   */
+  name: TokenId;
+  /**
+   * The token, source `document` until the brand package carries it.
+   */
+  token: Token;
+}
+/**
+ * The blind answer of the product-swap gate (ADR 0054 §2): with another product's name in
+ * the sentence, is it still true? Yes rejects the shot.
+ */
+export interface SwapAnswer {
+  /**
+   * Why, in one line.
+   */
+  because: Description;
+  /**
+   * Whether the sentence is still true of the other product.
+   */
+  still_true: boolean;
+}
+/**
+ * The motion designer's output (`roles/motion-designer.md`, Output): the script and the claims
+ * beside it. The script is TypeScript text; the brain compiles it (ADR 0051 §3).
+ */
+export interface Submission {
+  /**
+   * The relations the film must keep, each with its reason (ADR 0051 §6).
+   */
+  claims: Claim[];
+  /**
+   * The script: `export default script((f) => { … })`.
+   */
+  script: string;
 }

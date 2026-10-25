@@ -1,0 +1,359 @@
+{
+  "timeline": {
+    "anchors": {
+      "esitlik.end": {
+        "den": 1,
+        "num": 10800
+      },
+      "esitlik.enter.end": {
+        "den": 1,
+        "num": 8460
+      },
+      "esitlik.enter.start": {
+        "den": 1,
+        "num": 8100
+      },
+      "esitlik.start": {
+        "den": 1,
+        "num": 8100
+      },
+      "esitlik_dis_sag.end": {
+        "den": 1,
+        "num": 10800
+      },
+      "esitlik_dis_sag.enter.end": {
+        "den": 1,
+        "num": 8580
+      },
+      "esitlik_dis_sag.enter.start": {
+        "den": 1,
+        "num": 8220
+      },
+      "esitlik_dis_sag.start": {
+        "den": 1,
+        "num": 8220
+      },
+      "esitlik_dis_sol.end": {
+        "den": 1,
+        "num": 10800
+      },
+      "esitlik_dis_sol.enter.end": {
+        "den": 1,
+        "num": 8580
+      },
+      "esitlik_dis_sol.enter.start": {
+        "den": 1,
+        "num": 8220
+      },
+      "esitlik_dis_sol.start": {
+        "den": 1,
+        "num": 8220
+      },
+      "esitlik_sag.end": {
+        "den": 1,
+        "num": 10800
+      },
+      "esitlik_sag.enter.end": {
+        "den": 1,
+        "num": 8460
+      },
+      "esitlik_sag.enter.start": {
+        "den": 1,
+        "num": 8100
+      },
+      "esitlik_sag.start": {
+        "den": 1,
+        "num": 8100
+      },
+      "film.end": {
+        "den": 1,
+        "num": 14400
+      },
+      "film.start": {
+        "den": 1,
+        "num": 0
+      },
+      "firca.end": {
+        "den": 1,
+        "num": 7200
+      },
+      "firca.enter.end": {
+        "den": 1,
+        "num": 5400
+      },
+      "firca.enter.start": {
+        "den": 1,
+        "num": 4800
+      },
+      "firca.start": {
+        "den": 1,
+        "num": 4800
+      },
+      "hedef_kare.end": {
+        "den": 1,
+        "num": 11400
+      },
+      "hedef_kare.exit.end": {
+        "den": 1,
+        "num": 11400
+      },
+      "hedef_kare.exit.start": {
+        "den": 1,
+        "num": 11100
+      },
+      "hedef_kare.start": {
+        "den": 1,
+        "num": 10800
+      },
+      "hedef_kod.end": {
+        "den": 1,
+        "num": 7200
+      },
+      "hedef_kod.start": {
+        "den": 1,
+        "num": 4800
+      },
+      "hedef_kod.swap_in.end": {
+        "den": 1,
+        "num": 6600
+      },
+      "hedef_kod.swap_in.start": {
+        "den": 1,
+        "num": 6000
+      },
+      "hedef_kod.swap_out.end": {
+        "den": 1,
+        "num": 6000
+      },
+      "hedef_kod.swap_out.start": {
+        "den": 1,
+        "num": 5700
+      },
+      "imza.end": {
+        "den": 1,
+        "num": 14400
+      },
+      "imza.enter.end": {
+        "den": 1,
+        "num": 12000
+      },
+      "imza.enter.start": {
+        "den": 1,
+        "num": 11400
+      },
+      "imza.exit.end": {
+        "den": 1,
+        "num": 14400
+      },
+      "imza.exit.start": {
+        "den": 1,
+        "num": 14000
+      },
+      "imza.start": {
+        "den": 1,
+        "num": 11400
+      },
+      "isaret.close.end": {
+        "den": 1,
+        "num": 3550
+      },
+      "isaret.close.start": {
+        "den": 1,
+        "num": 3000
+      },
+      "isaret.end": {
+        "den": 1,
+        "num": 3550
+      },
+      "isaret.start": {
+        "den": 1,
+        "num": 2400
+      },
+      "kart_ayni.end": {
+        "den": 1,
+        "num": 10800
+      },
+      "kart_ayni.enter.end": {
+        "den": 1,
+        "num": 9180
+      },
+      "kart_ayni.enter.start": {
+        "den": 1,
+        "num": 8700
+      },
+      "kart_ayni.exit.end": {
+        "den": 1,
+        "num": 10800
+      },
+      "kart_ayni.exit.start": {
+        "den": 1,
+        "num": 10530
+      },
+      "kart_ayni.start": {
+        "den": 1,
+        "num": 8700
+      },
+      "kart_duzelir.end": {
+        "den": 1,
+        "num": 7200
+      },
+      "kart_duzelir.enter.end": {
+        "den": 1,
+        "num": 5760
+      },
+      "kart_duzelir.enter.start": {
+        "den": 1,
+        "num": 5400
+      },
+      "kart_duzelir.exit.end": {
+        "den": 1,
+        "num": 7200
+      },
+      "kart_duzelir.exit.start": {
+        "den": 1,
+        "num": 6930
+      },
+      "kart_duzelir.start": {
+        "den": 1,
+        "num": 5400
+      },
+      "kodlar.end": {
+        "den": 1,
+        "num": 2400
+      },
+      "kodlar.enter.end": {
+        "den": 1,
+        "num": 1200
+      },
+      "kodlar.enter.start": {
+        "den": 1,
+        "num": 600
+      },
+      "kodlar.start": {
+        "den": 1,
+        "num": 600
+      },
+      "kodlar_durus.end": {
+        "den": 1,
+        "num": 4800
+      },
+      "kodlar_durus.start": {
+        "den": 1,
+        "num": 2400
+      },
+      "kodlar_once.end": {
+        "den": 1,
+        "num": 10800
+      },
+      "kodlar_once.enter.end": {
+        "den": 1,
+        "num": 7680
+      },
+      "kodlar_once.enter.start": {
+        "den": 1,
+        "num": 7200
+      },
+      "kodlar_once.start": {
+        "den": 1,
+        "num": 7200
+      },
+      "kodlar_sonra.end": {
+        "den": 1,
+        "num": 10800
+      },
+      "kodlar_sonra.enter.end": {
+        "den": 1,
+        "num": 8280
+      },
+      "kodlar_sonra.enter.start": {
+        "den": 1,
+        "num": 7800
+      },
+      "kodlar_sonra.start": {
+        "den": 1,
+        "num": 7800
+      },
+      "serit.end": {
+        "den": 1,
+        "num": 2400
+      },
+      "serit.start": {
+        "den": 1,
+        "num": 0
+      },
+      "serit_durus.end": {
+        "den": 1,
+        "num": 4800
+      },
+      "serit_durus.start": {
+        "den": 1,
+        "num": 2400
+      },
+      "sh01_serit.end": {
+        "den": 1,
+        "num": 2400
+      },
+      "sh01_serit.start": {
+        "den": 1,
+        "num": 0
+      },
+      "sh02_isaret.end": {
+        "den": 1,
+        "num": 4800
+      },
+      "sh02_isaret.start": {
+        "den": 1,
+        "num": 2400
+      },
+      "sh03_duzeltme.end": {
+        "den": 1,
+        "num": 7200
+      },
+      "sh03_duzeltme.start": {
+        "den": 1,
+        "num": 4800
+      },
+      "sh04_kanit.end": {
+        "den": 1,
+        "num": 10800
+      },
+      "sh04_kanit.start": {
+        "den": 1,
+        "num": 7200
+      },
+      "sh05_imza.end": {
+        "den": 1,
+        "num": 14400
+      },
+      "sh05_imza.start": {
+        "den": 1,
+        "num": 10800
+      },
+      "zemin_duzeltme.end": {
+        "den": 1,
+        "num": 7200
+      },
+      "zemin_duzeltme.start": {
+        "den": 1,
+        "num": 4800
+      },
+      "zemin_imza.end": {
+        "den": 1,
+        "num": 14400
+      },
+      "zemin_imza.start": {
+        "den": 1,
+        "num": 10800
+      },
+      "zemin_kanit.end": {
+        "den": 1,
+        "num": 10800
+      },
+      "zemin_kanit.start": {
+        "den": 1,
+        "num": 7200
+      }
+    },
+    "snaps": []
+  }
+}

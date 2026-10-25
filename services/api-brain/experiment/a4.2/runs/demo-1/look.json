@@ -1,0 +1,150 @@
+{
+  "assets": [
+    {
+      "asset": {
+        "kind": "font",
+        "note": "Hanken Grotesk (değişken: wght), SIL Open Font License 1.1; lisans kaydı fonts/manifest.json, aile hanken-grotesk, commit eff37d1. Markanın kelime işareti bu yazıyla dizilir (ADR 0023); filmin söylediği başlık ve kapanıştaki aurmotion kelime işareti bundandır. İlk kareden önce yüklenir (TYP-08)."
+      },
+      "id": "font_display"
+    },
+    {
+      "asset": {
+        "kind": "font",
+        "note": "Geist Mono (değişken: wght), SIL Open Font License 1.1; lisans kaydı fonts/manifest.json, aile geist-mono, commit 75d6470. Kullanıcının yazdığı istek satırı bununla dizilir: stüdyonun filmi kodla yazdığının işareti. İlk kareden önce yüklenir (TYP-08)."
+      },
+      "id": "font_mono"
+    }
+  ],
+  "curves": [
+    "ease.glide",
+    "ease.exit",
+    "ease.layout",
+    "spring.calm",
+    "spring.smooth",
+    "ease.system_standard"
+  ],
+  "identity": {
+    "breath_ms": {
+      "max_ms": 900,
+      "min_ms": 270
+    },
+    "color": "Zemin her karede kâğıt beyazıdır ve hep grenlidir (GRS-03); mürekkep yalnız yazıya ve imlece aittir. Kutup ışığı (#54fc93 → #1be5ee) bir dolgu değil, tek bir köşede doğan yumuşak bir ışıktır: kareye en fazla bir ışık kaynağı, kaplama kare alanının %0–35'i, hangi köşede doğduğu filmden filme değişebilir. Işık ancak bir sebep geldiğinde (cümlenin «ışık» demesi, imzanın gelişi) girer; yazı ya da şekil asla bu renklerle doldurulmaz, mor-mavi hiçbir ton palete girmez.",
+    "cut_density": "Seyrek ve giderek seyrekleşen: 13–15 sn'lik bir filmde 3–5 kesme; her çekim bir öncekinden uzun ya da eşit, kapanış çekimi medyan çekimin en az 1,5 katı (SRK-06). Kesmeler 110 BPM ızgarasında vuruşun üstüne, bölüm değişimleri vuruş başına oturur; her kesmenin iki yanında taban çizgisi ya da bir harf kalıcı öğe olarak kalır.",
+    "motifs": [
+      "İmleç: açılışta yönetir (boş kâğıtta yanıp sönen tek öğe), istek yazılırken destekler, cümle tamamlanınca kaybolur; başlıktan sonra bir daha görünmez.",
+      "Taban çizgisi: yazının oturduğu görünmez satır; açılıştan başlığa kadar kesmelerin iki yanında aynı yükseklikte destekler, başlık yükselince yeni çizgi olur, kelime işaretine katlanınca kaybolur.",
+      "Kutup ışığı: istek yazılırken yoktur, cümle «ışık» dediği anda bir köşeden doğarak yönetir, imzada kelime işaretinin arkasında yalnızca destekler; hiçbir sahnede süs olarak sürekli durmaz.",
+      "Küçük harfli kelime işareti: filmin söylediği son başlık kenarlarından aurmotion yazısına katlanır; işaret yalnız kapanışta yönetir ve en az 3 sn kalır (MRK-02)."
+    ],
+    "personality": "Sakin ve kesin: yazan bir imleç gibi önce bekler, sonra tek hamlede yerine oturur; sıçrama yok, her hareket ölçülmüş bir eğriyle uzun ve yumuşak bir kuyrukla durur, kelimeler söylediklerini yapar.",
+    "shot_ms": {
+      "max_ms": 5600,
+      "min_ms": 1600
+    },
+    "signature_transition": "Cümleden doğan geçiş: bir sonraki öğe önceki satırın içinden büyür (T01) ya da bir başlık kenarlarından bir sonraki öğeye katlanır (T17); taban çizgisi kesmenin iki yanında aynı yerde kalır, böylece göz hiç baştan başlamaz. Kaynağı ürünün kendisi: yazılan kelime filmin öğesine dönüşür.",
+    "sound": "Müzik henüz seçilmedi; ses kararı ses tasarımcısına taşınır: 110 BPM ızgarası, kuru ve yakın bir klavye tıkı kelime başına (saniyede en fazla 4, en az 3 varyant, ±50–100 cent), ışık doğarken yumuşak bir pad açılışı, imzadan önce 270–900 ms'lik nefes ve keskin bir vuruş; whoosh yok, geçişlerde aynı efekt sınıfı yarıdan az. Film sessizde de anlaşılır.",
+    "typography": "Kullanıcının isteği Geist Mono ile imleç arkasında yazılır; filmin başlığı ve kelime işareti Hanken Grotesk 560–620 ağırlıkla gelir, ince ağırlık asla. Başlık istek satırının en az 3 katı (TYP-13), 80 px üstünde izleme −10 ile −20 milli em, satır yüksekliği 1,00–1,07. Kartta en fazla 5 kelime. Girişler ease.glide ile 360–780 ms, çıkışlar ease.exit ile girişten kısa (oran 0,5–0,87); yazma adımı kelime uzunluğundan türetilir, eşit aralık yok (HRK-04)."
+  },
+  "tokens": [
+    {
+      "because": "Markanın açık teması: sıcak bir kâğıt beyazı, saf beyaz değil; geniş boşluk bu zemin üzerinde nefes alır (GRS-07).",
+      "name": "color.paper",
+      "token": {
+        "kind": "color",
+        "source": "document",
+        "srgb": "#f5f4f0"
+      }
+    },
+    {
+      "because": "Koyu mürekkep, saf siyah değil; Kutup ışığının soğuk yeşil-camgöbeğiyle uyuşsun diye hafif soğuk. Kâğıt üzerinde kontrast ≈ 17:1, ışığın en parlak yerinde bile 4,5:1'in çok üstünde (TYP-07).",
+      "name": "color.ink",
+      "token": {
+        "kind": "color",
+        "source": "document",
+        "srgb": "#15171a"
+      }
+    },
+    {
+      "because": "Kutup gradyanının ilk rengi (ADR 0023); yalnız bir köşede doğan ışık olarak kullanılır, asla yazı ya da şekil dolgusu değil.",
+      "name": "color.kutup_mint",
+      "token": {
+        "kind": "color",
+        "source": "document",
+        "srgb": "#54fc93"
+      }
+    },
+    {
+      "because": "Kutup gradyanının ikinci rengi (ADR 0023); ışığın soğuk ucu, ton 182° civarı, mor-mavi varsayılan aralığın dışında (GRS-02).",
+      "name": "color.kutup_cyan",
+      "token": {
+        "kind": "color",
+        "source": "document",
+        "srgb": "#1be5ee"
+      }
+    },
+    {
+      "because": "Işık gelmeden önceki zemin: kâğıt ve çok hafif bir gölge tonu, grenle akan sakin bir yüzey; düz ve tonsuz bir zemin değil.",
+      "name": "palette.paper",
+      "token": {
+        "kind": "palette",
+        "source": "document",
+        "srgb": [
+          "#f5f4f0",
+          "#eceae4"
+        ]
+      }
+    },
+    {
+      "because": "Cümle «yumuşak ışık» dediğinde zemine yayılan Kutup ışığı: kâğıttan bir köşede nane yeşiline ve camgöbeğine; markanın kendi gradyanı, gren zorunlu (GRS-03).",
+      "name": "palette.kutup_light",
+      "token": {
+        "kind": "palette",
+        "source": "document",
+        "srgb": [
+          "#f5f4f0",
+          "#54fc93",
+          "#1be5ee"
+        ]
+      }
+    },
+    {
+      "because": "Kullanıcının yazdığı istek: monospace satır, stüdyonun filmi kodla yazdığını gösterir; 52 px okuma eşiğinin üstünde (TYP-06), 34 karakterlik cümle kare genişliğinin yaklaşık %55'inde kalır.",
+      "name": "type.prompt",
+      "token": {
+        "font": "font_mono",
+        "kind": "type",
+        "line_height_milli": 1300,
+        "size_px": 52,
+        "source": "document",
+        "tracking_milli_em": 0,
+        "weight": 400
+      }
+    },
+    {
+      "because": "Filmin söylediği başlık: markanın kelime işaretiyle aynı yazı, 600 ağırlık, 160 px ile istek satırının üç katından büyük (TYP-13); 80 px üstünde hafif sıkı izleme, Hanken Grotesk'te gözle ayarlanacak.",
+      "name": "type.title",
+      "token": {
+        "font": "font_display",
+        "kind": "type",
+        "line_height_milli": 1000,
+        "size_px": 160,
+        "source": "document",
+        "tracking_milli_em": -15,
+        "weight": 600
+      }
+    },
+    {
+      "because": "aurmotion kelime işareti: logo dosyası yok, işaret Hanken Grotesk ile küçük harf dizilir (ADR 0023); başlıktan biraz küçük ve daha sıkı, geniş boşlukta tek odak.",
+      "name": "type.wordmark",
+      "token": {
+        "font": "font_display",
+        "kind": "type",
+        "line_height_milli": 1000,
+        "size_px": 120,
+        "source": "document",
+        "tracking_milli_em": -20,
+        "weight": 600
+      }
+    }
+  ]
+}

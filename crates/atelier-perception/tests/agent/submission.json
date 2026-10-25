@@ -1,0 +1,28 @@
+{
+  "submission": {
+    "claims": [
+      {
+        "because": "Kart, başlığın son 120 ms'sine biner; göz yeniden başlamaz",
+        "id": "card_after_title",
+        "origin": "script",
+        "relation": {
+          "a": {
+            "edge": "start",
+            "element": "card"
+          },
+          "b": {
+            "edge": "end",
+            "element": "title"
+          },
+          "bound": "at_least",
+          "offset_ms": {
+            "den": 1,
+            "num": -120
+          }
+        },
+        "shot": "s1"
+      }
+    ],
+    "script": "import { script } from \"@atelier/sdk\";\n\nexport default script((f) => {\n  f.color(\"color.paper\", \"#f2efe8\");\n});\n"
+  }
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs exactly the checks CI runs (.github/workflows/ci.yml), so a green local run means a green CI run.
-# Usage: scripts/check.sh [rust|media|ts|types|tokens|refs|all]
+# Usage: scripts/check.sh [rust|media|ts|types|tokens|refs|brain|all]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -100,6 +100,16 @@ tokens() {
   fi
 }
 
+# The brain's engine (ADR 0074): atelier-core as WebAssembly (its exports linted on wasm32 too) and
+# the script sandbox's process, then the brain's tests that run on them: the core gives the golden
+# documents, the sandbox gives the Node host's batches and source maps, a film session's four returns.
+brain() {
+  pnpm install --frozen-lockfile --reporter=silent
+  cargo clippy -p atelier-core --target wasm32-unknown-unknown --locked --quiet -- -D warnings
+  pnpm --filter @atelier/api-brain --silent build:engine
+  pnpm --filter @atelier/api-brain --silent test:engine
+}
+
 # The catalog builder validates every meta.json and rewrites the generated files.
 # If rewriting changes them, the committed catalog was stale.
 refs() {
@@ -124,6 +134,7 @@ case "${1:-all}" in
     ;;
   tokens) tokens ;;
   refs) refs ;;
+  brain) brain ;;
   # Separate statements, not `rust && ts && refs`: bash ignores `set -e` inside a function
   # that runs as part of an `&&` list, which let a failing check inside `ts` pass silently.
   all)
@@ -133,9 +144,10 @@ case "${1:-all}" in
     primitives
     tokens
     refs
+    brain
     ;;
   *)
-    echo "usage: $0 [rust|media|ts|types|tokens|refs|all]" >&2
+    echo "usage: $0 [rust|media|ts|types|tokens|refs|brain|all]" >&2
     exit 2
     ;;
 esac

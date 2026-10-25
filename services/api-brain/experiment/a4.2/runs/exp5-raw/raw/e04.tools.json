@@ -1,0 +1,48 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"set\",\"payload\":{\"path\":\"tokens/color.correction/srgb\",\"value\":\"#a02e1a\"}}"
+    },
+    "result": "accepted: document 12e940f5bfc8"
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "Kullanıcı düzeltme kırmızısını biraz daha koyu istedi (#a02e1a); bu yalnızca bir renk düzeltmesidir, yeni kodun kalem kalktığı karede gelmesi değişmez",
+          "id": "duzeltme_kirmizisi_koyu_zaman_ayni",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kod"
+            },
+            "b": {
+              "edge": "end",
+              "element": "firca"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh03_duzeltme"
+        }
+      ]
+    },
+    "result": "claims held: 1; telemetry reads them against the accepted document"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_oturur: \"holds\"\n  claim isaret_serit_durunca: \"holds\"\n  claim isaret_kapanistan_once: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_duzelir_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_sonradan_sonra: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_esitlikten_iki_vurus_sonra: \"holds\"\n  claim esitlik_yerinde_kalir: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\"\n  claim duzeltme_kirmizisi_koyu_zaman_ayni: \"holds\""
+  }
+]

@@ -1,0 +1,189 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "curve: glide, duration: ms(600), because: \"Ad, değişen tek kareden doğar\"",
+          "replace": "curve: glide, duration: ms(700), because: \"Ad, değişen tek kareden doğar; süzülme eğrisiyle 700 ms'de oturur\""
+        }
+      ],
+      "claims": [
+        {
+          "because": "",
+          "id": "x",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 700
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "the submission is not readable: range at submission/claims/22/because: 0 characters; 1–500 allowed"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "curve: glide, duration: ms(600), because: \"Ad, de\\u011fi\\u015fen tek kareden do\\u011far\"",
+          "replace": "x"
+        }
+      ],
+      "claims": []
+    },
+    "result": "the submission is not readable: edit 1: `find` must occur exactly once in the working script, which already has your earlier revisions of this edit; it occurs 0 times"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "curve: glide, duration: ms(600), because: \"Ad, değişen tek kareden doğar\"",
+          "replace": "curve: glide, duration: ms(700), because: \"Ad, değişen tek kareden doğar; süzülme eğrisiyle 700 ms'de oturur\""
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullanıcı: \"aurmotion\" imzası süzülme eğrisiyle (ease.glide) 700 ms'de otursun.",
+          "id": "imza_glide_700",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 700
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 69 operations, 128 source map entries; the working script's changed lines now read:\n  155: const imzaIn = imza.enter({ style: \"bridge_from\", source: hedef5, curve: glide, duration: ms(700), because: \"Ad, değişen tek kareden doğar; süzülme eğrisiyle 700 ms'de oturur\" });"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document 126adb1766d6"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_bekler: \"holds\"\n  claim isaret_once_biter: \"holds\"\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_satirlardan_sonra: \"holds\"\n  claim esitlik_adim_2: \"holds\"\n  claim esitlik_adim_3: \"holds\"\n  claim kart_kanittan_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim imza_on_vurus: \"holds\"\n  claim duzeltme_kirmizisi_koyu_zamanlama_ayni: \"holds\"\n  claim duzeltme_kirmizisi_koyu_firca_ayni: \"holds\"\n  claim kart_duzelir_boyut_120: \"holds\"\n  claim kart_ayni_boyut_120: \"holds\"\n  claim imza_glide_700: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":5700}}}"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [],
+      "claims": [
+        {
+          "because": "Kullanıcı: \"aurmotion\" imzası süzülme eğrisiyle (ease.glide) 700 ms'de otursun.",
+          "id": "imza_glide_700",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza",
+              "property": "mask"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza",
+              "property": "mask"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 700
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 69 operations, 128 source map entries"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document 126adb1766d6"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_bekler: \"holds\"\n  claim isaret_once_biter: \"holds\"\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_satirlardan_sonra: \"holds\"\n  claim esitlik_adim_2: \"holds\"\n  claim esitlik_adim_3: \"holds\"\n  claim kart_kanittan_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim imza_on_vurus: \"holds\"\n  claim duzeltme_kirmizisi_koyu_zamanlama_ayni: \"holds\"\n  claim duzeltme_kirmizisi_koyu_firca_ayni: \"holds\"\n  claim kart_duzelir_boyut_120: \"holds\"\n  claim kart_ayni_boyut_120: \"holds\"\n  claim imza_glide_700: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":5700}}}\n  claim imza_glide_700: \"unmeasured\""
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [],
+      "claims": [
+        {
+          "because": "Kullan\\u0131c\\u0131: \"aurmotion\" imzas\\u0131 s\\u00fcz\\u00fclme e\\u011frisiyle (ease.glide) 700 ms'de otursun.",
+          "id": "imza_glide_700",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza",
+              "property": "offset"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza",
+              "property": "offset"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 700
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 69 operations, 128 source map entries"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document 126adb1766d6"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_bekler: \"holds\"\n  claim isaret_once_biter: \"holds\"\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_satirlardan_sonra: \"holds\"\n  claim esitlik_adim_2: \"holds\"\n  claim esitlik_adim_3: \"holds\"\n  claim kart_kanittan_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim imza_on_vurus: \"holds\"\n  claim duzeltme_kirmizisi_koyu_zamanlama_ayni: \"holds\"\n  claim duzeltme_kirmizisi_koyu_firca_ayni: \"holds\"\n  claim kart_duzelir_boyut_120: \"holds\"\n  claim kart_ayni_boyut_120: \"holds\"\n  claim imza_glide_700: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":5700}}}\n  claim imza_glide_700: \"unmeasured\"\n  claim imza_glide_700: \"unmeasured\""
+  }
+]

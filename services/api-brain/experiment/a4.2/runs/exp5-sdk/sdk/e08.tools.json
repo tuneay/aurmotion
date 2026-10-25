@@ -1,0 +1,59 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "  imza.keyframe(\"imza_y\", { property: \"y\", value: px(534), at: s5.end.plus(ms(0)) });",
+          "replace": "  imza.keyframe(\"imza_y\", { property: \"y\", value: px(534), at: s5.end.plus(ms(0)) });\n  const kanitSatiri = s5.layer(\n    \"kanit_satiri\",\n    text({ text: \"Kanıtı gör\", style: code, color: ink, align: \"center\", x: px(960), y: px(690) }),\n    { text_role: \"read\", timing: fill },\n  );\n  const kanitSatiriIn = kanitSatiri.enter({\n    style: \"reveal\",\n    curve: glide,\n    duration: ms(480),\n    because: \"Küçük satır imzanın altına, imza oturduktan sonra yerleşir; kullanıcı istedi: önce ad, sonra davet\",\n  });\n  f.constraint(\n    \"kanit_satiri_imzadan_sonra\",\n    kanitSatiriIn.start.offset(imzaIn.end, ms(300)),\n    \"Kullanıcı istedi: satır imza oturduktan sonra girer; arada 300 ms nefes\",\n  );"
+        }
+      ]
+    },
+    "result": "compiled: 53 operations, 109 source map entries; the working script's changed lines now read:\n  336: const kanitSatiri = s5.layer(\n  337: \"kanit_satiri\",\n  338: text({ text: \"Kanıtı gör\", style: code, color: ink, align: \"center\", x: px(960), y: px(690) }),\n  339: { text_role: \"read\", timing: fill },\n  341: const kanitSatiriIn = kanitSatiri.enter({\n  342: style: \"reveal\",\n  343: curve: glide,\n  344: duration: ms(480),\n  345: because: \"Küçük satır imzanın altına, imza oturduktan sonra yerleşir; kullanıcı istedi: önce ad, sonra davet\",\n  347: f.constraint("
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "Kullanıcı istedi: \"Kanıtı gör\" satırı imza oturduktan sonra girsin.",
+          "id": "kanit_satiri_imzadan_sonra",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kanit_satiri"
+            },
+            "b": {
+              "edge": "end",
+              "element": "imza",
+              "property": "mask"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "claims held: 1; telemetry reads them against the accepted document"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document bfae2287a10f"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  3 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  sh03_duzeltme: hedef_kod.start is -2000 ms after firca.end; the plan wants at least 0 ms\n  claim c_sh01_kodlar_baslangic: \"holds\"\n  claim c_sh01_kodlar_bitis: \"holds\"\n  claim c_sh02_isaret_baslangic: \"unmeasured\"\n  claim c_sh02_isaret_bitis: \"unmeasured\"\n  claim c_sh03_kod_fircadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2000}}}\n  claim c_sh03_kart_baslangic: \"holds\"\n  claim c_sh03_kart_sure: \"holds\"\n  claim c_sh04_sonra: \"holds\"\n  claim c_sh04_esitlik: \"holds\"\n  claim c_sh04_kart_baslangic: \"holds\"\n  claim c_sh04_kart_sure: \"holds\"\n  claim c_sh05_imza_nefes: \"holds\"\n  claim c_sh05_imza_sure: \"holds\"\n  claim c_sh01_kodlar_baslangic: \"holds\"\n  claim c_sh01_kodlar_bitis: \"holds\"\n  claim c_sh02_isaret_baslangic: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim c_sh02_isaret_bitis: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim c_sh03_kod_fircadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2000}}}\n  claim c_sh03_kart_baslangic: \"holds\"\n  claim c_sh03_kart_sure: \"holds\"\n  claim c_sh04_sonra: \"holds\"\n  claim c_sh04_esitlik: \"holds\"\n  claim c_sh04_kart_baslangic: \"holds\"\n  claim c_sh04_kart_sure: \"holds\"\n  claim c_sh05_imza_nefes: \"holds\"\n  claim c_sh05_imza_sure: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_tek_kare_fircadan_sonra: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\"\n  claim duzeltme_kirmizisi_koyu_zamanlama_ayni: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2000}}}\n  claim kart_duzelir_120px_okuma_suresi: \"holds\"\n  claim kart_ayni_120px_okuma_suresi: \"holds\"\n  claim imza_glide_700: \"unmeasured\"\n  claim imza_nefes_korunur: \"unmeasured\"\n  claim kart_ayni_bit_bit_okunur: \"holds\"\n  claim kanit_satiri_imzadan_sonra: \"unmeasured\""
+  }
+]

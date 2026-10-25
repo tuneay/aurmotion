@@ -1,0 +1,56 @@
+[
+  [
+    {
+      "shot": "s1_anlat",
+      "truth": "aurmotion'a verilen tek girdi bir tasarım dosyası ya da zaman çizelgesi değil, Türkçe yazılmış bir istektir; imleç, stüdyonun filmi bu satırdan kodla yazacağının işaretidir.",
+      "other": {
+        "name": "Northwind Notes",
+        "what": "a note-taking app with shared notebooks"
+      },
+      "swapped": "Northwind Notes'a verilen tek girdi bir tasarım dosyası ya da zaman çizelgesi değil, Türkçe yazılmış bir istektir; imleç, stüdyonun filmi bu satırdan kodla yazacağının işaretidir.",
+      "answer": {
+        "because": "Bu cümle, Türkçe bir istekten kodla film üreten bir stüdyo aracını anlatıyor; paylaşılan defterleri olan bir not alma uygulaması olan Northwind Notes'a uymuyor.",
+        "still_true": false
+      }
+    },
+    {
+      "shot": "s2_cumle",
+      "truth": "aurmotion cümledeki her kelimeyi filmin bir öğesine bağlar: «yumuşak ışık» zemine, «yükselen» harekete, «başlık» metne; yazılan cümle filmin kodunun senaryosu olarak kalır.",
+      "other": {
+        "name": "Loomstack",
+        "what": "a website builder with drag-and-drop pages"
+      },
+      "swapped": "Loomstack cümledeki her kelimeyi filmin bir öğesine bağlar: «yumuşak ışık» zemine, «yükselen» harekete, «başlık» metne; yazılan cümle filmin kodunun senaryosu olarak kalır.",
+      "answer": {
+        "because": "Loomstack sürükle-bırak sayfalı bir web sitesi oluşturucudur; cümle kelimelerini film öğelerine bağlayan ve cümleyi film kodunun senaryosu olarak tutan bir araç değildir.",
+        "still_true": false
+      }
+    },
+    {
+      "shot": "s3_isik_ve_baslik",
+      "truth": "«Yükselen» rastgele bir animasyon değil: başlık, aurmotion motorunun kare kare ölçülmüş ease.glide eğrisiyle yükselir; ışık markanın kendi paletinden gelir, varsayılan bir gradyandan değil.",
+      "other": {
+        "name": "Kinetica",
+        "what": "a motion graphics plugin with preset animations for a video editor"
+      },
+      "swapped": "«Yükselen» rastgele bir animasyon değil: başlık, Kinetica motorunun kare kare ölçülmüş ease.glide eğrisiyle yükselir; ışık markanın kendi paletinden gelir, varsayılan bir gradyandan değil.",
+      "answer": {
+        "because": "Cümle, yalnızca Kinetica'ya özgü ayrıntılara dayanıyor: Kinetica motoru, ease.glide eğrisi ve markanın kendi paleti; ürünün tanımı bu ayrıntıları ne doğruluyor ne de makul kılıyor.",
+        "still_true": false
+      }
+    },
+    {
+      "shot": "s4_imza",
+      "truth": "Başlığın okuma süresi ve imzanın duruşu tahminle değil, aurmotion motorunun her kareyi ölçmesiyle kuruldu; tek cümleden çıkan film, imzasını taşıyan stüdyonun ölçtüğü filmdir.",
+      "other": {
+        "name": "Kinetica",
+        "what": "a motion graphics plugin with preset animations for a video editor"
+      },
+      "swapped": "Başlığın okuma süresi ve imzanın duruşu tahminle değil, Kinetica motorunun her kareyi ölçmesiyle kuruldu; tek cümleden çıkan film, imzasını taşıyan stüdyonun ölçtüğü filmdir.",
+      "answer": {
+        "because": "Kinetica, hazır animasyonlar sunan bir eklentidir; tek cümleden film üreten ve her kareyi ölçen bir motor olduğu, böyle bir ürünün yaptığı işlerden çıkarılamaz.",
+        "still_true": false
+      }
+    }
+  ]
+]

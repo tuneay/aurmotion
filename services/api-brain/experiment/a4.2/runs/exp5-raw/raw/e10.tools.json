@@ -1,0 +1,48 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"batch\",\"payload\":{\"ops\":[{\"type\":\"unset\",\"payload\":{\"path\":\"constraints/kart_esitlikten_sonra\"}},{\"type\":\"remove_node\",\"payload\":{\"id\":\"kart_ayni\"}}]}}"
+    },
+    "result": "accepted: document 804074822928"
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "Kullanıcı istedi: \"Gerisi bit bit aynı.\" kartı kaldırıldı; kanıt kendini anlatsın. Eşitlikler kartsız, çekimin sonuna dek tek odak olarak en az 1,7 s ekranda kalır; kanıt çekimine kart geri eklenmez.",
+          "id": "kanit_kartsiz_kalir",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "esitlik"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1700
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "claims held: 1; telemetry reads them against the accepted document"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  4 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  sh04_kanit: kart_ayni.start or esitlik.start has no measured event; the plan relates them\n  sh04_kanit: kart_ayni.end or kart_ayni.start has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_oturur: \"holds\"\n  claim isaret_serit_durunca: \"holds\"\n  claim isaret_kapanistan_once: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_duzelir_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_sonradan_sonra: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"unmeasured\"\n  claim kart_ayni_okunur: \"unmeasured\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_esitlikten_iki_vurus_sonra: \"unmeasured\"\n  claim esitlik_yerinde_kalir: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\"\n  claim duzeltme_kirmizisi_koyu_zaman_ayni: \"holds\"\n  claim x: \"holds\"\n  claim kart_duzelir_120px_okuma: \"holds\"\n  claim kart_ayni_120px_okuma: \"unmeasured\"\n  claim imza_glide_700: \"unmeasured\"\n  claim x: \"unmeasured\"\n  claim kart_ayni_bit_bit_okunur: \"unmeasured\"\n  claim x: \"unmeasured\"\n  claim kanit_satiri_imzadan_sonra: \"unmeasured\"\n  claim kanit_satiri_imzadan_sonra: \"unmeasured\"\n  claim imza_eslesme_kesmesi: \"holds\"\n  claim kanit_kartsiz_kalir: \"holds\""
+  }
+]

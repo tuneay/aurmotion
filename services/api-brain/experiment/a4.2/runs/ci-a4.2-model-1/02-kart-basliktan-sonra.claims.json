@@ -1,0 +1,191 @@
+[
+  {
+    "because": "Başlık sahneyle birlikte açılır; ilk karede tek odak o.",
+    "id": "title_opens_s1",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "s1_title"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s1"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "s1"
+  },
+  {
+    "because": "Kart, başlığın girişi bitmeden 120 ms önce başlar; göz yeniden başlamaz.",
+    "id": "card_rides_title",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "s1_card"
+      },
+      "b": {
+        "edge": "end",
+        "element": "s1_title"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": -120
+      }
+    },
+    "shot": "s1"
+  },
+  {
+    "because": "\"Bir kelime değişti.\" 19 karakter; saniyede 17 karakterle okunacak kadar kalır.",
+    "id": "title_reading_hold",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "s1"
+      },
+      "b": {
+        "edge": "end",
+        "element": "s1_title"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 17,
+        "num": 19000
+      }
+    },
+    "shot": "s1"
+  },
+  {
+    "because": "\"Gerisi aynı.\" sahnenin odağı; kesmeden önce en az 833 ms okunur.",
+    "id": "card_reading_hold",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "s1"
+      },
+      "b": {
+        "edge": "end",
+        "element": "s1_card"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 833
+      }
+    },
+    "shot": "s1"
+  },
+  {
+    "because": "1. sahne dört vuruş, tek ölçü sürer; kesme ölçü başına yapışır.",
+    "id": "s1_one_bar",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "s1"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s1"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 2000
+      }
+    },
+    "shot": "s1"
+  },
+  {
+    "because": "Eşleşme kesmesi: 2. sahne 1. sahnenin bittiği ölçü başında, boşluksuz başlar.",
+    "id": "match_cut_no_gap",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "s2"
+      },
+      "b": {
+        "edge": "end",
+        "element": "s1"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "s2"
+  },
+  {
+    "because": "Kapanış cümlesi kesmenin karesinde kartın yerine geçer; göz aynı noktada kalır.",
+    "id": "closing_on_cut",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "s2_closing"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s2"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "s2"
+  },
+  {
+    "because": "\"Dokunmadığın piksel değişmez.\" 29 karakter; saniyede 17 karakterle rahatça okunur.",
+    "id": "closing_reading_hold",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "s2"
+      },
+      "b": {
+        "edge": "end",
+        "element": "s2_closing"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 17,
+        "num": 29000
+      }
+    },
+    "shot": "s2"
+  },
+  {
+    "because": "Kapanış sekiz vuruş, iki ölçü sürer; filmin en uzun sahnesi.",
+    "id": "s2_two_bars",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "s2"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s2"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 4000
+      }
+    },
+    "shot": "s2"
+  }
+]

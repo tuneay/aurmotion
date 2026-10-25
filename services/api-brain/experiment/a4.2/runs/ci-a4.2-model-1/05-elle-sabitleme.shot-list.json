@@ -1,0 +1,73 @@
+{
+  "genre": "brand",
+  "narrative_contract": "İzleyici «Kare kanıtı» cümlesini okur, cümle hızlanarak çıktığı karede aurmotion işareti iner ve ölçeğini %90'dan %100'e süzerek kilitlenir; söz, yerine kanıtını bırakır.",
+  "route": "brief",
+  "shots": [
+    {
+      "copy": [
+        "Kare kanıtı"
+      ],
+      "duration": {
+        "ms": 3500
+      },
+      "focus": "isaret",
+      "id": "sahne_1",
+      "intent": "Önce söz okunur, sonra söz tam bittiği karede işarete devredilir: cümlenin çıkışı ile işaretin inişi tek bir an, 2000 ms; işaret 400 ms süzülerek yerine oturur ve tutulur.",
+      "plan": {
+        "by": "director@1",
+        "critiques": [],
+        "events": [],
+        "kind": "plan",
+        "relations": [
+          {
+            "a": {
+              "edge": "start",
+              "element": "isaret"
+            },
+            "b": {
+              "edge": "end",
+              "element": "cumle"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "cumle"
+            },
+            "b": {
+              "edge": "start",
+              "element": "cumle"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1500
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "isaret"
+            },
+            "b": {
+              "edge": "start",
+              "element": "isaret"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 400
+            }
+          }
+        ],
+        "shot": "sahne_1"
+      },
+      "product_truth": "aurmotion, dokunulmayan karelerin hash eşitliğini kullanıcıya kanıt olarak gösterir; «Kare kanıtı» bu kanıta, işaretin inişi ise o kanıtın imzasına bağlanır."
+    }
+  ]
+}

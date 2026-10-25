@@ -1,0 +1,52 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "  imza.keyframe(\"imza_dinlenir\", { property: \"y\", value: px(540), at: s5.end.plus(ms(0)) });\n",
+          "replace": "  imza.keyframe(\"imza_dinlenir\", { property: \"y\", value: px(540), at: s5.end.plus(ms(0)) });\n  const altSatir = s5.layer(\"alt_satir\", text({ text: \"Kanıtı gör\", style: tCode, color: ink, align: \"center\", x: px(960), y: px(700) }), { text_role: \"read\", timing: fill });\n  const altSatirIn = altSatir.enter({ style: \"reveal\", curve: glide, duration: ms(600), because: \"İmzanın altındaki küçük satır, ad yerine oturduktan sonra belirir; odak önce imzada kalır\" });\n  f.constraint(\"alt_satir_imzadan_sonra\", altSatirIn.start.after(imzaIn.end, ms(0)), \"Kullanıcı istedi: alt satır imza oturduktan sonra girer\");\n"
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullanıcı istedi: \"Kanıtı gör\" satırı imza oturduktan sonra girsin; imzanın 700 ms'lik girişi bitmeden başlamaz.",
+          "id": "alt_satir_imza_oturduktan_sonra",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "alt_satir"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 700
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 60 operations, 119 source map entries"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document 58acbbd222db"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim c_kodlar_seritten_sonra: \"holds\"\n  claim c_kodlar_seritle_biter: \"holds\"\n  claim c_isaret_gec_baslar: \"holds\"\n  claim c_isaret_erken_biter: \"holds\"\n  claim c_kod_fircadan_sonra: \"holds\"\n  claim c_kart_fircadan_sonra: \"holds\"\n  claim c_kart_duzelir_okunur: \"holds\"\n  claim c_sonra_onceden_sonra: \"holds\"\n  claim c_esitlik_sonra: \"holds\"\n  claim c_kart_ayni_sonra: \"holds\"\n  claim c_kart_ayni_okunur: \"holds\"\n  claim c_imza_kareden_sonra: \"holds\"\n  claim c_imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim imza_bir_olcu_uzun: \"holds\"\n  claim imza_glide_700: \"unmeasured\"\n  claim kart_ayni_bit_bit: \"holds\"\n  claim alt_satir_imza_oturduktan_sonra: \"holds\""
+  }
+]

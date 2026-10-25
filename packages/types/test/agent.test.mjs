@@ -74,3 +74,29 @@ test("routes carry the brief's hash and each route's typicality", () => {
     "typicality is low, mid or high",
   );
 });
+
+test("the brain's outputs are agent outputs: shot list, look, submission, swap answer", async () => {
+  for (const name of ["shot-list.json", "look.json", "submission.json", "swap-answer.json"]) {
+    const output = await fixture(name);
+    assert.ok(validateOutput(output), `${name}: ${ajv.errorsText(validateOutput.errors)}`);
+  }
+  const { shot_list: list } = await fixture("shot-list.json");
+  const shot = list.shots[1];
+  assert.equal(
+    validateOutput({ shot_list: { ...list, shots: [{ ...shot, duration: 8 }] } }),
+    false,
+    "a duration is a time, not a bare number",
+  );
+  const { look } = await fixture("look.json");
+  assert.equal(
+    validateOutput({ look: { ...look, curves: ["Spring Smooth"] } }),
+    false,
+    "a curve is named by a token id",
+  );
+  const { swap_answer: answer } = await fixture("swap-answer.json");
+  assert.equal(
+    validateOutput({ swap_answer: { ...answer, still_true: "no" } }),
+    false,
+    "the swap answer is a boolean",
+  );
+});

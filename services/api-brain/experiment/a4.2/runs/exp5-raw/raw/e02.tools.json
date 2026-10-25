@@ -1,0 +1,98 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"batch\",\"payload\":{\"ops\":[{\"type\":\"set\",\"payload\":{\"path\":\"constraints/kart_esitlikten_sonra/delta\",\"value\":{\"ms\":1200}}},{\"type\":\"set\",\"payload\":{\"path\":\"constraints/kart_esitlikten_sonra/cause\",\"value\":\"Kart eşitlikler yandıktan iki vuruş sonra gelir; kullanıcı kanıtı okuyacak zaman ister, kart doruğun önüne geçmez\"}}]}}"
+    },
+    "result": "accepted: document 74c7184a53c6"
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "",
+          "id": "x",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "the claims are not readable: range at claims/0/because: 0 characters; 1–500 allowed"
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "Kullanıcı: \"Gerisi aynı kalır.\" kartı bir vuruş (600 ms) daha geç girsin; eşitlikler okunmadan kart gelmesin. Kart eşitliklerin girişinden en az iki vuruş (1200 ms) sonra başlar.",
+          "id": "kart_ayni_esitlikten_iki_vurus_sonra",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1200
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Düzeltme yalnızca kartın girişini kaydırır; eşitlikler ikinci satırdan 300 ms sonra yanmaya devam eder, kanıtın zamanlaması değişmez.",
+          "id": "esitlik_yerinde_kalir",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kodlar_sonra"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "claims held: 2; telemetry reads them against the accepted document"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_oturur: \"holds\"\n  claim isaret_serit_durunca: \"holds\"\n  claim isaret_kapanistan_once: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_duzelir_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_sonradan_sonra: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_esitlikten_iki_vurus_sonra: \"holds\"\n  claim esitlik_yerinde_kalir: \"holds\""
+  }
+]

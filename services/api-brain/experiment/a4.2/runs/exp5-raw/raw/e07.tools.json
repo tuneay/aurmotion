@@ -1,0 +1,107 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"set\",\"payload\":{\"path\":\"nodes/kart_ayni/props/text\",\"value\":{\"text\":\"Gerisi bit bit aynı.\"}}}"
+    },
+    "result": "rejected: infeasible\n  infeasible at (root): a cycle of 11 constraints needs 100 ms more than it allows\n    (no script line)\nconflict: 100 ms missing over 11 edges\n  1. esitlik.enter.start → kart_ayni.enter.start ≥ 1200 ms\n       constraint:kart_esitlikten_sonra  (no script line)\n  2. kart_ayni.enter.start → kart_ayni.enter.end ≥ 600 ms\n       motion_duration:kart_ayni.enter  (no script line)\n  3. kart_ayni.enter.end → kart_ayni.exit.start ≥ 1000 ms\n       reading:kart_ayni  (no script line)\n  4. kart_ayni.exit.start → kart_ayni.exit.end ≥ 300 ms\n       motion_duration:kart_ayni.exit  (no script line)\n  5. kart_ayni.exit.end → kart_ayni.end ≥ 0 ms\n       motion_role:kart_ayni.exit  (no script line)\n       containment:kart_ayni.exit  (no script line)\n  6. kart_ayni.end → sh04_kanit.end ≥ 0 ms\n       timing:kart_ayni  (no script line)\n       containment:kart_ayni  (no script line)\n  7. sh04_kanit.end → sh04_kanit.start ≥ -3600 ms\n       timing:sh04_kanit  (no script line)\n  8. sh04_kanit.start → kodlar_once.start ≥ 0 ms\n       containment:kodlar_once  (no script line)\n  9. kodlar_once.start → kodlar_once.enter.start ≥ 0 ms\n       motion_role:kodlar_once.enter  (no script line)\n       containment:kodlar_once.enter  (no script line)\n  10. kodlar_once.enter.start → kodlar_sonra.enter.start ≥ 300 ms\n       constraint:sonra_onceden_sonra  (no script line)\n  11. kodlar_sonra.enter.start → esitlik.enter.start ≥ 300 ms\n       constraint:esitlik_sonradan_sonra  (no script line)\n  remedy for edge 1 (constraint:kart_esitlikten_sonra):\n       constraints/kart_esitlikten_sonra/delta: {\"at_most\":{\"ms\":1100}}  (no script line)\n       constraints/kart_esitlikten_sonra: \"remove\"  (no script line)\n  remedy for edge 2 (motion_duration:kart_ayni.enter):\n       nodes/kart_ayni/motions/enter/duration: {\"at_most\":{\"ms\":500}}  (no script line)\n  remedy for edge 3 (reading:kart_ayni):\n       nodes/kart_ayni/props/text: {\"shorten_text\":{\"by\":2,\"to_at_most\":18}}  (no script line)\n  remedy for edge 7 (timing:sh04_kanit):\n       nodes/sh04_kanit/timing: {\"fixed_at_least\":{\"beats\":7,\"div\":1}}  (no script line)\n       nodes/sh04_kanit/timing: {\"fixed_at_least\":{\"ms\":3700}}  (no script line)\n  remedy for edge 10 (constraint:sonra_onceden_sonra):\n       constraints/sonra_onceden_sonra/delta: {\"at_most\":{\"ms\":200}}  (no script line)\n       constraints/sonra_onceden_sonra: \"remove\"  (no script line)\n  remedy for edge 11 (constraint:esitlik_sonradan_sonra):\n       constraints/esitlik_sonradan_sonra/delta: {\"at_most\":{\"ms\":200}}  (no script line)\n       constraints/esitlik_sonradan_sonra: \"remove\"  (no script line)"
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "x",
+          "id": "x",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1700
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "claims held: 1; telemetry reads them against the accepted document"
+  },
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"batch\",\"payload\":{\"ops\":[{\"type\":\"set\",\"payload\":{\"path\":\"nodes/kart_ayni/props/text\",\"value\":{\"text\":\"Gerisi bit bit aynı.\"}}},{\"type\":\"set\",\"payload\":{\"path\":\"nodes/kart_ayni/motions/enter/duration\",\"value\":{\"ms\":500}}}]}}"
+    },
+    "result": "accepted: document 900279a6002c"
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "Kullanıcı kartın \"Gerisi bit bit aynı.\" demesini istedi: kanıt bit düzeyindedir; yeni cümle çıkmadan önce okunacak kadar ekranda kalır.",
+          "id": "kart_ayni_bit_bit_okunur",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_ayni",
+              "property": "exit"
+            },
+            "b": {
+              "edge": "end",
+              "element": "kart_ayni",
+              "property": "enter"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1000
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Kullanıcının önceki düzeltmesi korunur: kart eşitlikler yandıktan en az 1200 ms sonra gelir, kanıtı okuyacak zaman kalır; \"bit bit\" metni bu süreyi kısaltmaz.",
+          "id": "x",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1200
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "claims held: 2; telemetry reads them against the accepted document"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_oturur: \"holds\"\n  claim isaret_serit_durunca: \"holds\"\n  claim isaret_kapanistan_once: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_duzelir_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_sonradan_sonra: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_esitlikten_iki_vurus_sonra: \"holds\"\n  claim esitlik_yerinde_kalir: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\"\n  claim duzeltme_kirmizisi_koyu_zaman_ayni: \"holds\"\n  claim x: \"holds\"\n  claim kart_duzelir_120px_okuma: \"holds\"\n  claim kart_ayni_120px_okuma: \"holds\"\n  claim imza_glide_700: \"unmeasured\"\n  claim x: \"holds\"\n  claim kart_ayni_bit_bit_okunur: \"holds\"\n  claim x: \"holds\""
+  }
+]

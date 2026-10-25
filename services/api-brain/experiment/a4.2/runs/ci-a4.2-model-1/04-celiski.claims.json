@@ -1,0 +1,170 @@
+[
+  {
+    "because": "Cümle sahnenin ilk karesinde başlar; tek odak hemen kurulur, ölü bekleme olmaz.",
+    "id": "baslik_sahneyi_acar",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "baslik"
+      },
+      "b": {
+        "edge": "start",
+        "element": "sahne_1"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "sahne_1"
+  },
+  {
+    "because": "Yönetmenin planı: cümle giriş, okuma ve çıkışıyla en az 2000 ms ekranda kalır.",
+    "id": "baslik_okunur",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "baslik"
+      },
+      "b": {
+        "edge": "start",
+        "element": "baslik"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 2000
+      }
+    },
+    "shot": "sahne_1"
+  },
+  {
+    "because": "Cümle sahne bitmeden çıkmış olur; kesme hızlanan çıkışın en hızlı karesine düşer.",
+    "id": "baslik_sahne_icinde",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "sahne_1"
+      },
+      "b": {
+        "edge": "end",
+        "element": "baslik"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "sahne_1"
+  },
+  {
+    "because": "Bağ: tanecikli zemin kesmeye kadar akar; kesmenin önünde biterse göz baştan başlar.",
+    "id": "zemin_kesmeyi_tasir",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "zemin"
+      },
+      "b": {
+        "edge": "end",
+        "element": "sahne_1"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "sahne_1"
+  },
+  {
+    "because": "Kapanış cümlesi kesmenin üstünde girer; bağ zeminle birlikte cümlenin kendisidir.",
+    "id": "kapanis_kesmede_girer",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "kapanis"
+      },
+      "b": {
+        "edge": "start",
+        "element": "sahne_2"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "sahne_2"
+  },
+  {
+    "because": "Yönetmenin planı: 600 ms giriş, 26 karakter için 1300 ms okuma ve 300 ms çıkış 2200 ms ister; sahne 2000 ms olduğundan derleme bu çelişkiyi 200 ms eksikle raporlamalı.",
+    "id": "kapanis_okunur",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "kapanis"
+      },
+      "b": {
+        "edge": "start",
+        "element": "kapanis"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 2200
+      }
+    },
+    "shot": "sahne_2"
+  },
+  {
+    "because": "Kapanış cümlesi sahne bitmeden çıkar; film cümlenin ortasında kesilmez.",
+    "id": "kapanis_sahne_icinde",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "sahne_2"
+      },
+      "b": {
+        "edge": "end",
+        "element": "kapanis"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "sahne_2"
+  },
+  {
+    "because": "Zemin ikinci sahnenin başlangıcından önce akmaya başlamış olur; kesmenin iki yanında aynı yüzey kalır.",
+    "id": "zemin_once_akar",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "zemin"
+      },
+      "b": {
+        "edge": "start",
+        "element": "sahne_2"
+      },
+      "bound": "at_most",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "sahne_2"
+  }
+]

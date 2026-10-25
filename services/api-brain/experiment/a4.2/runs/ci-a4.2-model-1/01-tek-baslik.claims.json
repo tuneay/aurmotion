@@ -1,0 +1,111 @@
+[
+  {
+    "because": "Cümle okuma süresinin uyarı eşiğinin (28 karakter ÷ 17 ≈ 1647 ms) üstünde kalır; girişin bitişinden çıkışa en az 1700 ms tasarım kararıdır.",
+    "id": "cumle_okuma_suresi",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "cumle",
+        "property": "scale"
+      },
+      "b": {
+        "edge": "end",
+        "element": "cumle",
+        "property": "opacity"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 1700
+      }
+    },
+    "shot": "cumle_sahnesi"
+  },
+  {
+    "because": "Cümle 300 ms'de hızlanarak çıkar; çıkış girişten kısadır, kesme en hızlı karede.",
+    "id": "cumle_cikis_suresi",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "cumle",
+        "property": "scale"
+      },
+      "b": {
+        "edge": "start",
+        "element": "cumle",
+        "property": "scale"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 300
+      }
+    },
+    "shot": "cumle_sahnesi"
+  },
+  {
+    "because": "Cümle sahnenin sonuna kadar kalır; kesme cümlenin çıkışının en hızlı karesine düşer.",
+    "id": "cumle_kesmede_biter",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "cumle"
+      },
+      "b": {
+        "edge": "end",
+        "element": "cumle_sahnesi"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "cumle_sahnesi"
+  },
+  {
+    "because": "Yönetmenin planı: cümle en az 2500 ms ekranda; giriş, okuma ve çıkış bu sürenin tamamını taşır.",
+    "id": "cumle_toplam_sure",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "cumle"
+      },
+      "b": {
+        "edge": "start",
+        "element": "cumle"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 2500
+      }
+    },
+    "shot": "cumle_sahnesi"
+  },
+  {
+    "because": "Cümle sahne açılmadan girmez; giriş sahnenin ilk karesinde başlar.",
+    "id": "cumle_sahneyle_baslar",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "cumle"
+      },
+      "b": {
+        "edge": "start",
+        "element": "cumle_sahnesi"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "cumle_sahnesi"
+  }
+]

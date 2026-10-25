@@ -1,0 +1,108 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "const card = f.type(\"type.card\", { font, size_px: 132,",
+          "replace": "const card = f.type(\"type.card\", { font, size_px: 120,"
+        }
+      ],
+      "claims": [
+        {
+          "because": "",
+          "id": "x",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_duzelir"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_duzelir"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1600
+            }
+          },
+          "shot": "sh03_duzeltme"
+        }
+      ]
+    },
+    "result": "the submission is not readable: range at submission/claims/20/because: 0 characters; 1–500 allowed"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "const card = f.type(\"type.card\", { font, size_px: 132,",
+          "replace": "const card = f.type(\"type.card\", { font, size_px: 120,"
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullanıcı kart yazılarını 132 px yerine 120 px istedi; küçülme yalnızca boyuttur, kartın okuma süresi değişmez: \"Bir kare düzelir.\" en az 1600 ms ekranda kalır.",
+          "id": "kart_duzelir_boyut_120",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_duzelir"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_duzelir"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1600
+            }
+          },
+          "shot": "sh03_duzeltme"
+        },
+        {
+          "because": "Kullanıcı kart yazılarını 132 px yerine 120 px istedi; küçülme yalnızca boyuttur, kartın okuma süresi değişmez: \"Gerisi aynı kalır.\" en az 1700 ms ekranda kalır.",
+          "id": "kart_ayni_boyut_120",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1700
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "compiled: 69 operations, 128 source map entries; the working script's changed lines now read:\n  16: const card = f.type(\"type.card\", { font, size_px: 120, weight: 600, tracking_milli_em: -12, line_height_milli: 1040 });"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document 773816b9a290"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_bekler: \"holds\"\n  claim isaret_once_biter: \"holds\"\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_satirlardan_sonra: \"holds\"\n  claim esitlik_adim_2: \"holds\"\n  claim esitlik_adim_3: \"holds\"\n  claim kart_kanittan_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim imza_on_vurus: \"holds\"\n  claim duzeltme_kirmizisi_koyu_zamanlama_ayni: \"holds\"\n  claim duzeltme_kirmizisi_koyu_firca_ayni: \"holds\"\n  claim kart_duzelir_boyut_120: \"holds\"\n  claim kart_ayni_boyut_120: \"holds\""
+  }
+]

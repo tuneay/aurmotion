@@ -1,0 +1,300 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"batch\",\"payload\":{\"ops\":[\n{\"type\":\"set\",\"payload\":{\"path\":\"assets/font_display\",\"value\":{\"kind\":\"font\",\"note\":\"Fraunces, değişken font (wght 100–900, opsz 9–144, SOFT, WONK); SIL Open Font License 1.1; lisans kaydı fonts/manifest.json, aile fraunces, commit 7ccdec3. Marka kitinin tek fontu; ilk kareden önce yüklenir, yedek aileye düşmez.\"}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"tokens/color.paper\",\"value\":{\"kind\":\"color\",\"source\":\"document\",\"srgb\":\"#f1ece2\"}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"tokens/color.ink\",\"value\":{\"kind\":\"color\",\"source\":\"document\",\"srgb\":\"#17150f\"}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"tokens/color.ink_soft\",\"value\":{\"kind\":\"color\",\"source\":\"document\",\"srgb\":\"#5c564b\"}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"tokens/color.correction\",\"value\":{\"kind\":\"color\",\"source\":\"document\",\"srgb\":\"#b8361f\"}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"tokens/palette.paper\",\"value\":{\"kind\":\"palette\",\"source\":\"document\",\"srgb\":[\"#f1ece2\",\"#ece5d7\",\"#e6ddcb\"]}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"tokens/palette.paper_close\",\"value\":{\"kind\":\"palette\",\"source\":\"document\",\"srgb\":[\"#ece5d7\",\"#e6ddcb\",\"#ddd2bc\"]}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"tokens/type.card\",\"value\":{\"kind\":\"type\",\"source\":\"document\",\"font\":\"font_display\",\"size_px\":132,\"weight\":600,\"tracking_milli_em\":-12,\"line_height_milli\":1040}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"tokens/type.code\",\"value\":{\"kind\":\"type\",\"source\":\"document\",\"font\":\"font_display\",\"size_px\":44,\"weight\":440,\"tracking_milli_em\":15,\"line_height_milli\":1200}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"tokens/type.signature\",\"value\":{\"kind\":\"type\",\"source\":\"document\",\"font\":\"font_display\",\"size_px\":200,\"weight\":600,\"tracking_milli_em\":-15,\"line_height_milli\":1000}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"tokens/ease.glide\",\"value\":{\"kind\":\"bezier\",\"x1_milli\":0,\"y1_milli\":250,\"x2_milli\":0,\"y2_milli\":950,\"min_ms\":360,\"max_ms\":780,\"source\":\"atelier.motion@1\"}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"tokens/ease.exit\",\"value\":{\"kind\":\"exp_in\",\"tau_ms\":125,\"min_ms\":270,\"max_ms\":700,\"source\":\"atelier.motion@1\"}}},\n\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"film\",\"node\":{\"kind\":\"film\",\"genre\":\"brand\",\"narrative_contract\":\"Hareket tasarımcısı şeritteki tek bir kareyi işaret eder, aurmotion yalnızca o kareyi yeniden yazar, kapsam dışındaki her karenin kodu aynı kalır ve bu yan yana gösterilir.\",\"language\":\"tr\",\"canvas\":{\"width_px\":1920,\"height_px\":1080},\"fps\":{\"num\":60,\"den\":1},\"background\":\"color.paper\",\"tempo\":{\"bpm_milli\":100000,\"origin_ms\":0,\"beats_per_bar\":4},\"timing\":{\"mode\":\"hug\"},\"arrange\":\"sequence\"}}},\n\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"sh01_serit\",\"node\":{\"kind\":\"scene\",\"parent\":\"film\",\"order\":\"a\",\"intent\":\"Dünyayı kurar: yatay akan film şeridi zamanın kendisidir, her karenin altında kısa bir mürekkep kodu durur; göz şeridin akışını izler, kodları o karenin parmak izi olarak okur.\",\"product_truth\":\"aurmotion her kareyi ölçer ve her kareye içerik adresli bir parmak izi verir: karenin altındaki kod, o karenin render hash'idir.\",\"timing\":{\"mode\":\"fixed\",\"duration\":{\"beats\":4,\"div\":1}},\"arrange\":\"parallel\"}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"zemin_1\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh01_serit\",\"order\":\"a\",\"use\":\"grain_gradient@1\",\"text_role\":\"none\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"palette\":{\"token\":\"palette.paper\"},\"grain\":{\"milli\":300},\"flow\":{\"milli\":40}},\"motions\":{},\"keyframes\":{}}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"serit\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh01_serit\",\"order\":\"b\",\"use\":\"text@1\",\"text_role\":\"texture\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"text\":{\"text\":\"| 0141 | 0142 | 0143 | 0144 | 0145 | 0146 | 0147 |\"},\"style\":{\"token\":\"type.code\"},\"color\":{\"token\":\"color.ink_soft\"},\"align\":{\"enum\":\"center\"},\"x\":{\"px\":960},\"y\":{\"px\":500}},\"motions\":{\"enter\":{\"role\":\"enter\",\"curve\":\"ease.glide\",\"duration\":{\"ms\":700},\"props\":{\"style\":{\"enum\":\"reveal\"}},\"cause\":\"Şerit yatay akışla yerine oturur; zaman filmin ilk ve tek odağıdır\"}},\"keyframes\":{}}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"kodlar\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh01_serit\",\"order\":\"c\",\"use\":\"text@1\",\"text_role\":\"texture\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"text\":{\"text\":\"a3f9    7c21    e04b    91d6    5b8e    c27a    08fd\"},\"style\":{\"token\":\"type.code\"},\"color\":{\"token\":\"color.ink_soft\"},\"align\":{\"enum\":\"center\"},\"x\":{\"px\":960},\"y\":{\"px\":570}},\"motions\":{\"enter\":{\"role\":\"enter\",\"curve\":\"ease.glide\",\"duration\":{\"ms\":400},\"props\":{\"style\":{\"enum\":\"reveal\"}},\"cause\":\"Kodlar karelerin altına şeritten sonra yerleşir; her kod kendi karesinin parmak izidir\"}},\"keyframes\":{}}}},\n\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"sh02_isaret\",\"node\":{\"kind\":\"scene\",\"parent\":\"film\",\"order\":\"b\",\"intent\":\"Kullanıcının eylemi: tasarımcı şeritteki tek bir kareyi işaret eder; mürekkep bir halka yalnızca o kareyi çevreler, komşular dokunulmadan kalır.\",\"product_truth\":\"aurmotion'da düzeltmenin kapsamı tek bir kareye kadar daraltılabilir: kullanıcı neyi değiştireceğini bir noktayı işaret ederek söyler.\",\"timing\":{\"mode\":\"fixed\",\"duration\":{\"beats\":4,\"div\":1}},\"arrange\":\"parallel\"}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"zemin_2\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh02_isaret\",\"order\":\"a\",\"use\":\"grain_gradient@1\",\"text_role\":\"none\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"palette\":{\"token\":\"palette.paper\"},\"grain\":{\"milli\":300},\"flow\":{\"milli\":40}},\"motions\":{},\"keyframes\":{}}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"serit_2\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh02_isaret\",\"order\":\"b\",\"use\":\"text@1\",\"text_role\":\"texture\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"text\":{\"text\":\"| 0141 | 0142 | 0143 | 0144 | 0145 | 0146 | 0147 |\"},\"style\":{\"token\":\"type.code\"},\"color\":{\"token\":\"color.ink_soft\"},\"align\":{\"enum\":\"center\"},\"x\":{\"px\":960},\"y\":{\"px\":500}},\"motions\":{\"enter\":{\"role\":\"enter\",\"curve\":\"ease.glide\",\"duration\":{\"ms\":600},\"props\":{\"style\":{\"enum\":\"bridge_from\"},\"source\":{\"node\":\"serit\"}},\"cause\":\"Aynı şerit kesmeden sürer ve akışı yavaşlayarak durur; göz yeniden başlamaz\"},\"exit\":{\"role\":\"exit\",\"curve\":\"ease.exit\",\"duration\":{\"ms\":420},\"props\":{\"style\":{\"enum\":\"collapse_edges\"},\"into\":{\"node\":\"isaret\"}},\"cause\":\"Şerit kenarlarından işaretli kareye kapanır; sonraki itişin yönünü verir\"}},\"keyframes\":{}}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"isaret\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh02_isaret\",\"order\":\"c\",\"use\":\"text@1\",\"text_role\":\"texture\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"text\":{\"text\":\"[          ]\"},\"style\":{\"token\":\"type.code\"},\"color\":{\"token\":\"color.correction\"},\"align\":{\"enum\":\"center\"},\"x\":{\"px\":960},\"y\":{\"px\":500}},\"motions\":{\"enter\":{\"role\":\"enter\",\"curve\":\"ease.glide\",\"duration\":{\"ms\":500},\"props\":{\"style\":{\"enum\":\"reveal\"}},\"cause\":\"Kullanıcının işareti: kırmızı mürekkep yalnızca 0144 karesini çevreler, komşulara dokunmaz\"}},\"keyframes\":{}}}},\n\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"sh03_duzeltme\",\"node\":{\"kind\":\"scene\",\"parent\":\"film\",\"order\":\"c\",\"intent\":\"Ürünün değişikliği: tek bir fırça darbesi yalnızca hedef kareyi yeniden yazar; fırça bittiğinde o karenin kodu, ve yalnızca o kod, yeni bir koda döner.\",\"product_truth\":\"aurmotion bir düzeltmede yalnızca kapsamdaki kareyi yeniden render eder; hash'i değişen tek kare odur.\",\"timing\":{\"mode\":\"fixed\",\"duration\":{\"beats\":4,\"div\":1}},\"arrange\":\"parallel\"}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"zemin_3\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh03_duzeltme\",\"order\":\"a\",\"use\":\"grain_gradient@1\",\"text_role\":\"none\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"palette\":{\"token\":\"palette.paper\"},\"grain\":{\"milli\":300},\"flow\":{\"milli\":40}},\"motions\":{},\"keyframes\":{}}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"kare_yakin\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh03_duzeltme\",\"order\":\"b\",\"use\":\"text@1\",\"text_role\":\"texture\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"text\":{\"text\":\"0144\"},\"style\":{\"token\":\"type.card\"},\"color\":{\"token\":\"color.ink\"},\"align\":{\"enum\":\"center\"},\"x\":{\"px\":960},\"y\":{\"px\":420}},\"motions\":{\"enter\":{\"role\":\"enter\",\"curve\":\"ease.glide\",\"duration\":{\"ms\":700},\"props\":{\"style\":{\"enum\":\"bridge_from\"},\"source\":{\"node\":\"isaret\"}},\"cause\":\"İşaretli kareye yavaş itiş: halkanın çevrelediği kare büyüyerek sahneyi taşır\"}},\"keyframes\":{}}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"firca\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh03_duzeltme\",\"order\":\"c\",\"use\":\"text@1\",\"text_role\":\"texture\",\"timing\":{\"mode\":\"fixed\",\"duration\":{\"ms\":1200}},\"props\":{\"text\":{\"text\":\"———\"},\"style\":{\"token\":\"type.card\"},\"color\":{\"token\":\"color.correction\"},\"align\":{\"enum\":\"center\"},\"x\":{\"px\":960},\"y\":{\"px\":420}},\"motions\":{\"enter\":{\"role\":\"enter\",\"curve\":\"ease.glide\",\"duration\":{\"ms\":600},\"props\":{\"style\":{\"enum\":\"reveal\"}},\"cause\":\"Tek fırça darbesi yalnızca hedef karenin üstünden geçer; düzeltmenin kaynağı kalemdir\"},\"exit\":{\"role\":\"exit\",\"curve\":\"ease.exit\",\"duration\":{\"ms\":300},\"props\":{\"style\":{\"enum\":\"accelerate_out\"}},\"cause\":\"Kalem kâğıttan kalkar; fırça izi hızlanarak çekilir ve yerini yeni koda bırakır\"}},\"keyframes\":{}}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"hedef_kod\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh03_duzeltme\",\"order\":\"d\",\"use\":\"text@1\",\"text_role\":\"texture\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"text\":{\"text\":\"4e7b\"},\"style\":{\"token\":\"type.code\"},\"color\":{\"token\":\"color.correction\"},\"align\":{\"enum\":\"center\"},\"x\":{\"px\":960},\"y\":{\"px\":560}},\"motions\":{\"enter\":{\"role\":\"enter\",\"curve\":\"ease.glide\",\"duration\":{\"ms\":400},\"props\":{\"style\":{\"enum\":\"reveal\"}},\"cause\":\"Durum değişimi: fırça bitince yalnızca bu karenin kodu yeni hash'e döner\"}},\"keyframes\":{}}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"kart_duzelir\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh03_duzeltme\",\"order\":\"e\",\"use\":\"text@1\",\"text_role\":\"read\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"text\":{\"text\":\"Bir kare düzelir.\"},\"style\":{\"token\":\"type.card\"},\"color\":{\"token\":\"color.ink\"},\"align\":{\"enum\":\"center\"},\"x\":{\"px\":960},\"y\":{\"px\":780}},\"motions\":{\"enter\":{\"role\":\"enter\",\"curve\":\"ease.glide\",\"duration\":{\"ms\":500},\"props\":{\"style\":{\"enum\":\"reveal\"}},\"cause\":\"Kart fırçanın ortasında oturur ve olanı tek cümleyle adlandırır\"},\"exit\":{\"role\":\"exit\",\"curve\":\"ease.exit\",\"duration\":{\"ms\":300},\"props\":{\"style\":{\"enum\":\"accelerate_out\"}},\"cause\":\"Okunan kart hızlanarak çıkar; kesme en hızlı karesine düşer\"}},\"keyframes\":{}}}},\n\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"sh04_kanit\",\"node\":{\"kind\":\"scene\",\"parent\":\"film\",\"order\":\"d\",\"intent\":\"Kanıt ve doruk: komşu karelerin önceki ve sonraki kodları yan yana durur; eşitlik işaretleri düzeltilen kareden dışarı doğru, uzaklığa göre birer birer yanar, harf bile oynamaz.\",\"product_truth\":\"aurmotion kapsam dışındaki her karenin hash'inin bit bit aynı kaldığını kullanıcıya yan yana gösterir: değişmeyen kodlar, hash raporunun kendisidir.\",\"timing\":{\"mode\":\"fixed\",\"duration\":{\"beats\":6,\"div\":1}},\"arrange\":\"parallel\"}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"zemin_4\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh04_kanit\",\"order\":\"a\",\"use\":\"grain_gradient@1\",\"text_role\":\"none\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"palette\":{\"token\":\"palette.paper\"},\"grain\":{\"milli\":300},\"flow\":{\"milli\":40}},\"motions\":{},\"keyframes\":{}}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"serit_4\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh04_kanit\",\"order\":\"b\",\"use\":\"text@1\",\"text_role\":\"texture\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"text\":{\"text\":\"| 0141 | 0142 | 0143 | 0144 | 0145 | 0146 | 0147 |\"},\"style\":{\"token\":\"type.code\"},\"color\":{\"token\":\"color.ink_soft\"},\"align\":{\"enum\":\"center\"},\"x\":{\"px\":960},\"y\":{\"px\":300}},\"motions\":{\"enter\":{\"role\":\"enter\",\"curve\":\"ease.glide\",\"duration\":{\"ms\":700},\"props\":{\"style\":{\"enum\":\"bridge_from\"},\"source\":{\"node\":\"kare_yakin\"}},\"cause\":\"Kamera geri çekilir: düzeltilen kare merkezde kalır, şeridin bütünü ondan açılır\"}},\"keyframes\":{}}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"kodlar_once\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh04_kanit\",\"order\":\"c\",\"use\":\"text@1\",\"text_role\":\"read\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"text\":{\"text\":\"a3f9    7c21    e04b    91d6    5b8e    c27a    08fd\"},\"style\":{\"token\":\"type.code\"},\"color\":{\"token\":\"color.ink_soft\"},\"align\":{\"enum\":\"center\"},\"x\":{\"px\":960},\"y\":{\"px\":390}},\"motions\":{\"enter\":{\"role\":\"enter\",\"curve\":\"ease.glide\",\"duration\":{\"ms\":500},\"props\":{\"style\":{\"enum\":\"reveal\"}},\"cause\":\"Düzeltmeden önceki kodlar şeridin altına gelir; karşılaştırmanın ilk satırı\"}},\"keyframes\":{}}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"kodlar_sonra\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh04_kanit\",\"order\":\"d\",\"use\":\"text@1\",\"text_role\":\"read\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"text\":{\"text\":\"a3f9    7c21    e04b    4e7b    5b8e    c27a    08fd\"},\"style\":{\"token\":\"type.code\"},\"color\":{\"token\":\"color.ink_soft\"},\"align\":{\"enum\":\"center\"},\"x\":{\"px\":960},\"y\":{\"px\":530}},\"motions\":{\"enter\":{\"role\":\"enter\",\"curve\":\"ease.glide\",\"duration\":{\"ms\":400},\"props\":{\"style\":{\"enum\":\"reveal\"}},\"cause\":\"Sonraki kodlar öncekilerin altına yan yana oturur; yalnızca 0144'ün kodu farklıdır\"}},\"keyframes\":{}}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"esitlik\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh04_kanit\",\"order\":\"e\",\"use\":\"text@1\",\"text_role\":\"texture\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"text\":{\"text\":\"=        =        =                  =        =        =\"},\"style\":{\"token\":\"type.code\"},\"color\":{\"token\":\"color.ink\"},\"align\":{\"enum\":\"center\"},\"x\":{\"px\":960},\"y\":{\"px\":460}},\"motions\":{\"enter\":{\"role\":\"enter\",\"curve\":\"ease.glide\",\"duration\":{\"ms\":500},\"props\":{\"style\":{\"enum\":\"reveal\"}},\"cause\":\"Doruk: eşitlik işaretleri iki satır arasında yanar, değişmeyen her kodu onaylar; düzeltilen karenin altı boş kalır\"}},\"keyframes\":{}}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"kart_ayni\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh04_kanit\",\"order\":\"f\",\"use\":\"text@1\",\"text_role\":\"read\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"text\":{\"text\":\"Gerisi aynı kalır.\"},\"style\":{\"token\":\"type.card\"},\"color\":{\"token\":\"color.ink\"},\"align\":{\"enum\":\"center\"},\"x\":{\"px\":960},\"y\":{\"px\":780}},\"motions\":{\"enter\":{\"role\":\"enter\",\"curve\":\"ease.glide\",\"duration\":{\"ms\":600},\"props\":{\"style\":{\"enum\":\"reveal\"}},\"cause\":\"Kanıt görüldükten sonra kart onu adlandırır; eşitliklerin ardından gelir\"},\"exit\":{\"role\":\"exit\",\"curve\":\"ease.exit\",\"duration\":{\"ms\":300},\"props\":{\"style\":{\"enum\":\"accelerate_out\"}},\"cause\":\"Okunan kart hızlanarak çıkar; kesme en hızlı karesine düşer, imzaya yer açar\"}},\"keyframes\":{}}}},\n\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"sh05_imza\",\"node\":{\"kind\":\"scene\",\"parent\":\"film\",\"order\":\"e\",\"intent\":\"Kapanış: düzeltilen tek kare imzaya dönüşür; vaadin sahibi, değişen tek noktadan doğan ad olarak en az üç saniye ekranda kalır.\",\"product_truth\":\"aurmotion'ın imzası, kapsamı tek kareye daralan düzeltmenin kendisinden doğar: ad, hash'i değişen tek kareden büyür.\",\"timing\":{\"mode\":\"fixed\",\"duration\":{\"beats\":6,\"div\":1}},\"arrange\":\"parallel\"}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"zemin_5\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh05_imza\",\"order\":\"a\",\"use\":\"grain_gradient@1\",\"text_role\":\"none\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"palette\":{\"token\":\"palette.paper_close\"},\"grain\":{\"milli\":300},\"flow\":{\"milli\":40}},\"motions\":{},\"keyframes\":{}}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"hedef_kare\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh05_imza\",\"order\":\"b\",\"use\":\"text@1\",\"text_role\":\"texture\",\"timing\":{\"mode\":\"fixed\",\"duration\":{\"ms\":1200}},\"props\":{\"text\":{\"text\":\"0144\"},\"style\":{\"token\":\"type.card\"},\"color\":{\"token\":\"color.ink\"},\"align\":{\"enum\":\"center\"},\"x\":{\"px\":960},\"y\":{\"px\":540}},\"motions\":{\"enter\":{\"role\":\"enter\",\"curve\":\"ease.glide\",\"duration\":{\"ms\":600},\"props\":{\"style\":{\"enum\":\"bridge_from\"},\"source\":{\"node\":\"serit_4\"}},\"cause\":\"Şerit söner, yalnızca düzeltilen kare merkezde kalır ve büyür\"},\"exit\":{\"role\":\"exit\",\"curve\":\"ease.exit\",\"duration\":{\"ms\":300},\"props\":{\"style\":{\"enum\":\"collapse_edges\"},\"into\":{\"node\":\"imza\"}},\"cause\":\"Kare kenarlarından imzanın içine kapanır; imzadan sonra kaybolur\"}},\"keyframes\":{}}}},\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"imza\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh05_imza\",\"order\":\"c\",\"use\":\"text@1\",\"text_role\":\"read\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"text\":{\"text\":\"aurmotion\"},\"style\":{\"token\":\"type.signature\"},\"color\":{\"token\":\"color.ink\"},\"align\":{\"enum\":\"center\"},\"x\":{\"px\":960},\"y\":{\"px\":540}},\"motions\":{\"enter\":{\"role\":\"enter\",\"curve\":\"ease.glide\",\"duration\":{\"ms\":700},\"props\":{\"style\":{\"enum\":\"bridge_from\"},\"source\":{\"node\":\"hedef_kare\"}},\"cause\":\"İmza düzeltilen karenin dikdörtgen biçiminden büyür; ad değişen tek noktadan doğar\"},\"exit\":{\"role\":\"exit\",\"curve\":\"ease.exit\",\"duration\":{\"ms\":270},\"props\":{\"style\":{\"enum\":\"accelerate_out\"}},\"cause\":\"Film sonunda ad kısa ve hızlanarak çekilir; giriş süresinin yarısından kısa\"}},\"keyframes\":{}}}},\n\n{\"type\":\"set\",\"payload\":{\"path\":\"constraints/kodlar_seritten_sonra\",\"value\":{\"kind\":\"offset\",\"from\":\"serit.enter.start\",\"to\":\"kodlar.enter.start\",\"delta\":{\"ms\":300},\"cause\":\"Kodlar şerit akmaya başladıktan 300 ms sonra gelir; önce zaman, sonra parmak izi\"}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"constraints/kodlar_seritle_oturur\",\"value\":{\"kind\":\"offset\",\"from\":\"serit.enter.end\",\"to\":\"kodlar.enter.end\",\"delta\":{\"ms\":0},\"cause\":\"Kodlar şeritle aynı karede yerine oturur; ikisi tek bir dünya\"}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"constraints/isaret_serit_durunca\",\"value\":{\"kind\":\"offset\",\"from\":\"serit_2.enter.start\",\"to\":\"isaret.enter.start\",\"delta\":{\"ms\":600},\"cause\":\"İşaret şerit tamamen durduktan sonra gelir; hareketli bir şeyi işaret etmeyiz\"}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"constraints/kart_fircanin_ortasinda\",\"value\":{\"kind\":\"offset\",\"from\":\"firca.enter.start\",\"to\":\"kart_duzelir.enter.start\",\"delta\":{\"ms\":600},\"cause\":\"Kart fırça darbesi görüldükten sonra gelir; önce göster, sonra söyle\"}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"constraints/kod_firca_kalkinca\",\"value\":{\"kind\":\"offset\",\"from\":\"firca.exit.end\",\"to\":\"hedef_kod.enter.start\",\"delta\":{\"ms\":0},\"cause\":\"Yeni kod kalem kâğıttan kalktığı karede gelir; değişimin nedeni fırçadır\"}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"constraints/sonra_onceden_sonra\",\"value\":{\"kind\":\"offset\",\"from\":\"kodlar_once.enter.start\",\"to\":\"kodlar_sonra.enter.start\",\"delta\":{\"ms\":300},\"cause\":\"Sonraki kodlar öncekilerden 300 ms sonra gelir; karşılaştırma sırayla kurulur\"}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"constraints/esitlik_sonradan_sonra\",\"value\":{\"kind\":\"offset\",\"from\":\"kodlar_sonra.enter.start\",\"to\":\"esitlik.enter.start\",\"delta\":{\"ms\":300},\"cause\":\"Eşitlikler iki satır da görüldükten sonra yanar\"}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"constraints/kart_esitlikten_sonra\",\"value\":{\"kind\":\"offset\",\"from\":\"esitlik.enter.start\",\"to\":\"kart_ayni.enter.start\",\"delta\":{\"ms\":600},\"cause\":\"Kart kanıt görüldükten bir vuruş sonra gelir; doruğun önüne geçmez\"}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"constraints/imza_kareden_dogar\",\"value\":{\"kind\":\"offset\",\"from\":\"hedef_kare.enter.start\",\"to\":\"imza.enter.start\",\"delta\":{\"ms\":300},\"cause\":\"İmza kare yerine oturmaya başladıktan 300 ms sonra ondan büyür; nefes, sonra ad\"}}}\n]}}"
+    },
+    "result": "accepted: document 3b83f9c90f1e"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them"
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "Kodlar şeritten sonra gelir: önce zaman, sonra her karenin parmak izi",
+          "id": "kodlar_seritten_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kodlar"
+            },
+            "b": {
+              "edge": "start",
+              "element": "serit"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh01_serit"
+        },
+        {
+          "because": "Kodlar ve şerit tek bir dünya olarak aynı karede oturur",
+          "id": "kodlar_seritle_oturur",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kodlar"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh01_serit"
+        },
+        {
+          "because": "İşaret, şerit durduktan sonra gelir; sh02'deki şerit katmanı serit_2'dir, çünkü kimlikler belgede tekildir",
+          "id": "isaret_serit_durunca",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "isaret"
+            },
+            "b": {
+              "edge": "start",
+              "element": "serit_2"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 600
+            }
+          },
+          "shot": "sh02_isaret"
+        },
+        {
+          "because": "İşaret, şerit işaretli kareye kapanmadan en az 600 ms önce tamamlanır",
+          "id": "isaret_kapanistan_once",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "isaret"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit_2"
+            },
+            "bound": "at_most",
+            "offset_ms": {
+              "den": 1,
+              "num": -600
+            }
+          },
+          "shot": "sh02_isaret"
+        },
+        {
+          "because": "Yeni kod ancak fırça kalktıktan sonra görünür; değişimin nedeni fırçadır",
+          "id": "kod_fircadan_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kod"
+            },
+            "b": {
+              "edge": "end",
+              "element": "firca"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh03_duzeltme"
+        },
+        {
+          "because": "Kart fırça görüldükten sonra gelir: önce göster, sonra söyle",
+          "id": "kart_duzelir_fircadan_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_duzelir"
+            },
+            "b": {
+              "edge": "start",
+              "element": "firca"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 600
+            }
+          },
+          "shot": "sh03_duzeltme"
+        },
+        {
+          "because": "\"Bir kare düzelir.\" okunacak kadar ekranda kalır",
+          "id": "kart_duzelir_okunur",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_duzelir"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_duzelir"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1600
+            }
+          },
+          "shot": "sh03_duzeltme"
+        },
+        {
+          "because": "Karşılaştırma sırayla kurulur: önce eski kodlar, sonra yenileri",
+          "id": "sonra_onceden_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kodlar_sonra"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kodlar_once"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Eşitlikler iki satır da görüldükten sonra yanar",
+          "id": "esitlik_sonradan_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kodlar_sonra"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "Kart doruğun önüne geçmez; kanıttan sonra adlandırır",
+          "id": "kart_ayni_esitlikten_sonra",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 600
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "\"Gerisi aynı kalır.\" okunacak kadar ekranda kalır",
+          "id": "kart_ayni_okunur",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1700
+            }
+          },
+          "shot": "sh04_kanit"
+        },
+        {
+          "because": "İmza düzeltilen kareden doğar; kare önce gelir",
+          "id": "imza_kareden_dogar",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 300
+            }
+          },
+          "shot": "sh05_imza"
+        },
+        {
+          "because": "Vaadin sahibi olan ad en az üç saniye ekranda kalır",
+          "id": "imza_uc_saniye",
+          "origin": "script",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 3000
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "claims held: 13; telemetry reads them against the accepted document"
+  }
+]

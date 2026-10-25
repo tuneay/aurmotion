@@ -1,0 +1,73 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "const red = f.color(\"color.correction\", \"#b8361f\");",
+          "replace": "const red = f.color(\"color.correction\", \"#a02e1a\");"
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullanıcının düzeltmesi: düzeltme kırmızısı biraz daha koyu olsun (#a02e1a). Bu yalnızca bir renk düzeltmesidir; halkanın zamanlaması yerinde kalır, ikinci vuruşta, şerit yavaşlarken.",
+          "id": "duzeltme_kirmizisi_koyu_zamanlama_ayni",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "isaret"
+            },
+            "b": {
+              "edge": "start",
+              "element": "serit_2"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 600
+            }
+          },
+          "shot": "sh02_isaret"
+        },
+        {
+          "because": "Kullanıcının düzeltmesi: düzeltme kırmızısı biraz daha koyu olsun (#a02e1a). Renk değişir, fırça darbesi yine kesmeyle başlar.",
+          "id": "duzeltme_kirmizisi_koyu_firca_ayni",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "firca"
+            },
+            "b": {
+              "edge": "start",
+              "element": "zemin_3"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh03_duzeltme"
+        }
+      ]
+    },
+    "result": "compiled: 69 operations, 128 source map entries; the working script's changed lines now read:\n  8: const red = f.color(\"color.correction\", \"#a02e1a\");"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document 450b997ab22b"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_bekler: \"holds\"\n  claim isaret_once_biter: \"holds\"\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_satirlardan_sonra: \"holds\"\n  claim esitlik_adim_2: \"holds\"\n  claim esitlik_adim_3: \"holds\"\n  claim kart_kanittan_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim imza_on_vurus: \"holds\"\n  claim duzeltme_kirmizisi_koyu_zamanlama_ayni: \"holds\"\n  claim duzeltme_kirmizisi_koyu_firca_ayni: \"holds\""
+  }
+]

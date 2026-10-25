@@ -1,0 +1,26 @@
+[package]
+name = "atelier-core"
+description = "The engine core without rendering, for every host: the accept pipeline's wiring, the solved timeline, the linter and the agent outputs' checks, natively and as WebAssembly for the brain."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+# ADR 0017: the content hash of a value, as assets and briefs are named.
+blake3.workspace = true
+atelier-doc.workspace = true
+atelier-motion.workspace = true
+atelier-perception.workspace = true
+atelier-solver.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+blake3.workspace = true
+
+[lints]
+workspace = true
+
+[[test]]
+name = "core"
+path = "tests/core/main.rs"

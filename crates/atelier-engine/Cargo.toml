@@ -8,6 +8,7 @@ publish.workspace = true
 
 [dependencies]
 atelier-audio.workspace = true
+atelier-core.workspace = true
 atelier-doc.workspace = true
 atelier-eval.workspace = true
 atelier-media.workspace = true

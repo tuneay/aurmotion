@@ -1,0 +1,72 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"batch\",\"payload\":{\"ops\":[\n{\"type\":\"set\",\"payload\":{\"path\":\"nodes/sh05_imza/transition_in/bond\",\"value\":\"match_cut\"}},\n{\"type\":\"set\",\"payload\":{\"path\":\"nodes/sh05_imza/transition_in/cause\",\"value\":\"Eşleşme kesmesi: kanıt şeridinin merkezindeki düzeltilen kare, kesmede aynı konum ve ölçekte (960, 470; 860 binde) hedef_kare olarak eşleşir; şerit onun etrafında söner ve imza o karenin biçiminden büyür.\"}}\n]}}",
+      "claims": [
+        {
+          "because": "",
+          "id": "x",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit_kanit"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "accepted: document c23455f0eb53"
+  },
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"set\",\"payload\":{\"path\":\"nodes/sh05_imza/transition_in/bond\",\"value\":\"match_cut\"}}",
+      "claims": [
+        {
+          "because": "Kullanıcı: kanıt çekiminden imza çekimine geçişin bağı eşleşme kesmesi olsun; düzeltilen kare kesmede aynı yerde, aynı ölçekte eşleşir ve hedef_kare kesme karesinde başlar.",
+          "id": "kanit_imza_eslesme_kesmesi",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit_kanit"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "accepted: document c23455f0eb53"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  3 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  sh03_duzeltme: hedef_kod.start is -2400 ms after firca.end; the plan wants at least 0 ms\n  claim cl_kodlar_sonra_gelir: \"holds\"\n  claim cl_kodlar_seritle_biter: \"holds\"\n  claim cl_isaret_gec: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim cl_isaret_erken_biter: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim cl_kod_fircadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2400}}}\n  claim cl_kart_duzelir_gec: \"holds\"\n  claim cl_kart_duzelir_okunur: \"holds\"\n  claim cl_sonra_once: \"holds\"\n  claim cl_esitlik_sonra: \"holds\"\n  claim cl_kart_ayni_gec: \"holds\"\n  claim cl_kart_ayni_okunur: \"holds\"\n  claim cl_imza_kareden: \"holds\"\n  claim cl_imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\"\n  claim imza_glide_700: \"unmeasured\"\n  claim kart_ayni_bit_bit_okunur: \"holds\"\n  claim kanit_satiri_imzadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-4500}}}\n  claim kanit_satiri_imzadan_sonra: \"holds\"\n  claim x: undefined\n  claim kanit_imza_eslesme_kesmesi: \"unmeasured\""
+  }
+]

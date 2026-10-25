@@ -1,0 +1,72 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"batch\",\"payload\":{\"ops\":[\n{\"type\":\"unset\",\"payload\":{\"path\":\"constraints/kart_esitlikten\"}},\n{\"type\":\"unset\",\"payload\":{\"path\":\"constraints/kart_ayni_okunur\"}},\n{\"type\":\"remove_node\",\"payload\":{\"id\":\"kart_ayni\"}}\n]}}",
+      "claims": [
+        {
+          "because": "",
+          "id": "x",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "esitlik"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit_genis"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "not a record: range at claims/0/because: 0 characters; 1–500 allowed"
+  },
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"batch\",\"payload\":{\"ops\":[\n{\"type\":\"unset\",\"payload\":{\"path\":\"constraints/kart_esitlikten\"}},\n{\"type\":\"unset\",\"payload\":{\"path\":\"constraints/kart_ayni_okunur\"}},\n{\"type\":\"remove_node\",\"payload\":{\"id\":\"kart_ayni\"}}\n]}}",
+      "claims": [
+        {
+          "because": "Kullanıcı istedi: «Gerisi bit bit aynı.» kartı kalktı, kanıt kendini anlatsın; eşitlik işaretleri kesmeye kadar sahnede tek söz olarak kalır, üstüne kart gelmez.",
+          "id": "kanit_kendini_anlatir",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "esitlik"
+            },
+            "b": {
+              "edge": "end",
+              "element": "serit_genis"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "accepted: document 7a0726383594"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  4 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  sh04_kanit: kart_ayni.start or esitlik.start has no measured event; the plan relates them\n  sh04_kanit: kart_ayni.end or kart_ayni.start has no measured event; the plan relates them\n  claim c_kodlar_seritten_sonra: \"holds\"\n  claim c_kodlar_seritle_biter: \"holds\"\n  claim c_isaret_durustan_sonra: \"holds\"\n  claim c_kod_fircadan_sonra: \"holds\"\n  claim c_kart_fircadan_sonra: \"holds\"\n  claim c_sonra_onceden: \"holds\"\n  claim c_esitlik_sonradan: \"holds\"\n  claim c_kart_esitlikten: \"unmeasured\"\n  claim c_imza_kareden: \"holds\"\n  claim c_imza_uc_saniye: \"holds\"\n  claim y: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_iki_vurus_sonra: \"unmeasured\"\n  claim imza_on_vurus: \"holds\"\n  claim kart_duzelir_120px_okuma_ayni: \"holds\"\n  claim kart_ayni_120px_okuma_ayni: \"unmeasured\"\n  claim imza_glide_700: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":5700}}}\n  claim imza_glide_700: \"unmeasured\"\n  claim kart_ayni_bit_bit_okunur: \"unmeasured\"\n  claim kanit_satiri_imza_oturduktan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-5000}}}\n  claim kanit_satiri_imza_oturduktan_sonra: \"unmeasured\"\n  claim kanit_imza_eslesme_kesmesi: \"unmeasured\"\n  claim kanit_imza_eslesme_kesmesi: \"unmeasured\"\n  claim kanit_kendini_anlatir: \"holds\""
+  }
+]

@@ -1,0 +1,99 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "  imza.keyframe(\"imza_suzul_bas\"",
+          "replace": "  const altSatir = s5.layer(\"alt_satir\", text({ text: \"Kanıtı gör\", style: code, color: ink, align: \"center\", x: px(960), y: px(720) }), { text_role: \"read\", timing: fill });\n  const altSatirIn = altSatir.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"İmzanın altındaki küçük satır, ad yerine oturduktan sonra gelir; önce ad, sonra davet\" });\n  f.constraint(\"alt_satir_imzadan_sonra\", altSatirIn.start.after(imzaIn.end, ms(0)), \"Kullanıcının isteği: satır, imza oturduktan sonra girer\");\n  imza.keyframe(\"imza_suzul_bas\""
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullanıcı: \"Kanıtı gör\" satırı imza oturduktan sonra girsin.",
+          "id": "kanit_satiri_imzadan_sonra",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "alt_satir"
+            },
+            "b": {
+              "edge": "end",
+              "element": "imza",
+              "property": "scale"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 55 operations, 109 source map entries"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document 6010dfa841bf"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_serit_yavaslarken: \"holds\"\n  claim isaret_kesmeden_once: \"holds\"\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_duzelir_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_iki_siradan_sonra: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\"\n  claim kart_duzelir_okuma_120px: \"holds\"\n  claim kart_ayni_okuma_120px: \"holds\"\n  claim imza_glide_700: \"unmeasured\"\n  claim imza_glide_700: \"unmeasured\"\n  claim kart_ayni_okunur: \"holds\"\n  claim kanit_satiri_imzadan_sonra: \"unmeasured\""
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [],
+      "claims": [
+        {
+          "because": "Kullanıcı: \"Kanıtı gör\" satırı imza oturduktan sonra girsin.",
+          "id": "kanit_satiri_imzadan_sonra",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "alt_satir"
+            },
+            "b": {
+              "edge": "end",
+              "element": "imza",
+              "property": "enter"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 55 operations, 109 source map entries"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document 6010dfa841bf"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_serit_yavaslarken: \"holds\"\n  claim isaret_kesmeden_once: \"holds\"\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_duzelir_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_iki_siradan_sonra: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\"\n  claim kart_duzelir_okuma_120px: \"holds\"\n  claim kart_ayni_okuma_120px: \"holds\"\n  claim imza_glide_700: \"unmeasured\"\n  claim imza_glide_700: \"unmeasured\"\n  claim kart_ayni_okunur: \"holds\"\n  claim kanit_satiri_imzadan_sonra: \"unmeasured\"\n  claim kanit_satiri_imzadan_sonra: \"holds\""
+  }
+]

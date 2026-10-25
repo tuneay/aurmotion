@@ -1,0 +1,188 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [],
+      "claims": [
+        {
+          "because": "x",
+          "id": "x",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 700
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 56 operations, 95 source map entries"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [],
+      "claims": [
+        {
+          "because": "Kullanıcının isteği: \"aurmotion\" imzası süzülme eğrisiyle (ease.glide) 700 ms'de otursun.",
+          "id": "imza_glide_700",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 700
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 56 operations, 95 source map entries"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document e03c30b00f30"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kod_firca_sonrasi: \"holds\"\n  claim kart_duzelir_tutus: \"holds\"\n  claim esitlik_kodlardan_sonra: \"holds\"\n  claim esitlik_uzaklikla: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_duzelir_tek_kare: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim sh05_imza_on_vurus: \"holds\"\n  claim kart_duzelir_okuma_korunur: \"holds\"\n  claim kart_ayni_okuma_korunur: \"holds\"\n  claim imza_glide_700: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":5600}}}"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [],
+      "claims": [
+        {
+          "because": "Kullan\ndummy",
+          "id": "imza_glide_700",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza",
+              "property": "offset"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza",
+              "property": "offset"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 700
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "the submission is not readable: forbidden_char at submission/claims/11/because: a line break is allowed only in user-visible text"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [],
+      "claims": [
+        {
+          "because": "Kullan\\u0131c\\u0131n\\u0131n iste\\u011fi: \"aurmotion\" imzas\\u0131 s\\u00fcz\\u00fclme e\\u011frisiyle (ease.glide) 700 ms'de otursun.",
+          "id": "imza_glide_700",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza",
+              "property": "offset"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza",
+              "property": "offset"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 700
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 56 operations, 95 source map entries"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [],
+      "claims": [
+        {
+          "because": "Kullanıcının isteği: \"aurmotion\" imzası süzülme eğrisiyle (ease.glide) 700 ms'de otursun.",
+          "id": "imza_glide_700",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza",
+              "property": "offset"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza",
+              "property": "offset"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 700
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 56 operations, 95 source map entries"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document e03c30b00f30"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kod_firca_sonrasi: \"holds\"\n  claim kart_duzelir_tutus: \"holds\"\n  claim esitlik_kodlardan_sonra: \"holds\"\n  claim esitlik_uzaklikla: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_duzelir_tek_kare: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim sh05_imza_on_vurus: \"holds\"\n  claim kart_duzelir_okuma_korunur: \"holds\"\n  claim kart_ayni_okuma_korunur: \"holds\"\n  claim imza_glide_700: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":5600}}}\n  claim imza_glide_700: \"unmeasured\""
+  }
+]

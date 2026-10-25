@@ -4,7 +4,7 @@
 // expectation (the golden hash, or 04's rejection). The ratchet then compares two reports.
 
 import { type Compiled, explain, format } from "@atelier/sdk";
-import { proposal, runScript } from "@atelier/sdk/node";
+import { type Envelope, proposal, runScript } from "@atelier/sdk/node";
 import type { Issue, Proposal, Rejection } from "@atelier/types";
 import type { Brief, Expectation } from "./briefs.ts";
 import { EXAMPLE_ENVELOPE } from "./briefs.ts";
@@ -43,30 +43,54 @@ export interface BriefResult {
   readonly detail: string;
 }
 
+/** What meets an `accepted` expectation: the golden hash, which only an author that knows the
+ * example documents can reach (the fixture author), or any acceptance, the measure for a model
+ * author writing from the brief (ADR 0075). A rejection expectation is the same in both. */
+export type Match = "golden" | "accepted";
+
+/** Compiles a script file to its batch and source map, throwing on a script error. */
+export type Compiler = (script: string) => Promise<Compiled>;
+
 /** A directive version's report on a brief set. */
 export interface Report {
   /** The set's hash (`DirectiveSet.hash`). */
   readonly set: string;
+  /** What an acceptance had to be to count. */
+  readonly match: Match;
   readonly results: readonly BriefResult[];
   readonly met: number;
   readonly total: number;
 }
 
-/** Runs every brief. Options: `typecheck` off skips `tsc` (the examples are typechecked by the
- * SDK's own suite); `envelope` is the birth record's envelope. */
+/** How a run evaluates. */
+export interface EvaluateOptions {
+  /** Off skips `tsc` (the examples are typechecked by the SDK's own suite). */
+  readonly typecheck?: boolean;
+  /** The birth record's envelope; the examples' own by default. A model author's records carry
+   * its agent as actor (`spec/04` §1). */
+  readonly envelope?: Envelope;
+  /** How a script is compiled: the Node host by default; the brain passes its sandbox. */
+  readonly compile?: Compiler;
+  /** `golden` by default. */
+  readonly match?: Match;
+}
+
+/** Runs every brief. */
 export async function evaluate(
   set: DirectiveSet,
   briefs: readonly Brief[],
   author: Author,
   apply: Applier,
-  options: { readonly typecheck?: boolean } = {},
+  options: EvaluateOptions = {},
 ): Promise<Report> {
+  const match = options.match ?? "golden";
   const results: BriefResult[] = [];
   for (const brief of briefs) {
-    results.push(await one(set, brief, author, apply, options.typecheck ?? true));
+    results.push(await one(set, brief, author, apply, options, match));
   }
   return {
     set: set.hash,
+    match,
     results,
     met: results.filter((r) => r.met).length,
     total: results.length,
@@ -78,10 +102,11 @@ async function one(
   brief: Brief,
   author: Author,
   apply: Applier,
-  check: boolean,
+  options: EvaluateOptions,
+  match: Match,
 ): Promise<BriefResult> {
   const script = await author(brief, set);
-  const diagnostics = check ? typecheck(script) : [];
+  const diagnostics = (options.typecheck ?? true) ? typecheck(script) : [];
   const base = { example: brief.example, script, diagnostics };
   if (diagnostics.length > 0) {
     const first = diagnostics[0];
@@ -94,15 +119,15 @@ async function one(
   }
   let compiled: Compiled;
   try {
-    compiled = await runScript(script);
+    compiled = await (options.compile ?? runScript)(script);
   } catch (e) {
     const error = e instanceof Error ? e.message : String(e);
     return { ...base, compiled: false, error, met: false, detail: `compile: ${error}` };
   }
-  const outcome = await apply(proposal(EXAMPLE_ENVELOPE, compiled.op));
+  const outcome = await apply(proposal(options.envelope ?? EXAMPLE_ENVELOPE, compiled.op));
   const explained =
     "rejected" in outcome ? format(explain(outcome.rejected, compiled.map)) : undefined;
-  const [met, detail] = compare(brief.expect, outcome);
+  const [met, detail] = compare(brief.expect, outcome, match);
   return {
     ...base,
     compiled: true,
@@ -113,13 +138,19 @@ async function one(
   };
 }
 
-function compare(expect: Expectation, outcome: Outcome): [boolean, string] {
+function compare(expect: Expectation, outcome: Outcome, match: Match): [boolean, string] {
   if ("invalid" in outcome) {
     return [false, `invalid record: ${outcome.invalid.map((i) => i.code).join(", ")}`];
   }
   if ("accepted" in expect) {
     if ("rejected" in outcome) {
-      return [false, `rejected (${outcome.rejected.code}); expected the golden document`];
+      return [
+        false,
+        `rejected (${outcome.rejected.code}); expected ${match === "golden" ? "the golden document" : "an accepted document"}`,
+      ];
+    }
+    if (match === "accepted") {
+      return [true, `accepted ${outcome.accepted.hash.slice(0, 8)}`];
     }
     return outcome.accepted.hash === expect.accepted.hash
       ? [true, `accepted, golden ${expect.accepted.hash.slice(0, 8)}`]
@@ -156,8 +187,13 @@ export interface Ratchet {
   readonly improvements: readonly string[];
 }
 
-/** Compares a challenger's report with the champion's on the same briefs. */
+/** Compares a challenger's report with the champion's on the same briefs, measured the same way. */
 export function ratchet(champion: Report, challenger: Report): Ratchet {
+  if (champion.match !== challenger.match) {
+    throw new Error(
+      `the champion counts ${champion.match} acceptances and the challenger ${challenger.match}; the reports do not compare`,
+    );
+  }
   const met = (report: Report): ReadonlySet<string> =>
     new Set(report.results.filter((r) => r.met).map((r) => r.example));
   const before = met(champion);

@@ -1,0 +1,67 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "  const hedefOut = hedefKare5.exit(",
+          "replace": "  const kanitGor = s5.layer(\"kanit_gor\", text({ text: \"Kanıtı gör\", style: code, color: ink, align: \"center\", x: px(960), y: px(690) }), { text_role: \"read\", timing: fill });\n\n  const hedefOut = hedefKare5.exit("
+        },
+        {
+          "find": "  s5.transition({ bond: \"persistent_element\", via: hedefKare5,",
+          "replace": "  const kanitIn = kanitGor.enter({ style: \"reveal\", curve: glide, duration: ms(500), because: \"Küçük satır imza oturduktan sonra altına yerleşir; ad önce, davet sonra\" });\n  const kanitOut = kanitGor.exit({ style: \"accelerate_out\", curve: exit, duration: ms(300), because: \"Satır imzayla birlikte kâğıda bırakılır; film sükûnetle biter\" });\n  s5.transition({ bond: \"persistent_element\", via: hedefKare5,"
+        },
+        {
+          "find": "  f.constraint(\"imza_film_sonunda\",",
+          "replace": "  f.constraint(\"kanit_imzadan_sonra\", kanitIn.start.after(imzaIn.end, ms(0)), \"Kullanıcı istedi: satır imza oturduktan sonra girer\");\n  f.constraint(\"kanit_film_sonunda\", kanitOut.end.offset(s5.end, ms(0)), \"Satır imzayla aynı anda, son karede çıkar\");\n  f.constraint(\"imza_film_sonunda\","
+        }
+      ]
+    },
+    "result": "compiled: 62 operations, 110 source map entries; the working script's changed lines now read:\n  158: const kanitGor = s5.layer(\"kanit_gor\", text({ text: \"Kanıtı gör\", style: code, color: ink, align: \"center\", x: px(960), y: px(690) }), { text_role: \"read\", timing: fill });\n  159: \n  160: const hedefOut = hedefKare5.exit({ style: \"collapse_edges\", into: imza, curve: exit, duration: ms(300), because: \"Düzeltilen kare kenarlarından toplanır; nefes, imzadan önce\" });\n  161: const imzaIn = imza.enter({ style: \"bridge_from\", source: hedefKare5, curve: glide, duration: ms(700), because: \"Ad, düzeltilen tek karenin biçiminden büyür; imza değişen noktadan doğar\" });\n  162: const imzaOut = imza.exit({ style: \"accelerate_out\", curve: exit, duration: ms(300), because: \"Film biterken ad sakin bir çıkışla kâğıda bırakılır\" });\n  163: const kanitIn = kanitGor.enter({ style: \"reveal\", curve: glide, duration: ms(500), because: \"Küçük satır imza oturduktan sonra altına yerleşir; ad önce, davet sonra\" });\n  164: const kanitOut = kanitGor.exit({ style: \"accelerate_out\", curve: exit, duration: ms(300), because: \"Satır imzayla birlikte kâğıda bırakılır; film sükûnetle biter\" });\n  165: s5.transition({ bond: \"persistent_element\", via: hedefKare5, overlap: ms(0), because: \"Düzeltilen kare merkezde kalır; şerit onun etrafında söner ve imza ondan büyür\" });\n  166: \n  167: f.constraint(\"nefes\", hedefOut.start.offset(s5.start, ms(300)), \"Kesmeden sonra kısa bir nefes; kare önce durur\");"
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "Kullanıcı istedi: \"Kanıtı gör\" satırı imza oturduktan sonra girsin; ad önce okunur, davet sonra gelir.",
+          "id": "kanit_gor_imzadan_sonra",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kanit_gor"
+            },
+            "b": {
+              "edge": "end",
+              "element": "imza",
+              "property": "mask"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "claims held: 1; telemetry reads them against the accepted document"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document cee990982b5d"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim x: \"unmeasured\"\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_sonra: \"holds\"\n  claim isaret_once_biter: \"holds\"\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_duzelir_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden: \"holds\"\n  claim esitlik_sonradan: \"holds\"\n  claim kart_ayni_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_sonra: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_sonra: \"holds\"\n  claim isaret_once_biter: \"holds\"\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_duzelir_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden: \"holds\"\n  claim esitlik_sonradan: \"holds\"\n  claim kart_ayni_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_sonra: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_tek_kare_fircadan_sonra: \"holds\"\n  claim kart_ayni_iki_vurus_sonra: \"holds\"\n  claim kart_ayni_iki_vurus_sonra: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\"\n  claim imza_uzun_kalir: \"holds\"\n  claim duzeltme_kirmizisi_koyu: \"holds\"\n  claim kart_120px_duzelir_okuma: \"holds\"\n  claim kart_120px_ayni_okuma: \"holds\"\n  claim imza_700ms_suzulme: \"unmeasured\"\n  claim kart_ayni_bit_bit_okunur: \"holds\"\n  claim kanit_gor_imzadan_sonra: \"unmeasured\""
+  }
+]

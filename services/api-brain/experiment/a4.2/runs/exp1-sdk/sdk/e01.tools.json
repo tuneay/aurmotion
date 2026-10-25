@@ -1,0 +1,52 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "text({ text: \"Bir kare düzelir.\"",
+          "replace": "text({ text: \"Tek kare düzelir.\""
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullanıcının düzeltmesi: kart \"Tek kare düzelir.\" der; vaat tek kareye vurgu yapar ve yeni metin (17 karakter) okunacak kadar, en az 1600 ms ekranda kalır.",
+          "id": "kart_tek_kare_okunur",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_duzelir"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_duzelir"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1600
+            }
+          },
+          "shot": "sh03_duzeltme"
+        }
+      ]
+    },
+    "result": "compiled: 58 operations, 115 source map entries"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document fc1e0be692fb"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim c_kodlar_seritten_sonra: \"holds\"\n  claim c_kodlar_seritle_biter: \"holds\"\n  claim c_isaret_gec_baslar: \"holds\"\n  claim c_isaret_erken_biter: \"holds\"\n  claim c_kod_fircadan_sonra: \"holds\"\n  claim c_kart_fircadan_sonra: \"holds\"\n  claim c_kart_duzelir_okunur: \"holds\"\n  claim c_sonra_onceden_sonra: \"holds\"\n  claim c_esitlik_sonra: \"holds\"\n  claim c_kart_ayni_sonra: \"holds\"\n  claim c_kart_ayni_okunur: \"holds\"\n  claim c_imza_kareden_sonra: \"holds\"\n  claim c_imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\""
+  }
+]

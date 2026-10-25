@@ -96,6 +96,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "atelier-core"
+version = "0.0.0"
+dependencies = [
+ "atelier-doc",
+ "atelier-motion",
+ "atelier-perception",
+ "atelier-solver",
+ "blake3",
+ "serde",
+]
+
+[[package]]
 name = "atelier-desktop"
 version = "0.0.0"
 dependencies = [
@@ -141,6 +153,7 @@ name = "atelier-engine"
 version = "0.0.0"
 dependencies = [
  "atelier-audio",
+ "atelier-core",
  "atelier-doc",
  "atelier-eval",
  "atelier-media",

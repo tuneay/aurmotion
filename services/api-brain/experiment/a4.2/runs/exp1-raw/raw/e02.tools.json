@@ -1,0 +1,82 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"set\",\"payload\":{\"path\":\"constraints/kart_ayni_after_esitlik/min_gap\",\"value\":{\"ms\":1200}}}",
+      "claims": [
+        {
+          "because": "Kullanıcı: \"Gerisi aynı kalır.\" kartı bir vuruş (600 ms) daha geç girsin; kanıt kart gelmeden önce bir vuruş daha tek başına görünsün.",
+          "id": "kart_ayni_bir_vurus_gec",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1200
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "rejected: infeasible\n  infeasible at (root): a cycle of 13 constraints needs 400 ms more than it allows\n    (no script line)\nconflict: 400 ms missing over 13 edges\n  1. esitlik.start → kart_ayni.start ≥ 1200 ms\n       constraint:kart_ayni_after_esitlik  (no script line)\n  2. kart_ayni.start → kart_ayni.enter.start ≥ 0 ms\n       motion_role:kart_ayni.enter  (no script line)\n       containment:kart_ayni.enter  (no script line)\n  3. kart_ayni.enter.start → kart_ayni.enter.end ≥ 400 ms\n       motion_duration:kart_ayni.enter  (no script line)\n  4. kart_ayni.enter.end → kart_ayni.exit.start ≥ 900 ms\n       reading:kart_ayni  (no script line)\n  5. kart_ayni.exit.start → kart_ayni.exit.end ≥ 300 ms\n       motion_duration:kart_ayni.exit  (no script line)\n  6. kart_ayni.exit.end → kart_ayni.end ≥ 0 ms\n       motion_role:kart_ayni.exit  (no script line)\n       containment:kart_ayni.exit  (no script line)\n  7. kart_ayni.end → sh04_kanit.end ≥ 0 ms\n       timing:kart_ayni  (no script line)\n       containment:kart_ayni  (no script line)\n  8. sh04_kanit.end → sh04_kanit.start ≥ -3600 ms\n       timing:sh04_kanit  (no script line)\n  9. sh04_kanit.start → kodlar_once.start ≥ 0 ms\n       containment:kodlar_once  (no script line)\n  10. kodlar_once.start → kodlar_sonra.start ≥ 600 ms\n       constraint:sonra_after_once  (no script line)\n  11. kodlar_sonra.start → kodlar_sonra.enter.start ≥ 0 ms\n       motion_role:kodlar_sonra.enter  (no script line)\n       containment:kodlar_sonra.enter  (no script line)\n  12. kodlar_sonra.enter.start → kodlar_sonra.enter.end ≥ 480 ms\n       motion_duration:kodlar_sonra.enter  (no script line)\n  13. kodlar_sonra.enter.end → esitlik.start ≥ 120 ms\n       constraint:esitlik_after_sonra  (no script line)\n  remedy for edge 1 (constraint:kart_ayni_after_esitlik):\n       constraints/kart_ayni_after_esitlik/min_gap: {\"at_most\":{\"ms\":800}}  (no script line)\n       constraints/kart_ayni_after_esitlik: \"remove\"  (no script line)\n  remedy for edge 4 (reading:kart_ayni):\n       nodes/kart_ayni/props/text: {\"shorten_text\":{\"by\":8,\"to_at_most\":10}}  (no script line)\n  remedy for edge 8 (timing:sh04_kanit):\n       nodes/sh04_kanit/timing: {\"fixed_at_least\":{\"beats\":7,\"div\":1}}  (no script line)\n       nodes/sh04_kanit/timing: {\"fixed_at_least\":{\"ms\":4000}}  (no script line)\n  remedy for edge 10 (constraint:sonra_after_once):\n       constraints/sonra_after_once/min_gap: {\"at_most\":{\"ms\":200}}  (no script line)\n       constraints/sonra_after_once: \"remove\"  (no script line)\n  remedy for edge 13 (constraint:esitlik_after_sonra):\n       constraints/esitlik_after_sonra/min_gap: {\"at_most\":{\"ms\":-280}}  (no script line)\n       constraints/esitlik_after_sonra: \"remove\"  (no script line)"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  3 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  sh03_duzeltme: hedef_kod.start is -2400 ms after firca.end; the plan wants at least 0 ms\n  claim cl_kodlar_sonra_gelir: \"holds\"\n  claim cl_kodlar_seritle_biter: \"holds\"\n  claim cl_isaret_gec: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim cl_isaret_erken_biter: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim cl_kod_fircadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2400}}}\n  claim cl_kart_duzelir_gec: \"holds\"\n  claim cl_kart_duzelir_okunur: \"holds\"\n  claim cl_sonra_once: \"holds\"\n  claim cl_esitlik_sonra: \"holds\"\n  claim cl_kart_ayni_gec: \"holds\"\n  claim cl_kart_ayni_okunur: \"holds\"\n  claim cl_imza_kareden: \"holds\"\n  claim cl_imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\""
+  },
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"batch\",\"payload\":{\"ops\":[{\"type\":\"set\",\"payload\":{\"path\":\"constraints/kart_ayni_after_esitlik/min_gap\",\"value\":{\"ms\":1200}}},{\"type\":\"set\",\"payload\":{\"path\":\"nodes/sh04_kanit/timing\",\"value\":{\"mode\":\"fixed\",\"duration\":{\"beats\":7,\"div\":1}}}}]}}",
+      "claims": [
+        {
+          "because": "Kullanıcı: \"Gerisi aynı kalır.\" kartı bir vuruş (600 ms) daha geç girsin; kanıt kart gelmeden önce bir vuruş daha tek başına görünsün.",
+          "id": "kart_ayni_bir_vurus_gec",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "esitlik"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 1200
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "accepted: document 5ff03f4278d0"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  3 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  sh03_duzeltme: hedef_kod.start is -2400 ms after firca.end; the plan wants at least 0 ms\n  claim cl_kodlar_sonra_gelir: \"holds\"\n  claim cl_kodlar_seritle_biter: \"holds\"\n  claim cl_isaret_gec: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim cl_isaret_erken_biter: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim cl_kod_fircadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2400}}}\n  claim cl_kart_duzelir_gec: \"holds\"\n  claim cl_kart_duzelir_okunur: \"holds\"\n  claim cl_sonra_once: \"holds\"\n  claim cl_esitlik_sonra: \"holds\"\n  claim cl_kart_ayni_gec: \"holds\"\n  claim cl_kart_ayni_okunur: \"holds\"\n  claim cl_imza_kareden: \"holds\"\n  claim cl_imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\""
+  }
+]

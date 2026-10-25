@@ -1,0 +1,111 @@
+[
+  {
+    "because": "Cümle, girişin bitişinden çıkışın başına en az 1700 ms kalır; okuma süresinin uyarı eşiğinin üstünde, tasarım kararı",
+    "id": "cumle_okunur",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "cumle",
+        "property": "scale"
+      },
+      "b": {
+        "edge": "end",
+        "element": "cumle",
+        "property": "opacity"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 1700
+      }
+    },
+    "shot": "s1"
+  },
+  {
+    "because": "Kesme, çıkışın en hızlı karesine düşer; cümlenin son karesi sahnenin son karesidir",
+    "id": "kesme_en_hizli_karede",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "cumle"
+      },
+      "b": {
+        "edge": "end",
+        "element": "s1"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "s1"
+  },
+  {
+    "because": "Yönetmenin planı: cümle ekranda en az 2500 ms yaşar (giriş, okuma, çıkış)",
+    "id": "cumle_omru",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "cumle"
+      },
+      "b": {
+        "edge": "start",
+        "element": "cumle"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 2500
+      }
+    },
+    "shot": "s1"
+  },
+  {
+    "because": "Cümle sahne başlamadan girmez; yönetmenin planı",
+    "id": "cumle_sahnede_baslar",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "cumle"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s1"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "s1"
+  },
+  {
+    "because": "Brief: cümle 300 ms'de hızlanarak çıkar; okunmuş olan oyalanmaz",
+    "id": "cikis_300ms",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "cumle",
+        "property": "scale"
+      },
+      "b": {
+        "edge": "start",
+        "element": "cumle",
+        "property": "scale"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 300
+      }
+    },
+    "shot": "s1"
+  }
+]

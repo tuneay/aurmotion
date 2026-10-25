@@ -1,0 +1,77 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"set\",\"payload\":{\"path\":\"nodes/kart_ayni/props/text\",\"value\":{\"text\":\"Gerisi bit bit aynı.\"}}}"
+    },
+    "result": "accepted: document b74c85b111d9"
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "",
+          "id": "x",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 17,
+              "num": 20000
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "the claims are not readable: range at claims/0/because: 0 characters; 1–500 allowed"
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "Kullanıcı sonuç kartının \"Gerisi bit bit aynı.\" demesini istedi; kanıtın sözü bit bit eşitliği adlandırır. Yeni metin 20 karakter, okunacak kadar (20 ÷ 17 s) kalmalı.",
+          "id": "kart_ayni_bit_bit_okunur",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 17,
+              "num": 20000
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "claims held: 1; telemetry reads them against the accepted document"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  3 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  sh03_duzeltme: hedef_kod.start is -2400 ms after firca.end; the plan wants at least 0 ms\n  claim kart_ayni_bit_bit_okunur: \"holds\""
+  }
+]

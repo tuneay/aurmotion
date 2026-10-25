@@ -1,0 +1,58 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "text({ text: \"Gerisi aynı kalır.\", style: card",
+          "replace": "text({ text: \"Gerisi bit bit aynı.\", style: card"
+        }
+      ]
+    },
+    "result": "compiled: 59 operations, 104 source map entries; the working script's changed lines now read:\n  130: const kartAyni = s4.layer(\"kart_ayni\", text({ text: \"Gerisi bit bit aynı.\", style: card, color: ink, align: \"center\", x: px(960), y: px(820) }), { text_role: \"read\", timing: fill });"
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "Kart \"Gerisi bit bit aynı.\" (20 karakter) olarak değişti; kullanıcı kanıtın bit bit eşitlik olduğunu kartta söylemek istedi. Kart, 500 ms giriş ve 300 ms çıkışın yanında en az 20 ÷ 17 s okunacak kadar ekranda kalır.",
+          "id": "kart_ayni_bit_bit_okunur",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "kart_ayni"
+            },
+            "b": {
+              "edge": "start",
+              "element": "kart_ayni"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 17,
+              "num": 33600
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "claims held: 1; telemetry reads them against the accepted document"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document 31bae379816b"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim x: \"unmeasured\"\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_sonra: \"holds\"\n  claim isaret_once_biter: \"holds\"\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_duzelir_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden: \"holds\"\n  claim esitlik_sonradan: \"holds\"\n  claim kart_ayni_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_sonra: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_sonra: \"holds\"\n  claim isaret_once_biter: \"holds\"\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_duzelir_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden: \"holds\"\n  claim esitlik_sonradan: \"holds\"\n  claim kart_ayni_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_sonra: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_tek_kare_fircadan_sonra: \"holds\"\n  claim kart_ayni_iki_vurus_sonra: \"holds\"\n  claim kart_ayni_iki_vurus_sonra: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\"\n  claim imza_uzun_kalir: \"holds\"\n  claim duzeltme_kirmizisi_koyu: \"holds\"\n  claim kart_120px_duzelir_okuma: \"holds\"\n  claim kart_120px_ayni_okuma: \"holds\"\n  claim imza_700ms_suzulme: \"unmeasured\"\n  claim kart_ayni_bit_bit_okunur: \"holds\""
+  }
+]

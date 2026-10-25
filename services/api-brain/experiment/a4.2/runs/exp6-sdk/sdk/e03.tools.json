@@ -1,0 +1,83 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "    timing: fixed(beats(25)),\n    arrange: \"sequence\",",
+          "replace": "    timing: fixed(beats(29)),\n    arrange: \"sequence\","
+        },
+        {
+          "find": "    timing: fixed(beats(6)),\n    arrange: \"parallel\",\n  });\n  s5.layer(",
+          "replace": "    timing: fixed(beats(10)),\n    arrange: \"parallel\",\n  });\n  s5.layer("
+        }
+      ]
+    },
+    "result": "compiled: 59 operations, 104 source map entries; the working script's changed lines now read:\n  28: timing: fixed(beats(29)),\n  151: timing: fixed(beats(10)),"
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "Kullanıcı imza çekiminin bir ölçü (dört vuruş) daha uzun sürmesini istedi: imza çekimi 6 yerine 10 vuruş, 100 BPM'de 6000 ms sürer.",
+          "id": "imza_cekimi_on_vurus",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 6000
+            }
+          },
+          "shot": "sh05_imza"
+        },
+        {
+          "because": "Uzayan ölçü imzanın ekranda kalışına gider: ad girişten sonra en az 5400 ms kalır, önceki 3000 ms'nin altına hiç düşmez.",
+          "id": "imza_uzun_kalir",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "start",
+              "element": "imza"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 5400
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "claims held: 2; telemetry reads them against the accepted document"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document 7660d5a6cad6"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim x: \"unmeasured\"\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_sonra: \"holds\"\n  claim isaret_once_biter: \"holds\"\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_duzelir_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden: \"holds\"\n  claim esitlik_sonradan: \"holds\"\n  claim kart_ayni_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_sonra: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_sonra: \"holds\"\n  claim isaret_once_biter: \"holds\"\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_duzelir_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden: \"holds\"\n  claim esitlik_sonradan: \"holds\"\n  claim kart_ayni_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_sonra: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_tek_kare_fircadan_sonra: \"holds\"\n  claim kart_ayni_iki_vurus_sonra: \"holds\"\n  claim kart_ayni_iki_vurus_sonra: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\"\n  claim imza_uzun_kalir: \"holds\""
+  }
+]

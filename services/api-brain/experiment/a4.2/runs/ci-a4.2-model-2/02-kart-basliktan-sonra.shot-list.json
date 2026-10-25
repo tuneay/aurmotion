@@ -1,0 +1,84 @@
+{
+  "genre": "brand",
+  "narrative_contract": "Kullanıcı bir kelimeyi değiştirir, aurmotion yalnız o kareyi yeniden çizer, dokunulmayan her kare bit bit aynı kalır.",
+  "route": "brief",
+  "shots": [
+    {
+      "copy": [
+        "Bir kelimeyi değiştir.",
+        "Yalnız o kare yeniden çizilir."
+      ],
+      "duration": {
+        "beats": 8,
+        "div": 1
+      },
+      "focus": "baslik",
+      "id": "sahne_1",
+      "intent": "Değişiklik tek bir noktaya iner: başlık eylemi söyler, kart başlık yerine oturmadan önce gelip sonucu söyler, göz yeniden başlamaz. İkisi de kesmeye kadar ekranda kalır, kesme üçüncü ölçünün başına yapışır.",
+      "plan": {
+        "by": "director@1",
+        "critiques": [],
+        "events": [],
+        "kind": "plan",
+        "relations": [
+          {
+            "a": {
+              "edge": "start",
+              "element": "kart"
+            },
+            "b": {
+              "edge": "end",
+              "element": "baslik"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": -120
+            }
+          }
+        ],
+        "shot": "sahne_1"
+      },
+      "product_truth": "aurmotion içeriğe göre adreslenen render önbelleğiyle bir kelimelik düzeltmede yalnız o kelimenin değdiği kare aralığını yeniden çizer."
+    },
+    {
+      "bond_in": "Eşleşme kesmesi: sahne 1'in kartındaki satır ile kapanış cümlesi aynı taban çizgisinde ve aynı yazı boyutunda durur; kesmede yalnız sözcükler değişir, göz yerinden kıpırdamaz.",
+      "copy": [
+        "Dokunmadığın kare değişmez.",
+        "aurmotion"
+      ],
+      "duration": {
+        "beats": 8,
+        "div": 1
+      },
+      "focus": "kapanis",
+      "id": "sahne_2",
+      "intent": "Kapanış sözü verir ve kanıtlar: kesmeyle aynı yerde kapanış cümlesi okunur, cümle yerine oturup okunduktan sonra ad tek başına gelir ve filmi kapatır.",
+      "plan": {
+        "by": "director@1",
+        "critiques": [],
+        "events": [],
+        "kind": "plan",
+        "relations": [
+          {
+            "a": {
+              "edge": "start",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "end",
+              "element": "kapanis"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 500
+            }
+          }
+        ],
+        "shot": "sahne_2"
+      },
+      "product_truth": "aurmotion her düzenlemede değişen kare aralığını ve dışındaki karelerin hash eşitliğini kullanıcıya rapor olarak gösterir."
+    }
+  ]
+}

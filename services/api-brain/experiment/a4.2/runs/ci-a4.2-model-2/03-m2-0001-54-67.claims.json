@@ -1,0 +1,338 @@
+[
+  {
+    "because": "Etiket ve biçim adı aynı karede başlar; cümlenin iki parçası tek bir cümle olarak okunur.",
+    "id": "s17_label_format_together",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "s17_format"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s17_label"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "s17"
+  },
+  {
+    "because": "İris beşinci kelimeden yarım vuruş sonra kapanmaya başlar; son biçim adı okunacak kadar kalır.",
+    "id": "s17_iris_after_last_word",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "s17_iris"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s17_format"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 3000
+      }
+    },
+    "shot": "s17"
+  },
+  {
+    "because": "İris kapanışı yarım vuruş sürer; kesme en hızlı karesine düşer.",
+    "id": "s17_iris_half_beat",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "s17_iris"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s17_iris"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 3,
+        "num": 1000
+      }
+    },
+    "shot": "s17"
+  },
+  {
+    "because": "İris çekimin beşinci vuruşunda, kesmede kapanmış olur; nokta s18'e eşleşme kesmesiyle geçer.",
+    "id": "s17_iris_on_cut",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "s17_iris"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s17_label"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 3,
+        "num": 10000
+      }
+    },
+    "shot": "s17"
+  },
+  {
+    "because": "Cümle, noktanın işarete dönüştüğü karede belirmeye başlar; itiş ile cümle tek olaydır.",
+    "id": "s18_line_with_mark",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "s18_line"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s18_mark"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "s18"
+  },
+  {
+    "because": "Cümle 400 ms içinde yerine oturur; okuma süresi örtüşten önce kalsın.",
+    "id": "s18_line_settles_fast",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "s18_line"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s18_line"
+      },
+      "bound": "at_most",
+      "offset_ms": {
+        "den": 1,
+        "num": 400
+      }
+    },
+    "shot": "s18"
+  },
+  {
+    "because": "Cümle okunduktan sonra işaret kadrajı örter; en az 1250 ms okuma payı.",
+    "id": "s18_read_before_cover",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "s18_mark"
+      },
+      "b": {
+        "edge": "end",
+        "element": "s18_line"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 1250
+      }
+    },
+    "shot": "s18"
+  },
+  {
+    "because": "İşaretin itişi ve örtüşü çekimin üç vuruşunu doldurur; örtüş s19'un ölçü başında tamamlanır.",
+    "id": "s18_mark_spans_shot",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "s18_mark"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s18_mark"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 2000
+      }
+    },
+    "shot": "s18"
+  },
+  {
+    "because": "Vaat ve işaret aynı karede, ölçü başında sahnededir.",
+    "id": "s19_line_with_mark",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "s19_line"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s19_mark"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "s19"
+  },
+  {
+    "because": "Vaat beş vuruş boyunca durur ve çöküşü kesmede biter.",
+    "id": "s19_promise_five_beats",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "s19_line"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s19_line"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 3,
+        "num": 10000
+      }
+    },
+    "shot": "s19"
+  },
+  {
+    "because": "Cümle işarete çöker; işaret cümleden önce kaybolmaz, kilide taşınır.",
+    "id": "s19_mark_outlives_line",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "s19_mark"
+      },
+      "b": {
+        "edge": "end",
+        "element": "s19_line"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "s19"
+  },
+  {
+    "because": "Ad, kesmede zaten duran işaretin yanında aynı karede başlar.",
+    "id": "s20_name_with_mark",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "s20_name"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s20_mark"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "s20"
+  },
+  {
+    "because": "Ad 600 ms içinde yerine oturur; kilidin nefesi uzun kalsın.",
+    "id": "s20_name_settles",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "s20_name"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s20_name"
+      },
+      "bound": "at_most",
+      "offset_ms": {
+        "den": 1,
+        "num": 600
+      }
+    },
+    "shot": "s20"
+  },
+  {
+    "because": "Kilit en az üç saniye nefes alır (MRK-02).",
+    "id": "s20_lockup_breathes",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "s20_ink"
+      },
+      "b": {
+        "edge": "end",
+        "element": "s20_name"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 3000
+      }
+    },
+    "shot": "s20"
+  },
+  {
+    "because": "Mürekkebe kararma çekimin altıncı vuruşunda tamamlanır; film karanlıkta biter.",
+    "id": "s20_ink_on_beat",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "s20_ink"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s20_mark"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 4000
+      }
+    },
+    "shot": "s20"
+  },
+  {
+    "because": "Kararma bir sıçrama değil; en az 250 ms sürer.",
+    "id": "s20_ink_not_a_jump",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "s20_ink"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s20_ink"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 250
+      }
+    },
+    "shot": "s20"
+  }
+]

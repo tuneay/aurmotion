@@ -1,0 +1,254 @@
+[
+  {
+    "because": "Son biçim adı tam vuruşunu okutmadan iris kapanmaz; iris, son ad yerine oturduktan sonra başlar.",
+    "id": "c17_iris_after_last_word",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "iris"
+      },
+      "b": {
+        "edge": "end",
+        "element": "format_swap"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "shot_17"
+  },
+  {
+    "because": "İris yarım vuruşta kapanır ve kesme en hızlı karesine düşer; yönetmenin planı.",
+    "id": "c17_iris_half_beat",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "iris"
+      },
+      "b": {
+        "edge": "start",
+        "element": "iris"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 3,
+        "num": 1000
+      }
+    },
+    "shot": "shot_17"
+  },
+  {
+    "because": "Cümle hızla oturur; işaret büyümeden önce okunur hale gelmeli.",
+    "id": "c18_line_settles_fast",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "measure_line"
+      },
+      "b": {
+        "edge": "start",
+        "element": "measure_line"
+      },
+      "bound": "at_most",
+      "offset_ms": {
+        "den": 1,
+        "num": 400
+      }
+    },
+    "shot": "shot_18"
+  },
+  {
+    "because": "İşaret, cümle oturduktan bir vuruş sonra büyümeye başlar.",
+    "id": "c18_mark_one_beat_later",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "mark"
+      },
+      "b": {
+        "edge": "start",
+        "element": "measure_line"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 3,
+        "num": 2000
+      }
+    },
+    "shot": "shot_18"
+  },
+  {
+    "because": "Örtü, çekimin sonunda kadrajı tamamen kapatır; renk alanı shot_19'a geçer.",
+    "id": "c18_cover_ends_at_cut",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "mark"
+      },
+      "b": {
+        "edge": "start",
+        "element": "measure_line"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 3,
+        "num": 5000
+      }
+    },
+    "shot": "shot_18"
+  },
+  {
+    "because": "Vaat beş vuruş boyunca durur; kısalması vaadin okunmasını keser.",
+    "id": "c19_promise_five_beats",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "promise"
+      },
+      "b": {
+        "edge": "start",
+        "element": "promise"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 3,
+        "num": 10000
+      }
+    },
+    "shot": "shot_19"
+  },
+  {
+    "because": "İşaret dördüncü vuruşun sonunda doğar, cümle ona çökmeye o anda başlar.",
+    "id": "c19_mark_born_on_beat_four",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "mark"
+      },
+      "b": {
+        "edge": "start",
+        "element": "promise"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 3,
+        "num": 8000
+      }
+    },
+    "shot": "shot_19"
+  },
+  {
+    "because": "Cümlenin son kenarı ile işaretin doğuşu aynı karede, kesmede biter.",
+    "id": "c19_mark_and_collapse_end_together",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "mark"
+      },
+      "b": {
+        "edge": "end",
+        "element": "promise"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "shot_19"
+  },
+  {
+    "because": "İşaret kayarken ad aynı anda oturur; kilit tek hareket olarak kurulur.",
+    "id": "c20_wordmark_with_mark",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "wordmark"
+      },
+      "b": {
+        "edge": "start",
+        "element": "mark"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "shot_20"
+  },
+  {
+    "because": "Kilit en az üç saniye kımıldamadan durur; bu nefestir (MRK-02).",
+    "id": "c20_lockup_breath",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "ink"
+      },
+      "b": {
+        "edge": "end",
+        "element": "wordmark"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 3000
+      }
+    },
+    "shot": "shot_20"
+  },
+  {
+    "because": "Kararma çekimin altıncı vuruşuna, tam vuruşa düşer.",
+    "id": "c20_ink_on_beat",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "ink"
+      },
+      "b": {
+        "edge": "start",
+        "element": "mark"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 4000
+      }
+    },
+    "shot": "shot_20"
+  },
+  {
+    "because": "Kararma yarım vuruş sürer ve film onunla biter.",
+    "id": "c20_ink_half_beat",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "ink"
+      },
+      "b": {
+        "edge": "start",
+        "element": "ink"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 3,
+        "num": 1000
+      }
+    },
+    "shot": "shot_20"
+  }
+]

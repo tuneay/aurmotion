@@ -1,0 +1,73 @@
+{
+  "genre": "brand",
+  "narrative_contract": "Kullanıcı bir noktayı düzeltir, aurmotion yalnızca o noktayı değiştirir, gerisi bit bit aynı kalır.",
+  "route": "brief",
+  "shots": [
+    {
+      "copy": [
+        "Dokunulmayan piksel değişmez"
+      ],
+      "duration": {
+        "ms": 2500
+      },
+      "focus": "cumle",
+      "id": "cumle_sahnesi",
+      "intent": "Tek cümle kâğıt zemine düz yayla yerleşir, okunacak kadar kalır ve hızlanarak çıkar; kesme en hızlı karede düşer. Söz, gösterilen dinginliğin kendisidir: hiçbir şey gereğinden fazla kımıldamaz.",
+      "plan": {
+        "by": "director@1",
+        "critiques": [],
+        "events": [],
+        "kind": "plan",
+        "relations": [
+          {
+            "a": {
+              "edge": "start",
+              "element": "cumle"
+            },
+            "b": {
+              "edge": "start",
+              "element": "cumle_sahnesi"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "cumle"
+            },
+            "b": {
+              "edge": "start",
+              "element": "cumle"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 2500
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "cumle"
+            },
+            "b": {
+              "edge": "end",
+              "element": "cumle_sahnesi"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          }
+        ],
+        "shot": "cumle_sahnesi"
+      },
+      "product_truth": "aurmotion bir düzeltmede yalnızca kapsamdaki kareleri yeniden üretir ve kapsam dışındaki her karenin hash eşitliğini kullanıcıya kanıt olarak gösterir; cümle bu kanıtlı sözün adıdır."
+    }
+  ]
+}

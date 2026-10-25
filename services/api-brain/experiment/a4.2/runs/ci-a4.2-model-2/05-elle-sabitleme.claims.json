@@ -1,0 +1,128 @@
+[
+  {
+    "because": "Cümle shot'ın ilk karesinde başlar; okuma penceresi baştan açılır.",
+    "id": "cumle_sahneyle_baslar",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "cumle"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s1"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "s1"
+  },
+  {
+    "because": "Yönetmenin planı cümleye en az 1883 ms tanır; giriş, okuma süresi ve çıkış bu pencereye sığar.",
+    "id": "cumle_okunur",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "cumle"
+      },
+      "b": {
+        "edge": "start",
+        "element": "cumle"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 1883
+      }
+    },
+    "shot": "s1"
+  },
+  {
+    "because": "İşaretin inişi briefte 2000 ms'ye elle sabitlenmiştir.",
+    "id": "isaret_2000de_iner",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "isaret"
+      },
+      "b": {
+        "edge": "start",
+        "element": "s1"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 2000
+      }
+    },
+    "shot": "s1"
+  },
+  {
+    "because": "Cümlenin çıkışı işaretin inişine bağlıdır; kesme çıkışın en hızlı karesine düşer, göz yeniden başlamaz.",
+    "id": "cikis_inise_bagli",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "isaret"
+      },
+      "b": {
+        "edge": "end",
+        "element": "cumle"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "s1"
+  },
+  {
+    "because": "İşaret inişi briefte 1500 ms sabit sürelidir.",
+    "id": "isaret_1500_ms",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "isaret"
+      },
+      "b": {
+        "edge": "start",
+        "element": "isaret"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 1500
+      }
+    },
+    "shot": "s1"
+  },
+  {
+    "because": "Sahne işaretle biter; işaret son kareye kadar yerinde tutulur.",
+    "id": "sahne_isaretle_biter",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "s1"
+      },
+      "b": {
+        "edge": "end",
+        "element": "isaret"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "s1"
+  }
+]

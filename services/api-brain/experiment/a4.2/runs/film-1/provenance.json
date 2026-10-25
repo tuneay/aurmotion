@@ -1,0 +1,998 @@
+{
+  "brief": {
+    "text": "Marka filmi, 1920×1080, 60 fps, 100 BPM 4/4 vuruş ızgarası, 12–16 saniye. Ürün: aurmotion, yapay zekâ yerli bir hareket tasarım stüdyosu: kullanıcı ne istediğini anlatır, film kodla yazılır, motor her kareyi ölçer; bir düzeltme yalnızca o noktayı değiştirir ve kapsam dışındaki karelerin hash'leri aynı kalır. Hedef kitle: marka ve ürün ekiplerindeki hareket tasarımcıları. Amaç: \"düzeltme yalnızca o noktayı değiştirir\" vaadini sessizde de anlaşılır biçimde göstermek. Arayüz ekranı yok; film metaforla anlatır. Kopya Türkçe, kart başına en fazla beş kelime. Müzik henüz seçilmedi; kesmeler vuruş ızgarasına oturur.",
+    "language": "tr",
+    "product": "aurmotion",
+    "hash": "b64c28f5c41c103ccf17ee19fb2f8f4321d9ffe4d804f67bb350554e1f0cf3d0"
+  },
+  "directives": {
+    "set": "10dc2951795b9773d7e6b266826783bec7039c412a1645dfe4416d194e3373c7",
+    "files": [
+      "constitution@1",
+      "craft-anti-slop@1",
+      "craft-composition@1",
+      "craft-motion@1",
+      "craft-sound@1",
+      "craft-typography@1",
+      "art-director@1",
+      "critic@1",
+      "director@1",
+      "editor@1",
+      "judge@1",
+      "motion-designer@1"
+    ],
+    "actors": {
+      "director": "director@1",
+      "art_director": "art-director@1",
+      "motion_designer": "motion-designer@1"
+    }
+  },
+  "model": "claude-opus-5-5",
+  "effort": {
+    "director": "high",
+    "art-director": "high",
+    "motion-designer": "medium",
+    "editor": "medium",
+    "swap-reader": "low"
+  },
+  "routes": {
+    "brief": "b64c28f5c41c103ccf17ee19fb2f8f4321d9ffe4d804f67bb350554e1f0cf3d0",
+    "routes": [
+      {
+        "id": "serit_tek_kare",
+        "metaphor": "Film şeridi zamanın kendisidir: her kare bir an, her karenin altındaki kısa mürekkep kodu o anın parmak izidir. Düzeltme bir kareye dokunan tek fırça darbesidir; komşu karelerin kodları bir harf bile oynamaz.",
+        "narrative_contract": "Hareket tasarımcısı şeritteki tek bir kareyi işaret eder, aurmotion yalnızca o kareyi yeniden yazar, kapsam dışındaki her karenin kodu aynı kalır ve bu yan yana gösterilir. Kartlar: «Bir kare düzelir.» / «Gerisi aynı kalır.»",
+        "premise": "Yatay akan bir film şeridinde tek bir kare düzeltilir; diğer bütün karelerin altındaki parmak izi kodları değişmeden durur.",
+        "typicality": "high",
+        "why": "Vaadi en doğrudan söyleyen yol: hedef kitle olan hareket tasarımcıları kareyi, şeridi ve kare altı kodu ilk bakışta okur; arayüz göstermeden 'hash eşitliği'ni kodların görsel olarak kıpırdamaması ile sessizde de kanıtlar. Kesmeler şeridin kare adımıyla 100 BPM ızgaraya oturur."
+      },
+      {
+        "id": "dizgi_kasasi",
+        "metaphor": "Kilitli bir kurşun dizgi kalıbı film gibidir: her harf bir hareket, kalıp kodla yazılmış filmdir. Bir harfin yerine yenisi konur; kalıp açılmaz, diğer harfler yerinden oynamaz. İki baskı üst üste bindirildiğinde yalnızca o harf farklı çıkar.",
+        "narrative_contract": "Hareket tasarımcısı kalıptaki tek bir harfi değiştirmek ister, aurmotion yalnızca o harfi söküp yenisini yerine koyar, yeni baskı eskisiyle üst üste bindiğinde tek fark o harftir. Kartlar: «Bir harf değişir.» / «Baskının gerisi aynı.»",
+        "premise": "Matbaacının kilitli dizgi kalıbından tek bir harf çekilip yenisi konur; iki baskı çakıştırılınca yalnızca o harf farklıdır.",
+        "typicality": "mid",
+        "why": "Ürünün 'film kodla yazılır, bir kelimeyi değiştirirsin gerisi kalır' gerçeğini zanaat dolu, dokulu bir dünyaya taşır; bindirme anı vaadin ölçülmüş kanıtını sessizde görünür kılar. Kurşun harf, kâğıt ve mürekkep jenerik degrade ve parıltı dilinden uzak durur ve marka için kendi imza anına aday bir motif verir."
+      },
+      {
+        "id": "donmus_an",
+        "metaphor": "Zamanı durmuş tek bir an: havada asılı su damlaları, savrulan bir perde, düşen bir kâğıt. Bir parmak ucu yalnızca tek bir damlanın yerini düzeltir; başka hiçbir şey kıpırdamaz. Sonra zaman yeniden akar ve sahne eskisiyle üst üste konduğunda tek fark o damladır.",
+        "narrative_contract": "Hareket tasarımcısı donmuş sahnede tek bir damlayı düzeltir, aurmotion yalnızca o noktayı değiştirir, zaman yeniden aktığında sahnenin geri kalanı birebir aynı tekrar eder. Kartlar: «Tek nokta.» / «Gerisi kıpırdamaz.»",
+        "premise": "Donmuş bir anın içinde tek bir damla yer değiştirir; zaman yeniden aktığında sahnenin geri kalanı birebir aynı oynar.",
+        "typicality": "low",
+        "why": "Kapsamı mekânsal bir sessizlikle anlatan beklenmedik yol: izleyici, her şeyin oynayabileceği bir sahnede tek noktanın değiştiğini kendi gözüyle denetler, bu da vaadi kelimesiz anlaşılır kılar. Düzeltme öncesi durgunluk nefes, zamanın yeniden akışı vuruştur; 12–16 saniyelik tek bir doruk anıyla hareket tasarımcısının ilgisini çeker."
+      }
+    ]
+  },
+  "chosen": "serit_tek_kare",
+  "shotLists": [
+    {
+      "genre": "brand",
+      "narrative_contract": "Hareket tasarımcısı şeritteki tek bir kareyi işaret eder, aurmotion yalnızca o kareyi yeniden yazar, kapsam dışındaki her karenin kodu aynı kalır ve bu yan yana gösterilir.",
+      "route": "serit_tek_kare",
+      "shots": [
+        {
+          "copy": [],
+          "duration": {
+            "beats": 4,
+            "div": 1
+          },
+          "focus": "serit",
+          "id": "sh01_serit",
+          "intent": "Dünyayı kurar: yatay akan film şeridi zamanın kendisidir, her karenin altında kısa bir mürekkep kodu durur; göz şeridin akışını izler, kodları o karenin parmak izi olarak okur.",
+          "plan": {
+            "by": "director@1",
+            "critiques": [],
+            "events": [],
+            "kind": "plan",
+            "relations": [
+              {
+                "a": {
+                  "edge": "start",
+                  "element": "kodlar"
+                },
+                "b": {
+                  "edge": "start",
+                  "element": "serit"
+                },
+                "bound": "at_least",
+                "offset_ms": {
+                  "den": 1,
+                  "num": 300
+                }
+              },
+              {
+                "a": {
+                  "edge": "end",
+                  "element": "kodlar"
+                },
+                "b": {
+                  "edge": "end",
+                  "element": "serit"
+                },
+                "bound": "exactly",
+                "offset_ms": {
+                  "den": 1,
+                  "num": 0
+                }
+              }
+            ],
+            "shot": "sh01_serit"
+          },
+          "product_truth": "aurmotion her kareyi ölçer ve her kareye içerik adresli bir parmak izi verir: karenin altındaki kod, o karenin render hash'idir."
+        },
+        {
+          "bond_in": "Kalıcı öğe: serit aynı konumda kesmeden geçer, akışı yavaşlayarak durur; kamera kesmede durmaz.",
+          "copy": [],
+          "duration": {
+            "beats": 4,
+            "div": 1
+          },
+          "focus": "isaret",
+          "id": "sh02_isaret",
+          "intent": "Kullanıcının eylemi: tasarımcı şeritteki tek bir kareyi işaret eder; mürekkep bir halka yalnızca o kareyi çevreler, komşular dokunulmadan kalır.",
+          "plan": {
+            "by": "director@1",
+            "critiques": [],
+            "events": [],
+            "kind": "plan",
+            "relations": [
+              {
+                "a": {
+                  "edge": "start",
+                  "element": "isaret"
+                },
+                "b": {
+                  "edge": "start",
+                  "element": "serit"
+                },
+                "bound": "at_least",
+                "offset_ms": {
+                  "den": 1,
+                  "num": 600
+                }
+              },
+              {
+                "a": {
+                  "edge": "end",
+                  "element": "isaret"
+                },
+                "b": {
+                  "edge": "end",
+                  "element": "serit"
+                },
+                "bound": "at_most",
+                "offset_ms": {
+                  "den": 1,
+                  "num": -600
+                }
+              }
+            ],
+            "shot": "sh02_isaret"
+          },
+          "product_truth": "aurmotion'da düzeltmenin kapsamı tek bir kareye kadar daraltılabilir: kullanıcı neyi değiştireceğini bir noktayı işaret ederek söyler."
+        },
+        {
+          "bond_in": "Kamera hareketi: işaretlenen kareye yavaş itiş; isaret halkası hedef_kare ile birlikte taşınır.",
+          "copy": [
+            "Bir kare düzelir."
+          ],
+          "duration": {
+            "beats": 4,
+            "div": 1
+          },
+          "focus": "hedef_kare",
+          "id": "sh03_duzeltme",
+          "intent": "Ürünün değişikliği: tek bir fırça darbesi yalnızca hedef kareyi yeniden yazar; fırça bittiğinde o karenin kodu, ve yalnızca o kod, yeni bir koda döner.",
+          "plan": {
+            "by": "director@1",
+            "critiques": [],
+            "events": [],
+            "kind": "plan",
+            "relations": [
+              {
+                "a": {
+                  "edge": "start",
+                  "element": "hedef_kod"
+                },
+                "b": {
+                  "edge": "end",
+                  "element": "firca"
+                },
+                "bound": "at_least",
+                "offset_ms": {
+                  "den": 1,
+                  "num": 0
+                }
+              },
+              {
+                "a": {
+                  "edge": "start",
+                  "element": "kart_duzelir"
+                },
+                "b": {
+                  "edge": "start",
+                  "element": "firca"
+                },
+                "bound": "at_least",
+                "offset_ms": {
+                  "den": 1,
+                  "num": 600
+                }
+              },
+              {
+                "a": {
+                  "edge": "end",
+                  "element": "kart_duzelir"
+                },
+                "b": {
+                  "edge": "start",
+                  "element": "kart_duzelir"
+                },
+                "bound": "at_least",
+                "offset_ms": {
+                  "den": 1,
+                  "num": 1600
+                }
+              }
+            ],
+            "shot": "sh03_duzeltme"
+          },
+          "product_truth": "aurmotion bir düzeltmede yalnızca kapsamdaki kareyi yeniden render eder; hash'i değişen tek kare odur."
+        },
+        {
+          "bond_in": "Kamera hareketi: hedef_kare merkezde kalarak kamera geri çekilir ve şeridin bütününü açar.",
+          "copy": [
+            "Gerisi aynı kalır."
+          ],
+          "duration": {
+            "beats": 6,
+            "div": 1
+          },
+          "focus": "esitlik",
+          "id": "sh04_kanit",
+          "intent": "Kanıt ve doruk: komşu karelerin önceki ve sonraki kodları yan yana durur; eşitlik işaretleri düzeltilen kareden dışarı doğru, uzaklığa göre birer birer yanar, harf bile oynamaz.",
+          "plan": {
+            "by": "director@1",
+            "critiques": [],
+            "events": [],
+            "kind": "plan",
+            "relations": [
+              {
+                "a": {
+                  "edge": "start",
+                  "element": "kodlar_sonra"
+                },
+                "b": {
+                  "edge": "start",
+                  "element": "kodlar_once"
+                },
+                "bound": "at_least",
+                "offset_ms": {
+                  "den": 1,
+                  "num": 300
+                }
+              },
+              {
+                "a": {
+                  "edge": "start",
+                  "element": "esitlik"
+                },
+                "b": {
+                  "edge": "start",
+                  "element": "kodlar_sonra"
+                },
+                "bound": "at_least",
+                "offset_ms": {
+                  "den": 1,
+                  "num": 300
+                }
+              },
+              {
+                "a": {
+                  "edge": "start",
+                  "element": "kart_ayni"
+                },
+                "b": {
+                  "edge": "start",
+                  "element": "esitlik"
+                },
+                "bound": "at_least",
+                "offset_ms": {
+                  "den": 1,
+                  "num": 600
+                }
+              },
+              {
+                "a": {
+                  "edge": "end",
+                  "element": "kart_ayni"
+                },
+                "b": {
+                  "edge": "start",
+                  "element": "kart_ayni"
+                },
+                "bound": "at_least",
+                "offset_ms": {
+                  "den": 1,
+                  "num": 1700
+                }
+              }
+            ],
+            "shot": "sh04_kanit"
+          },
+          "product_truth": "aurmotion kapsam dışındaki her karenin hash'inin bit bit aynı kaldığını kullanıcıya yan yana gösterir: değişmeyen kodlar, hash raporunun kendisidir."
+        },
+        {
+          "bond_in": "Kalıcı öğe: düzeltilen hedef_kare merkezde kalır, şerit onun etrafında söner ve imza o karenin biçiminden büyür.",
+          "copy": [
+            "aurmotion"
+          ],
+          "duration": {
+            "beats": 6,
+            "div": 1
+          },
+          "focus": "imza",
+          "id": "sh05_imza",
+          "intent": "Kapanış: düzeltilen tek kare imzaya dönüşür; vaadin sahibi, değişen tek noktadan doğan ad olarak en az üç saniye ekranda kalır.",
+          "plan": {
+            "by": "director@1",
+            "critiques": [],
+            "events": [],
+            "kind": "plan",
+            "relations": [
+              {
+                "a": {
+                  "edge": "start",
+                  "element": "imza"
+                },
+                "b": {
+                  "edge": "start",
+                  "element": "hedef_kare"
+                },
+                "bound": "at_least",
+                "offset_ms": {
+                  "den": 1,
+                  "num": 300
+                }
+              },
+              {
+                "a": {
+                  "edge": "end",
+                  "element": "imza"
+                },
+                "b": {
+                  "edge": "start",
+                  "element": "imza"
+                },
+                "bound": "at_least",
+                "offset_ms": {
+                  "den": 1,
+                  "num": 3000
+                }
+              }
+            ],
+            "shot": "sh05_imza"
+          },
+          "product_truth": "aurmotion'ın imzası, kapsamı tek kareye daralan düzeltmenin kendisinden doğar: ad, hash'i değişen tek kareden büyür."
+        }
+      ]
+    }
+  ],
+  "swap": [
+    [
+      {
+        "shot": "sh01_serit",
+        "truth": "aurmotion her kareyi ölçer ve her kareye içerik adresli bir parmak izi verir: karenin altındaki kod, o karenin render hash'idir.",
+        "other": {
+          "name": "Harbor CRM",
+          "what": "a customer relationship manager for small sales teams"
+        },
+        "swapped": "Harbor CRM her kareyi ölçer ve her kareye içerik adresli bir parmak izi verir: karenin altındaki kod, o karenin render hash'idir.",
+        "answer": {
+          "because": "Bir CRM'in her kareyi ölçüp içerik adresli render hash'i vermesi böyle bir ürünün yaptığı bir şey değil; bu cümle Harbor CRM için doğru değil.",
+          "still_true": false
+        }
+      },
+      {
+        "shot": "sh02_isaret",
+        "truth": "aurmotion'da düzeltmenin kapsamı tek bir kareye kadar daraltılabilir: kullanıcı neyi değiştireceğini bir noktayı işaret ederek söyler.",
+        "other": {
+          "name": "Quillmark",
+          "what": "an AI writing assistant for emails and documents"
+        },
+        "swapped": "Quillmark'da düzeltmenin kapsamı tek bir kareye kadar daraltılabilir: kullanıcı neyi değiştireceğini bir noktayı işaret ederek söyler.",
+        "answer": {
+          "because": "Bir e-posta ve belge yazma asistanı metinle çalışır; düzeltmeyi tek bir kareye daraltmak ve bir noktayı işaret ederek değişikliği belirtmek video veya görsel düzenleme araçlarına özgüdür.",
+          "still_true": false
+        }
+      },
+      {
+        "shot": "sh03_duzeltme",
+        "truth": "aurmotion bir düzeltmede yalnızca kapsamdaki kareyi yeniden render eder; hash'i değişen tek kare odur.",
+        "other": {
+          "name": "Northwind Notes",
+          "what": "a note-taking app with shared notebooks"
+        },
+        "swapped": "Northwind Notes bir düzeltmede yalnızca kapsamdaki kareyi yeniden render eder; hash'i değişen tek kare odur.",
+        "answer": {
+          "because": "Bu cümle bir not alma uygulamasını değil, kare (frame) render eden ve hash karşılaştıran bir video/render aracını tanımlıyor; Northwind Notes için geçerli olduğu söylenemez.",
+          "still_true": false
+        }
+      },
+      {
+        "shot": "sh04_kanit",
+        "truth": "aurmotion kapsam dışındaki her karenin hash'inin bit bit aynı kaldığını kullanıcıya yan yana gösterir: değişmeyen kodlar, hash raporunun kendisidir.",
+        "other": {
+          "name": "Harbor CRM",
+          "what": "a customer relationship manager for small sales teams"
+        },
+        "swapped": "Harbor CRM kapsam dışındaki her karenin hash'inin bit bit aynı kaldığını kullanıcıya yan yana gösterir: değişmeyen kodlar, hash raporunun kendisidir.",
+        "answer": {
+          "because": "Bir CRM, kapsam dışı karelerin hash'lerinin bit bit aynı kaldığını yan yana gösteren bir rapor sunmaz; bu, görüntü/video doğrulama aracına özgü bir özelliktir.",
+          "still_true": false
+        }
+      },
+      {
+        "shot": "sh05_imza",
+        "truth": "aurmotion'ın imzası, kapsamı tek kareye daralan düzeltmenin kendisinden doğar: ad, hash'i değişen tek kareden büyür.",
+        "other": {
+          "name": "Northwind Notes",
+          "what": "a note-taking app with shared notebooks"
+        },
+        "swapped": "Northwind Notes'ın imzası, kapsamı tek kareye daralan düzeltmenin kendisinden doğar: ad, hash'i değişen tek kareden büyür.",
+        "answer": {
+          "because": "Tek kareye daralan düzeltme ve hash'i değişen kare, karelerle çalışan bir görsel/video aracına özgüdür; paylaşılan defterli bir not uygulamasının yaptığı şeylerle örtüşmüyor.",
+          "still_true": false
+        }
+      }
+    ]
+  ],
+  "look": {
+    "assets": [
+      {
+        "asset": {
+          "kind": "font",
+          "note": "Fraunces, değişken font (wght 100–900, opsz 9–144, SOFT, WONK); SIL Open Font License 1.1; lisans kaydı fonts/manifest.json, aile fraunces, commit 7ccdec3. Marka kitinin tek fontu; ilk kareden önce yüklenir, yedek aileye düşmez."
+        },
+        "id": "font_display"
+      }
+    ],
+    "curves": [
+      "spring.calm",
+      "spring.smooth",
+      "ease.glide",
+      "ease.exit",
+      "ease.layout"
+    ],
+    "identity": {
+      "breath_ms": {
+        "max_ms": 600,
+        "min_ms": 300
+      },
+      "color": "Kâğıt ve mürekkep. Zemin her zaman sıcak kâğıttır; sıcaklığı sahneden sahneye palette.paper içinde kayar, geniş her alan grenlidir ve düz renk kalmaz. Mürekkep hiçbir zaman saf siyah değildir; okunan her yazı color.ink ile en az 4.5:1 kontrastta durur. Düzeltme kırmızısı yalnızca değişen tek noktaya aittir (halka, fırça izi, yeni kod); aynı anda tek bir öğede görünür ve karenin yaklaşık %3'ünü geçmez. Mavi-mor ton, parlama, cam ve neon yok.",
+      "cut_density": "Az kesme, çok süreklilik: geçişlerin çoğu kalıcı öğe (şerit, tek kare) ya da yavaş kamera itişi ve geri çekilişiyle bağlanır, sert kesme yalnızca bağı varsa kullanılır. Kesmeler vuruş ızgarasına, bölüm değişimleri ölçü başına oturur; kanıt ve imza çekimleri medyan çekimin en az 1,5 katıdır, yoğunluk kapanışa doğru azalır ve film sükûnetle biter.",
+      "motifs": [
+        "Film şeridi (zamanın kendisi): açılışta öncü, işaret ve düzeltmede destek olarak yavaşlayıp durur, kapanışta tek karenin etrafında söner.",
+        "Kare kodu (karenin parmak izi, render hash'i): şerit görünürken sessiz doku olarak destek verir; yalnızca kanıt anında öncü olur ve okunur; değişmeyen kodlarda tek harf bile oynamaz.",
+        "Mürekkep halka: yalnızca kullanıcının işaret ettiği anda öncüdür ve tek bir kareyi çevreler; sonra hedef kareyle taşınır ve düzeltme bitince kaybolur.",
+        "Fırça darbesi: yalnızca düzeltme anında, tek kare içinde öncü; başka hiçbir sahnede görünmez.",
+        "Eşitlik işareti: yalnızca kanıtta öncü; düzeltilen kareden dışarı doğru uzaklığa göre birer birer yanar, adım uzaklıktan türetilir, eşit aralıklı değildir.",
+        "Tek kare (düzeltilen nokta): kapanışta öncü olur ve imzanın biçimini verir; imzadan sonra kaybolur."
+      ],
+      "personality": "Titiz bir düzeltmen: mürekkep kâğıda yalnızca gereken yerde dokunur; hareket sakin, kesin ve sıçramasızdır, durağan bir dünyanın içinde yalnızca tek nokta değişir.",
+      "shot_ms": {
+        "max_ms": 4800,
+        "min_ms": 1800
+      },
+      "signature_transition": "Tek kareden büyüme: düzeltilen kare kalıcı öğe olarak yerinde kalır, çevresindeki şerit söner ve sonraki sahne ya da imza o karenin dikdörtgen biçiminden açılır; kamera kesmede durmaz, iz kesintisiz sürer.",
+      "sound": "Akustik ve yakın: kâğıt sürtünmesi, kalem ucu, yumuşak tuşlu bir çalgı; düzeltme anı tek ve kesin bir kalem ucu geçici sesiyle vuruşa oturur, eşitlik işaretleri aynı ton ailesinden en az üç varyantla uzaklıkla azalan kazançta çalar; doruktan ve imzadan önce 300–600 ms nefes; geçişlerde vınlama yağmuru yok; müzik seçilmeden hikâye sessizde kartlarla anlaşılır.",
+      "typography": "Yalnızca Fraunces. Kartlar ve imza 560–640 ağırlıkta, 56 px üstünde satır yüksekliği 1,00–1,07, 80 px üstünde izleme −10 ile −15 binde em; opsz boyutu izler, ince ağırlık yok. Kodlar 40–48 px, 400–480 ağırlıkta, hafif pozitif izlemeyle; kanıt dışında doku olarak geride durur. Kart başına en fazla beş kelime, ad küçük harfle aurmotion. Kartlar ease.glide ile oturur, ease.exit ile hızlanarak çıkar; içeriği değişen tek yazı düzeltilen karenin kodudur ve ease.layout ortasında yer değiştirir."
+    },
+    "tokens": [
+      {
+        "because": "Markanın malzemesi kâğıttır: sıcak, hafif sarımsı bir kâğıt beyazı; saf beyaz değil, ton taşıyan bir zemin (GRS-07).",
+        "name": "color.paper",
+        "token": {
+          "kind": "color",
+          "source": "document",
+          "srgb": "#f1ece2"
+        }
+      },
+      {
+        "because": "Mürekkep: kartlar, şerit çizgileri ve imza için; saf siyah değil, kâğıda sıcak tonla bağlanır ve kâğıt üzerinde yüksek kontrast verir.",
+        "name": "color.ink",
+        "token": {
+          "kind": "color",
+          "source": "document",
+          "srgb": "#17150f"
+        }
+      },
+      {
+        "because": "Sulandırılmış mürekkep: karelerin altındaki kodlar ve şeridin ikincil izleri için; kâğıt üzerinde yaklaşık 6:1 kontrastla okunur ama başlığın önüne geçmez.",
+        "name": "color.ink_soft",
+        "token": {
+          "kind": "color",
+          "source": "document",
+          "srgb": "#5c564b"
+        }
+      },
+      {
+        "because": "Düzeltmenin kırmızı kalemi: yalnızca değişen tek noktaya ait renk (halka, fırça izi, yeni kod); kâğıt üzerinde yaklaşık 5:1 kontrast verir ve vaadi renkle tek noktaya bağlar.",
+        "name": "color.correction",
+        "token": {
+          "kind": "color",
+          "source": "document",
+          "srgb": "#b8361f"
+        }
+      },
+      {
+        "because": "Grenli zeminin kâğıt aralığı: sıcaklık sahneler arasında bu tonlar içinde kayar, mavi-mor varsayılan gradyanın tam karşıtı; grain_gradient ile hep grenli kullanılır.",
+        "name": "palette.paper",
+        "token": {
+          "kind": "palette",
+          "source": "document",
+          "srgb": [
+            "#f1ece2",
+            "#ece5d7",
+            "#e6ddcb"
+          ]
+        }
+      },
+      {
+        "because": "Kapanışın biraz daha sıcak kâğıdı: imza düzeltilen kareden büyürken zemin kâğıdın en sıcak ucuna yaslanır, renk ailesi değişmez.",
+        "name": "palette.paper_close",
+        "token": {
+          "kind": "palette",
+          "source": "document",
+          "srgb": [
+            "#ece5d7",
+            "#e6ddcb",
+            "#ddd2bc"
+          ]
+        }
+      },
+      {
+        "because": "Kart başlıkları (\"Bir kare düzelir.\"): Fraunces 600 ağırlıkta, 132 px; satır yüksekliği 1,04, izleme −12 binde em; kodlarla 3 kat boyut farkı hiyerarşiyi kurar.",
+        "name": "type.card",
+        "token": {
+          "font": "font_display",
+          "kind": "type",
+          "line_height_milli": 1040,
+          "size_px": 132,
+          "source": "document",
+          "tracking_milli_em": -12,
+          "weight": 600
+        }
+      },
+      {
+        "because": "Karelerin parmak izi kodları: Fraunces 440 ağırlıkta, 44 px okunabilirlik sınırının üstünde; küçük boyutta hafif pozitif izleme, rakamlar tablo hizasında karşılaştırılır.",
+        "name": "type.code",
+        "token": {
+          "font": "font_display",
+          "kind": "type",
+          "line_height_milli": 1200,
+          "size_px": 44,
+          "source": "document",
+          "tracking_milli_em": 15,
+          "weight": 440
+        }
+      },
+      {
+        "because": "İmza, küçük harfle aurmotion: düzeltilen kareden büyüyen ad; Fraunces 600, 200 px, sıkı satır ve −15 binde em izleme ile en az üç saniye ekranda kalır.",
+        "name": "type.signature",
+        "token": {
+          "font": "font_display",
+          "kind": "type",
+          "line_height_milli": 1000,
+          "size_px": 200,
+          "source": "document",
+          "tracking_milli_em": -15,
+          "weight": 600
+        }
+      }
+    ]
+  },
+  "script": "import { beats, fill, fixed, hug, ms, permille, px, script, text, wordSwap, grainGradient, iris } from \"@atelier/sdk\";\n\nexport default script((f) => {\n  const paper = f.color(\"color.paper\", \"#f1ece2\");\n  const ink = f.color(\"color.ink\", \"#17150f\");\n  const inkSoft = f.color(\"color.ink_soft\", \"#5c564b\");\n  const correction = f.color(\"color.correction\", \"#b8361f\");\n  const palPaper = f.palette(\"palette.paper\", [\"#f1ece2\", \"#ece5d7\", \"#e6ddcb\"]);\n  const palClose = f.palette(\"palette.paper_close\", [\"#ece5d7\", \"#e6ddcb\", \"#ddd2bc\"]);\n  const [calm, , glide, exit] = f.lib(\"spring.calm\", \"spring.smooth\", \"ease.glide\", \"ease.exit\", \"ease.layout\");\n  const fontDisplay = f.asset(\"font_display\", {\n    kind: \"font\",\n    note: \"Fraunces, değişken font (wght 100–900, opsz 9–144, SOFT, WONK); SIL Open Font License 1.1; lisans kaydı fonts/manifest.json, aile fraunces, commit 7ccdec3. Marka kitinin tek fontu; ilk kareden önce yüklenir, yedek aileye düşmez.\",\n  });\n  const tCard = f.type(\"type.card\", { font: fontDisplay, size_px: 132, weight: 600, tracking_milli_em: -12, line_height_milli: 1040 });\n  const tCode = f.type(\"type.code\", { font: fontDisplay, size_px: 44, weight: 440, tracking_milli_em: 15, line_height_milli: 1200 });\n  const tSig = f.type(\"type.signature\", { font: fontDisplay, size_px: 200, weight: 600, tracking_milli_em: -15, line_height_milli: 1000 });\n\n  const film = f.film({\n    genre: \"brand\",\n    narrative_contract:\n      \"Hareket tasarımcısı şeritteki tek bir kareyi işaret eder, aurmotion yalnızca o kareyi yeniden yazar, kapsam dışındaki her karenin kodu aynı kalır ve bu yan yana gösterilir.\",\n    language: \"tr\",\n    canvas: { width_px: 1920, height_px: 1080 },\n    fps: { num: 60, den: 1 },\n    background: paper,\n    tempo: { bpm_milli: 100000, origin_ms: 0, beats_per_bar: 4 },\n    timing: hug,\n    arrange: \"sequence\",\n  });\n\n  const ROW = \"a3f9     e04b     7c21     91d6     5b8e\";\n  const ROW_AFTER = \"a3f9     e04b     b8e4     91d6     5b8e\";\n\n  // ── sh01 ──\n  const s1 = film.shot(\"sh01_serit\", {\n    intent: \"Dünyayı kurar: yatay akan film şeridi zamanın kendisidir, her karenin altında kısa bir mürekkep kodu durur; göz şeridin akışını izler, kodları o karenin parmak izi olarak okur.\",\n    product_truth: \"aurmotion her kareyi ölçer ve her kareye içerik adresli bir parmak izi verir: karenin altındaki kod, o karenin render hash'idir.\",\n    timing: fixed(beats(4)),\n    arrange: \"parallel\",\n  });\n  s1.layer(\"serit\", grainGradient({ palette: palPaper, grain: permille(350), flow: permille(180) }), { text_role: \"none\", timing: fill });\n  const kodlar1 = s1.layer(\"kodlar\", text({ text: ROW, style: tCode, color: inkSoft, align: \"center\", x: px(960), y: px(640) }), { text_role: \"texture\", timing: fill });\n  const kodlar1In = kodlar1.enter({ style: \"reveal\", curve: glide, duration: ms(600), because: \"Kodlar şeridin altına yerleşir; her kare kendi parmak izini taşır\" });\n  f.constraint(\"sh01_kodlar_vurusta\", kodlar1In.start.offset(s1.start, beats(1)), \"Kodlar şerit kurulduktan bir vuruş sonra, vuruşun üstünde gelir\");\n\n  // ── sh02 ──\n  const s2 = film.shot(\"sh02_isaret\", {\n    intent: \"Kullanıcının eylemi: tasarımcı şeritteki tek bir kareyi işaret eder; mürekkep bir halka yalnızca o kareyi çevreler, komşular dokunulmadan kalır.\",\n    product_truth: \"aurmotion'da düzeltmenin kapsamı tek bir kareye kadar daraltılabilir: kullanıcı neyi değiştireceğini bir noktayı işaret ederek söyler.\",\n    timing: fixed(beats(4)),\n    arrange: \"parallel\",\n  });\n  const serit2 = s2.layer(\"serit_durus\", grainGradient({ palette: palPaper, grain: permille(350), flow: permille(60) }), { text_role: \"none\", timing: fill });\n  s2.layer(\"kodlar_durus\", text({ text: ROW, style: tCode, color: inkSoft, align: \"center\", x: px(960), y: px(640) }), { text_role: \"texture\", timing: fill });\n  const isaret = s2.layer(\"isaret\", iris({ x: px(960), y: px(640), end_size: px(220) }), { text_role: \"none\", timing: hug });\n  const isaretClose = isaret.motion(\"close\", \"exit\", { curve: calm, because: \"Halka yalnızca işaret edilen kareyi çevreler; kapsam tek kareye daralır\" });\n  f.constraint(\"sh02_isaret_vurusta\", isaretClose.start.offset(s2.start, beats(1)), \"Şerit durduktan bir vuruş sonra kullanıcı işaret eder\");\n  s2.transition({ bond: \"persistent_element\", via: serit2, overlap: ms(0), because: \"Şerit aynı konumda kesmeden geçer, akışı yavaşlayarak durur\" });\n\n  // ── sh03 ──\n  const s3 = film.shot(\"sh03_duzeltme\", {\n    intent: \"Ürünün değişikliği: tek bir fırça darbesi yalnızca hedef kareyi yeniden yazar; fırça bittiğinde o karenin kodu, ve yalnızca o kod, yeni bir koda döner.\",\n    product_truth: \"aurmotion bir düzeltmede yalnızca kapsamdaki kareyi yeniden render eder; hash'i değişen tek kare odur.\",\n    timing: fixed(beats(4)),\n    arrange: \"parallel\",\n  });\n  const zemin3 = s3.layer(\"zemin_duzeltme\", grainGradient({ palette: palPaper, grain: permille(350), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  const hedefKod = s3.layer(\"hedef_kod\", wordSwap({ words: [\"7c21\", \"b8e4\"], every: beats(2), palettes: [palPaper, palPaper], bg_sync: zemin3, style: tCode, color: ink, align: \"center\", x: px(960), y: px(640) }), { text_role: \"texture\", timing: fill });\n  const firca = s3.layer(\"firca\", text({ text: \"/\", style: tCard, color: correction, align: \"center\", x: px(960), y: px(640) }), { text_role: \"texture\", timing: fill });\n  const kartDuzelir = s3.layer(\"kart_duzelir\", text({ text: \"Bir kare düzelir.\", style: tCard, color: ink, align: \"center\", x: px(960), y: px(360) }), { text_role: \"read\", timing: fill });\n  const fircaIn = firca.enter({ style: \"reveal\", curve: glide, duration: ms(600), because: \"Düzeltmenin tek fırça darbesi; kırmızı kalem yalnızca hedef kareye dokunur\" });\n  const swapOut = hedefKod.motion(\"swap_out\", \"standard\", { curve: exit, duration: ms(300), because: \"Eski kod hızlanarak çıkar; yeni kod en hızlı karede yerine geçer\" });\n  hedefKod.motion(\"swap_in\", \"standard\", { curve: glide, duration: ms(600), because: \"Yeni kod yerine yumuşakça oturur; değişen tek kod budur\" });\n  const kartIn = kartDuzelir.enter({ style: \"reveal\", curve: glide, duration: ms(360), because: \"Kart fırçanın ardından olanı adlandırır\" });\n  const kartOut = kartDuzelir.exit({ style: \"accelerate_out\", curve: exit, duration: ms(270), because: \"Kart hızlanarak çıkar; kesme en hızlı karede\" });\n  f.constraint(\"sh03_firca_basta\", fircaIn.start.offset(s3.start, ms(0)), \"Fırça kesmeyle birlikte iner; itişin hedefi hemen düzelir\");\n  f.constraint(\"sh03_kod_fircadan_sonra\", swapOut.start.after(fircaIn.end, ms(0)), \"Kod yalnızca fırça bittikten sonra döner\");\n  f.constraint(\"sh03_kart_fircadan_sonra\", kartIn.start.offset(fircaIn.start, beats(1)), \"Kart fırçadan bir vuruş sonra, vuruşta gelir\");\n  f.constraint(\"sh03_kart_kesmede\", kartOut.end.offset(s3.end, ms(0)), \"Kartın çıkışı kesmede biter\");\n  s3.transition({ bond: \"camera_move\", via: hedefKod, overlap: ms(0), because: \"İşaretlenen kareye yavaş itiş; halka hedef kareyle birlikte taşınır\" });\n\n  // ── sh04 ──\n  const s4 = film.shot(\"sh04_kanit\", {\n    intent: \"Kanıt ve doruk: komşu karelerin önceki ve sonraki kodları yan yana durur; eşitlik işaretleri düzeltilen kareden dışarı doğru, uzaklığa göre birer birer yanar, harf bile oynamaz.\",\n    product_truth: \"aurmotion kapsam dışındaki her karenin hash'inin bit bit aynı kaldığını kullanıcıya yan yana gösterir: değişmeyen kodlar, hash raporunun kendisidir.\",\n    timing: fixed(beats(6)),\n    arrange: \"parallel\",\n  });\n  s4.layer(\"zemin_kanit\", grainGradient({ palette: palPaper, grain: permille(350), flow: permille(40) }), { text_role: \"none\", timing: fill });\n  const once = s4.layer(\"kodlar_once\", text({ text: ROW, style: tCode, color: inkSoft, align: \"center\", x: px(960), y: px(560) }), { text_role: \"read\", timing: fill });\n  const sonra = s4.layer(\"kodlar_sonra\", text({ text: ROW_AFTER, style: tCode, color: ink, align: \"center\", x: px(960), y: px(760) }), { text_role: \"read\", timing: fill });\n  const esL = s4.layer(\"esitlik\", text({ text: \"=\", style: tCode, color: ink, align: \"center\", x: px(805), y: px(660) }), { text_role: \"read\", timing: fill });\n  const esR = s4.layer(\"esitlik_sag\", text({ text: \"=\", style: tCode, color: ink, align: \"center\", x: px(1115), y: px(660) }), { text_role: \"read\", timing: fill });\n  const esL2 = s4.layer(\"esitlik_dis_sol\", text({ text: \"=\", style: tCode, color: ink, align: \"center\", x: px(650), y: px(660) }), { text_role: \"read\", timing: fill });\n  const esR2 = s4.layer(\"esitlik_dis_sag\", text({ text: \"=\", style: tCode, color: ink, align: \"center\", x: px(1270), y: px(660) }), { text_role: \"read\", timing: fill });\n  const kartAyni = s4.layer(\"kart_ayni\", text({ text: \"Gerisi aynı kalır.\", style: tCard, color: ink, align: \"center\", x: px(960), y: px(330) }), { text_role: \"read\", timing: fill });\n  const onceIn = once.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Kamera geri çekilir; önceki kodlar satır olarak görünür\" });\n  const sonraIn = sonra.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Sonraki kodlar öncekilerin altına gelir; karşılaştırma kurulur\" });\n  const esLIn = esL.enter({ style: \"reveal\", curve: glide, duration: ms(360), because: \"Düzeltilen kareye en yakın komşunun eşitliği önce yanar\" });\n  const esRIn = esR.enter({ style: \"reveal\", curve: glide, duration: ms(360), because: \"Öteki yakın komşu aynı uzaklıkta, aynı anda yanar\" });\n  const esL2In = esL2.enter({ style: \"reveal\", curve: glide, duration: ms(360), because: \"İki kare uzaktaki komşu uzaklığa göre sonra yanar\" });\n  const esR2In = esR2.enter({ style: \"reveal\", curve: glide, duration: ms(360), because: \"Öteki uzak komşu aynı uzaklıkta, aynı anda yanar\" });\n  const aynIn = kartAyni.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Kart kanıtın söylediğini adlandırır\" });\n  const aynOut = kartAyni.exit({ style: \"accelerate_out\", curve: exit, duration: ms(270), because: \"Kart hızlanarak çıkar; kesme en hızlı karede, imzaya yer açar\" });\n  f.constraint(\"sh04_once_basta\", onceIn.start.offset(s4.start, ms(0)), \"Geri çekilişle önceki kodlar kesmede görünür\");\n  f.constraint(\"sh04_sonra_vurusta\", sonraIn.start.offset(onceIn.start, beats(1)), \"Sonraki kodlar bir vuruş sonra gelir; iki satır ayrı okunur\");\n  f.constraint(\"sh04_esitlik\", esLIn.start.offset(sonraIn.start, ms(300)), \"Eşitlik iki satır göründükten sonra yanar\");\n  f.constraint(\"sh04_esitlik_ayni_uzaklik\", esRIn.start.offset(esLIn.start, ms(0)), \"Aynı uzaklıktaki komşular aynı anda yanar\");\n  f.constraint(\"sh04_esitlik_uzak\", esL2In.start.offset(esLIn.start, ms(120)), \"Adım uzaklıktan türetilir: iki kare uzaktaki komşu 120 ms sonra\");\n  f.constraint(\"sh04_esitlik_uzak_ayni\", esR2In.start.offset(esL2In.start, ms(0)), \"Aynı uzaklıktaki uzak komşular aynı anda yanar\");\n  f.constraint(\"sh04_kart\", aynIn.start.offset(esLIn.start, ms(600)), \"Kart eşitlik yandıktan sonra gelir\");\n  f.constraint(\"sh04_kart_kesmede\", aynOut.end.offset(s4.end, ms(0)), \"Kartın çıkışı kesmede biter\");\n  s4.transition({ bond: \"camera_move\", via: sonra, overlap: ms(0), because: \"Hedef kare merkezde kalarak kamera geri çekilir ve şeridin bütününü açar\" });\n\n  // ── sh05 ──\n  const s5 = film.shot(\"sh05_imza\", {\n    intent: \"Kapanış: düzeltilen tek kare imzaya dönüşür; vaadin sahibi, değişen tek noktadan doğan ad olarak en az üç saniye ekranda kalır.\",\n    product_truth: \"aurmotion'ın imzası, kapsamı tek kareye daralan düzeltmenin kendisinden doğar: ad, hash'i değişen tek kareden büyür.\",\n    timing: fixed(beats(6)),\n    arrange: \"parallel\",\n  });\n  s5.layer(\"zemin_imza\", grainGradient({ palette: palClose, grain: permille(350), flow: permille(30) }), { text_role: \"none\", timing: fill });\n  const hedefKare = s5.layer(\"hedef_kare\", text({ text: \"b8e4\", style: tCode, color: correction, align: \"center\", x: px(960), y: px(760) }), { text_role: \"texture\", timing: hug });\n  const imza = s5.layer(\"imza\", text({ text: \"aurmotion\", style: tSig, color: ink, align: \"center\", x: px(960), y: px(540) }), { text_role: \"read\", timing: fill });\n  const kareOut = hedefKare.exit({ style: \"collapse_edges\", into: imza, curve: exit, duration: ms(300), because: \"Düzeltilen kare kenarlarından imzaya toplanır\" });\n  const imzaIn = imza.enter({ style: \"bridge_from\", source: hedefKare, curve: glide, duration: ms(600), because: \"Ad, değişen tek karenin biçiminden büyür\" });\n  const imzaOut = imza.exit({ style: \"accelerate_out\", curve: exit, duration: ms(400), because: \"Film sakin biter; ad son anda geri çekilir\" });\n  f.constraint(\"sh05_nefes\", kareOut.start.offset(s5.start, ms(300)), \"İmzadan önce 300 ms nefes\");\n  f.constraint(\"sh05_imza_vurusta\", imzaIn.start.offset(s5.start, beats(1)), \"İmza vuruşta, kare söndüğü anda büyür\");\n  f.constraint(\"sh05_imza_sonda\", imzaOut.end.offset(s5.end, ms(0)), \"İmza filmin sonuna kadar kalır\");\n  s5.transition({ bond: \"persistent_element\", via: hedefKare, overlap: ms(0), because: \"Düzeltilen kare merkezde kalır, şerit söner ve imza o kareden büyür\" });\n});\n",
+  "batch": "6cd2e90f1002ca0d41bba759fbc081a280174717b4ed4d329992c208ce93f131",
+  "document": "d7fb2ca93c4e5e14b044eea7ebcedd043e8b89dad978bbb6940589022a4d0afd",
+  "claims": [
+    {
+      "because": "Kodlar şerit kurulduktan sonra gelir; göz önce zamanı, sonra parmak izini okur.",
+      "id": "c_sh01_kodlar_sonra",
+      "origin": "script",
+      "relation": {
+        "a": {
+          "edge": "start",
+          "element": "kodlar"
+        },
+        "b": {
+          "edge": "start",
+          "element": "serit"
+        },
+        "bound": "at_least",
+        "offset_ms": {
+          "den": 1,
+          "num": 300
+        }
+      },
+      "shot": "sh01_serit"
+    },
+    {
+      "because": "Kod yalnızca fırça bittikten sonra döner; neden önce, sonuç sonra.",
+      "id": "c_sh03_kod_fircadan_sonra",
+      "origin": "script",
+      "relation": {
+        "a": {
+          "edge": "start",
+          "element": "hedef_kod"
+        },
+        "b": {
+          "edge": "end",
+          "element": "firca"
+        },
+        "bound": "at_least",
+        "offset_ms": {
+          "den": 1,
+          "num": 0
+        }
+      },
+      "shot": "sh03_duzeltme"
+    },
+    {
+      "because": "Kart okunacak kadar kalır.",
+      "id": "c_sh03_kart_okunur",
+      "origin": "script",
+      "relation": {
+        "a": {
+          "edge": "end",
+          "element": "kart_duzelir"
+        },
+        "b": {
+          "edge": "start",
+          "element": "kart_duzelir"
+        },
+        "bound": "at_least",
+        "offset_ms": {
+          "den": 1,
+          "num": 1600
+        }
+      },
+      "shot": "sh03_duzeltme"
+    },
+    {
+      "because": "Eşitlik ancak iki satır da göründükten sonra yanar; kanıt sırayla kurulur.",
+      "id": "c_sh04_esitlik_sonra",
+      "origin": "script",
+      "relation": {
+        "a": {
+          "edge": "start",
+          "element": "esitlik"
+        },
+        "b": {
+          "edge": "start",
+          "element": "kodlar_sonra"
+        },
+        "bound": "at_least",
+        "offset_ms": {
+          "den": 1,
+          "num": 300
+        }
+      },
+      "shot": "sh04_kanit"
+    },
+    {
+      "because": "Kart kanıttan sonra gelir ve okunacak kadar kalır.",
+      "id": "c_sh04_kart_okunur",
+      "origin": "script",
+      "relation": {
+        "a": {
+          "edge": "end",
+          "element": "kart_ayni"
+        },
+        "b": {
+          "edge": "start",
+          "element": "kart_ayni"
+        },
+        "bound": "at_least",
+        "offset_ms": {
+          "den": 1,
+          "num": 1700
+        }
+      },
+      "shot": "sh04_kanit"
+    },
+    {
+      "because": "İmza en az üç saniye ekranda kalır (MRK-02).",
+      "id": "c_sh05_imza_uc_saniye",
+      "origin": "script",
+      "relation": {
+        "a": {
+          "edge": "end",
+          "element": "imza"
+        },
+        "b": {
+          "edge": "start",
+          "element": "imza"
+        },
+        "bound": "at_least",
+        "offset_ms": {
+          "den": 1,
+          "num": 3000
+        }
+      },
+      "shot": "sh05_imza"
+    },
+    {
+      "because": "İmza düzeltilen kareden doğar; kare önce söner, ad sonra büyür.",
+      "id": "c_sh05_imza_kareden",
+      "origin": "script",
+      "relation": {
+        "a": {
+          "edge": "start",
+          "element": "imza"
+        },
+        "b": {
+          "edge": "start",
+          "element": "hedef_kare"
+        },
+        "bound": "at_least",
+        "offset_ms": {
+          "den": 1,
+          "num": 300
+        }
+      },
+      "shot": "sh05_imza"
+    }
+  ],
+  "returns": {
+    "lint": {
+      "kind": "findings",
+      "findings": []
+    },
+    "telemetry": {
+      "kind": "timing",
+      "critiques": 4,
+      "text": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  4 plan relation(s) missed\n  sh01_serit: kodlar.start or serit.start has no measured event; the plan relates them\n  sh01_serit: kodlar.end or serit.end has no measured event; the plan relates them\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim c_sh01_kodlar_sonra: \"unmeasured\"\n  claim c_sh03_kod_fircadan_sonra: \"holds\"\n  claim c_sh03_kart_okunur: \"holds\"\n  claim c_sh04_esitlik_sonra: \"holds\"\n  claim c_sh04_kart_okunur: \"holds\"\n  claim c_sh05_imza_uc_saniye: \"holds\"\n  claim c_sh05_imza_kareden: \"holds\"",
+      "claims": [
+        {
+          "id": "c_sh01_kodlar_sonra",
+          "result": "unmeasured"
+        },
+        {
+          "id": "c_sh03_kod_fircadan_sonra",
+          "result": "holds"
+        },
+        {
+          "id": "c_sh03_kart_okunur",
+          "result": "holds"
+        },
+        {
+          "id": "c_sh04_esitlik_sonra",
+          "result": "holds"
+        },
+        {
+          "id": "c_sh04_kart_okunur",
+          "result": "holds"
+        },
+        {
+          "id": "c_sh05_imza_uc_saniye",
+          "result": "holds"
+        },
+        {
+          "id": "c_sh05_imza_kareden",
+          "result": "holds"
+        }
+      ]
+    }
+  },
+  "attempts": {
+    "compile": 4,
+    "apply": 1
+  },
+  "done": true,
+  "calls": [
+    {
+      "role": "director",
+      "purpose": "routes#1",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "stop": "end_turn",
+      "ms": 32015.619959,
+      "input": 4,
+      "output": 2371,
+      "thinking": 823,
+      "cacheRead": 20488,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "usd": 0.0515336
+    },
+    {
+      "role": "director",
+      "purpose": "shot-list#1",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "stop": "end_turn",
+      "ms": 63640.67599999999,
+      "input": 4,
+      "output": 6488,
+      "thinking": 4061,
+      "cacheRead": 27630,
+      "cacheWrite5m": 1115,
+      "cacheWrite1h": 0,
+      "usd": 0.140877
+    },
+    {
+      "role": "swap-reader",
+      "purpose": "swap sh01_serit#1",
+      "model": "claude-opus-5-5",
+      "effort": "low",
+      "stop": "end_turn",
+      "ms": 2873.2063749999943,
+      "input": 4,
+      "output": 87,
+      "thinking": 0,
+      "cacheRead": 0,
+      "cacheWrite5m": 621,
+      "cacheWrite1h": 0,
+      "usd": 0.004861
+    },
+    {
+      "role": "swap-reader",
+      "purpose": "swap sh02_isaret#1",
+      "model": "claude-opus-5-5",
+      "effort": "low",
+      "stop": "end_turn",
+      "ms": 3940.5684579999943,
+      "input": 4,
+      "output": 222,
+      "thinking": 115,
+      "cacheRead": 0,
+      "cacheWrite5m": 627,
+      "cacheWrite1h": 0,
+      "usd": 0.007591
+    },
+    {
+      "role": "swap-reader",
+      "purpose": "swap sh03_duzeltme#1",
+      "model": "claude-opus-5-5",
+      "effort": "low",
+      "stop": "end_turn",
+      "ms": 3018.266374999992,
+      "input": 4,
+      "output": 92,
+      "thinking": 0,
+      "cacheRead": 0,
+      "cacheWrite5m": 614,
+      "cacheWrite1h": 0,
+      "usd": 0.004926
+    },
+    {
+      "role": "swap-reader",
+      "purpose": "swap sh04_kanit#1",
+      "model": "claude-opus-5-5",
+      "effort": "low",
+      "stop": "end_turn",
+      "ms": 2613.279333000013,
+      "input": 4,
+      "output": 98,
+      "thinking": 0,
+      "cacheRead": 0,
+      "cacheWrite5m": 638,
+      "cacheWrite1h": 0,
+      "usd": 0.005166
+    },
+    {
+      "role": "swap-reader",
+      "purpose": "swap sh05_imza#1",
+      "model": "claude-opus-5-5",
+      "effort": "low",
+      "stop": "end_turn",
+      "ms": 3000.4003749999974,
+      "input": 4,
+      "output": 101,
+      "thinking": 0,
+      "cacheRead": 0,
+      "cacheWrite5m": 623,
+      "cacheWrite1h": 0,
+      "usd": 0.005151
+    },
+    {
+      "role": "art-director",
+      "purpose": "look#1",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "stop": "end_turn",
+      "ms": 65577.26654099999,
+      "input": 4,
+      "output": 5868,
+      "thinking": 2792,
+      "cacheRead": 0,
+      "cacheWrite5m": 3957,
+      "cacheWrite1h": 27543,
+      "usd": 0.357505
+    },
+    {
+      "role": "motion-designer",
+      "purpose": "film#1",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 221283.462625,
+      "input": 4,
+      "output": 22785,
+      "thinking": 15175,
+      "cacheRead": 0,
+      "cacheWrite5m": 3885,
+      "cacheWrite1h": 31607,
+      "usd": 0.727997
+    },
+    {
+      "role": "motion-designer",
+      "purpose": "film#2",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 51062.06066700001,
+      "input": 2,
+      "output": 7796,
+      "thinking": 113,
+      "cacheRead": 35492,
+      "cacheWrite5m": 23430,
+      "cacheWrite1h": 0,
+      "usd": 0.28017640000000005
+    },
+    {
+      "role": "motion-designer",
+      "purpose": "film#3",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 56265.44083400001,
+      "input": 2,
+      "output": 8158,
+      "thinking": 495,
+      "cacheRead": 58922,
+      "cacheWrite5m": 8206,
+      "cacheWrite1h": 0,
+      "usd": 0.2159824
+    },
+    {
+      "role": "motion-designer",
+      "purpose": "film#4",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 49792.98100000003,
+      "input": 2,
+      "output": 7558,
+      "thinking": 30,
+      "cacheRead": 67128,
+      "cacheWrite5m": 8342,
+      "cacheWrite1h": 0,
+      "usd": 0.2063036
+    },
+    {
+      "role": "motion-designer",
+      "purpose": "film#5",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "end_turn",
+      "ms": 3738.486499999999,
+      "input": 2,
+      "output": 224,
+      "thinking": 39,
+      "cacheRead": 75470,
+      "cacheWrite5m": 8166,
+      "cacheWrite1h": 0,
+      "usd": 0.060412
+    }
+  ],
+  "totals": {
+    "calls": 13,
+    "counts": 0,
+    "usd": 2.068482,
+    "input": 404548,
+    "output": 61848
+  }
+}

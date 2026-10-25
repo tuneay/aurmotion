@@ -1,0 +1,52 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "s5.transition({ bond: \"persistent_element\", via: hedef5, overlap: ms(0), because: \"Düzeltilen kare merkezde kalır; imza o karenin biçiminden büyür\" });",
+          "replace": "s5.transition({ bond: \"match_cut\", via: hedef5, overlap: ms(0), because: \"Kullanıcının isteği: kanıttan imzaya eşleşme kesmesi; düzeltilen kare kesmenin iki yanında aynı biçim ve konumda eşleşir, imza o kareden büyür\" });"
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullanıcının isteği: kanıttan imzaya geçişin bağı eşleşme kesmesi olsun; düzeltilen kare kesmenin iki yanında aynı anda eşleşir, arada boşluk kalmaz.",
+          "id": "kanit_imza_eslesme_kesmesi",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "b": {
+              "edge": "end",
+              "element": "hedef_kare_4"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 71 operations, 132 source map entries; the working script's changed lines now read:\n  152: s5.transition({ bond: \"match_cut\", via: hedef5, overlap: ms(0), because: \"Kullanıcının isteği: kanıttan imzaya eşleşme kesmesi; düzeltilen kare kesmenin iki yanında aynı biçim ve konumda eşleşir, imza o kareden büyür\" });"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document 61354859f1b8"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_biter: \"holds\"\n  claim isaret_bekler: \"holds\"\n  claim isaret_once_biter: \"holds\"\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_satirlardan_sonra: \"holds\"\n  claim esitlik_adim_2: \"holds\"\n  claim esitlik_adim_3: \"holds\"\n  claim kart_kanittan_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim imza_on_vurus: \"holds\"\n  claim duzeltme_kirmizisi_koyu_zamanlama_ayni: \"holds\"\n  claim duzeltme_kirmizisi_koyu_firca_ayni: \"holds\"\n  claim kart_duzelir_boyut_120: \"holds\"\n  claim kart_ayni_boyut_120: \"holds\"\n  claim imza_glide_700: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":5700}}}\n  claim imza_glide_700: \"unmeasured\"\n  claim imza_glide_700: \"unmeasured\"\n  claim kart_ayni_bit_bit_okunur: \"holds\"\n  claim alt_satir_imzadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-5000}}}\n  claim alt_satir_imzadan_sonra: \"unmeasured\"\n  claim alt_satir_imzadan_sonra: \"holds\"\n  claim kanit_imza_eslesme_kesmesi: \"unmeasured\""
+  }
+]

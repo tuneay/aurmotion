@@ -1,0 +1,29 @@
+{
+  "brief": "b64c28f5c41c103ccf17ee19fb2f8f4321d9ffe4d804f67bb350554e1f0cf3d0",
+  "routes": [
+    {
+      "id": "serit_tek_kare",
+      "metaphor": "Film şeridi zamanın kendisidir: her kare bir an, her karenin altındaki kısa mürekkep kodu o anın parmak izidir. Düzeltme bir kareye dokunan tek fırça darbesidir; komşu karelerin kodları bir harf bile oynamaz.",
+      "narrative_contract": "Hareket tasarımcısı şeritteki tek bir kareyi işaret eder, aurmotion yalnızca o kareyi yeniden yazar, kapsam dışındaki her karenin kodu aynı kalır ve bu yan yana gösterilir. Kartlar: «Bir kare düzelir.» / «Gerisi aynı kalır.»",
+      "premise": "Yatay akan bir film şeridinde tek bir kare düzeltilir; diğer bütün karelerin altındaki parmak izi kodları değişmeden durur.",
+      "typicality": "high",
+      "why": "Vaadi en doğrudan söyleyen yol: hedef kitle olan hareket tasarımcıları kareyi, şeridi ve kare altı kodu ilk bakışta okur; arayüz göstermeden 'hash eşitliği'ni kodların görsel olarak kıpırdamaması ile sessizde de kanıtlar. Kesmeler şeridin kare adımıyla 100 BPM ızgaraya oturur."
+    },
+    {
+      "id": "dizgi_kasasi",
+      "metaphor": "Kilitli bir kurşun dizgi kalıbı film gibidir: her harf bir hareket, kalıp kodla yazılmış filmdir. Bir harfin yerine yenisi konur; kalıp açılmaz, diğer harfler yerinden oynamaz. İki baskı üst üste bindirildiğinde yalnızca o harf farklı çıkar.",
+      "narrative_contract": "Hareket tasarımcısı kalıptaki tek bir harfi değiştirmek ister, aurmotion yalnızca o harfi söküp yenisini yerine koyar, yeni baskı eskisiyle üst üste bindiğinde tek fark o harftir. Kartlar: «Bir harf değişir.» / «Baskının gerisi aynı.»",
+      "premise": "Matbaacının kilitli dizgi kalıbından tek bir harf çekilip yenisi konur; iki baskı çakıştırılınca yalnızca o harf farklıdır.",
+      "typicality": "mid",
+      "why": "Ürünün 'film kodla yazılır, bir kelimeyi değiştirirsin gerisi kalır' gerçeğini zanaat dolu, dokulu bir dünyaya taşır; bindirme anı vaadin ölçülmüş kanıtını sessizde görünür kılar. Kurşun harf, kâğıt ve mürekkep jenerik degrade ve parıltı dilinden uzak durur ve marka için kendi imza anına aday bir motif verir."
+    },
+    {
+      "id": "donmus_an",
+      "metaphor": "Zamanı durmuş tek bir an: havada asılı su damlaları, savrulan bir perde, düşen bir kâğıt. Bir parmak ucu yalnızca tek bir damlanın yerini düzeltir; başka hiçbir şey kıpırdamaz. Sonra zaman yeniden akar ve sahne eskisiyle üst üste konduğunda tek fark o damladır.",
+      "narrative_contract": "Hareket tasarımcısı donmuş sahnede tek bir damlayı düzeltir, aurmotion yalnızca o noktayı değiştirir, zaman yeniden aktığında sahnenin geri kalanı birebir aynı tekrar eder. Kartlar: «Tek nokta.» / «Gerisi kıpırdamaz.»",
+      "premise": "Donmuş bir anın içinde tek bir damla yer değiştirir; zaman yeniden aktığında sahnenin geri kalanı birebir aynı oynar.",
+      "typicality": "low",
+      "why": "Kapsamı mekânsal bir sessizlikle anlatan beklenmedik yol: izleyici, her şeyin oynayabileceği bir sahnede tek noktanın değiştiğini kendi gözüyle denetler, bu da vaadi kelimesiz anlaşılır kılar. Düzeltme öncesi durgunluk nefes, zamanın yeniden akışı vuruştur; 12–16 saniyelik tek bir doruk anıyla hareket tasarımcısının ilgisini çeker."
+    }
+  ]
+}

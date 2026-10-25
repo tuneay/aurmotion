@@ -1,0 +1,103 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "  imza.enter({ style: \"bridge_from\"",
+          "replace": "  const imzaIn = imza.enter({ style: \"bridge_from\""
+        },
+        {
+          "find": "  f.constraint(\"sh05_imza\", imza.start.after(hedefKare.start, ms(400)), \"İmza kare toplandıktan sonra açılır\");",
+          "replace": "  f.constraint(\"sh05_imza\", imza.start.after(hedefKare.start, ms(400)), \"İmza kare toplandıktan sonra açılır\");\n  const kanitiGor = s5.layer(\"kaniti_gor\", text({ text: \"Kanıtı gör\", style: typeCode, color: ink, align: \"center\", x: px(960), y: px(700) }), { text_role: \"read\", timing: fill });\n  const kanitiGorIn = kanitiGor.enter({ style: \"reveal\", curve: glide, duration: ms(600), because: \"Küçük satır imzanın altına oturur; ad yerleştikten sonra davet okunur\" });\n  f.constraint(\"sh05_kaniti_gor_imzadan_sonra\", kanitiGorIn.start.after(imzaIn.end, ms(0)), \"Kullanıcının isteği: satır imza oturduktan sonra girer\");"
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullanıcının isteği: \"Kanıtı gör\" satırı imza oturduktan sonra girsin.",
+          "id": "kaniti_gor_imzadan_sonra",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kaniti_gor"
+            },
+            "b": {
+              "edge": "end",
+              "element": "imza"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 58 operations, 99 source map entries; the working script's changed lines now read:\n  129: const imzaIn = imza.enter({ style: \"bridge_from\", source: hedefKare, curve: glide, duration: ms(700), because: \"Ad, değişen tek kareden büyür; imza düzeltmenin kendisidir\" });\n  131: const kanitiGor = s5.layer(\"kaniti_gor\", text({ text: \"Kanıtı gör\", style: typeCode, color: ink, align: \"center\", x: px(960), y: px(700) }), { text_role: \"read\", timing: fill });\n  132: const kanitiGorIn = kanitiGor.enter({ style: \"reveal\", curve: glide, duration: ms(600), because: \"Küçük satır imzanın altına oturur; ad yerleştikten sonra davet okunur\" });\n  133: f.constraint(\"sh05_kaniti_gor_imzadan_sonra\", kanitiGorIn.start.after(imzaIn.end, ms(0)), \"Kullanıcının isteği: satır imza oturduktan sonra girer\");\n  134: });\n  135: "
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document d77d977729f7"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kod_firca_sonrasi: \"holds\"\n  claim kart_duzelir_tutus: \"holds\"\n  claim esitlik_kodlardan_sonra: \"holds\"\n  claim esitlik_uzaklikla: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_duzelir_tek_kare: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim sh05_imza_on_vurus: \"holds\"\n  claim kart_duzelir_okuma_korunur: \"holds\"\n  claim kart_ayni_okuma_korunur: \"holds\"\n  claim imza_glide_700: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":5600}}}\n  claim imza_glide_700: \"unmeasured\"\n  claim kart_ayni_bit_bit_okunur: \"holds\"\n  claim kaniti_gor_imzadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-4900}}}"
+  },
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [],
+      "claims": [
+        {
+          "because": "Kullanıcının isteği: \"Kanıtı gör\" satırı imza oturduktan sonra girsin.",
+          "id": "kaniti_gor_imzadan_sonra",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kaniti_gor",
+              "property": "opacity"
+            },
+            "b": {
+              "edge": "end",
+              "element": "imza",
+              "property": "mask"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "compiled: 58 operations, 99 source map entries"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document d77d977729f7"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kod_firca_sonrasi: \"holds\"\n  claim kart_duzelir_tutus: \"holds\"\n  claim esitlik_kodlardan_sonra: \"holds\"\n  claim esitlik_uzaklikla: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_duzelir_tek_kare: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim sh05_imza_on_vurus: \"holds\"\n  claim kart_duzelir_okuma_korunur: \"holds\"\n  claim kart_ayni_okuma_korunur: \"holds\"\n  claim imza_glide_700: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":5600}}}\n  claim imza_glide_700: \"unmeasured\"\n  claim kart_ayni_bit_bit_okunur: \"holds\"\n  claim kaniti_gor_imzadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-4900}}}\n  claim kaniti_gor_imzadan_sonra: \"unmeasured\""
+  }
+]

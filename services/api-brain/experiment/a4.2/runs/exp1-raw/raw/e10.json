@@ -1,0 +1,4 @@
+[
+  "{\"type\":\"batch\",\"payload\":{\"ops\":[{\"type\":\"unset\",\"payload\":{\"path\":\"constraints/kart_ayni_after_esitlik\"}},{\"type\":\"remove_node\",\"payload\":{\"id\":\"kart_ayni\"}}]}}",
+  "{\"type\":\"set\",\"payload\":{\"path\":\"constraints/esitlik_uzak_step/delta\",\"value\":{\"ms\":140}}}"
+]

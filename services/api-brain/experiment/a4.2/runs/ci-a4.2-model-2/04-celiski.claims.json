@@ -1,0 +1,128 @@
+[
+  {
+    "because": "Bağ hız eşleşmesidir: başlık en hızlı karesinde kesilir ve kapanış cümlesi aynı karede girişine başlar; aradaki her boşluk gözü yeniden başlatır.",
+    "id": "kesme_hiz_eslesmesi",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "kapanis"
+      },
+      "b": {
+        "edge": "end",
+        "element": "baslik"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "sahne2"
+  },
+  {
+    "because": "Başlık 600 ms girer, 21 karakter saniyede 17 karakterle okunur, 300 ms'de çıkar; okunamayan cümle sözleşmenin ilk yarısını kaybeder.",
+    "id": "baslik_okunur",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "baslik"
+      },
+      "b": {
+        "edge": "start",
+        "element": "baslik"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 17,
+        "num": 36300
+      }
+    },
+    "shot": "sahne1"
+  },
+  {
+    "because": "Kapanış cümlesi 600 ms giriş, 26 karakter için 1300 ms okuma ve 300 ms çıkış ister; dört vuruşta 200 ms eksik kalır ve bu ret beklenir.",
+    "id": "kapanis_okunur",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "kapanis"
+      },
+      "b": {
+        "edge": "start",
+        "element": "kapanis"
+      },
+      "bound": "at_least",
+      "offset_ms": {
+        "den": 1,
+        "num": 2200
+      }
+    },
+    "shot": "sahne2"
+  },
+  {
+    "because": "Tanecikli zemin filmin ilk karesinde vardır; kalıcı bağ onunla başlar.",
+    "id": "zemin_ilk_karede",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "start",
+        "element": "zemin"
+      },
+      "b": {
+        "edge": "start",
+        "element": "sahne1"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "sahne1"
+  },
+  {
+    "because": "Zemin iki sahnede kesintisiz akar ve filmin son karesine kadar kalır; kesmenin kalıcı bağı budur.",
+    "id": "zemin_kesintisiz",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "zemin"
+      },
+      "b": {
+        "edge": "end",
+        "element": "sahne2"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "sahne2"
+  },
+  {
+    "because": "Sahne 1'in sonu başlığın sonudur: kesme başlığın en hızlı çıkış karesine düşer.",
+    "id": "kesme_cikista",
+    "origin": "script",
+    "relation": {
+      "a": {
+        "edge": "end",
+        "element": "sahne1"
+      },
+      "b": {
+        "edge": "end",
+        "element": "baslik"
+      },
+      "bound": "exactly",
+      "offset_ms": {
+        "den": 1,
+        "num": 0
+      }
+    },
+    "shot": "sahne1"
+  }
+]

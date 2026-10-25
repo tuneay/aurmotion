@@ -1,0 +1,12 @@
+sdk birth: done, 6 attempt(s), 3 apply, patch 7955 tok, 514.5 s, $1.709
+sdk e01: done, 1 attempt(s), 1 apply, patch 264 tok, correct true, scope true, 16.7 s, $0.089
+sdk e02: done, 1 attempt(s), 1 apply, patch 400 tok, correct true, scope true, 22.9 s, $0.108
+sdk e03: done, 1 attempt(s), 1 apply, patch 375 tok, correct true, scope true, 22.4 s, $0.106
+sdk e04: done, 1 attempt(s), 1 apply, patch 512 tok, correct true, scope true, 22.4 s, $0.103
+sdk e05: done, 2 attempt(s), 1 apply, patch 503 tok, correct true, scope true, 22.7 s, $0.115
+sdk e06: done, 5 attempt(s), 3 apply, patch 215 tok, correct true, scope true, 40.1 s, $0.181
+sdk e07: done, 5 attempt(s), 1 apply, patch 275 tok, correct true, scope true, 29.3 s, $0.145
+sdk e08: done, 5 attempt(s), 3 apply, patch 273 tok, correct true, scope true, 47.3 s, $0.218
+sdk e09: done, 1 attempt(s), 1 apply, patch 429 tok, correct true, scope true, 20.0 s, $0.103
+sdk e10: done, 1 attempt(s), 1 apply, patch 604 tok, correct true, scope true, 26.3 s, $0.118
+exit 0

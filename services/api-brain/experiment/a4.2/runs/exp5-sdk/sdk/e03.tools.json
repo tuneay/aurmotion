@@ -1,0 +1,58 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "      \"aurmotion'ın imzası, kapsamı tek kareye daralan düzeltmenin kendisinden doğar: ad, hash'i değişen tek kareden büyür.\",\n    timing: fixed(beats(6)),",
+          "replace": "      \"aurmotion'ın imzası, kapsamı tek kareye daralan düzeltmenin kendisinden doğar: ad, hash'i değişen tek kareden büyür.\",\n    timing: fixed(beats(10)),"
+        }
+      ]
+    },
+    "result": "compiled: 51 operations, 105 source map entries; the working script's changed lines now read:\n  309: timing: fixed(beats(10)),"
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "Kullanıcı istedi: imza çekimi bir ölçü (dört vuruş) daha uzun sürsün; 6 vuruştan 10 vuruşa, 100 BPM'de 6000 ms.",
+          "id": "imza_cekimi_on_vurus",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "imza"
+            },
+            "b": {
+              "edge": "start",
+              "element": "hedef_kare"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 6000
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "claims held: 1; telemetry reads them against the accepted document"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document ac2f2b88ae95"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  3 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  sh03_duzeltme: hedef_kod.start is -2000 ms after firca.end; the plan wants at least 0 ms\n  claim c_sh01_kodlar_baslangic: \"holds\"\n  claim c_sh01_kodlar_bitis: \"holds\"\n  claim c_sh02_isaret_baslangic: \"unmeasured\"\n  claim c_sh02_isaret_bitis: \"unmeasured\"\n  claim c_sh03_kod_fircadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2000}}}\n  claim c_sh03_kart_baslangic: \"holds\"\n  claim c_sh03_kart_sure: \"holds\"\n  claim c_sh04_sonra: \"holds\"\n  claim c_sh04_esitlik: \"holds\"\n  claim c_sh04_kart_baslangic: \"holds\"\n  claim c_sh04_kart_sure: \"holds\"\n  claim c_sh05_imza_nefes: \"holds\"\n  claim c_sh05_imza_sure: \"holds\"\n  claim c_sh01_kodlar_baslangic: \"holds\"\n  claim c_sh01_kodlar_bitis: \"holds\"\n  claim c_sh02_isaret_baslangic: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim c_sh02_isaret_bitis: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim c_sh03_kod_fircadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2000}}}\n  claim c_sh03_kart_baslangic: \"holds\"\n  claim c_sh03_kart_sure: \"holds\"\n  claim c_sh04_sonra: \"holds\"\n  claim c_sh04_esitlik: \"holds\"\n  claim c_sh04_kart_baslangic: \"holds\"\n  claim c_sh04_kart_sure: \"holds\"\n  claim c_sh05_imza_nefes: \"holds\"\n  claim c_sh05_imza_sure: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_tek_kare_fircadan_sonra: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\""
+  }
+]

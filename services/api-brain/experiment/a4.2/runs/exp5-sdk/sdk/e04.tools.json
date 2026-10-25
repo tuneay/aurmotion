@@ -1,0 +1,58 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "const correction = f.color(\"color.correction\", \"#b8361f\");",
+          "replace": "const correction = f.color(\"color.correction\", \"#a02e1a\");"
+        }
+      ]
+    },
+    "result": "compiled: 51 operations, 105 source map entries; the working script's changed lines now read:\n  7: const correction = f.color(\"color.correction\", \"#a02e1a\");"
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "Kullanıcı düzeltme kırmızısını #a02e1a olarak koyulaştırdı; bu yalnızca bir renk değişikliğidir. Fırça, halka ve yeni kodun zamanlaması aynı kalır: kod, fırça bittikten sonra döner.",
+          "id": "duzeltme_kirmizisi_koyu_zamanlama_ayni",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "hedef_kod"
+            },
+            "b": {
+              "edge": "end",
+              "element": "firca"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh03_duzeltme"
+        }
+      ]
+    },
+    "result": "claims held: 1; telemetry reads them against the accepted document"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document fc0351bef267"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  3 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  sh03_duzeltme: hedef_kod.start is -2000 ms after firca.end; the plan wants at least 0 ms\n  claim c_sh01_kodlar_baslangic: \"holds\"\n  claim c_sh01_kodlar_bitis: \"holds\"\n  claim c_sh02_isaret_baslangic: \"unmeasured\"\n  claim c_sh02_isaret_bitis: \"unmeasured\"\n  claim c_sh03_kod_fircadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2000}}}\n  claim c_sh03_kart_baslangic: \"holds\"\n  claim c_sh03_kart_sure: \"holds\"\n  claim c_sh04_sonra: \"holds\"\n  claim c_sh04_esitlik: \"holds\"\n  claim c_sh04_kart_baslangic: \"holds\"\n  claim c_sh04_kart_sure: \"holds\"\n  claim c_sh05_imza_nefes: \"holds\"\n  claim c_sh05_imza_sure: \"holds\"\n  claim c_sh01_kodlar_baslangic: \"holds\"\n  claim c_sh01_kodlar_bitis: \"holds\"\n  claim c_sh02_isaret_baslangic: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim c_sh02_isaret_bitis: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim c_sh03_kod_fircadan_sonra: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2000}}}\n  claim c_sh03_kart_baslangic: \"holds\"\n  claim c_sh03_kart_sure: \"holds\"\n  claim c_sh04_sonra: \"holds\"\n  claim c_sh04_esitlik: \"holds\"\n  claim c_sh04_kart_baslangic: \"holds\"\n  claim c_sh04_kart_sure: \"holds\"\n  claim c_sh05_imza_nefes: \"holds\"\n  claim c_sh05_imza_sure: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_tek_kare_fircadan_sonra: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\"\n  claim duzeltme_kirmizisi_koyu_zamanlama_ayni: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":-2000}}}"
+  }
+]

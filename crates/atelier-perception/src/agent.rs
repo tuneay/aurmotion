@@ -18,7 +18,9 @@
 use std::cmp::Ordering;
 use std::fmt;
 
-use atelier_doc::{ContentHash, Description, Fix, Id, Rational, Source};
+use atelier_doc::{
+    Asset, ContentHash, Description, Fix, Genre, Id, Rational, Source, Time, Token, TokenId,
+};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -753,6 +755,307 @@ pub struct JudgeView {
     pub second: ClipView,
 }
 
+/// The director's shot list for the chosen route (`roles/director.md`, Output 2–3): the film's
+/// contract and genre, and per shot what it says, what it proves, what the eye follows, how
+/// long it lasts, its copy, how it is bonded to the shot before and its plan. The motion
+/// designer copies the words verbatim and names its layers by the plan's elements.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ShotList {
+    /// The chosen route.
+    pub route: Id,
+    /// "The user does X, the product changes Y, Z happens", in the film's language.
+    pub narrative_contract: Description,
+    /// A feature film shows the real interface; a brand film shows a metaphor.
+    pub genre: Genre,
+    /// The shots, in order.
+    pub shots: Vec<ShotPlan>,
+}
+
+/// One shot of a [`ShotList`].
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ShotPlan {
+    /// The shot's node id in the document.
+    pub id: Id,
+    /// What the shot is for, in the film's language.
+    pub intent: Description,
+    /// What only this product does here; it must not survive the product swap (ADR 0054 §2).
+    pub product_truth: Description,
+    /// The layer the eye follows (FELSEFE, principle 4).
+    pub focus: Id,
+    /// How long, normally in beats.
+    pub duration: Time,
+    /// The copy, one entry per card: at most five words each (`TYP-14`).
+    pub copy: Vec<Description>,
+    /// How the shot is joined to the one before: a persistent element, a match cut or a
+    /// camera move (`SRK-01`); absent for the first shot only.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bond_in: Option<Description>,
+    /// The relations and events the shot must show; the analyzer measures against it.
+    pub plan: MotionSpec,
+}
+
+/// The most words a card carries (`TYP-14`).
+pub const CARD_WORDS: usize = 5;
+
+/// Why a shot list is not acceptable.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ShotListError {
+    /// No shot.
+    Empty,
+    /// Two shots share an id.
+    DuplicateId(Id),
+    /// A shot after the first has no bond to the one before (`SRK-01`).
+    Unbonded(Id),
+    /// The first shot names a bond to a shot that does not exist.
+    BondBeforeFirst(Id),
+    /// A card has more than [`CARD_WORDS`] words (`TYP-14`).
+    Wordy {
+        /// The shot.
+        shot: Id,
+        /// How many words.
+        words: usize,
+    },
+    /// A shot's plan is not a plan, or plans another shot.
+    Plan(Id),
+}
+
+impl fmt::Display for ShotListError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ShotListError::Empty => f.write_str("the shot list has no shot"),
+            ShotListError::DuplicateId(id) => write!(f, "two shots are `{}`", id.as_str()),
+            ShotListError::Unbonded(id) => write!(
+                f,
+                "`{}` has no bond to the shot before (SRK-01); name the persistent element, the match cut or the camera move",
+                id.as_str()
+            ),
+            ShotListError::BondBeforeFirst(id) => write!(
+                f,
+                "`{}` is the first shot; it has no shot before it to bond to",
+                id.as_str()
+            ),
+            ShotListError::Wordy { shot, words } => write!(
+                f,
+                "a card of `{}` has {words} words; a card has at most {CARD_WORDS} (TYP-14)",
+                shot.as_str()
+            ),
+            ShotListError::Plan(id) => write!(
+                f,
+                "the plan of `{}` must be a `plan` for shot `{}`",
+                id.as_str(),
+                id.as_str()
+            ),
+        }
+    }
+}
+
+impl std::error::Error for ShotListError {}
+
+impl ShotList {
+    /// The director's rules a list can be held to without a model: at least one shot, unique
+    /// ids, every shot after the first bonded and the first not, every card within
+    /// [`CARD_WORDS`], every plan a plan of its own shot.
+    ///
+    /// # Errors
+    ///
+    /// The first rule broken, shot by shot, in the order above.
+    pub fn check(&self) -> Result<(), ShotListError> {
+        if self.shots.is_empty() {
+            return Err(ShotListError::Empty);
+        }
+        for (i, shot) in self.shots.iter().enumerate() {
+            if self.shots[..i].iter().any(|s| s.id == shot.id) {
+                return Err(ShotListError::DuplicateId(shot.id.clone()));
+            }
+            match (i, &shot.bond_in) {
+                (0, Some(_)) => return Err(ShotListError::BondBeforeFirst(shot.id.clone())),
+                (1.., None) => return Err(ShotListError::Unbonded(shot.id.clone())),
+                _ => {}
+            }
+            if let Some(words) = shot
+                .copy
+                .iter()
+                .map(|card| card.as_str().split_whitespace().count())
+                .find(|&n| n > CARD_WORDS)
+            {
+                return Err(ShotListError::Wordy {
+                    shot: shot.id.clone(),
+                    words,
+                });
+            }
+            if shot.plan.kind != SpecKind::Plan || shot.plan.shot != shot.id {
+                return Err(ShotListError::Plan(shot.id.clone()));
+            }
+        }
+        Ok(())
+    }
+}
+
+/// The art director's look (`roles/art-director.md`, Output 1–2): the tokens every script
+/// declares, the library curves the brand moves on, the assets the tokens need and the brand's
+/// motion identity as ranges and behaviours.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Look {
+    /// Colours, palettes and type styles by the document's names (`color.paper`), each with
+    /// the reason it is this brand's. Never a curve: curves come from the library.
+    pub tokens: Vec<LookToken>,
+    /// The library curves this brand uses, by name (`spring.smooth`); a script copies them with
+    /// `f.lib` (ADR 0058 §2).
+    pub curves: Vec<TokenId>,
+    /// The assets the tokens use, by id: fonts with their licence, the logo.
+    pub assets: Vec<LookAsset>,
+    /// How this brand moves (`docs/cozumler.md` Y13.2).
+    pub identity: Identity,
+}
+
+/// One token of a [`Look`].
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct LookToken {
+    /// The document's name for it.
+    pub name: TokenId,
+    /// The token, source `document` until the brand package carries it.
+    pub token: Token,
+    /// Why it is this brand's, in the film's language.
+    pub because: Description,
+}
+
+/// One asset of a [`Look`].
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct LookAsset {
+    /// The document's id for it.
+    pub id: Id,
+    /// Its kind and note; no hash until the file is provided.
+    pub asset: Asset,
+}
+
+/// A brand's motion identity: every field a range or a behaviour rule, never a single value,
+/// so two films of the brand can differ and still be hers (`roles/art-director.md`).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Identity {
+    /// The motion personality in one line, derived from the logo, the product and the voice.
+    pub personality: Description,
+    /// The range of shot lengths.
+    pub shot_ms: Span,
+    /// The range of the breath before a section change (`SES-10`).
+    pub breath_ms: Span,
+    /// How cut density behaves over the film.
+    pub cut_density: Description,
+    /// The motifs, each with when it leads, supports or vanishes (`MRK-03`).
+    pub motifs: Vec<Description>,
+    /// The signature transition, derived from the brand's own material.
+    pub signature_transition: Description,
+    /// How type behaves.
+    pub typography: Description,
+    /// How colour behaves.
+    pub color: Description,
+    /// How the brand sounds; carried to the sound designer (A5).
+    pub sound: Description,
+}
+
+/// A closed range of milliseconds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Span {
+    /// The shortest.
+    pub min_ms: i64,
+    /// The longest; at least `min_ms`.
+    pub max_ms: i64,
+}
+
+/// Why a look is not acceptable.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum LookError {
+    /// A curve among the tokens: a curve is a library token, named in `curves`.
+    Curve(TokenId),
+    /// Two tokens share a name.
+    DuplicateToken(TokenId),
+    /// Two assets share an id.
+    DuplicateAsset(Id),
+    /// A range whose end comes before its start.
+    Span(&'static str),
+}
+
+impl fmt::Display for LookError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            LookError::Curve(name) => write!(
+                f,
+                "`{}` is a curve; curves are library tokens, named in `curves`",
+                name.as_str()
+            ),
+            LookError::DuplicateToken(name) => write!(f, "two tokens are `{}`", name.as_str()),
+            LookError::DuplicateAsset(id) => write!(f, "two assets are `{}`", id.as_str()),
+            LookError::Span(field) => write!(f, "`{field}` ends before it starts"),
+        }
+    }
+}
+
+impl std::error::Error for LookError {}
+
+impl Look {
+    /// The art director's rules a look can be held to without a model: no curve among the
+    /// tokens, unique token names and asset ids, ordered ranges.
+    ///
+    /// # Errors
+    ///
+    /// The first rule broken, in the order above.
+    pub fn check(&self) -> Result<(), LookError> {
+        for (i, t) in self.tokens.iter().enumerate() {
+            if matches!(
+                t.token,
+                Token::Spring(_) | Token::Bezier(_) | Token::ExpIn(_) | Token::Linear(_)
+            ) {
+                return Err(LookError::Curve(t.name.clone()));
+            }
+            if self.tokens[..i].iter().any(|o| o.name == t.name) {
+                return Err(LookError::DuplicateToken(t.name.clone()));
+            }
+        }
+        for (i, a) in self.assets.iter().enumerate() {
+            if self.assets[..i].iter().any(|o| o.id == a.id) {
+                return Err(LookError::DuplicateAsset(a.id.clone()));
+            }
+        }
+        for (field, span) in [
+            ("identity.shot_ms", self.identity.shot_ms),
+            ("identity.breath_ms", self.identity.breath_ms),
+        ] {
+            if span.max_ms < span.min_ms {
+                return Err(LookError::Span(field));
+            }
+        }
+        Ok(())
+    }
+}
+
+/// The blind answer of the product-swap gate (ADR 0054 §2): with another product's name in
+/// the sentence, is it still true? Yes rejects the shot.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct SwapAnswer {
+    /// Whether the sentence is still true of the other product.
+    pub still_true: bool,
+    /// Why, in one line.
+    pub because: Description,
+}
+
+/// The motion designer's output (`roles/motion-designer.md`, Output): the script and the claims
+/// beside it. The script is TypeScript text; the brain compiles it (ADR 0051 §3).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Submission {
+    /// The script: `export default script((f) => { … })`.
+    pub script: String,
+    /// The relations the film must keep, each with its reason (ADR 0051 §6).
+    pub claims: Vec<Claim>,
+}
+
 /// Any agent output, self-describing: what the brain's structured output channel carries
 /// and the root of the generated schema (ADR 0065). Each variant is one of the types above.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -770,6 +1073,14 @@ pub enum AgentOutput {
     JudgeView(JudgeView),
     /// A pair of the calibration set.
     CalibrationPair(CalibrationPair),
+    /// The director's shot list.
+    ShotList(ShotList),
+    /// The art director's look.
+    Look(Look),
+    /// The product-swap gate's blind answer.
+    SwapAnswer(SwapAnswer),
+    /// The motion designer's script and claims.
+    Submission(Submission),
 }
 
 // --- helpers ---

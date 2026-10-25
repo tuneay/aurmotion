@@ -1,0 +1,52 @@
+[
+  {
+    "tool": "revise",
+    "input": {
+      "edits": [
+        {
+          "find": "  const kart2 = s4.layer(\"kart_ayni\", text({ text: \"Gerisi bit bit aynı.\", style: tCard, color: ink, align: \"center\", x: px(960), y: px(860) }), { text_role: \"read\", timing: fill });\n  const kart2In = kart2.enter({ style: \"reveal\", curve: glide, duration: ms(480), because: \"Kart kanıttan sonra vaadi söyler; göz önce eşitliği görür\" });\n  kart2.exit({ style: \"accelerate_out\", curve: exit, duration: ms(300), because: \"Kart hızlanarak çıkar; imzaya yer açar, kesme en hızlı karede\" });\n  f.constraint(\"kart_ayni_sonra\", kart2In.start.offset(eq1lIn.start, ms(1200)), \"Kart eşitlikten bir vuruş daha geç, 1200 ms sonra gelir: kullanıcı kartın bir vuruş (600 ms) daha geç girmesini istedi\");\n",
+          "replace": ""
+        }
+      ],
+      "claims": [
+        {
+          "because": "Kullanıcı \"Gerisi bit bit aynı.\" kartını kaldırttı: kanıt kendini anlatsın; eşitlik işaretleri kodlarla birlikte kesmeye kadar tek başına kalır, üstüne kart binmez.",
+          "id": "kanit_kartsiz",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "end",
+              "element": "esitlik"
+            },
+            "b": {
+              "edge": "end",
+              "element": "kodlar_sonra"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh04_kanit"
+        }
+      ]
+    },
+    "result": "compiled: 58 operations, 114 source map entries"
+  },
+  {
+    "tool": "apply",
+    "input": {},
+    "result": "accepted: document c1e12aeabde6"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  4 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  sh04_kanit: kart_ayni.start or esitlik.start has no measured event; the plan relates them\n  sh04_kanit: kart_ayni.end or kart_ayni.start has no measured event; the plan relates them\n  claim c_kodlar_seritten_sonra: \"holds\"\n  claim c_kodlar_seritle_biter: \"holds\"\n  claim c_isaret_gec_baslar: \"holds\"\n  claim c_isaret_erken_biter: \"holds\"\n  claim c_kod_fircadan_sonra: \"holds\"\n  claim c_kart_fircadan_sonra: \"holds\"\n  claim c_kart_duzelir_okunur: \"holds\"\n  claim c_sonra_onceden_sonra: \"holds\"\n  claim c_esitlik_sonra: \"holds\"\n  claim c_kart_ayni_sonra: \"unmeasured\"\n  claim c_kart_ayni_okunur: \"unmeasured\"\n  claim c_imza_kareden_sonra: \"holds\"\n  claim c_imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_bir_vurus_gec: \"unmeasured\"\n  claim imza_bir_olcu_uzun: \"holds\"\n  claim imza_glide_700: \"unmeasured\"\n  claim kart_ayni_bit_bit: \"unmeasured\"\n  claim alt_satir_imza_oturduktan_sonra: \"holds\"\n  claim kanit_imza_eslesme_kesmesi: \"unmeasured\"\n  claim kanit_kartsiz: \"holds\""
+  }
+]

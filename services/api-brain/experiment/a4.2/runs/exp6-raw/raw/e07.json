@@ -1,0 +1,3 @@
+[
+  "{\"type\":\"batch\",\"payload\":{\"ops\":[{\"type\":\"set\",\"payload\":{\"path\":\"nodes/kart_ayni/props/text\",\"value\":{\"text\":\"Gerisi bit bit aynı.\"}}},{\"type\":\"set\",\"payload\":{\"path\":\"nodes/kart_ayni/motions/enter/duration\",\"value\":{\"ms\":500}}}]}}"
+]

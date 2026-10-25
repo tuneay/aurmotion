@@ -1,0 +1,90 @@
+{
+  "steps": [
+    {
+      "step": "e07",
+      "done": true,
+      "attempts": 1,
+      "applies": 1,
+      "claimCalls": 2,
+      "turns": 3,
+      "cuts": 0,
+      "patch": {
+        "bytes": 129,
+        "tokens": 88
+      },
+      "written": {
+        "bytes": 129,
+        "tokens": 88
+      },
+      "wallMs": 26966.367082999997,
+      "correct": {
+        "ok": true,
+        "detail": "kart_ayni: \"Gerisi bit bit aynı.\""
+      },
+      "scope": {
+        "ok": true,
+        "changed": [
+          "nodes/kart_ayni/props/text/text"
+        ],
+        "outside": []
+      },
+      "planMissed": 3,
+      "calls": 3,
+      "usd": 0.41892219999999997
+    }
+  ],
+  "calls": [
+    {
+      "role": "editor",
+      "purpose": "raw e07#1",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 14538.902541,
+      "input": 4,
+      "output": 696,
+      "thinking": 437,
+      "cacheRead": 0,
+      "cacheWrite5m": 12325,
+      "cacheWrite1h": 37257,
+      "usd": 0.373617
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e07#2",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 4476.8412499999995,
+      "input": 2,
+      "output": 327,
+      "thinking": 0,
+      "cacheRead": 49582,
+      "cacheWrite5m": 807,
+      "cacheWrite1h": 0,
+      "usd": 0.0204994
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e07#3",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "end_turn",
+      "ms": 7930.865083000001,
+      "input": 2,
+      "output": 569,
+      "thinking": 53,
+      "cacheRead": 50389,
+      "cacheWrite5m": 668,
+      "cacheWrite1h": 0,
+      "usd": 0.024805800000000003
+    }
+  ],
+  "totals": {
+    "calls": 3,
+    "counts": 2,
+    "usd": 0.41892219999999997,
+    "input": 151036,
+    "output": 1592
+  }
+}

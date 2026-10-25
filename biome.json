@@ -18,7 +18,9 @@
       "!crates/atelier-perception/tests/agent",
       "!crates/atelier-motion/primitives/*/*.js",
       "!packages/sdk/examples/out",
-      "!packages/sdk/experiment/raw"
+      "!packages/sdk/experiment/raw",
+      "!directives/ci/reports",
+      "!services/api-brain/experiment/a4.2/runs"
     ]
   },
   "formatter": {

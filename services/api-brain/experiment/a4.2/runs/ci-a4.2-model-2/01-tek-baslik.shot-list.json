@@ -1,0 +1,73 @@
+{
+  "genre": "brand",
+  "narrative_contract": "Kullanıcı bir noktayı düzeltir, aurmotion yalnızca o noktayı değiştirir, gerisi bit bit aynı kalır.",
+  "route": "brief",
+  "shots": [
+    {
+      "copy": [
+        "Dokunulmayan piksel değişmez"
+      ],
+      "duration": {
+        "ms": 3000
+      },
+      "focus": "cumle",
+      "id": "s1",
+      "intent": "Kağıt zeminde tek bir cümle düz bir yayla yerine oturur, okunacak kadar kalır, sonra hızlanarak çıkar. Kesme, çıkışın en hızlı karesine düşer. Film boyunca başka hiçbir şey kıpırdamaz; sözün kendisi de kanıtın kendisi olur.",
+      "plan": {
+        "by": "director@1",
+        "critiques": [],
+        "events": [],
+        "kind": "plan",
+        "relations": [
+          {
+            "a": {
+              "edge": "end",
+              "element": "cumle"
+            },
+            "b": {
+              "edge": "start",
+              "element": "cumle"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 2500
+            }
+          },
+          {
+            "a": {
+              "edge": "end",
+              "element": "cumle"
+            },
+            "b": {
+              "edge": "end",
+              "element": "s1"
+            },
+            "bound": "exactly",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          {
+            "a": {
+              "edge": "start",
+              "element": "cumle"
+            },
+            "b": {
+              "edge": "start",
+              "element": "s1"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          }
+        ],
+        "shot": "s1"
+      },
+      "product_truth": "aurmotion bir düzeltmede yalnızca kapsamdaki kareleri yeniden çizer. Kapsam dışındaki her karenin hash eşitliği kullanıcıya kanıt olarak gösterilir."
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+[
+  {
+    "tool": "apply_ops",
+    "input": {
+      "ops": "{\"type\":\"batch\",\"payload\":{\"ops\":[\n{\"type\":\"insert_node\",\"payload\":{\"id\":\"kanit_satiri\",\"node\":{\"kind\":\"layer\",\"parent\":\"sh05_imza\",\"order\":\"d\",\"use\":\"text@1\",\"text_role\":\"read\",\"timing\":{\"mode\":\"fill\"},\"props\":{\"text\":{\"text\":\"Kanıtı gör\"},\"style\":{\"token\":\"type.code\"},\"color\":{\"token\":\"color.ink\"},\"align\":{\"enum\":\"center\"},\"x\":{\"px\":960},\"y\":{\"px\":700}},\"motions\":{\"enter\":{\"role\":\"enter\",\"curve\":\"ease.glide\",\"duration\":{\"ms\":500},\"props\":{\"style\":{\"enum\":\"reveal\"}},\"cause\":\"Küçük satır imza yerine oturduktan sonra altına gelir; ad önce okunur, davet ardından\"},\"exit\":{\"role\":\"exit\",\"curve\":\"ease.exit\",\"duration\":{\"ms\":270},\"props\":{\"style\":{\"enum\":\"accelerate_out\"}},\"cause\":\"Satır imzayla aynı anda hızlanarak çekilir; film tek hareketle biter\"}},\"keyframes\":{}}}},\n{\"type\":\"set\",\"payload\":{\"path\":\"constraints/satir_imza_oturunca\",\"value\":{\"kind\":\"offset\",\"from\":\"imza.enter.end\",\"to\":\"kanit_satiri.enter.start\",\"delta\":{\"ms\":300},\"cause\":\"Kullanıcı istedi: satır imza oturduktan sonra girer; 300 ms nefes, ad ile satır aynı anda hareket etmez\"}}}\n]}}"
+    },
+    "result": "accepted: document e2783118a31c"
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "",
+          "id": "x",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kanit_satiri"
+            },
+            "b": {
+              "edge": "end",
+              "element": "imza",
+              "property": "offset"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "the claims are not readable: range at claims/0/because: 0 characters; 1–500 allowed"
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "Kullanıcının isteği: \"Kanıtı gör\" satırı imza oturduktan sonra girer; ad önce okunur, satır onun önüne geçmez",
+          "id": "kanit_satiri_imzadan_sonra",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kanit_satiri"
+            },
+            "b": {
+              "edge": "end",
+              "element": "imza",
+              "property": "offset"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "claims held: 1; telemetry reads them against the accepted document"
+  },
+  {
+    "tool": "lint",
+    "input": {},
+    "result": "lint: no findings"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_oturur: \"holds\"\n  claim isaret_serit_durunca: \"holds\"\n  claim isaret_kapanistan_once: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_duzelir_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_sonradan_sonra: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_esitlikten_iki_vurus_sonra: \"holds\"\n  claim esitlik_yerinde_kalir: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\"\n  claim duzeltme_kirmizisi_koyu_zaman_ayni: \"holds\"\n  claim x: \"holds\"\n  claim kart_duzelir_120px_okuma: \"holds\"\n  claim kart_ayni_120px_okuma: \"holds\"\n  claim imza_glide_700: \"unmeasured\"\n  claim x: \"holds\"\n  claim kart_ayni_bit_bit_okunur: \"holds\"\n  claim x: \"holds\"\n  claim kanit_satiri_imzadan_sonra: \"unmeasured\""
+  },
+  {
+    "tool": "claims",
+    "input": {
+      "claims": [
+        {
+          "because": "Kullan\\u0131c\\u0131n\\u0131n iste\\u011fi: \\\"Kan\\u0131t\\u0131 g\\u00f6r\\\" sat\\u0131r\\u0131 imza oturduktan sonra girer; ad \\u00f6nce okunur, sat\\u0131r onun \\u00f6n\\u00fcne ge\\u00e7mez",
+          "id": "kanit_satiri_imzadan_sonra",
+          "origin": "correction",
+          "relation": {
+            "a": {
+              "edge": "start",
+              "element": "kanit_satiri"
+            },
+            "b": {
+              "edge": "end",
+              "element": "imza",
+              "property": "translate"
+            },
+            "bound": "at_least",
+            "offset_ms": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "shot": "sh05_imza"
+        }
+      ]
+    },
+    "result": "claims held: 1; telemetry reads them against the accepted document"
+  },
+  {
+    "tool": "telemetry",
+    "input": {},
+    "result": "timing measured from the solved timeline (curves and values wait for telemetry, A3.2):\n  2 plan relation(s) missed\n  sh02_isaret: isaret.start or serit.start has no measured event; the plan relates them\n  sh02_isaret: isaret.end or serit.end has no measured event; the plan relates them\n  claim kodlar_seritten_sonra: \"holds\"\n  claim kodlar_seritle_oturur: \"holds\"\n  claim isaret_serit_durunca: \"holds\"\n  claim isaret_kapanistan_once: {\"fails\":{\"measured_ms\":{\"den\":1,\"num\":0}}}\n  claim kod_fircadan_sonra: \"holds\"\n  claim kart_duzelir_fircadan_sonra: \"holds\"\n  claim kart_duzelir_okunur: \"holds\"\n  claim sonra_onceden_sonra: \"holds\"\n  claim esitlik_sonradan_sonra: \"holds\"\n  claim kart_ayni_esitlikten_sonra: \"holds\"\n  claim kart_ayni_okunur: \"holds\"\n  claim imza_kareden_dogar: \"holds\"\n  claim imza_uc_saniye: \"holds\"\n  claim kart_tek_kare_okunur: \"holds\"\n  claim kart_ayni_esitlikten_iki_vurus_sonra: \"holds\"\n  claim esitlik_yerinde_kalir: \"holds\"\n  claim imza_cekimi_on_vurus: \"holds\"\n  claim duzeltme_kirmizisi_koyu_zaman_ayni: \"holds\"\n  claim x: \"holds\"\n  claim kart_duzelir_120px_okuma: \"holds\"\n  claim kart_ayni_120px_okuma: \"holds\"\n  claim imza_glide_700: \"unmeasured\"\n  claim x: \"holds\"\n  claim kart_ayni_bit_bit_okunur: \"holds\"\n  claim x: \"holds\"\n  claim kanit_satiri_imzadan_sonra: \"unmeasured\"\n  claim kanit_satiri_imzadan_sonra: \"unmeasured\""
+  }
+]

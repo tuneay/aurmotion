@@ -132,6 +132,18 @@ pub fn run(
         .collect()
 }
 
+/// Runs `entry` of a JavaScript module on the JSON text `input` and returns the entry's result
+/// as JSON text: the same sandbox as [`run`], unseeded, without the logic API's shapes. The
+/// brain's film script host uses it (ADR 0051 §2, ADR 0074): the SDK and a script bundled into
+/// one module, the script's batch and source map out.
+///
+/// # Errors
+///
+/// Any sandbox violation, an exception, or a result JSON cannot carry.
+pub fn run_json(js: &[u8], entry: &str, input: &str, limits: Limits) -> Result<String, CodeError> {
+    sandbox::run(js, entry, input, None, limits)
+}
+
 /// Applies a logic output's values through their channels: opacity and scale multiply,
 /// translate adds, content is the layer's drawing.
 ///

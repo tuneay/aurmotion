@@ -1,0 +1,876 @@
+{
+  "steps": [
+    {
+      "step": "birth",
+      "done": true,
+      "attempts": 3,
+      "applies": 3,
+      "turns": 5,
+      "cuts": 1,
+      "patch": {
+        "bytes": 19180,
+        "tokens": 9362
+      },
+      "written": {
+        "bytes": 54986,
+        "tokens": 26836
+      },
+      "wallMs": 699584.159208,
+      "planMissed": 2,
+      "calls": 5,
+      "usd": 1.8058112
+    },
+    {
+      "step": "e01",
+      "done": true,
+      "attempts": 2,
+      "applies": 2,
+      "turns": 3,
+      "cuts": 0,
+      "patch": {
+        "bytes": 550,
+        "tokens": 298
+      },
+      "written": {
+        "bytes": 915,
+        "tokens": 502
+      },
+      "wallMs": 21146.561916999985,
+      "correct": {
+        "ok": true,
+        "detail": "kart_duzelir: \"Tek kare düzelir.\""
+      },
+      "scope": {
+        "ok": true,
+        "changed": [
+          "nodes/kart_duzelir/props/text/text"
+        ],
+        "outside": []
+      },
+      "planMissed": 2,
+      "calls": 3,
+      "usd": 0.114762
+    },
+    {
+      "step": "e02",
+      "done": true,
+      "attempts": 1,
+      "applies": 1,
+      "turns": 2,
+      "cuts": 0,
+      "patch": {
+        "bytes": 780,
+        "tokens": 431
+      },
+      "written": {
+        "bytes": 780,
+        "tokens": 431
+      },
+      "wallMs": 21234.050208,
+      "correct": {
+        "ok": true,
+        "detail": "kart_ayni.enter.start − sh04_kanit.start: 1300 → 1900 ms (wanted +600)"
+      },
+      "scope": {
+        "ok": true,
+        "changed": [
+          "constraints/kart_esitlikten/cause",
+          "constraints/kart_esitlikten/delta/beats"
+        ],
+        "outside": []
+      },
+      "planMissed": 2,
+      "calls": 2,
+      "usd": 0.1102202
+    },
+    {
+      "step": "e03",
+      "done": true,
+      "attempts": 2,
+      "applies": 1,
+      "turns": 3,
+      "cuts": 0,
+      "patch": {
+        "bytes": 568,
+        "tokens": 318
+      },
+      "written": {
+        "bytes": 935,
+        "tokens": 526
+      },
+      "wallMs": 30343.228915999993,
+      "correct": {
+        "ok": true,
+        "detail": "sh05_imza.end − sh05_imza.start: 3600 → 6000 ms (wanted +2400)"
+      },
+      "scope": {
+        "ok": true,
+        "changed": [
+          "nodes/sh05_imza/timing/duration/beats"
+        ],
+        "outside": []
+      },
+      "planMissed": 2,
+      "calls": 3,
+      "usd": 0.1339362
+    },
+    {
+      "step": "e04",
+      "done": true,
+      "attempts": 1,
+      "applies": 1,
+      "turns": 2,
+      "cuts": 0,
+      "patch": {
+        "bytes": 118,
+        "tokens": 77
+      },
+      "written": {
+        "bytes": 118,
+        "tokens": 77
+      },
+      "wallMs": 21760.268124999944,
+      "correct": {
+        "ok": true,
+        "detail": "color.correction.srgb: \"#a02e1a\""
+      },
+      "scope": {
+        "ok": true,
+        "changed": [
+          "tokens/color.correction/srgb"
+        ],
+        "outside": []
+      },
+      "planMissed": 2,
+      "calls": 2,
+      "usd": 0.1072614
+    },
+    {
+      "step": "e05",
+      "done": true,
+      "attempts": 2,
+      "applies": 1,
+      "turns": 3,
+      "cuts": 0,
+      "patch": {
+        "bytes": 939,
+        "tokens": 488
+      },
+      "written": {
+        "bytes": 1268,
+        "tokens": 667
+      },
+      "wallMs": 23825.566041999962,
+      "correct": {
+        "ok": true,
+        "detail": "type.card.size_px: 120"
+      },
+      "scope": {
+        "ok": true,
+        "changed": [
+          "tokens/type.card/size_px"
+        ],
+        "outside": []
+      },
+      "planMissed": 2,
+      "calls": 3,
+      "usd": 0.1255222
+    },
+    {
+      "step": "e06",
+      "done": true,
+      "attempts": 2,
+      "applies": 2,
+      "turns": 3,
+      "cuts": 0,
+      "patch": {
+        "bytes": 525,
+        "tokens": 294
+      },
+      "written": {
+        "bytes": 965,
+        "tokens": 531
+      },
+      "wallMs": 29233.339708999963,
+      "correct": {
+        "ok": true,
+        "detail": "imza.enter: ease.glide; imza.enter duration {\"ms\":700}"
+      },
+      "scope": {
+        "ok": true,
+        "changed": [
+          "nodes/imza/motions/enter/duration/ms"
+        ],
+        "outside": []
+      },
+      "planMissed": 2,
+      "calls": 3,
+      "usd": 0.1296668
+    },
+    {
+      "step": "e07",
+      "done": true,
+      "attempts": 1,
+      "applies": 1,
+      "turns": 2,
+      "cuts": 0,
+      "patch": {
+        "bytes": 513,
+        "tokens": 287
+      },
+      "written": {
+        "bytes": 513,
+        "tokens": 287
+      },
+      "wallMs": 16361.945625000051,
+      "correct": {
+        "ok": true,
+        "detail": "kart_ayni: \"Gerisi bit bit aynı.\""
+      },
+      "scope": {
+        "ok": true,
+        "changed": [
+          "nodes/kart_ayni/props/text/text"
+        ],
+        "outside": []
+      },
+      "planMissed": 2,
+      "calls": 2,
+      "usd": 0.1022464
+    },
+    {
+      "step": "e08",
+      "done": true,
+      "attempts": 3,
+      "applies": 2,
+      "turns": 4,
+      "cuts": 0,
+      "patch": {
+        "bytes": 490,
+        "tokens": 263
+      },
+      "written": {
+        "bytes": 2394,
+        "tokens": 1352
+      },
+      "wallMs": 44332.82795800001,
+      "correct": {
+        "ok": true,
+        "detail": "kanit_satiri enters 0 ms after imza settles"
+      },
+      "scope": {
+        "ok": true,
+        "changed": [
+          "constraints/kanit_satiri_imzadan_sonra",
+          "nodes/kanit_satiri"
+        ],
+        "outside": []
+      },
+      "planMissed": 2,
+      "calls": 4,
+      "usd": 0.1880982
+    },
+    {
+      "step": "e09",
+      "done": true,
+      "attempts": 4,
+      "applies": 3,
+      "turns": 5,
+      "cuts": 0,
+      "patch": {
+        "bytes": 543,
+        "tokens": 293
+      },
+      "written": {
+        "bytes": 2521,
+        "tokens": 1396
+      },
+      "wallMs": 49411.021457999945,
+      "correct": {
+        "ok": false,
+        "detail": "sh05_imza bond undefined"
+      },
+      "scope": {
+        "ok": false,
+        "changed": [
+          "nodes/hedef_kare/props/size/px",
+          "nodes/hedef_kare/props/y/px"
+        ],
+        "outside": [
+          "nodes/hedef_kare/props/size/px",
+          "nodes/hedef_kare/props/y/px"
+        ]
+      },
+      "planMissed": 2,
+      "calls": 5,
+      "usd": 0.2043806
+    },
+    {
+      "step": "e10",
+      "done": true,
+      "attempts": 2,
+      "applies": 1,
+      "turns": 3,
+      "cuts": 0,
+      "patch": {
+        "bytes": 693,
+        "tokens": 388
+      },
+      "written": {
+        "bytes": 1190,
+        "tokens": 674
+      },
+      "wallMs": 27316.645834000083,
+      "correct": {
+        "ok": true,
+        "detail": "kart_ayni removed"
+      },
+      "scope": {
+        "ok": true,
+        "changed": [
+          "constraints/kart_ayni_okunur",
+          "constraints/kart_esitlikten",
+          "nodes/kart_ayni"
+        ],
+        "outside": []
+      },
+      "planMissed": 4,
+      "calls": 3,
+      "usd": 0.1367842
+    }
+  ],
+  "calls": [
+    {
+      "role": "motion-designer",
+      "purpose": "raw birth#1",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "max_tokens",
+      "ms": 349779.440291,
+      "input": 4,
+      "output": 32000,
+      "thinking": 32000,
+      "cacheRead": 36573,
+      "cacheWrite5m": 3839,
+      "cacheWrite1h": 0,
+      "usd": 0.6665255999999999
+    },
+    {
+      "role": "motion-designer",
+      "purpose": "raw birth#2",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 186470.05649999995,
+      "input": 4,
+      "output": 20519,
+      "thinking": 12341,
+      "cacheRead": 40412,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "usd": 0.41847840000000003
+    },
+    {
+      "role": "motion-designer",
+      "purpose": "raw birth#3",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 73843.5085,
+      "input": 2,
+      "output": 10910,
+      "thinking": 66,
+      "cacheRead": 40412,
+      "cacheWrite5m": 20562,
+      "cacheWrite1h": 0,
+      "usd": 0.3291004
+    },
+    {
+      "role": "motion-designer",
+      "purpose": "raw birth#4",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 72167.56770899997,
+      "input": 2,
+      "output": 11062,
+      "thinking": 98,
+      "cacheRead": 60974,
+      "cacheWrite5m": 11281,
+      "cacheWrite1h": 0,
+      "usd": 0.2898478
+    },
+    {
+      "role": "motion-designer",
+      "purpose": "raw birth#5",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "end_turn",
+      "ms": 17287.71441700007,
+      "input": 2,
+      "output": 1476,
+      "thinking": 79,
+      "cacheRead": 72255,
+      "cacheWrite5m": 11576,
+      "cacheWrite1h": 0,
+      "usd": 0.101859
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e01#1",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 7118.140333999996,
+      "input": 4,
+      "output": 446,
+      "thinking": 197,
+      "cacheRead": 37144,
+      "cacheWrite5m": 9576,
+      "cacheWrite1h": 0,
+      "usd": 0.0642448
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e01#2",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 5503.439584000036,
+      "input": 2,
+      "output": 506,
+      "thinking": 118,
+      "cacheRead": 46720,
+      "cacheWrite5m": 466,
+      "cacheWrite1h": 0,
+      "usd": 0.021802
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e01#3",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "end_turn",
+      "ms": 8513.225666999933,
+      "input": 2,
+      "output": 717,
+      "thinking": 35,
+      "cacheRead": 47186,
+      "cacheWrite5m": 986,
+      "cacheWrite1h": 0,
+      "usd": 0.0287152
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e02#1",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 10076.07454099995,
+      "input": 4,
+      "output": 1000,
+      "thinking": 517,
+      "cacheRead": 37144,
+      "cacheWrite5m": 9693,
+      "cacheWrite1h": 0,
+      "usd": 0.0759098
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e02#2",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "end_turn",
+      "ms": 11142.350083000027,
+      "input": 2,
+      "output": 867,
+      "thinking": 96,
+      "cacheRead": 46837,
+      "cacheWrite5m": 1519,
+      "cacheWrite1h": 0,
+      "usd": 0.034310400000000005
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e03#1",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 9197.274957999936,
+      "input": 4,
+      "output": 725,
+      "thinking": 487,
+      "cacheRead": 37144,
+      "cacheWrite5m": 9861,
+      "cacheWrite1h": 0,
+      "usd": 0.0712498
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e03#2",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 5155.826457999996,
+      "input": 2,
+      "output": 401,
+      "thinking": 0,
+      "cacheRead": 47005,
+      "cacheWrite5m": 767,
+      "cacheWrite1h": 0,
+      "usd": 0.021264
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e03#3",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "end_turn",
+      "ms": 15973.564291000017,
+      "input": 2,
+      "output": 1355,
+      "thinking": 307,
+      "cacheRead": 47772,
+      "cacheWrite5m": 952,
+      "cacheWrite1h": 0,
+      "usd": 0.0414224
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e04#1",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 12743.386707999976,
+      "input": 4,
+      "output": 973,
+      "thinking": 814,
+      "cacheRead": 37144,
+      "cacheWrite5m": 9924,
+      "cacheWrite1h": 0,
+      "usd": 0.0765248
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e04#2",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "end_turn",
+      "ms": 8995.227333000046,
+      "input": 2,
+      "output": 700,
+      "thinking": 75,
+      "cacheRead": 47068,
+      "cacheWrite5m": 1463,
+      "cacheWrite1h": 0,
+      "usd": 0.0307366
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e05#1",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 9023.954707999947,
+      "input": 4,
+      "output": 697,
+      "thinking": 477,
+      "cacheRead": 37144,
+      "cacheWrite5m": 9965,
+      "cacheWrite1h": 0,
+      "usd": 0.0712098
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e05#2",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 5794.827458000043,
+      "input": 2,
+      "output": 594,
+      "thinking": 0,
+      "cacheRead": 47109,
+      "cacheWrite5m": 739,
+      "cacheWrite1h": 0,
+      "usd": 0.025004800000000004
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e05#3",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "end_turn",
+      "ms": 8984.29674999998,
+      "input": 2,
+      "output": 675,
+      "thinking": 65,
+      "cacheRead": 47848,
+      "cacheWrite5m": 1246,
+      "cacheWrite1h": 0,
+      "usd": 0.0293076
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e06#1",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 9117.646874999977,
+      "input": 4,
+      "output": 588,
+      "thinking": 269,
+      "cacheRead": 37144,
+      "cacheWrite5m": 10012,
+      "cacheWrite1h": 0,
+      "usd": 0.0692648
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e06#2",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 8006.02662499994,
+      "input": 2,
+      "output": 646,
+      "thinking": 259,
+      "cacheRead": 47156,
+      "cacheWrite5m": 1218,
+      "cacheWrite1h": 0,
+      "usd": 0.0284492
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e06#3",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "end_turn",
+      "ms": 12067.650125000044,
+      "input": 2,
+      "output": 802,
+      "thinking": 112,
+      "cacheRead": 48374,
+      "cacheWrite5m": 1246,
+      "cacheWrite1h": 0,
+      "usd": 0.0319528
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e07#1",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 7493.777375000063,
+      "input": 4,
+      "output": 703,
+      "thinking": 337,
+      "cacheRead": 37144,
+      "cacheWrite5m": 10099,
+      "cacheWrite1h": 0,
+      "usd": 0.0719998
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e07#2",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "end_turn",
+      "ms": 8843.318540999899,
+      "input": 2,
+      "output": 700,
+      "thinking": 154,
+      "cacheRead": 47243,
+      "cacheWrite5m": 1358,
+      "cacheWrite1h": 0,
+      "usd": 0.0302466
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e08#1",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 17415.584125000052,
+      "input": 4,
+      "output": 1601,
+      "thinking": 883,
+      "cacheRead": 37144,
+      "cacheWrite5m": 10172,
+      "cacheWrite1h": 0,
+      "usd": 0.0903248
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e08#2",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 9960.146125000087,
+      "input": 2,
+      "output": 827,
+      "thinking": 426,
+      "cacheRead": 47316,
+      "cacheWrite5m": 2332,
+      "cacheWrite1h": 0,
+      "usd": 0.037671199999999995
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e08#3",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 4358.691457999987,
+      "input": 2,
+      "output": 377,
+      "thinking": 0,
+      "cacheRead": 49648,
+      "cacheWrite5m": 1560,
+      "cacheWrite1h": 0,
+      "usd": 0.025277599999999997
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e08#4",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "end_turn",
+      "ms": 12556.105416000006,
+      "input": 2,
+      "output": 947,
+      "thinking": 69,
+      "cacheRead": 51208,
+      "cacheWrite5m": 1127,
+      "cacheWrite1h": 0,
+      "usd": 0.0348246
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e09#1",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 12207.320625000051,
+      "input": 4,
+      "output": 1045,
+      "thinking": 711,
+      "cacheRead": 37144,
+      "cacheWrite5m": 10655,
+      "cacheWrite1h": 0,
+      "usd": 0.0816198
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e09#2",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 5704.304042000091,
+      "input": 2,
+      "output": 451,
+      "thinking": 20,
+      "cacheRead": 47799,
+      "cacheWrite5m": 1087,
+      "cacheWrite1h": 0,
+      "usd": 0.024022800000000004
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e09#3",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 12265.378040999989,
+      "input": 2,
+      "output": 1060,
+      "thinking": 636,
+      "cacheRead": 48886,
+      "cacheWrite5m": 550,
+      "cacheWrite1h": 0,
+      "usd": 0.0337352
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e09#4",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 6262.287499999977,
+      "input": 2,
+      "output": 556,
+      "thinking": 170,
+      "cacheRead": 49436,
+      "cacheWrite5m": 1062,
+      "cacheWrite1h": 0,
+      "usd": 0.0263252
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e09#5",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "end_turn",
+      "ms": 12937.623584000045,
+      "input": 2,
+      "output": 1086,
+      "thinking": 66,
+      "cacheRead": 50498,
+      "cacheWrite5m": 1370,
+      "cacheWrite1h": 0,
+      "usd": 0.0386776
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e10#1",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 9047.21624999994,
+      "input": 4,
+      "output": 664,
+      "thinking": 369,
+      "cacheRead": 37144,
+      "cacheWrite5m": 10799,
+      "cacheWrite1h": 0,
+      "usd": 0.0747198
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e10#2",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "tool_use",
+      "ms": 5345.843249999918,
+      "input": 2,
+      "output": 472,
+      "thinking": 21,
+      "cacheRead": 47943,
+      "cacheWrite5m": 706,
+      "cacheWrite1h": 0,
+      "usd": 0.0225666
+    },
+    {
+      "role": "editor",
+      "purpose": "raw e10#3",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "stop": "end_turn",
+      "ms": 12903.170209000004,
+      "input": 2,
+      "output": 1138,
+      "thinking": 329,
+      "cacheRead": 48649,
+      "cacheWrite5m": 1400,
+      "cacheWrite1h": 0,
+      "usd": 0.0394978
+    }
+  ],
+  "totals": {
+    "calls": 35,
+    "counts": 34,
+    "usd": 3.1586894,
+    "input": 1755029,
+    "output": 99286
+  }
+}
