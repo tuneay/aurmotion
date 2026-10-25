@@ -1,0 +1,527 @@
+{
+  "counter": {
+    "coefficient": null,
+    "counted": [
+      {
+        "choice": "primitive:text@1",
+        "default": true,
+        "excess": 0.7,
+        "exempt": false,
+        "kind": "primitive",
+        "projects": 5,
+        "share": 1
+      },
+      {
+        "choice": "enter:reveal",
+        "default": true,
+        "excess": 0.5,
+        "exempt": false,
+        "kind": "transition",
+        "projects": 4,
+        "share": 0.8
+      },
+      {
+        "choice": "exit:accelerate_out",
+        "default": true,
+        "excess": 0.5,
+        "exempt": false,
+        "kind": "transition",
+        "projects": 4,
+        "share": 0.8
+      },
+      {
+        "choice": "font:cd9f2c1750ab4ce6ec421198723606eab73756a193766bffd7dfd9fb5b5faad8",
+        "default": false,
+        "excess": 0,
+        "exempt": true,
+        "kind": "font",
+        "projects": 4,
+        "share": 0.8
+      },
+      {
+        "choice": "enter:bridge_from",
+        "default": true,
+        "excess": 0.3,
+        "exempt": false,
+        "kind": "transition",
+        "projects": 3,
+        "share": 0.6
+      },
+      {
+        "choice": "palette:#000000/#ffffff",
+        "default": true,
+        "excess": 0.3,
+        "exempt": false,
+        "kind": "palette",
+        "projects": 3,
+        "share": 0.6
+      },
+      {
+        "choice": "bond:persistent_element",
+        "default": true,
+        "excess": 0.1,
+        "exempt": false,
+        "kind": "transition",
+        "projects": 2,
+        "share": 0.4
+      },
+      {
+        "choice": "exit:collapse_edges",
+        "default": true,
+        "excess": 0.1,
+        "exempt": false,
+        "kind": "transition",
+        "projects": 2,
+        "share": 0.4
+      },
+      {
+        "choice": "primitive:mark@1",
+        "default": true,
+        "excess": 0.1,
+        "exempt": false,
+        "kind": "primitive",
+        "projects": 2,
+        "share": 0.4
+      },
+      {
+        "choice": "bond:camera_move",
+        "default": false,
+        "excess": 0,
+        "exempt": false,
+        "kind": "transition",
+        "projects": 1,
+        "share": 0.2
+      },
+      {
+        "choice": "bond:match_cut",
+        "default": false,
+        "excess": 0,
+        "exempt": false,
+        "kind": "transition",
+        "projects": 1,
+        "share": 0.2
+      },
+      {
+        "choice": "bond:none",
+        "default": false,
+        "excess": 0,
+        "exempt": false,
+        "kind": "transition",
+        "projects": 1,
+        "share": 0.2
+      },
+      {
+        "choice": "font:20a7176f5b5732683073e8b2d54adcbcc845659ce4104b5133552fe6cf73d20c",
+        "default": false,
+        "excess": 0,
+        "exempt": true,
+        "kind": "font",
+        "projects": 1,
+        "share": 0.2
+      },
+      {
+        "choice": "font:a9cfd5014db2ac4f8619d65ecc60d62e37409abb2759ed7567de86a9d5f17c8a",
+        "default": false,
+        "excess": 0,
+        "exempt": false,
+        "kind": "font",
+        "projects": 1,
+        "share": 0.2
+      },
+      {
+        "choice": "palette:#020202/#020202",
+        "default": false,
+        "excess": 0,
+        "exempt": true,
+        "kind": "palette",
+        "projects": 1,
+        "share": 0.2
+      },
+      {
+        "choice": "palette:#020202/#54fc93",
+        "default": false,
+        "excess": 0,
+        "exempt": true,
+        "kind": "palette",
+        "projects": 1,
+        "share": 0.2
+      },
+      {
+        "choice": "palette:#020202/#868686",
+        "default": false,
+        "excess": 0,
+        "exempt": true,
+        "kind": "palette",
+        "projects": 1,
+        "share": 0.2
+      },
+      {
+        "choice": "palette:#020202/#ababab",
+        "default": false,
+        "excess": 0,
+        "exempt": true,
+        "kind": "palette",
+        "projects": 1,
+        "share": 0.2
+      },
+      {
+        "choice": "palette:#020202/#fafafa",
+        "default": false,
+        "excess": 0,
+        "exempt": true,
+        "kind": "palette",
+        "projects": 1,
+        "share": 0.2
+      },
+      {
+        "choice": "palette:#f1ece2/#17150f",
+        "default": false,
+        "excess": 0,
+        "exempt": false,
+        "kind": "palette",
+        "projects": 1,
+        "share": 0.2
+      },
+      {
+        "choice": "palette:#f1ece2/#5c564b",
+        "default": false,
+        "excess": 0,
+        "exempt": false,
+        "kind": "palette",
+        "projects": 1,
+        "share": 0.2
+      },
+      {
+        "choice": "palette:#f1ece2/#b8361f",
+        "default": false,
+        "excess": 0,
+        "exempt": false,
+        "kind": "palette",
+        "projects": 1,
+        "share": 0.2
+      },
+      {
+        "choice": "primitive:grain_gradient@1",
+        "default": false,
+        "excess": 0,
+        "exempt": false,
+        "kind": "primitive",
+        "projects": 1,
+        "share": 0.2
+      },
+      {
+        "choice": "primitive:iris@1",
+        "default": false,
+        "excess": 0,
+        "exempt": false,
+        "kind": "primitive",
+        "projects": 1,
+        "share": 0.2
+      },
+      {
+        "choice": "primitive:word_swap@1",
+        "default": false,
+        "excess": 0,
+        "exempt": false,
+        "kind": "primitive",
+        "projects": 1,
+        "share": 0.2
+      }
+    ],
+    "recipes": "unmeasured",
+    "window": 5
+  },
+  "guard": [
+    {
+      "film": "golden/0007-launch-titles",
+      "must_diverge": null,
+      "nearest_other_brand": null,
+      "nearest_same_brand": {
+        "a": "golden/0007-launch-titles",
+        "b": "fixture/challenger-0007",
+        "embedding": null,
+        "motion": 0.839744,
+        "overall": 0.646179,
+        "structure": 0.452614
+      },
+      "threshold": null
+    },
+    {
+      "film": "golden/0008-closing-lockup",
+      "must_diverge": null,
+      "nearest_other_brand": null,
+      "nearest_same_brand": {
+        "a": "golden/0008-closing-lockup",
+        "b": "golden/designer-feature-film",
+        "embedding": null,
+        "motion": 0.741842,
+        "overall": 0.666898,
+        "structure": 0.591954
+      },
+      "threshold": null
+    },
+    {
+      "film": "golden/designer-feature-film",
+      "must_diverge": null,
+      "nearest_other_brand": null,
+      "nearest_same_brand": {
+        "a": "golden/designer-feature-film",
+        "b": "golden/0008-closing-lockup",
+        "embedding": null,
+        "motion": 0.741842,
+        "overall": 0.666898,
+        "structure": 0.591954
+      },
+      "threshold": null
+    },
+    {
+      "film": "fixture/challenger-0007",
+      "must_diverge": null,
+      "nearest_other_brand": null,
+      "nearest_same_brand": {
+        "a": "fixture/challenger-0007",
+        "b": "golden/0007-launch-titles",
+        "embedding": null,
+        "motion": 0.839744,
+        "overall": 0.646179,
+        "structure": 0.452614
+      },
+      "threshold": null
+    },
+    {
+      "film": "fixture/film-1",
+      "must_diverge": null,
+      "nearest_other_brand": null,
+      "nearest_same_brand": {
+        "a": "fixture/film-1",
+        "b": "golden/designer-feature-film",
+        "embedding": null,
+        "motion": 0.544825,
+        "overall": 0.624963,
+        "structure": 0.705101
+      },
+      "threshold": null
+    }
+  ],
+  "scale": "S1: the films evals has measured (ADR 0104 §2)",
+  "signatures": [
+    {
+      "brand": "aurmotion",
+      "id": "golden/0007-launch-titles",
+      "motion": {
+        "cascade_uniformity": 1,
+        "curve_entropy": 0.961237,
+        "curves": {
+          "bezier": 0.384615,
+          "exp_in": 0.615385
+        },
+        "entrances": {
+          "x": 0.75,
+          "y": 0.25
+        },
+        "same_frame": 0,
+        "typography_only": 1
+      },
+      "structure": {
+        "bonds": {
+          "match_cut": 1
+        },
+        "cuts": [
+          0.186275,
+          0.624183
+        ]
+      }
+    },
+    {
+      "brand": "aurmotion",
+      "id": "golden/0008-closing-lockup",
+      "motion": {
+        "cascade_uniformity": 0.333333,
+        "curve_entropy": 0.721928,
+        "curves": {
+          "bezier": 0.8,
+          "unclassified": 0.2
+        },
+        "entrances": {
+          "scale": 0.25,
+          "x": 0.25,
+          "y": 0.5
+        },
+        "same_frame": 0,
+        "typography_only": 0.475
+      },
+      "structure": {
+        "bonds": {},
+        "cuts": []
+      }
+    },
+    {
+      "brand": "aurmotion",
+      "id": "golden/designer-feature-film",
+      "motion": {
+        "cascade_uniformity": 0.333333,
+        "curve_entropy": 1.61352,
+        "curves": {
+          "bezier": 0.578947,
+          "exp_in": 0.210526,
+          "spring": 0.105263,
+          "unclassified": 0.105263
+        },
+        "entrances": {
+          "scale": 0.333333,
+          "scale+x": 0.166667,
+          "x": 0.333333,
+          "x+y": 0.166667
+        },
+        "same_frame": 0,
+        "typography_only": 0
+      },
+      "structure": {
+        "bonds": {
+          "persistent_element": 1
+        },
+        "cuts": [
+          0.137931,
+          0.310345,
+          0.689655
+        ]
+      }
+    },
+    {
+      "brand": "aurmotion",
+      "id": "fixture/challenger-0007",
+      "motion": {
+        "cascade_uniformity": 1,
+        "curve_entropy": 0.918296,
+        "curves": {
+          "bezier": 0.333333,
+          "exp_in": 0.666667
+        },
+        "entrances": {
+          "y": 1
+        },
+        "same_frame": 0,
+        "typography_only": 1
+      },
+      "structure": {
+        "bonds": {
+          "none": 1
+        },
+        "cuts": [
+          0.3,
+          0.7
+        ]
+      }
+    },
+    {
+      "brand": "aurmotion",
+      "id": "fixture/film-1",
+      "motion": {
+        "cascade_uniformity": 0,
+        "curve_entropy": 1.370951,
+        "curves": {
+          "bezier": 0.2,
+          "exp_in": 0.6,
+          "unclassified": 0.2
+        },
+        "entrances": {},
+        "same_frame": 0,
+        "typography_only": 0.958333
+      },
+      "structure": {
+        "bonds": {
+          "camera_move": 0.5,
+          "persistent_element": 0.5
+        },
+        "cuts": [
+          0.166667,
+          0.333333,
+          0.5,
+          0.75
+        ]
+      }
+    }
+  ],
+  "similarities": [
+    {
+      "a": "golden/0007-launch-titles",
+      "b": "golden/0008-closing-lockup",
+      "embedding": null,
+      "motion": 0.53859,
+      "overall": 0.574033,
+      "structure": 0.609477
+    },
+    {
+      "a": "golden/0007-launch-titles",
+      "b": "golden/designer-feature-film",
+      "embedding": null,
+      "motion": 0.452362,
+      "overall": 0.44845,
+      "structure": 0.444538
+    },
+    {
+      "a": "golden/0007-launch-titles",
+      "b": "fixture/challenger-0007",
+      "embedding": null,
+      "motion": 0.839744,
+      "overall": 0.646179,
+      "structure": 0.452614
+    },
+    {
+      "a": "golden/0007-launch-titles",
+      "b": "fixture/film-1",
+      "embedding": null,
+      "motion": 0.651667,
+      "overall": 0.549792,
+      "structure": 0.447917
+    },
+    {
+      "a": "golden/0008-closing-lockup",
+      "b": "golden/designer-feature-film",
+      "embedding": null,
+      "motion": 0.741842,
+      "overall": 0.666898,
+      "structure": 0.591954
+    },
+    {
+      "a": "golden/0008-closing-lockup",
+      "b": "fixture/challenger-0007",
+      "embedding": null,
+      "motion": 0.528333,
+      "overall": 0.564167,
+      "structure": 0.6
+    },
+    {
+      "a": "golden/0008-closing-lockup",
+      "b": "fixture/film-1",
+      "embedding": null,
+      "motion": 0.616667,
+      "overall": 0.605208,
+      "structure": 0.59375
+    },
+    {
+      "a": "golden/designer-feature-film",
+      "b": "fixture/challenger-0007",
+      "embedding": null,
+      "motion": 0.375439,
+      "overall": 0.406685,
+      "structure": 0.437931
+    },
+    {
+      "a": "golden/designer-feature-film",
+      "b": "fixture/film-1",
+      "embedding": null,
+      "motion": 0.544825,
+      "overall": 0.624963,
+      "structure": 0.705101
+    },
+    {
+      "a": "fixture/challenger-0007",
+      "b": "fixture/film-1",
+      "embedding": null,
+      "motion": 0.651667,
+      "overall": 0.549792,
+      "structure": 0.447917
+    }
+  ]
+}

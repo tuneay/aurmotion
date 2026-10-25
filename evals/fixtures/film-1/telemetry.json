@@ -1,0 +1,1221 @@
+{
+  "frames": [
+    0,
+    864
+  ],
+  "measured": [
+    {
+      "shot": "sh01_serit",
+      "spec": {
+        "motion_spec": {
+          "by": "atelier-perception@0",
+          "critiques": [
+            {
+              "elements": [],
+              "end_ms": {
+                "den": 1,
+                "num": 14400
+              },
+              "evidence": "standard",
+              "level": "info",
+              "measured": {
+                "unit": "count",
+                "value": {
+                  "den": 1,
+                  "num": 864
+                },
+                "what": "frames"
+              },
+              "rule": "unmeasured",
+              "start_ms": {
+                "den": 1,
+                "num": 0
+              },
+              "suggestion": {
+                "text": "GRS-14: 864 frames between 0 and 14400 ms show a shader, a layer whose geometry was not read, or a flat part under the flashing area; the engine's pixel gate counts them"
+              }
+            }
+          ],
+          "events": [
+            {
+              "curve": "unclassified",
+              "element": "serit",
+              "end_ms": {
+                "den": 1,
+                "num": 2400
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 0
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "kodlar",
+              "end_ms": {
+                "den": 1,
+                "num": 2400
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 600
+              },
+              "to": 1000,
+              "unit": "permille"
+            }
+          ],
+          "kind": "measurement",
+          "relations": [
+            {
+              "a": {
+                "edge": "start",
+                "element": "kodlar"
+              },
+              "b": {
+                "edge": "start",
+                "element": "serit"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 1,
+                "num": 600
+              }
+            }
+          ],
+          "shot": "sh01_serit"
+        }
+      },
+      "text": "sh01_serit measurement, by atelier-perception@0\n0.00–2.40 s: serit visible.\n0.60–2.40 s: kodlar visible.\nkodlar starts 600 ms after serit starts.\n· 0.00–14.40 s unmeasured: GRS-14: 864 frames between 0 and 14400 ms show a shader, a layer whose geometry was not read, or a flat part under the flashing area; the engine's pixel gate counts them [measured frames 864]\n"
+    },
+    {
+      "shot": "sh02_isaret",
+      "spec": {
+        "motion_spec": {
+          "by": "atelier-perception@0",
+          "critiques": [
+            {
+              "elements": [],
+              "end_ms": {
+                "den": 1,
+                "num": 14400
+              },
+              "evidence": "standard",
+              "level": "info",
+              "measured": {
+                "unit": "count",
+                "value": {
+                  "den": 1,
+                  "num": 864
+                },
+                "what": "frames"
+              },
+              "rule": "unmeasured",
+              "start_ms": {
+                "den": 1,
+                "num": 0
+              },
+              "suggestion": {
+                "text": "GRS-14: 864 frames between 0 and 14400 ms show a shader, a layer whose geometry was not read, or a flat part under the flashing area; the engine's pixel gate counts them"
+              }
+            }
+          ],
+          "events": [
+            {
+              "curve": "unclassified",
+              "element": "kodlar_durus",
+              "end_ms": {
+                "den": 1,
+                "num": 4800
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 2400
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "serit_durus",
+              "end_ms": {
+                "den": 1,
+                "num": 4800
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 2400
+              },
+              "to": 1000,
+              "unit": "permille"
+            }
+          ],
+          "kind": "measurement",
+          "relations": [],
+          "shot": "sh02_isaret"
+        }
+      },
+      "text": "sh02_isaret measurement, by atelier-perception@0\n2.40–4.80 s: kodlar_durus visible.\n2.40–4.80 s: serit_durus visible.\nkodlar_durus and serit_durus start together at 2.40 s.\n· 0.00–14.40 s unmeasured: GRS-14: 864 frames between 0 and 14400 ms show a shader, a layer whose geometry was not read, or a flat part under the flashing area; the engine's pixel gate counts them [measured frames 864]\n"
+    },
+    {
+      "shot": "sh03_duzeltme",
+      "spec": {
+        "motion_spec": {
+          "by": "atelier-perception@0",
+          "critiques": [
+            {
+              "elements": [],
+              "end_ms": {
+                "den": 1,
+                "num": 14400
+              },
+              "evidence": "standard",
+              "level": "info",
+              "measured": {
+                "unit": "count",
+                "value": {
+                  "den": 1,
+                  "num": 864
+                },
+                "what": "frames"
+              },
+              "rule": "unmeasured",
+              "start_ms": {
+                "den": 1,
+                "num": 0
+              },
+              "suggestion": {
+                "text": "GRS-14: 864 frames between 0 and 14400 ms show a shader, a layer whose geometry was not read, or a flat part under the flashing area; the engine's pixel gate counts them"
+              }
+            },
+            {
+              "elements": [
+                "kart_duzelir",
+                "zemin_duzeltme"
+              ],
+              "end_ms": {
+                "den": 3,
+                "num": 20800
+              },
+              "evidence": "standard",
+              "level": "info",
+              "measured": {
+                "unit": "count",
+                "value": {
+                  "den": 1,
+                  "num": 70
+                },
+                "what": "frames"
+              },
+              "rule": "unmeasured",
+              "start_ms": {
+                "den": 3,
+                "num": 17300
+              },
+              "suggestion": {
+                "text": "TYP-07: the contrast of kart_duzelir over zemin_duzeltme needs the rendered frame; the engine's pixel gates read it"
+              }
+            },
+            {
+              "elements": [
+                "hedef_kod"
+              ],
+              "end_ms": {
+                "den": 3,
+                "num": 18050
+              },
+              "evidence": "recommendation",
+              "expected": {
+                "unit": "px",
+                "value": {
+                  "den": 1,
+                  "num": 10
+                },
+                "what": "screen_speed"
+              },
+              "level": "warning",
+              "measured": {
+                "unit": "px",
+                "value": {
+                  "den": 1000,
+                  "num": 34061
+                },
+                "what": "screen_speed"
+              },
+              "rule": "HRK-16",
+              "start_ms": {
+                "den": 3,
+                "num": 17950
+              },
+              "suggestion": {
+                "text": "hedef_kod moves up to 34.1 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5)"
+              }
+            },
+            {
+              "elements": [
+                "hedef_kod"
+              ],
+              "end_ms": {
+                "den": 3,
+                "num": 18050
+              },
+              "evidence": "recommendation",
+              "expected": {
+                "unit": "permille",
+                "value": {
+                  "den": 2,
+                  "num": 1
+                },
+                "what": "speed_jump"
+              },
+              "level": "warning",
+              "measured": {
+                "unit": "permille",
+                "value": {
+                  "den": 1,
+                  "num": 1240
+                },
+                "what": "speed_jump"
+              },
+              "rule": "HRK-14",
+              "start_ms": {
+                "den": 1,
+                "num": 6000
+              },
+              "suggestion": {
+                "text": "hedef_kod.x jumps at 6000 ms: its speed changes by 124 % of its peak in one frame; ease it through the handover"
+              }
+            },
+            {
+              "elements": [
+                "hedef_kod"
+              ],
+              "end_ms": {
+                "den": 3,
+                "num": 18050
+              },
+              "evidence": "recommendation",
+              "expected": {
+                "unit": "permille",
+                "value": {
+                  "den": 2,
+                  "num": 1
+                },
+                "what": "speed_jump"
+              },
+              "level": "warning",
+              "measured": {
+                "unit": "permille",
+                "value": {
+                  "den": 1,
+                  "num": 1418
+                },
+                "what": "speed_jump"
+              },
+              "rule": "HRK-14",
+              "start_ms": {
+                "den": 1,
+                "num": 6000
+              },
+              "suggestion": {
+                "text": "hedef_kod.scale jumps at 6000 ms: its speed changes by 142 % of its peak in one frame; ease it through the handover"
+              }
+            }
+          ],
+          "events": [
+            {
+              "curve": "unclassified",
+              "element": "firca",
+              "end_ms": {
+                "den": 1,
+                "num": 7200
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 4800
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "hedef_kod",
+              "end_ms": {
+                "den": 1,
+                "num": 7200
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 4800
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "zemin_duzeltme",
+              "end_ms": {
+                "den": 1,
+                "num": 7200
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 4800
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "kart_duzelir",
+              "end_ms": {
+                "den": 1,
+                "num": 7200
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 5400
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "hedef_kod",
+              "end_ms": {
+                "den": 1,
+                "num": 6000
+              },
+              "from": 1000,
+              "peak_ms": {
+                "den": 3,
+                "num": 17950
+              },
+              "property": "scale",
+              "start_ms": {
+                "den": 1,
+                "num": 5700
+              },
+              "to": 963,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "hedef_kod",
+              "end_ms": {
+                "den": 1,
+                "num": 6000
+              },
+              "from": 960,
+              "peak_ms": {
+                "den": 3,
+                "num": 17950
+              },
+              "property": "x",
+              "start_ms": {
+                "den": 1,
+                "num": 5700
+              },
+              "to": 983,
+              "unit": "px"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 0,
+                  "x2_milli": 0,
+                  "y1_milli": 250,
+                  "y2_milli": 950
+                }
+              },
+              "element": "hedef_kod",
+              "end_ms": {
+                "den": 1,
+                "num": 6600
+              },
+              "from": 963,
+              "peak_ms": {
+                "den": 1,
+                "num": 6000
+              },
+              "property": "scale",
+              "start_ms": {
+                "den": 1,
+                "num": 6000
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 0,
+                  "x2_milli": 0,
+                  "y1_milli": 250,
+                  "y2_milli": 950
+                }
+              },
+              "element": "hedef_kod",
+              "end_ms": {
+                "den": 1,
+                "num": 6600
+              },
+              "from": 983,
+              "peak_ms": {
+                "den": 1,
+                "num": 6000
+              },
+              "property": "x",
+              "start_ms": {
+                "den": 1,
+                "num": 6000
+              },
+              "to": 960,
+              "unit": "px"
+            },
+            {
+              "curve": {
+                "exp_in": {
+                  "tau_ms": 125
+                }
+              },
+              "element": "kart_duzelir",
+              "end_ms": {
+                "den": 1,
+                "num": 7200
+              },
+              "from": 1000,
+              "peak_ms": {
+                "den": 3,
+                "num": 21500
+              },
+              "property": "scale",
+              "start_ms": {
+                "den": 1,
+                "num": 6930
+              },
+              "to": 991,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "exp_in": {
+                  "tau_ms": 125
+                }
+              },
+              "element": "kart_duzelir",
+              "end_ms": {
+                "den": 1,
+                "num": 7200
+              },
+              "from": 960,
+              "peak_ms": {
+                "den": 3,
+                "num": 21500
+              },
+              "property": "x",
+              "start_ms": {
+                "den": 1,
+                "num": 6930
+              },
+              "to": 952,
+              "unit": "px"
+            }
+          ],
+          "kind": "measurement",
+          "relations": [
+            {
+              "a": {
+                "edge": "start",
+                "element": "kart_duzelir"
+              },
+              "b": {
+                "edge": "start",
+                "element": "firca"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 1,
+                "num": 600
+              }
+            }
+          ],
+          "shot": "sh03_duzeltme"
+        }
+      },
+      "text": "sh03_duzeltme measurement, by atelier-perception@0\n4.80–7.20 s: firca visible.\n4.80–7.20 s: hedef_kod visible.\n4.80–7.20 s: zemin_duzeltme visible.\n5.40–7.20 s: kart_duzelir visible.\n5.70–6.00 s: hedef_kod scale 1000→963‰, unclassified curve, peak speed at 5.98 s.\n5.70–6.00 s: hedef_kod x 960→983 px, unclassified curve, peak speed at 5.98 s.\n6.00–6.60 s: hedef_kod scale 963→1000‰, bezier (0.000, 0.250, 0.000, 0.950), peak speed at 6.00 s.\n6.00–6.60 s: hedef_kod x 983→960 px, bezier (0.000, 0.250, 0.000, 0.950), peak speed at 6.00 s.\n6.93–7.20 s: kart_duzelir scale 1000→991‰, exp-in τ 125 ms, peak speed at 7.17 s.\n6.93–7.20 s: kart_duzelir x 960→952 px, exp-in τ 125 ms, peak speed at 7.17 s.\nfirca, hedef_kod and zemin_duzeltme start together at 4.80 s.\nkart_duzelir starts 600 ms after firca starts.\n· 0.00–14.40 s unmeasured: GRS-14: 864 frames between 0 and 14400 ms show a shader, a layer whose geometry was not read, or a flat part under the flashing area; the engine's pixel gate counts them [measured frames 864]\n· 5.77–6.93 s unmeasured: TYP-07: the contrast of kart_duzelir over zemin_duzeltme needs the rendered frame; the engine's pixel gates read it [measured frames 70]\n⚠ warning 5.98–6.02 s HRK-16: hedef_kod moves up to 34.1 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5) [measured screen_speed 34.06 px; expected 10 px]\n⚠ warning 6.00–6.02 s HRK-14: hedef_kod.x jumps at 6000 ms: its speed changes by 124 % of its peak in one frame; ease it through the handover [measured speed_jump 1240‰; expected 0.50‰]\n⚠ warning 6.00–6.02 s HRK-14: hedef_kod.scale jumps at 6000 ms: its speed changes by 142 % of its peak in one frame; ease it through the handover [measured speed_jump 1418‰; expected 0.50‰]\n"
+    },
+    {
+      "shot": "sh04_kanit",
+      "spec": {
+        "motion_spec": {
+          "by": "atelier-perception@0",
+          "critiques": [
+            {
+              "elements": [],
+              "end_ms": {
+                "den": 1,
+                "num": 14400
+              },
+              "evidence": "standard",
+              "level": "info",
+              "measured": {
+                "unit": "count",
+                "value": {
+                  "den": 1,
+                  "num": 864
+                },
+                "what": "frames"
+              },
+              "rule": "unmeasured",
+              "start_ms": {
+                "den": 1,
+                "num": 0
+              },
+              "suggestion": {
+                "text": "GRS-14: 864 frames between 0 and 14400 ms show a shader, a layer whose geometry was not read, or a flat part under the flashing area; the engine's pixel gate counts them"
+              }
+            },
+            {
+              "elements": [
+                "kodlar_once",
+                "zemin_kanit"
+              ],
+              "end_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "evidence": "standard",
+              "level": "info",
+              "measured": {
+                "unit": "count",
+                "value": {
+                  "den": 1,
+                  "num": 187
+                },
+                "what": "frames"
+              },
+              "rule": "unmeasured",
+              "start_ms": {
+                "den": 3,
+                "num": 23050
+              },
+              "suggestion": {
+                "text": "TYP-07: the contrast of kodlar_once over zemin_kanit needs the rendered frame; the engine's pixel gates read it"
+              }
+            },
+            {
+              "elements": [
+                "kodlar_sonra",
+                "zemin_kanit"
+              ],
+              "end_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "evidence": "standard",
+              "level": "info",
+              "measured": {
+                "unit": "count",
+                "value": {
+                  "den": 1,
+                  "num": 151
+                },
+                "what": "frames"
+              },
+              "rule": "unmeasured",
+              "start_ms": {
+                "den": 3,
+                "num": 24850
+              },
+              "suggestion": {
+                "text": "TYP-07: the contrast of kodlar_sonra over zemin_kanit needs the rendered frame; the engine's pixel gates read it"
+              }
+            },
+            {
+              "elements": [
+                "esitlik",
+                "zemin_kanit"
+              ],
+              "end_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "evidence": "standard",
+              "level": "info",
+              "measured": {
+                "unit": "count",
+                "value": {
+                  "den": 1,
+                  "num": 140
+                },
+                "what": "frames"
+              },
+              "rule": "unmeasured",
+              "start_ms": {
+                "den": 3,
+                "num": 25400
+              },
+              "suggestion": {
+                "text": "TYP-07: the contrast of esitlik over zemin_kanit needs the rendered frame; the engine's pixel gates read it"
+              }
+            },
+            {
+              "elements": [
+                "esitlik_sag",
+                "zemin_kanit"
+              ],
+              "end_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "evidence": "standard",
+              "level": "info",
+              "measured": {
+                "unit": "count",
+                "value": {
+                  "den": 1,
+                  "num": 140
+                },
+                "what": "frames"
+              },
+              "rule": "unmeasured",
+              "start_ms": {
+                "den": 3,
+                "num": 25400
+              },
+              "suggestion": {
+                "text": "TYP-07: the contrast of esitlik_sag over zemin_kanit needs the rendered frame; the engine's pixel gates read it"
+              }
+            },
+            {
+              "elements": [
+                "esitlik_dis_sag",
+                "zemin_kanit"
+              ],
+              "end_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "evidence": "standard",
+              "level": "info",
+              "measured": {
+                "unit": "count",
+                "value": {
+                  "den": 1,
+                  "num": 133
+                },
+                "what": "frames"
+              },
+              "rule": "unmeasured",
+              "start_ms": {
+                "den": 3,
+                "num": 25750
+              },
+              "suggestion": {
+                "text": "TYP-07: the contrast of esitlik_dis_sag over zemin_kanit needs the rendered frame; the engine's pixel gates read it"
+              }
+            },
+            {
+              "elements": [
+                "esitlik_dis_sol",
+                "zemin_kanit"
+              ],
+              "end_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "evidence": "standard",
+              "level": "info",
+              "measured": {
+                "unit": "count",
+                "value": {
+                  "den": 1,
+                  "num": 133
+                },
+                "what": "frames"
+              },
+              "rule": "unmeasured",
+              "start_ms": {
+                "den": 3,
+                "num": 25750
+              },
+              "suggestion": {
+                "text": "TYP-07: the contrast of esitlik_dis_sol over zemin_kanit needs the rendered frame; the engine's pixel gates read it"
+              }
+            },
+            {
+              "elements": [
+                "kart_ayni",
+                "zemin_kanit"
+              ],
+              "end_ms": {
+                "den": 3,
+                "num": 31600
+              },
+              "evidence": "standard",
+              "level": "info",
+              "measured": {
+                "unit": "count",
+                "value": {
+                  "den": 1,
+                  "num": 81
+                },
+                "what": "frames"
+              },
+              "rule": "unmeasured",
+              "start_ms": {
+                "den": 3,
+                "num": 27550
+              },
+              "suggestion": {
+                "text": "TYP-07: the contrast of kart_ayni over zemin_kanit needs the rendered frame; the engine's pixel gates read it"
+              }
+            }
+          ],
+          "events": [
+            {
+              "curve": "unclassified",
+              "element": "kodlar_once",
+              "end_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 7200
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "zemin_kanit",
+              "end_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 7200
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "kodlar_sonra",
+              "end_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 7800
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "esitlik",
+              "end_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 8100
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "esitlik_sag",
+              "end_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 8100
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "esitlik_dis_sag",
+              "end_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 3,
+                "num": 24650
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "esitlik_dis_sol",
+              "end_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 3,
+                "num": 24650
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "kart_ayni",
+              "end_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 8700
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "exp_in": {
+                  "tau_ms": 125
+                }
+              },
+              "element": "kart_ayni",
+              "end_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "from": 1000,
+              "peak_ms": {
+                "den": 3,
+                "num": 32300
+              },
+              "property": "scale",
+              "start_ms": {
+                "den": 1,
+                "num": 10530
+              },
+              "to": 991,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "exp_in": {
+                  "tau_ms": 125
+                }
+              },
+              "element": "kart_ayni",
+              "end_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "from": 960,
+              "peak_ms": {
+                "den": 3,
+                "num": 32300
+              },
+              "property": "x",
+              "start_ms": {
+                "den": 1,
+                "num": 10530
+              },
+              "to": 952,
+              "unit": "px"
+            }
+          ],
+          "kind": "measurement",
+          "relations": [
+            {
+              "a": {
+                "edge": "start",
+                "element": "kodlar_sonra"
+              },
+              "b": {
+                "edge": "start",
+                "element": "kodlar_once"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 1,
+                "num": 600
+              }
+            },
+            {
+              "a": {
+                "edge": "start",
+                "element": "esitlik"
+              },
+              "b": {
+                "edge": "start",
+                "element": "kodlar_sonra"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 1,
+                "num": 300
+              }
+            },
+            {
+              "a": {
+                "edge": "start",
+                "element": "esitlik_dis_sag"
+              },
+              "b": {
+                "edge": "start",
+                "element": "esitlik"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 3,
+                "num": 350
+              }
+            },
+            {
+              "a": {
+                "edge": "start",
+                "element": "kart_ayni"
+              },
+              "b": {
+                "edge": "start",
+                "element": "esitlik_dis_sag"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 3,
+                "num": 1450
+              }
+            }
+          ],
+          "shot": "sh04_kanit"
+        }
+      },
+      "text": "sh04_kanit measurement, by atelier-perception@0\n7.20–10.80 s: kodlar_once visible.\n7.20–10.80 s: zemin_kanit visible.\n7.80–10.80 s: kodlar_sonra visible.\n8.10–10.80 s: esitlik visible.\n8.10–10.80 s: esitlik_sag visible.\n8.22–10.80 s: esitlik_dis_sag visible.\n8.22–10.80 s: esitlik_dis_sol visible.\n8.70–10.80 s: kart_ayni visible.\n10.53–10.80 s: kart_ayni scale 1000→991‰, exp-in τ 125 ms, peak speed at 10.77 s.\n10.53–10.80 s: kart_ayni x 960→952 px, exp-in τ 125 ms, peak speed at 10.77 s.\nkodlar_once and zemin_kanit start together at 7.20 s.\nesitlik and esitlik_sag start together at 8.10 s.\nesitlik_dis_sag and esitlik_dis_sol start together at 8.22 s.\nkodlar_sonra starts 600 ms after kodlar_once starts.\nesitlik starts 300 ms after kodlar_sonra starts.\nesitlik_dis_sag starts 116.67 ms after esitlik starts.\nkart_ayni starts 483.33 ms after esitlik_dis_sag starts.\n· 0.00–14.40 s unmeasured: GRS-14: 864 frames between 0 and 14400 ms show a shader, a layer whose geometry was not read, or a flat part under the flashing area; the engine's pixel gate counts them [measured frames 864]\n· 7.68–10.80 s unmeasured: TYP-07: the contrast of kodlar_once over zemin_kanit needs the rendered frame; the engine's pixel gates read it [measured frames 187]\n· 8.28–10.80 s unmeasured: TYP-07: the contrast of kodlar_sonra over zemin_kanit needs the rendered frame; the engine's pixel gates read it [measured frames 151]\n· 8.47–10.80 s unmeasured: TYP-07: the contrast of esitlik over zemin_kanit needs the rendered frame; the engine's pixel gates read it [measured frames 140]\n· 8.47–10.80 s unmeasured: TYP-07: the contrast of esitlik_sag over zemin_kanit needs the rendered frame; the engine's pixel gates read it [measured frames 140]\n· 8.58–10.80 s unmeasured: TYP-07: the contrast of esitlik_dis_sag over zemin_kanit needs the rendered frame; the engine's pixel gates read it [measured frames 133]\n· 8.58–10.80 s unmeasured: TYP-07: the contrast of esitlik_dis_sol over zemin_kanit needs the rendered frame; the engine's pixel gates read it [measured frames 133]\n· 9.18–10.53 s unmeasured: TYP-07: the contrast of kart_ayni over zemin_kanit needs the rendered frame; the engine's pixel gates read it [measured frames 81]\n"
+    },
+    {
+      "shot": "sh05_imza",
+      "spec": {
+        "motion_spec": {
+          "by": "atelier-perception@0",
+          "critiques": [
+            {
+              "elements": [],
+              "end_ms": {
+                "den": 1,
+                "num": 14400
+              },
+              "evidence": "standard",
+              "level": "info",
+              "measured": {
+                "unit": "count",
+                "value": {
+                  "den": 1,
+                  "num": 864
+                },
+                "what": "frames"
+              },
+              "rule": "unmeasured",
+              "start_ms": {
+                "den": 1,
+                "num": 0
+              },
+              "suggestion": {
+                "text": "GRS-14: 864 frames between 0 and 14400 ms show a shader, a layer whose geometry was not read, or a flat part under the flashing area; the engine's pixel gate counts them"
+              }
+            },
+            {
+              "elements": [
+                "imza",
+                "zemin_imza"
+              ],
+              "end_ms": {
+                "den": 1,
+                "num": 14000
+              },
+              "evidence": "standard",
+              "level": "info",
+              "measured": {
+                "unit": "count",
+                "value": {
+                  "den": 1,
+                  "num": 120
+                },
+                "what": "frames"
+              },
+              "rule": "unmeasured",
+              "start_ms": {
+                "den": 1,
+                "num": 12000
+              },
+              "suggestion": {
+                "text": "TYP-07: the contrast of imza over zemin_imza needs the rendered frame; the engine's pixel gates read it"
+              }
+            }
+          ],
+          "events": [
+            {
+              "curve": "unclassified",
+              "element": "hedef_kare",
+              "end_ms": {
+                "den": 1,
+                "num": 11400
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "zemin_imza",
+              "end_ms": {
+                "den": 1,
+                "num": 14400
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "imza",
+              "end_ms": {
+                "den": 1,
+                "num": 14400
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 11400
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "exp_in": {
+                  "tau_ms": 125
+                }
+              },
+              "element": "imza",
+              "end_ms": {
+                "den": 1,
+                "num": 14400
+              },
+              "from": 1000,
+              "peak_ms": {
+                "den": 3,
+                "num": 43100
+              },
+              "property": "scale",
+              "start_ms": {
+                "den": 1,
+                "num": 14000
+              },
+              "to": 991,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "exp_in": {
+                  "tau_ms": 125
+                }
+              },
+              "element": "imza",
+              "end_ms": {
+                "den": 1,
+                "num": 14400
+              },
+              "from": 960,
+              "peak_ms": {
+                "den": 3,
+                "num": 43100
+              },
+              "property": "x",
+              "start_ms": {
+                "den": 1,
+                "num": 14000
+              },
+              "to": 952,
+              "unit": "px"
+            }
+          ],
+          "kind": "measurement",
+          "relations": [
+            {
+              "a": {
+                "edge": "start",
+                "element": "imza"
+              },
+              "b": {
+                "edge": "start",
+                "element": "hedef_kare"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 1,
+                "num": 600
+              }
+            }
+          ],
+          "shot": "sh05_imza"
+        }
+      },
+      "text": "sh05_imza measurement, by atelier-perception@0\n10.80–11.40 s: hedef_kare visible.\n10.80–14.40 s: zemin_imza visible.\n11.40–14.40 s: imza visible.\n14.00–14.40 s: imza scale 1000→991‰, exp-in τ 125 ms, peak speed at 14.37 s.\n14.00–14.40 s: imza x 960→952 px, exp-in τ 125 ms, peak speed at 14.37 s.\nhedef_kare and zemin_imza start together at 10.80 s.\nimza starts 600 ms after hedef_kare starts.\n· 0.00–14.40 s unmeasured: GRS-14: 864 frames between 0 and 14400 ms show a shader, a layer whose geometry was not read, or a flat part under the flashing area; the engine's pixel gate counts them [measured frames 864]\n· 12.00–14.00 s unmeasured: TYP-07: the contrast of imza over zemin_imza needs the rendered frame; the engine's pixel gates read it [measured frames 120]\n"
+    }
+  ]
+}

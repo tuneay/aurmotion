@@ -1,0 +1,367 @@
+{
+  "frames": [
+    0,
+    200
+  ],
+  "measured": [
+    {
+      "shot": "close",
+      "spec": {
+        "motion_spec": {
+          "by": "atelier-perception@0",
+          "critiques": [
+            {
+              "elements": [
+                "close_mark"
+              ],
+              "end_ms": {
+                "den": 3,
+                "num": 9700
+              },
+              "evidence": "recommendation",
+              "expected": {
+                "unit": "px",
+                "value": {
+                  "den": 1,
+                  "num": 10
+                },
+                "what": "screen_speed"
+              },
+              "level": "warning",
+              "measured": {
+                "unit": "px",
+                "value": {
+                  "den": 250,
+                  "num": 6307
+                },
+                "what": "screen_speed"
+              },
+              "rule": "HRK-16",
+              "start_ms": {
+                "den": 3,
+                "num": 9500
+              },
+              "suggestion": {
+                "text": "close_mark moves up to 25.2 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5)"
+              }
+            },
+            {
+              "elements": [
+                "close_mark"
+              ],
+              "end_ms": {
+                "den": 3,
+                "num": 12100
+              },
+              "evidence": "recommendation",
+              "expected": {
+                "unit": "px",
+                "value": {
+                  "den": 1,
+                  "num": 10
+                },
+                "what": "screen_speed"
+              },
+              "level": "warning",
+              "measured": {
+                "unit": "px",
+                "value": {
+                  "den": 100,
+                  "num": 4241
+                },
+                "what": "screen_speed"
+              },
+              "rule": "HRK-16",
+              "start_ms": {
+                "den": 1,
+                "num": 3700
+              },
+              "suggestion": {
+                "text": "close_mark moves up to 42.4 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5)"
+              }
+            },
+            {
+              "elements": [
+                "close_wordmark"
+              ],
+              "end_ms": {
+                "den": 3,
+                "num": 11900
+              },
+              "evidence": "recommendation",
+              "expected": {
+                "unit": "px",
+                "value": {
+                  "den": 1,
+                  "num": 10
+                },
+                "what": "screen_speed"
+              },
+              "level": "warning",
+              "measured": {
+                "unit": "px",
+                "value": {
+                  "den": 250,
+                  "num": 10209
+                },
+                "what": "screen_speed"
+              },
+              "rule": "HRK-16",
+              "start_ms": {
+                "den": 3,
+                "num": 11600
+              },
+              "suggestion": {
+                "text": "close_wordmark moves up to 40.8 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5)"
+              }
+            }
+          ],
+          "events": [
+            {
+              "curve": "unclassified",
+              "element": "close_first",
+              "end_ms": {
+                "den": 1,
+                "num": 2700
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 0
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 0,
+                  "x2_milli": 0,
+                  "y1_milli": 250,
+                  "y2_milli": 950
+                }
+              },
+              "element": "close_first",
+              "end_ms": {
+                "den": 1,
+                "num": 540
+              },
+              "from": 514,
+              "peak_ms": {
+                "den": 3,
+                "num": 100
+              },
+              "property": "y",
+              "start_ms": {
+                "den": 1,
+                "num": 0
+              },
+              "to": 492,
+              "unit": "px"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 0,
+                  "x2_milli": 0,
+                  "y1_milli": 250,
+                  "y2_milli": 950
+                }
+              },
+              "element": "close_second",
+              "end_ms": {
+                "den": 1,
+                "num": 790
+              },
+              "from": 610,
+              "peak_ms": {
+                "den": 1,
+                "num": 300
+              },
+              "property": "y",
+              "start_ms": {
+                "den": 1,
+                "num": 250
+              },
+              "to": 588,
+              "unit": "px"
+            },
+            {
+              "curve": "unclassified",
+              "element": "close_second",
+              "end_ms": {
+                "den": 3,
+                "num": 9500
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 3,
+                "num": 800
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "close_mark",
+              "end_ms": {
+                "den": 3,
+                "num": 20000
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 3,
+                "num": 9500
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 0,
+                  "x2_milli": 0,
+                  "y1_milli": 250,
+                  "y2_milli": 950
+                }
+              },
+              "element": "close_mark",
+              "end_ms": {
+                "den": 1,
+                "num": 3527
+              },
+              "from": 1,
+              "peak_ms": {
+                "den": 1,
+                "num": 3200
+              },
+              "property": "scale",
+              "start_ms": {
+                "den": 1,
+                "num": 3167
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 420,
+                  "x2_milli": 580,
+                  "y1_milli": 0,
+                  "y2_milli": 1000
+                }
+              },
+              "element": "close_mark",
+              "end_ms": {
+                "den": 1,
+                "num": 4042
+              },
+              "from": 960,
+              "peak_ms": {
+                "den": 3,
+                "num": 11600
+              },
+              "property": "x",
+              "start_ms": {
+                "den": 1,
+                "num": 3667
+              },
+              "to": 688,
+              "unit": "px"
+            },
+            {
+              "curve": "unclassified",
+              "element": "close_wordmark",
+              "end_ms": {
+                "den": 3,
+                "num": 20000
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 3,
+                "num": 11600
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "close_wordmark",
+              "end_ms": {
+                "den": 1,
+                "num": 4235
+              },
+              "from": 803,
+              "peak_ms": {
+                "den": 1,
+                "num": 3900
+              },
+              "property": "x",
+              "start_ms": {
+                "den": 1,
+                "num": 3875
+              },
+              "to": 761,
+              "unit": "px"
+            }
+          ],
+          "kind": "measurement",
+          "relations": [
+            {
+              "a": {
+                "edge": "start",
+                "element": "close_second"
+              },
+              "b": {
+                "edge": "start",
+                "element": "close_first"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 1,
+                "num": 250
+              }
+            },
+            {
+              "a": {
+                "edge": "start",
+                "element": "close_mark"
+              },
+              "b": {
+                "edge": "start",
+                "element": "close_second"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 3,
+                "num": 8750
+              }
+            },
+            {
+              "a": {
+                "edge": "start",
+                "element": "close_wordmark"
+              },
+              "b": {
+                "edge": "start",
+                "element": "close_mark"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 1,
+                "num": 700
+              }
+            }
+          ],
+          "shot": "close"
+        }
+      },
+      "text": "close measurement, by atelier-perception@0\n0.00–2.70 s: close_first visible.\n0.00–0.54 s: close_first y 514→492 px, bezier (0.000, 0.250, 0.000, 0.950), peak speed at 0.03 s.\n0.25–0.79 s: close_second y 610→588 px, bezier (0.000, 0.250, 0.000, 0.950), peak speed at 0.30 s.\n0.27–3.17 s: close_second visible.\n3.17–6.67 s: close_mark visible.\n3.17–3.53 s: close_mark scale 1→1000‰, bezier (0.000, 0.250, 0.000, 0.950), peak speed at 3.20 s.\n3.67–4.04 s: close_mark x 960→688 px, bezier (0.420, 0.000, 0.580, 1.000), peak speed at 3.87 s.\n3.87–6.67 s: close_wordmark visible.\n3.88–4.24 s: close_wordmark x 803→761 px, unclassified curve, peak speed at 3.90 s.\nclose_second starts 250 ms after close_first starts.\nclose_mark starts 2916.67 ms after close_second starts.\nclose_wordmark starts 700 ms after close_mark starts.\n⚠ warning 3.17–3.23 s HRK-16: close_mark moves up to 25.2 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5) [measured screen_speed 25.23 px; expected 10 px]\n⚠ warning 3.70–4.03 s HRK-16: close_mark moves up to 42.4 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5) [measured screen_speed 42.41 px; expected 10 px]\n⚠ warning 3.87–3.97 s HRK-16: close_wordmark moves up to 40.8 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5) [measured screen_speed 40.84 px; expected 10 px]\n"
+    }
+  ]
+}

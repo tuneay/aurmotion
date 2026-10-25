@@ -1,0 +1,495 @@
+{
+  "lines": [
+    {
+      "challenger": 10000,
+      "golden": 10200,
+      "key": "duration",
+      "reference": 10133.333333,
+      "standing": "farther",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 3000,
+      "golden": 1900,
+      "key": "s1.cut",
+      "reference": 1833.333333,
+      "standing": "farther",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 0,
+      "golden": 0,
+      "key": "s1.e1.appears",
+      "standing": "matches",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 600,
+      "golden": 543,
+      "key": "s1.e1.enter.ms",
+      "reference": 543,
+      "standing": "farther",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "golden": -19,
+      "key": "s1.e1.enter.x",
+      "reference": -19,
+      "standing": "missing",
+      "tolerance": 1,
+      "unit": "px"
+    },
+    {
+      "challenger": -20,
+      "key": "s1.e1.enter.y",
+      "standing": "extra",
+      "tolerance": 1,
+      "unit": "px"
+    },
+    {
+      "challenger": 400,
+      "golden": 300,
+      "key": "s1.e1.exit.ms",
+      "standing": "differs",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": -8,
+      "golden": -7,
+      "key": "s1.e1.exit.scale",
+      "standing": "matches",
+      "tolerance": 1,
+      "unit": "permille"
+    },
+    {
+      "challenger": 125,
+      "golden": 125,
+      "key": "s1.e1.exit.scale.tau",
+      "standing": "matches",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": -7,
+      "golden": -7,
+      "key": "s1.e1.exit.x",
+      "reference": -9,
+      "standing": "same",
+      "tolerance": 1,
+      "unit": "px"
+    },
+    {
+      "challenger": 125,
+      "golden": 125,
+      "key": "s1.e1.exit.x.tau",
+      "reference": 98,
+      "standing": "same",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 2000,
+      "golden": 847.079115,
+      "key": "s1.e1.hold",
+      "reference": 349,
+      "standing": "farther",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 3000,
+      "golden": 1900,
+      "key": "s1.e1.visible",
+      "standing": "differs",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 1,
+      "golden": 1,
+      "key": "s1.layers",
+      "standing": "matches",
+      "tolerance": 0,
+      "unit": "count"
+    },
+    {
+      "challenger": 3000,
+      "golden": 1900,
+      "key": "s1.length",
+      "reference": 1833.333333,
+      "standing": "farther",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 7000,
+      "golden": 6366.666667,
+      "key": "s2.cut",
+      "reference": 6333.333333,
+      "standing": "farther",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 0,
+      "golden": 0,
+      "key": "s2.e1.appears",
+      "standing": "matches",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 600,
+      "golden": 499,
+      "key": "s2.e1.enter.ms",
+      "reference": 499,
+      "standing": "farther",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "golden": -24,
+      "key": "s2.e1.enter.x",
+      "reference": -24,
+      "standing": "missing",
+      "tolerance": 1,
+      "unit": "px"
+    },
+    {
+      "challenger": -20,
+      "key": "s2.e1.enter.y",
+      "standing": "extra",
+      "tolerance": 1,
+      "unit": "px"
+    },
+    {
+      "challenger": 400,
+      "golden": 600,
+      "key": "s2.e1.exit.ms",
+      "reference": 600,
+      "standing": "farther",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": -8,
+      "golden": -8,
+      "key": "s2.e1.exit.scale",
+      "standing": "matches",
+      "tolerance": 1,
+      "unit": "permille"
+    },
+    {
+      "challenger": 125,
+      "golden": 125,
+      "key": "s2.e1.exit.scale.tau",
+      "standing": "matches",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": -7,
+      "golden": -7,
+      "key": "s2.e1.exit.x",
+      "reference": -10,
+      "standing": "same",
+      "tolerance": 1,
+      "unit": "px"
+    },
+    {
+      "challenger": 125,
+      "golden": 125,
+      "key": "s2.e1.exit.x.tau",
+      "reference": 149,
+      "standing": "same",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 3000,
+      "golden": 3367.184602,
+      "key": "s2.e1.hold",
+      "standing": "differs",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "golden": 487.079115,
+      "key": "s2.e1.move1.at",
+      "reference": 473,
+      "standing": "missing",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "golden": 629,
+      "key": "s2.e1.move1.ms",
+      "reference": 629,
+      "standing": "missing",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "golden": -54,
+      "key": "s2.e1.move1.y",
+      "reference": -54,
+      "standing": "missing",
+      "tolerance": 1,
+      "unit": "px"
+    },
+    {
+      "challenger": 4000,
+      "golden": 4466.666667,
+      "key": "s2.e1.visible",
+      "standing": "differs",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 400,
+      "golden": 833.333333,
+      "key": "s2.e2.after_first",
+      "reference": 833,
+      "standing": "farther",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 400,
+      "golden": 833.333333,
+      "key": "s2.e2.appears",
+      "standing": "differs",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 600,
+      "golden": 268,
+      "key": "s2.e2.enter.ms",
+      "standing": "differs",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": -20,
+      "golden": -9,
+      "key": "s2.e2.enter.y",
+      "standing": "differs",
+      "tolerance": 1,
+      "unit": "px"
+    },
+    {
+      "challenger": 400,
+      "golden": 600,
+      "key": "s2.e2.exit.ms",
+      "standing": "differs",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": -8,
+      "golden": -8,
+      "key": "s2.e2.exit.scale",
+      "standing": "matches",
+      "tolerance": 1,
+      "unit": "permille"
+    },
+    {
+      "challenger": 125,
+      "golden": 125,
+      "key": "s2.e2.exit.scale.tau",
+      "standing": "matches",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": -7,
+      "golden": -7,
+      "key": "s2.e2.exit.x",
+      "standing": "matches",
+      "tolerance": 1,
+      "unit": "px"
+    },
+    {
+      "challenger": 125,
+      "golden": 125,
+      "key": "s2.e2.exit.x.tau",
+      "standing": "matches",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 2600,
+      "golden": 2498.184602,
+      "key": "s2.e2.hold",
+      "standing": "differs",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 3600,
+      "golden": 3633.333333,
+      "key": "s2.e2.visible",
+      "standing": "differs",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 2,
+      "golden": 2,
+      "key": "s2.layers",
+      "standing": "matches",
+      "tolerance": 0,
+      "unit": "count"
+    },
+    {
+      "challenger": 4000,
+      "golden": 4466.666667,
+      "key": "s2.length",
+      "reference": 4500,
+      "standing": "farther",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 10000,
+      "golden": 10200,
+      "key": "s3.cut",
+      "reference": 10133.333333,
+      "standing": "farther",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 0,
+      "golden": 0,
+      "key": "s3.e1.appears",
+      "standing": "matches",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 600,
+      "golden": 360,
+      "key": "s3.e1.enter.ms",
+      "reference": 268,
+      "standing": "farther",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "golden": -12,
+      "key": "s3.e1.enter.x",
+      "reference": -12,
+      "standing": "missing",
+      "tolerance": 1,
+      "unit": "px"
+    },
+    {
+      "challenger": -20,
+      "key": "s3.e1.enter.y",
+      "standing": "extra",
+      "tolerance": 1,
+      "unit": "px"
+    },
+    {
+      "challenger": 400,
+      "golden": 400,
+      "key": "s3.e1.exit.ms",
+      "standing": "matches",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": -8,
+      "golden": -8,
+      "key": "s3.e1.exit.scale",
+      "reference": -11,
+      "standing": "same",
+      "tolerance": 1,
+      "unit": "permille"
+    },
+    {
+      "challenger": 125,
+      "golden": 125,
+      "key": "s3.e1.exit.scale.tau",
+      "reference": 111,
+      "standing": "same",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": -7,
+      "golden": -7,
+      "key": "s3.e1.exit.x",
+      "standing": "matches",
+      "tolerance": 1,
+      "unit": "px"
+    },
+    {
+      "challenger": 125,
+      "golden": 125,
+      "key": "s3.e1.exit.x.tau",
+      "standing": "matches",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 2000,
+      "golden": 2648.158231,
+      "key": "s3.e1.hold",
+      "standing": "differs",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 3000,
+      "golden": 3833.333333,
+      "key": "s3.e1.visible",
+      "standing": "differs",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 1,
+      "golden": 1,
+      "key": "s3.layers",
+      "standing": "matches",
+      "tolerance": 0,
+      "unit": "count"
+    },
+    {
+      "challenger": 3000,
+      "golden": 3833.333333,
+      "key": "s3.length",
+      "reference": 3800,
+      "standing": "farther",
+      "tolerance": 33.333333,
+      "unit": "ms"
+    },
+    {
+      "challenger": 3,
+      "golden": 3,
+      "key": "shots",
+      "reference": 3,
+      "standing": "same",
+      "tolerance": 0,
+      "unit": "count"
+    }
+  ],
+  "pair": "0007-launch-titles",
+  "summary": {
+    "closer": 0,
+    "differs": 12,
+    "extra": 3,
+    "farther": 13,
+    "matches": 17,
+    "missing": 6,
+    "same": 7
+  }
+}

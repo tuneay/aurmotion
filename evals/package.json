@@ -1,0 +1,26 @@
+{
+  "name": "@atelier/evals",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The golden set, the ratchet diff, the judge protocol's run, the calibration gate, the champion/challenger rule, the portfolio uniqueness guard and the second-order default counter (ADR 0053, 0054, 0103, 0104).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "measure": "node scripts/measure.ts",
+    "reproduce": "node scripts/reproduce.ts",
+    "test": "node --test",
+    "typecheck": "tsc -p tsconfig.json",
+    "verify": "node scripts/verify.ts"
+  },
+  "dependencies": {
+    "@atelier/directives": "workspace:*",
+    "@atelier/sdk": "workspace:*",
+    "@atelier/types": "workspace:*",
+    "typescript": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2"
+  }
+}

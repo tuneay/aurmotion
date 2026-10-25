@@ -1,0 +1,195 @@
+{
+  "arms": {
+    "A": {
+      "commit": "019e723d03232ba70ec5cb897d52371848b7cb4e",
+      "what": "brain v1 (A4.2), frozen: services/api-brain/src, directives and packages/sdk/src as at this commit (identical to d1e8850, their last change)"
+    },
+    "B": {
+      "commit": "pinned when A4.2b ends: its final commit on main",
+      "what": "brain v2 (A4.2b; brain review §6, ADR 0100): board, feasibility gate, frames, data inventory, directives v2"
+    },
+    "C": {
+      "commit": "019e723d03232ba70ec5cb897d52371848b7cb4e",
+      "what": "the designer's film (evals/golden/designer-feature-film), an anchor for brief b2 only; compared with A and B but outside the decision"
+    }
+  },
+  "author_family": "claude",
+  "bootstrap": {
+    "resamples": 2000,
+    "seed": 1074069131
+  },
+  "briefs": [
+    {
+      "id": "b1-film-1",
+      "kind": "brand, metaphor",
+      "language": "tr",
+      "ready": true,
+      "source": "services/api-brain/experiment/a4.2/brief.json (film-1's brief, with its brand kit)"
+    },
+    {
+      "golden": "designer-feature-film",
+      "id": "b2-surgical-edit",
+      "kind": "feature, data",
+      "language": "tr",
+      "ready": true,
+      "source": "evals/golden/designer-feature-film/pair.json (brief); the designer's film is arm C"
+    },
+    {
+      "golden": "0007-launch-titles",
+      "id": "b3-launch-titles",
+      "kind": "typography, launch",
+      "language": "tr",
+      "ready": true,
+      "source": "evals/golden/0007-launch-titles/pair.json (brief); the film's copy in English as the golden pair's"
+    },
+    {
+      "golden": "0008-closing-lockup",
+      "id": "b4-closing-lockup",
+      "kind": "typography, lock-up",
+      "language": "tr",
+      "ready": true,
+      "source": "evals/golden/0008-closing-lockup/pair.json (brief)"
+    },
+    {
+      "id": "b5-brand-ratchet",
+      "kind": "brand, metaphor",
+      "language": "tr",
+      "ready": true,
+      "source": "this file",
+      "text": "Marka filmi, 1920×1080, 60 fps, 110 BPM 4/4 vuruş ızgarası, 10–14 saniye. Ürün: aurmotion. Vaat: yeni bir sürüm, mevcut şampiyonu kör karşılaştırmada yenmedikçe yayına çıkmaz; kalite yalnızca yukarı gider (FELSEFE, ilke 1). Hedef kitle: marka ekiplerinin kreatif direktörleri. Arayüz ekranı yok; film metaforla anlatır. Kopya Türkçe, kart başına en fazla beş kelime. Marka kiti: Hanken Grotesk (fonts/manifest.json, SIL OFL 1.1); zemin #020202, parlak #fafafa, değişim rengi #54fc93 (ürünün `ai-start` token'ı); simge ADR 0023'ün üç parçası (docs/beyin-incelemesi/varliklar/simge-daire.svg, simge-govde.svg, simge-parilti.svg). Müzik henüz seçilmedi; kesmeler vuruş ızgarasına oturur."
+    },
+    {
+      "id": "b6-brand-measure",
+      "kind": "brand, role split",
+      "language": "en",
+      "ready": true,
+      "source": "this file",
+      "text": "Brand film, 1920×1080, 30 fps, 96 BPM 4/4 beat grid, 8–12 seconds. Product: aurmotion. Promise: the user directs; aurmotion measures every frame (the motion telemetry reads every element on every frame before anything renders). Audience: motion designers at product teams. No interface screens; the film tells it by metaphor. Copy in English, at most five words a card. Brand kit: Hanken Grotesk (fonts/manifest.json, SIL OFL 1.1); ground #020202, bright #fafafa, accents #54fc93 and #1be5ee (ADR 0023); the mark as ADR 0023's three parts (docs/beyin-incelemesi/varliklar/simge-daire.svg, simge-govde.svg, simge-parilti.svg). No music chosen yet; the cuts sit on the grid."
+    },
+    {
+      "id": "b7-ui-feature-1",
+      "kind": "feature, real interface",
+      "language": "tr",
+      "needs": "P10: a mastered interface component of the product (asset mastery); without it a feature film would invent its screens (GRS-10)",
+      "ready": false,
+      "source": "written when P10 ends"
+    },
+    {
+      "id": "b8-ui-feature-2",
+      "kind": "feature, real interface",
+      "language": "tr",
+      "needs": "P10, as b7",
+      "ready": false,
+      "source": "written when P10 ends"
+    }
+  ],
+  "cost": {
+    "ask": {
+      "cached": 12500,
+      "output": 5500,
+      "section": 661,
+      "sheet": 4784,
+      "source": "sheet: the high-resolution vision tier's ceiling per image (2576 px long edge, ~4784 tokens; Claude API skill, cached 2026-10-06), an upper bound; section: 960 × 540 at one token per 28 × 28 patch; text: the brief (~400) and two spec texts (the designer film's is 5198 bytes, ~1300 tokens each); cached: the judge's directives, constitution and craft files, 50 061 bytes at ~4 bytes a token; output: a verdict of eight dimensions with critiques (~1500) and thinking at effort high (~4000) [tahmin]",
+      "text": 3000
+    },
+    "calibration_asks": 200,
+    "calibration_source": "ADR 0053's first experiment: 50 pairs × 2 orders × 2 judge setups, on the first model judge",
+    "film_source": {
+      "A": "film-1, A4.2 §10 and its calls.jsonl: 13 calls, 2.068482 USD [ölçüm, one run]",
+      "B": "brain review §6: v1's cost plus the board, two frame rounds and rewrites, 4–6 USD a film [tahmin]"
+    },
+    "film_usd": {
+      "A": [
+        2.068482,
+        2.068482
+      ],
+      "B": [
+        4,
+        6
+      ]
+    }
+  },
+  "founder_question": "Bu film istediğimle alakalı mı? (film başına evet ya da hayır)",
+  "id": "ab-v1-v2",
+  "judges": [
+    {
+      "effort": "high",
+      "id": "opus-5-5",
+      "kind": "model",
+      "model": "claude-opus-5-5",
+      "note": "fresh context, no author's material (ADR 0053 §2); the critic's effort in docs/mimari.md §4",
+      "price": {
+        "cache_read": 0.2,
+        "input": 4,
+        "output": 20
+      },
+      "price_source": "services/api-brain/src/model/client.ts PRICE; Claude API skill, cached 2026-10-06"
+    },
+    {
+      "effort": "high",
+      "id": "sonnet-5-5",
+      "kind": "model",
+      "model": "claude-sonnet-5-5",
+      "note": "another version of the author's family (ADR 0053 §3 allows a version); claude-fable-5-1 at 10/50 USD is the alternative the founder may prefer",
+      "price": {
+        "cache_read": 0.2,
+        "input": 2,
+        "output": 10
+      },
+      "price_source": "Claude API skill, cached 2026-10-06"
+    },
+    {
+      "id": "other-family",
+      "kind": "model",
+      "model": "other-tbd",
+      "note": "a model of another family, required by ADR 0053 §3; the provider is the founder's choice with ADR 0008's open access point (a second provider, an account, data leaving to it). Its price is not known: Opus 5.5's list price stands in [tahmin]",
+      "price": {
+        "cache_read": 0.2,
+        "input": 4,
+        "output": 20
+      },
+      "price_source": "a stand-in: Opus 5.5's list price until the provider is chosen"
+    },
+    {
+      "id": "founder",
+      "kind": "human",
+      "note": "the founder: compares beside the reference's moment of the same kind"
+    },
+    {
+      "id": "designer-1",
+      "kind": "human",
+      "note": "a motion designer outside the project"
+    },
+    {
+      "id": "designer-2",
+      "kind": "human",
+      "note": "a second motion designer outside the project"
+    }
+  ],
+  "primary": [
+    "A",
+    "B"
+  ],
+  "question": "Hangisi brief'in istediği filmi anlatıyor ve bir motion designer'ın elinden çıkmış gibi?",
+  "registered": "2026-10-25",
+  "seeds": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "session_seed": 682519723,
+  "status": "registered",
+  "target_preference": 0.6,
+  "time": {
+    "film_model_s": {
+      "A": 559,
+      "B": 1118
+    },
+    "film_source": "A: film-1's 13 calls, 558.8 s of model time [ölçüm]; B: twice A for the board and the frame rounds [tahmin]",
+    "human_s_per_ask": 90,
+    "human_source": "two films of 8–15 s watched twice beside the reference's moment, a choice and one critique line [tahmin]",
+    "parallel_runs": 4
+  },
+  "version": 1
+}

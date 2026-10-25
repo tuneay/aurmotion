@@ -1,0 +1,174 @@
+{
+  "fps": 30,
+  "measures": {
+    "duration": {
+      "source": "§2.2: 5.800–15.933 s, frames 174–478",
+      "unit": "ms",
+      "value": 10133.333333
+    },
+    "s1.cut": {
+      "source": "§2.2: cut at 7.633 s, frame 229",
+      "unit": "ms",
+      "value": 1833.333333
+    },
+    "s1.e1.enter.ms": {
+      "source": "§2.2: M02, 543 ms",
+      "unit": "ms",
+      "value": 543
+    },
+    "s1.e1.enter.x": {
+      "source": "§2.2: M02, the block settles from 19 px to the right",
+      "unit": "px",
+      "value": -19
+    },
+    "s1.e1.exit.x": {
+      "source": "§2.2: M04, exponential exit, 9 px",
+      "unit": "px",
+      "value": -9
+    },
+    "s1.e1.exit.x.tau": {
+      "source": "§2.2: M04, τ 98 ms",
+      "unit": "ms",
+      "value": 98
+    },
+    "s1.e1.hold": {
+      "source": "§2.3: card 1, last glyph to exit 349 ms",
+      "unit": "ms",
+      "value": 349
+    },
+    "s1.length": {
+      "source": "§2.2",
+      "unit": "ms",
+      "value": 1833.333333
+    },
+    "s2.cut": {
+      "source": "§2.2: cut at 12.133 s, frame 364",
+      "unit": "ms",
+      "value": 6333.333333
+    },
+    "s2.e1.enter.ms": {
+      "source": "§2.2: M05, 499 ms",
+      "unit": "ms",
+      "value": 499
+    },
+    "s2.e1.enter.x": {
+      "source": "§2.2: M05, the block from 24 px to the right",
+      "unit": "px",
+      "value": -24
+    },
+    "s2.e1.exit.ms": {
+      "source": "§2.2: M06, 600 ms exit",
+      "unit": "ms",
+      "value": 600
+    },
+    "s2.e1.exit.x": {
+      "source": "§2.3: exits 9 / 10 px to the left (M02–M06); M06 the block's",
+      "unit": "px",
+      "value": -10
+    },
+    "s2.e1.exit.x.tau": {
+      "source": "§2.2: M06, τ 149",
+      "unit": "ms",
+      "value": 149
+    },
+    "s2.e1.move1.at": {
+      "source": "§2.2: M05, +473 ms",
+      "unit": "ms",
+      "value": 473
+    },
+    "s2.e1.move1.ms": {
+      "source": "§2.2: M05, ease.layout 629 ms",
+      "unit": "ms",
+      "value": 629
+    },
+    "s2.e1.move1.y": {
+      "source": "§2.2: M05, the block rises half a line, 54 px",
+      "unit": "px",
+      "value": -54
+    },
+    "s2.e2.after_first": {
+      "source": "§2.3: the second line first seen at 833 ms",
+      "unit": "ms",
+      "value": 833
+    },
+    "s2.length": {
+      "source": "§2.2",
+      "unit": "ms",
+      "value": 4500
+    },
+    "s3.cut": {
+      "source": "§2.2: end at 15.933 s, frame 478",
+      "unit": "ms",
+      "value": 10133.333333
+    },
+    "s3.e1.enter.ms": {
+      "source": "§2.2: M07, 268 ms",
+      "unit": "ms",
+      "value": 268
+    },
+    "s3.e1.enter.x": {
+      "source": "§2.2: M07, from 12 px to the right",
+      "unit": "px",
+      "value": -12
+    },
+    "s3.e1.exit.scale": {
+      "source": "§2.2: M08, scale alone 1 → 0.989",
+      "unit": "permille",
+      "value": -11
+    },
+    "s3.e1.exit.scale.tau": {
+      "source": "§2.2: M08, τ 111 ms",
+      "unit": "ms",
+      "value": 111
+    },
+    "s3.length": {
+      "source": "§2.2",
+      "unit": "ms",
+      "value": 3800
+    },
+    "shots": {
+      "source": "§2.2",
+      "unit": "count",
+      "value": 3
+    }
+  },
+  "source": "docs/altin-ornekler-raporu.md §2.2–§2.3: references/launch-film/0007-openai-introducing-gpt5/motion-measurements.json M02–M08 and the golden session's frame-by-frame ink measurement (docs/altin-ornekler/_tools/inkbox.py); times from the section's start, 5.800 s = frame 174, 30 fps; cuts at frames 229, 364, 478 (docs/altin-ornekler/_tools/strips.sh)",
+  "unmatched": [
+    {
+      "source": "§2.3",
+      "value": "567 ms after the cut (ours 300, frame-measured)",
+      "what": "card 1, first glyph",
+      "why": "the telemetry lists no glyph events; the glyph schedule is measured from frames only"
+    },
+    {
+      "source": "§2.3",
+      "value": "even 133 ms on the product's name (ours 33–67, mean 58)",
+      "what": "glyph interval",
+      "why": "no glyph events in the telemetry"
+    },
+    {
+      "source": "§2.3",
+      "value": "164 px in 667 ms; steps 44, 33, 17, 12 px (ours 273 px, 467 ms; 127, 38, 25, 19 px)",
+      "what": "card 1 glide",
+      "why": "the telemetry does not see T70's glide (gap Ö1)"
+    },
+    {
+      "source": "§2.2–§2.3",
+      "value": "238 px in 643 ms; steps 22, 64, 32, 22 px (ours 275 px; 122, 37, 25, 19 px)",
+      "what": "card 3 glide",
+      "why": "gap Ö1"
+    },
+    {
+      "source": "§2.3",
+      "value": "15 glyphs one by one, 833–2700 ms; a 600 ms pause before 'model' (ours: 'change one' as one block at 833, 'word' 1167–1367)",
+      "what": "the second line's typing",
+      "why": "no glyph events in the telemetry"
+    },
+    {
+      "source": "§5 K3",
+      "value": "not measured (gap K3: M02–M06's position exits were measured without their scale)",
+      "what": "card 1 and 2 exits' scale",
+      "why": "the report's §2.3 says 'no scale' and §5 K3 says 'not measured'; the reference side is left empty rather than written as 0"
+    }
+  ]
+}

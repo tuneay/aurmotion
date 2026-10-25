@@ -1,0 +1,119 @@
+{
+  "fps": 24,
+  "measures": {
+    "duration": {
+      "source": "§3.1: 74.000–80.667 s, frames 1776–1936",
+      "unit": "ms",
+      "value": 6666.666667
+    },
+    "s1.cut": {
+      "source": "§3.2: the lock-up holds to 80.667 s",
+      "unit": "ms",
+      "value": 6666.666667
+    },
+    "s1.e1.appears": {
+      "source": "§3.2: line 1 at 74.042 s, frame 1777",
+      "unit": "ms",
+      "value": 41.666667
+    },
+    "s1.e1.enter.ms": {
+      "source": "§3.2: in 0.5 s",
+      "unit": "ms",
+      "value": 500
+    },
+    "s1.e1.enter.y": {
+      "source": "§3.2: rises 22 px and settles",
+      "unit": "px",
+      "value": -22
+    },
+    "s1.e1.visible": {
+      "source": "§3.2: from frame 1777 to 2708 ms, the first frame after its last ink",
+      "unit": "ms",
+      "value": 2666.666667
+    },
+    "s1.e2.after_first": {
+      "source": "§3.2: frames 1783 − 1777",
+      "unit": "ms",
+      "value": 250
+    },
+    "s1.e2.appears": {
+      "source": "§3.2: line 2 at 74.292 s, frame 1783",
+      "unit": "ms",
+      "value": 291.666667
+    },
+    "s1.e2.visible": {
+      "source": "§3.2: from frame 1783 to 2875 ms, the first frame after its last ink",
+      "unit": "ms",
+      "value": 2583.333333
+    },
+    "s1.e3.move1.ms": {
+      "source": "§3.2: the slide 77.667 → 77.958 s",
+      "unit": "ms",
+      "value": 291.666667
+    },
+    "s1.e3.move1.x": {
+      "source": "§3.2: the slide, centre −209 px",
+      "unit": "px",
+      "value": -209
+    },
+    "s1.e4.appears": {
+      "source": "§3.2: the wordmark's first letter at 77.875 s",
+      "unit": "ms",
+      "value": 3875
+    },
+    "s1.e4.enter.ms": {
+      "source": "§3.2: first letter 77.875 → full 78.042 s, a letter a frame",
+      "unit": "ms",
+      "value": 166.666667
+    },
+    "s1.length": {
+      "source": "§3.2",
+      "unit": "ms",
+      "value": 6666.666667
+    },
+    "shots": {
+      "source": "§3.2: one continuous section",
+      "unit": "count",
+      "value": 1
+    }
+  },
+  "source": "docs/altin-ornekler-raporu.md §3.2: the golden session's frame-by-frame measurement (docs/altin-ornekler/_tools/ink8.py, dark ink bands and coral pixels at 960 × 540, converted to 1080p); 24 fps; times from 74.000 s = frame 1776",
+  "unmatched": [
+    {
+      "source": "§3.2",
+      "value": "grows from 74.04 s (coral 0 → 17.7 thousand px at 75.2 s), collapses to a point 77.083 → 77.167 s",
+      "what": "light cloud",
+      "why": "no element on our side: 0008's identity, left out (§3.3)"
+    },
+    {
+      "source": "§3.2",
+      "value": "64 px at 77.250 s, 110 px at 77.417 s",
+      "what": "spark",
+      "why": "a size in pixels; the telemetry gives our mark's scale in permille, not its bounds"
+    },
+    {
+      "source": "§3.2",
+      "value": "53 px a frame at 24 fps = 1272 px/s (ours 42 px a frame at 30 = 1272 px/s)",
+      "what": "slide's peak speed",
+      "why": "a speed, not a feature of the diff; equal on both sides"
+    },
+    {
+      "source": "§3.2",
+      "value": "78.25 s (ours 4233 ms)",
+      "what": "lock-up settles",
+      "why": "the settle of the composed lock-up, not one element's motion"
+    },
+    {
+      "source": "§3.2",
+      "value": "554 px wide, centre 961 (ours 646 px, centre 961)",
+      "what": "lock-up size",
+      "why": "bounds are not in the telemetry's report (a 3.2b request)"
+    },
+    {
+      "source": "§3.2",
+      "value": "line 1 last ink 76.667 s, line 2 76.833 s, rising as they fade",
+      "what": "lines' exits",
+      "why": "our lines close from their edges (a mask), which the telemetry does not list (gap Ö2)"
+    }
+  ]
+}

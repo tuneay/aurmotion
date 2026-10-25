@@ -1,0 +1,39 @@
+{
+  "files": {
+    "0001-a3.4/pair.json": "21eeefef823442d25e08a25955ae7554ccf967536d84e5f1a4ef9add62e977cd",
+    "0007-launch-titles/document.json": "206a885baaebfcfce1143eb125b60959e31d054fe70547b0ea29a610948504a0",
+    "0007-launch-titles/frames.json": "d22b05f8d8c12288669c935bbd03335da24b696154cbbcafa25238c5c1c4f6cb",
+    "0007-launch-titles/pair.json": "be85b6c10fcd4ccb0f62da246a952b21ab1e6776099349bf1f883a23efd59423",
+    "0007-launch-titles/reference.json": "22890876787155598835d1cdb65486c4f227a7e65b1f15b7b243a2bda85a3a2a",
+    "0007-launch-titles/telemetry.json": "01f50d08ab995e7db8f05e6a64c44c975da39cf5a79b75bfb9c277534f00b48c",
+    "0008-closing-lockup/document.json": "425e12cfa93388beb519b6fdc65a828633bd11a5224836beaa32d67e73a0af82",
+    "0008-closing-lockup/frames.json": "b3219117eb57c8748fc2639f58354269e9edc2c2460641640a95fb42b7888296",
+    "0008-closing-lockup/pair.json": "6880c2ff78897416724bfc54e7f57be1ca24b0b8cd077ad6acfe00c238ac124d",
+    "0008-closing-lockup/reference.json": "04580db54534560248cf570242efd0deba522dd131bb2a8f59d5a342f99d3b55",
+    "0008-closing-lockup/render-only/simge-nomask.svg": "599b9899f81174d7751ffb98ea5e8daf24e2e616bf29b0f5d71ea64c021ba413",
+    "0008-closing-lockup/telemetry.json": "3f51ea62ca4c9b51fc7bd953fea9bdc8e287da7d0e03bfbf7fa5581a9d0ae7d4",
+    "designer-feature-film/document.json": "288070cd021c143791693eb54982e6bac998a8cd4c48009a353bff9577170aa9",
+    "designer-feature-film/frames.json": "9e2a755a10febfee3ce931936ef76ff3ee6102774a3d798819cd94b4620c1a49",
+    "designer-feature-film/pair.json": "f39394b2e7521d9a1087c6739d451c208cc0465237b13d2872bce4021437f3d0",
+    "designer-feature-film/telemetry.json": "e281511358dfd23820e0617b7ca8df7db4c0f6fc62d613bf3de2f82d1dc4512a"
+  },
+  "pairs": [
+    {
+      "id": "0001-a3.4",
+      "status": "reserved"
+    },
+    {
+      "id": "0007-launch-titles",
+      "status": "ready"
+    },
+    {
+      "id": "0008-closing-lockup",
+      "status": "ready"
+    },
+    {
+      "id": "designer-feature-film",
+      "status": "ready"
+    }
+  ],
+  "set": "99ee20a99cbb4c049e694e093f40f8567c4f71761f69ff25451956280438b0da"
+}

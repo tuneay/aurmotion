@@ -1,0 +1,541 @@
+{
+  "frames": [
+    0,
+    300
+  ],
+  "measured": [
+    {
+      "shot": "s1",
+      "spec": {
+        "motion_spec": {
+          "by": "atelier-perception@0",
+          "critiques": [],
+          "events": [
+            {
+              "curve": "unclassified",
+              "element": "s1_name",
+              "end_ms": {
+                "den": 1,
+                "num": 3000
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 0
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 0,
+                  "x2_milli": 0,
+                  "y1_milli": 250,
+                  "y2_milli": 950
+                }
+              },
+              "element": "s1_name",
+              "end_ms": {
+                "den": 1,
+                "num": 600
+              },
+              "from": 560,
+              "peak_ms": {
+                "den": 3,
+                "num": 100
+              },
+              "property": "y",
+              "start_ms": {
+                "den": 1,
+                "num": 0
+              },
+              "to": 540,
+              "unit": "px"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 0,
+                  "x2_milli": 0,
+                  "y1_milli": 250,
+                  "y2_milli": 950
+                }
+              },
+              "element": "s1_name",
+              "end_ms": {
+                "den": 1,
+                "num": 600
+              },
+              "from": 560,
+              "peak_ms": {
+                "den": 3,
+                "num": 100
+              },
+              "property": "y",
+              "start_ms": {
+                "den": 1,
+                "num": 0
+              },
+              "to": 540,
+              "unit": "px"
+            },
+            {
+              "curve": {
+                "exp_in": {
+                  "tau_ms": 125
+                }
+              },
+              "element": "s1_name",
+              "end_ms": {
+                "den": 1,
+                "num": 3000
+              },
+              "from": 1000,
+              "peak_ms": {
+                "den": 3,
+                "num": 8800
+              },
+              "property": "scale",
+              "start_ms": {
+                "den": 1,
+                "num": 2600
+              },
+              "to": 992,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "exp_in": {
+                  "tau_ms": 125
+                }
+              },
+              "element": "s1_name",
+              "end_ms": {
+                "den": 1,
+                "num": 3000
+              },
+              "from": 960,
+              "peak_ms": {
+                "den": 3,
+                "num": 8800
+              },
+              "property": "x",
+              "start_ms": {
+                "den": 1,
+                "num": 2600
+              },
+              "to": 953,
+              "unit": "px"
+            }
+          ],
+          "kind": "measurement",
+          "relations": [],
+          "shot": "s1"
+        }
+      },
+      "text": "s1 measurement, by atelier-perception@0\n0.00–3.00 s: s1_name visible.\n0.00–0.60 s: s1_name y 560→540 px, bezier (0.000, 0.250, 0.000, 0.950), peak speed at 0.03 s.\n0.00–0.60 s: s1_name y 560→540 px, bezier (0.000, 0.250, 0.000, 0.950), peak speed at 0.03 s.\n2.60–3.00 s: s1_name scale 1000→992‰, exp-in τ 125 ms, peak speed at 2.93 s.\n2.60–3.00 s: s1_name x 960→953 px, exp-in τ 125 ms, peak speed at 2.93 s.\n"
+    },
+    {
+      "shot": "s2",
+      "spec": {
+        "motion_spec": {
+          "by": "atelier-perception@0",
+          "critiques": [],
+          "events": [
+            {
+              "curve": "unclassified",
+              "element": "s2_first",
+              "end_ms": {
+                "den": 1,
+                "num": 7000
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 3000
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 0,
+                  "x2_milli": 0,
+                  "y1_milli": 250,
+                  "y2_milli": 950
+                }
+              },
+              "element": "s2_first",
+              "end_ms": {
+                "den": 1,
+                "num": 3600
+              },
+              "from": 506,
+              "peak_ms": {
+                "den": 3,
+                "num": 9100
+              },
+              "property": "y",
+              "start_ms": {
+                "den": 1,
+                "num": 3000
+              },
+              "to": 486,
+              "unit": "px"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 0,
+                  "x2_milli": 0,
+                  "y1_milli": 250,
+                  "y2_milli": 950
+                }
+              },
+              "element": "s2_first",
+              "end_ms": {
+                "den": 1,
+                "num": 3600
+              },
+              "from": 506,
+              "peak_ms": {
+                "den": 3,
+                "num": 9100
+              },
+              "property": "y",
+              "start_ms": {
+                "den": 1,
+                "num": 3000
+              },
+              "to": 486,
+              "unit": "px"
+            },
+            {
+              "curve": "unclassified",
+              "element": "s2_second",
+              "end_ms": {
+                "den": 1,
+                "num": 7000
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 3400
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 0,
+                  "x2_milli": 0,
+                  "y1_milli": 250,
+                  "y2_milli": 950
+                }
+              },
+              "element": "s2_second",
+              "end_ms": {
+                "den": 1,
+                "num": 4000
+              },
+              "from": 614,
+              "peak_ms": {
+                "den": 3,
+                "num": 10300
+              },
+              "property": "y",
+              "start_ms": {
+                "den": 1,
+                "num": 3400
+              },
+              "to": 594,
+              "unit": "px"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 0,
+                  "x2_milli": 0,
+                  "y1_milli": 250,
+                  "y2_milli": 950
+                }
+              },
+              "element": "s2_second",
+              "end_ms": {
+                "den": 1,
+                "num": 4000
+              },
+              "from": 614,
+              "peak_ms": {
+                "den": 3,
+                "num": 10300
+              },
+              "property": "y",
+              "start_ms": {
+                "den": 1,
+                "num": 3400
+              },
+              "to": 594,
+              "unit": "px"
+            },
+            {
+              "curve": {
+                "exp_in": {
+                  "tau_ms": 125
+                }
+              },
+              "element": "s2_first",
+              "end_ms": {
+                "den": 1,
+                "num": 7000
+              },
+              "from": 1000,
+              "peak_ms": {
+                "den": 3,
+                "num": 20800
+              },
+              "property": "scale",
+              "start_ms": {
+                "den": 1,
+                "num": 6600
+              },
+              "to": 992,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "exp_in": {
+                  "tau_ms": 125
+                }
+              },
+              "element": "s2_first",
+              "end_ms": {
+                "den": 1,
+                "num": 7000
+              },
+              "from": 960,
+              "peak_ms": {
+                "den": 3,
+                "num": 20800
+              },
+              "property": "x",
+              "start_ms": {
+                "den": 1,
+                "num": 6600
+              },
+              "to": 953,
+              "unit": "px"
+            },
+            {
+              "curve": {
+                "exp_in": {
+                  "tau_ms": 125
+                }
+              },
+              "element": "s2_second",
+              "end_ms": {
+                "den": 1,
+                "num": 7000
+              },
+              "from": 1000,
+              "peak_ms": {
+                "den": 3,
+                "num": 20800
+              },
+              "property": "scale",
+              "start_ms": {
+                "den": 1,
+                "num": 6600
+              },
+              "to": 992,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "exp_in": {
+                  "tau_ms": 125
+                }
+              },
+              "element": "s2_second",
+              "end_ms": {
+                "den": 1,
+                "num": 7000
+              },
+              "from": 960,
+              "peak_ms": {
+                "den": 3,
+                "num": 20800
+              },
+              "property": "x",
+              "start_ms": {
+                "den": 1,
+                "num": 6600
+              },
+              "to": 953,
+              "unit": "px"
+            }
+          ],
+          "kind": "measurement",
+          "relations": [
+            {
+              "a": {
+                "edge": "start",
+                "element": "s2_second"
+              },
+              "b": {
+                "edge": "start",
+                "element": "s2_first"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 1,
+                "num": 400
+              }
+            }
+          ],
+          "shot": "s2"
+        }
+      },
+      "text": "s2 measurement, by atelier-perception@0\n3.00–7.00 s: s2_first visible.\n3.00–3.60 s: s2_first y 506→486 px, bezier (0.000, 0.250, 0.000, 0.950), peak speed at 3.03 s.\n3.00–3.60 s: s2_first y 506→486 px, bezier (0.000, 0.250, 0.000, 0.950), peak speed at 3.03 s.\n3.40–7.00 s: s2_second visible.\n3.40–4.00 s: s2_second y 614→594 px, bezier (0.000, 0.250, 0.000, 0.950), peak speed at 3.43 s.\n3.40–4.00 s: s2_second y 614→594 px, bezier (0.000, 0.250, 0.000, 0.950), peak speed at 3.43 s.\n6.60–7.00 s: s2_first scale 1000→992‰, exp-in τ 125 ms, peak speed at 6.93 s.\n6.60–7.00 s: s2_first x 960→953 px, exp-in τ 125 ms, peak speed at 6.93 s.\n6.60–7.00 s: s2_second scale 1000→992‰, exp-in τ 125 ms, peak speed at 6.93 s.\n6.60–7.00 s: s2_second x 960→953 px, exp-in τ 125 ms, peak speed at 6.93 s.\ns2_second starts 400 ms after s2_first starts.\n"
+    },
+    {
+      "shot": "s3",
+      "spec": {
+        "motion_spec": {
+          "by": "atelier-perception@0",
+          "critiques": [],
+          "events": [
+            {
+              "curve": "unclassified",
+              "element": "s3_promise",
+              "end_ms": {
+                "den": 1,
+                "num": 10000
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 7000
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 0,
+                  "x2_milli": 0,
+                  "y1_milli": 250,
+                  "y2_milli": 950
+                }
+              },
+              "element": "s3_promise",
+              "end_ms": {
+                "den": 1,
+                "num": 7600
+              },
+              "from": 560,
+              "peak_ms": {
+                "den": 3,
+                "num": 21100
+              },
+              "property": "y",
+              "start_ms": {
+                "den": 1,
+                "num": 7000
+              },
+              "to": 540,
+              "unit": "px"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 0,
+                  "x2_milli": 0,
+                  "y1_milli": 250,
+                  "y2_milli": 950
+                }
+              },
+              "element": "s3_promise",
+              "end_ms": {
+                "den": 1,
+                "num": 7600
+              },
+              "from": 560,
+              "peak_ms": {
+                "den": 3,
+                "num": 21100
+              },
+              "property": "y",
+              "start_ms": {
+                "den": 1,
+                "num": 7000
+              },
+              "to": 540,
+              "unit": "px"
+            },
+            {
+              "curve": {
+                "exp_in": {
+                  "tau_ms": 125
+                }
+              },
+              "element": "s3_promise",
+              "end_ms": {
+                "den": 1,
+                "num": 10000
+              },
+              "from": 1000,
+              "peak_ms": {
+                "den": 3,
+                "num": 29800
+              },
+              "property": "scale",
+              "start_ms": {
+                "den": 1,
+                "num": 9600
+              },
+              "to": 992,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "exp_in": {
+                  "tau_ms": 125
+                }
+              },
+              "element": "s3_promise",
+              "end_ms": {
+                "den": 1,
+                "num": 10000
+              },
+              "from": 960,
+              "peak_ms": {
+                "den": 3,
+                "num": 29800
+              },
+              "property": "x",
+              "start_ms": {
+                "den": 1,
+                "num": 9600
+              },
+              "to": 953,
+              "unit": "px"
+            }
+          ],
+          "kind": "measurement",
+          "relations": [],
+          "shot": "s3"
+        }
+      },
+      "text": "s3 measurement, by atelier-perception@0\n7.00–10.00 s: s3_promise visible.\n7.00–7.60 s: s3_promise y 560→540 px, bezier (0.000, 0.250, 0.000, 0.950), peak speed at 7.03 s.\n7.00–7.60 s: s3_promise y 560→540 px, bezier (0.000, 0.250, 0.000, 0.950), peak speed at 7.03 s.\n9.60–10.00 s: s3_promise scale 1000→992‰, exp-in τ 125 ms, peak speed at 9.93 s.\n9.60–10.00 s: s3_promise x 960→953 px, exp-in τ 125 ms, peak speed at 9.93 s.\n"
+    }
+  ]
+}

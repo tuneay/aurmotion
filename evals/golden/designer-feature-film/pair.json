@@ -1,0 +1,56 @@
+{
+  "anchor": "no_reference",
+  "brief": "Özellik filmi, 1920×1080, 60 fps, 120 BPM 4/4, 12–15 sn. Ürün: aurmotion. Özellik: cerrahi düzenleme ve kanıtı. Tasarımcı 10 saniyelik, 24 fps'lik, 240 karelik bir filmde tek bir yayı değiştirir: `spring.bouncy` → `spring.snappy`. aurmotion yalnızca o yayın değdiği 121–142. kareleri (22 kare) yeniden çizer; kalan 218 kare bit bit aynı kalır. Veri: `apps/site/src/content/proof.ts`, `apps/site/test/proof.test.ts` sabitler. Hedef kitle: hareket tasarımcıları. Kopya Türkçe, kart başına en fazla beş kelime. Marka: ADR 0023'ün simgesi ve kelime işareti; ürünün kendi renk token'ları.",
+  "brief_source": "docs/beyin-motion-designer-incelemesi.md §2.1",
+  "id": "designer-feature-film",
+  "moment": "whole_film",
+  "note": "The designer's feature film of the brain review, written by hand in a designer's order. No reference section beside it: an anchor of our own for the A/B's arm C and for the ratchet's whole-film diff. One of its nine gates fails by design of the engine (cadence: a spring's tail below 8 bits, docs/beyin-motion-designer-incelemesi.md §8.1)",
+  "ours": {
+    "assets": {
+      "font_mono": {
+        "blake3": "a9cfd5014db2ac4f8619d65ecc60d62e37409abb2759ed7567de86a9d5f17c8a",
+        "file": "fonts/ibm-plex-mono/IBM Plex Mono Var-Roman.ttf"
+      },
+      "font_sans": {
+        "blake3": "cd9f2c1750ab4ce6ec421198723606eab73756a193766bffd7dfd9fb5b5faad8",
+        "file": "fonts/hanken-grotesk/HankenGrotesk[wght].ttf"
+      },
+      "segment": {
+        "blake3": "3774d1d960bc96cb6b16fb98a9d686e43a5a640a7f4a3423977fd5e1596aac14",
+        "file": "docs/beyin-incelemesi/varliklar/segment.svg"
+      },
+      "simge_circle": {
+        "blake3": "38554b21f1cdd4f9ba3d4845a178890287bcda912b8ef8da74479134fc37d074",
+        "file": "docs/beyin-incelemesi/varliklar/simge-daire.svg"
+      },
+      "simge_sparkle": {
+        "blake3": "de3cf76af7ac3fc2a8cbf84299deb03fcfdc3cf5151b4a90576e63ad7f1f056c",
+        "file": "docs/beyin-incelemesi/varliklar/simge-parilti.svg"
+      },
+      "simge_stem": {
+        "blake3": "b3ded5d31b3c72d84edb2a5787ce0ece44e87e5507d89240a7f40479d98d2420",
+        "file": "docs/beyin-incelemesi/varliklar/simge-govde.svg"
+      },
+      "strip": {
+        "blake3": "6a59500ecfef3902245e7a85f24973c3fe570f758274b138c2b675e41de43dfe",
+        "file": "docs/beyin-incelemesi/varliklar/strip.svg"
+      }
+    },
+    "batch_sha256": "76f03b706a96d6386340881f484709ea65c3cd2239b9974a01e7cbd3b98f7eac",
+    "document": "3a93b79d5940fde8670c61ec0c893133fa1ab1648a62972e71da1fbf093774eb",
+    "gates": {
+      "banding": true,
+      "brand_color.png": true,
+      "brand_color.video": true,
+      "cadence": false,
+      "color_tags": true,
+      "decodable": true,
+      "determinism": true,
+      "empty_frames": true,
+      "flash": true
+    },
+    "render_document": "ca0b6cf9e9f1dde24b846d891f1d3b22c9ec73fe5f9fb897e49b18141b1a4a5f",
+    "script": "packages/sdk/examples/tasarimci-ozellik-filmi.ts"
+  },
+  "status": "ready"
+}

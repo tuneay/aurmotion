@@ -26,6 +26,7 @@ Ne okuyacağını görev belirler. Her şeyi okumak zaman ve token yakar: bölü
 | Metin ve font (A2.2, P2) | `tipografi-stratejisi.md` · `render-mimarisi.md` §5 · ADR 0011 |
 | Algı ve linter'lar (A3.2) | `mimari.md` §3.5 · `cozumler.md` Y1 · araştırma raporu §8 |
 | Ses (P3, A5) | `mimari.md` §3.4 · `cozumler.md` Y2 · FELSEFE ilke 6 |
+| Altın set, hakem, cırcır (A4.4) | `../evals/README.md` · ADR 0053, 0054, 0103, 0104 |
 | Yapay zekâ beyni ve direktifler (A4) | `mimari.md` §3–§4 · `direktif-mimarisi.md` · `cozumler.md` · FELSEFE |
 | Masaüstü ve arayüz (P1, A2.6, A6, A7) | `tasarim-sistemi.md` · `teknoloji-yigini.md` §3–§4 · `urun-akisi.md` §2 · ADR 0006, 0019, 0025, 0042, 0043 |
 | Bulut, veri, kredi (A8) | `teknoloji-yigini.md` §1–§2 · `veri-mimarisi.md` · ADR 0009, 0010 |
@@ -74,6 +75,7 @@ packages/tokens          Arayüz token'larının tek kaynağı (tokens.json) ve 
 packages/ui              Panel bileşenleri, ikonlar (icons.json) ve galeri: React Aria + token'lar (ADR 0042)
 apps/site                Tanıtım sitesi: statik Next.js ve Motion (ADR 0038, P11)
 directives/              Direktifler v1: anayasa, zanaat, roller (İngilizce); direktif CI'ı ve kalibrasyon düzeneği (ADR 0065, 0066)
+evals/                   Altın set, cırcır farkı, hakem koşusu, kalibrasyon kapısı, bekçi ve sayaç, A/B planları (ADR 0103, 0104)
 docs/  docs/adr/         Türkçe belgeler ve karar kayıtları
 docs/oturumlar/          Oturum promptları (yol haritası §5)
 spec/                    Niyet belgesi şartnamesi ve örnek belgeler (A1.1)
@@ -84,7 +86,6 @@ vendor/                  Yamalı üçüncü taraf kaynaklar, workspace dışınd
 ```
 
 Kod klasörlerinin hepsi şu an derlenen iskeletlerdir. Henüz olmayan klasörler, adımları gelince açılır:
-- `evals/`: A4.4
 - `apps/desktop`: A2.6 (görüntüleyici), ardından A7
 - `apps/web`: A9
 - `infra/`: A8.1
@@ -99,6 +100,7 @@ scripts/check.sh ts     # pnpm install --frozen-lockfile, biome ci, tsc
 scripts/check.sh types  # packages/types'ı Rust'tan yeniden üretir; bayatsa hata verir
 scripts/check.sh tokens # token'ları tokens.json'dan yeniden üretir; bayatsa hata verir
 scripts/check.sh refs   # katalog doğrulaması; katalog bayatsa hata verir
+scripts/check.sh evals  # altın set kendini sabitler, evals'in türetilmiş dosyaları taze ve deterministik (GPU'suz)
 pnpm fix                # Biome ile biçimle ve otomatik düzelt
 ```
 

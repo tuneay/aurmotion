@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - directives
+  - evals
   - packages/*
   - services/*
 

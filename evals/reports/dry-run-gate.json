@@ -1,0 +1,48 @@
+{
+  "label": "simulated: fake judges in a simulated world test the harness; not evidence about any film",
+  "pairs": 50,
+  "readings": [
+    {
+      "judge": "fake-aligned",
+      "reading": {
+        "flip_rate": 0.3,
+        "floor": 0.139541,
+        "judge_tau": 0.361256,
+        "p": 0.001,
+        "pairs": 50,
+        "panelist_tau": {
+          "human-panel-1": 0.318635,
+          "human-panel-2": 0.139541,
+          "human-panel-3": 0.227969
+        },
+        "panelists": [
+          "human-panel-1",
+          "human-panel-2",
+          "human-panel-3"
+        ],
+        "passes": true
+      }
+    },
+    {
+      "judge": "fake-position",
+      "reading": {
+        "flip_rate": 0.76,
+        "floor": 0.139541,
+        "judge_tau": 0.005328,
+        "p": 0.375312,
+        "pairs": 50,
+        "panelist_tau": {
+          "human-panel-1": 0.318635,
+          "human-panel-2": 0.139541,
+          "human-panel-3": 0.227969
+        },
+        "panelists": [
+          "human-panel-1",
+          "human-panel-2",
+          "human-panel-3"
+        ],
+        "passes": false
+      }
+    }
+  ]
+}

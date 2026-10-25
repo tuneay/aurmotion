@@ -1,0 +1,1051 @@
+{
+  "manifest": "99ee20a99cbb4c049e694e093f40f8567c4f71761f69ff25451956280438b0da",
+  "pairs": [
+    {
+      "id": "0001-a3.4",
+      "status": "reserved"
+    },
+    {
+      "clip": "50da596a7048c5f02b62e6640df97b21d70aacb7787189ae52e3b52f86ed89fa",
+      "contact_sheet": {
+        "frames": [
+          0,
+          8,
+          16,
+          48,
+          52,
+          56,
+          57,
+          64,
+          71,
+          72,
+          81,
+          82,
+          86,
+          90,
+          173,
+          182,
+          190,
+          191,
+          196,
+          202,
+          294,
+          300,
+          305
+        ],
+        "hash": "febf17e4778e2632ed4284fa785a3c38c88e490a57546d039a71aebc666307ef"
+      },
+      "features": {
+        "duration": {
+          "unit": "ms",
+          "value": 10200
+        },
+        "s1.cut": {
+          "unit": "ms",
+          "value": 1900
+        },
+        "s1.e1.appears": {
+          "unit": "ms",
+          "value": 0
+        },
+        "s1.e1.enter.ms": {
+          "unit": "ms",
+          "value": 543
+        },
+        "s1.e1.enter.x": {
+          "unit": "px",
+          "value": -19
+        },
+        "s1.e1.exit.ms": {
+          "unit": "ms",
+          "value": 300
+        },
+        "s1.e1.exit.scale": {
+          "unit": "permille",
+          "value": -7
+        },
+        "s1.e1.exit.scale.tau": {
+          "unit": "ms",
+          "value": 125
+        },
+        "s1.e1.exit.x": {
+          "unit": "px",
+          "value": -7
+        },
+        "s1.e1.exit.x.tau": {
+          "unit": "ms",
+          "value": 125
+        },
+        "s1.e1.hold": {
+          "unit": "ms",
+          "value": 847.079115
+        },
+        "s1.e1.visible": {
+          "unit": "ms",
+          "value": 1900
+        },
+        "s1.layers": {
+          "unit": "count",
+          "value": 1
+        },
+        "s1.length": {
+          "unit": "ms",
+          "value": 1900
+        },
+        "s2.cut": {
+          "unit": "ms",
+          "value": 6366.666667
+        },
+        "s2.e1.appears": {
+          "unit": "ms",
+          "value": 0
+        },
+        "s2.e1.enter.ms": {
+          "unit": "ms",
+          "value": 499
+        },
+        "s2.e1.enter.x": {
+          "unit": "px",
+          "value": -24
+        },
+        "s2.e1.exit.ms": {
+          "unit": "ms",
+          "value": 600
+        },
+        "s2.e1.exit.scale": {
+          "unit": "permille",
+          "value": -8
+        },
+        "s2.e1.exit.scale.tau": {
+          "unit": "ms",
+          "value": 125
+        },
+        "s2.e1.exit.x": {
+          "unit": "px",
+          "value": -7
+        },
+        "s2.e1.exit.x.tau": {
+          "unit": "ms",
+          "value": 125
+        },
+        "s2.e1.hold": {
+          "unit": "ms",
+          "value": 3367.184602
+        },
+        "s2.e1.move1.at": {
+          "unit": "ms",
+          "value": 487.079115
+        },
+        "s2.e1.move1.ms": {
+          "unit": "ms",
+          "value": 629
+        },
+        "s2.e1.move1.y": {
+          "unit": "px",
+          "value": -54
+        },
+        "s2.e1.visible": {
+          "unit": "ms",
+          "value": 4466.666667
+        },
+        "s2.e2.after_first": {
+          "unit": "ms",
+          "value": 833.333333
+        },
+        "s2.e2.appears": {
+          "unit": "ms",
+          "value": 833.333333
+        },
+        "s2.e2.enter.ms": {
+          "unit": "ms",
+          "value": 268
+        },
+        "s2.e2.enter.y": {
+          "unit": "px",
+          "value": -9
+        },
+        "s2.e2.exit.ms": {
+          "unit": "ms",
+          "value": 600
+        },
+        "s2.e2.exit.scale": {
+          "unit": "permille",
+          "value": -8
+        },
+        "s2.e2.exit.scale.tau": {
+          "unit": "ms",
+          "value": 125
+        },
+        "s2.e2.exit.x": {
+          "unit": "px",
+          "value": -7
+        },
+        "s2.e2.exit.x.tau": {
+          "unit": "ms",
+          "value": 125
+        },
+        "s2.e2.hold": {
+          "unit": "ms",
+          "value": 2498.184602
+        },
+        "s2.e2.visible": {
+          "unit": "ms",
+          "value": 3633.333333
+        },
+        "s2.layers": {
+          "unit": "count",
+          "value": 2
+        },
+        "s2.length": {
+          "unit": "ms",
+          "value": 4466.666667
+        },
+        "s3.cut": {
+          "unit": "ms",
+          "value": 10200
+        },
+        "s3.e1.appears": {
+          "unit": "ms",
+          "value": 0
+        },
+        "s3.e1.enter.ms": {
+          "unit": "ms",
+          "value": 360
+        },
+        "s3.e1.enter.x": {
+          "unit": "px",
+          "value": -12
+        },
+        "s3.e1.exit.ms": {
+          "unit": "ms",
+          "value": 400
+        },
+        "s3.e1.exit.scale": {
+          "unit": "permille",
+          "value": -8
+        },
+        "s3.e1.exit.scale.tau": {
+          "unit": "ms",
+          "value": 125
+        },
+        "s3.e1.exit.x": {
+          "unit": "px",
+          "value": -7
+        },
+        "s3.e1.exit.x.tau": {
+          "unit": "ms",
+          "value": 125
+        },
+        "s3.e1.hold": {
+          "unit": "ms",
+          "value": 2648.158231
+        },
+        "s3.e1.visible": {
+          "unit": "ms",
+          "value": 3833.333333
+        },
+        "s3.layers": {
+          "unit": "count",
+          "value": 1
+        },
+        "s3.length": {
+          "unit": "ms",
+          "value": 3833.333333
+        },
+        "shots": {
+          "unit": "count",
+          "value": 3
+        }
+      },
+      "id": "0007-launch-titles",
+      "reference_coverage": {
+        "golden_gap": [
+          {
+            "gap": 66.666667,
+            "key": "duration"
+          },
+          {
+            "gap": 66.666667,
+            "key": "s1.cut"
+          },
+          {
+            "gap": 0,
+            "key": "s1.e1.enter.ms"
+          },
+          {
+            "gap": 0,
+            "key": "s1.e1.enter.x"
+          },
+          {
+            "gap": 2,
+            "key": "s1.e1.exit.x"
+          },
+          {
+            "gap": 27,
+            "key": "s1.e1.exit.x.tau"
+          },
+          {
+            "gap": 498.079115,
+            "key": "s1.e1.hold"
+          },
+          {
+            "gap": 66.666667,
+            "key": "s1.length"
+          },
+          {
+            "gap": 33.333334,
+            "key": "s2.cut"
+          },
+          {
+            "gap": 0,
+            "key": "s2.e1.enter.ms"
+          },
+          {
+            "gap": 0,
+            "key": "s2.e1.enter.x"
+          },
+          {
+            "gap": 0,
+            "key": "s2.e1.exit.ms"
+          },
+          {
+            "gap": 3,
+            "key": "s2.e1.exit.x"
+          },
+          {
+            "gap": 24,
+            "key": "s2.e1.exit.x.tau"
+          },
+          {
+            "gap": 14.079115,
+            "key": "s2.e1.move1.at"
+          },
+          {
+            "gap": 0,
+            "key": "s2.e1.move1.ms"
+          },
+          {
+            "gap": 0,
+            "key": "s2.e1.move1.y"
+          },
+          {
+            "gap": 0.333333,
+            "key": "s2.e2.after_first"
+          },
+          {
+            "gap": 33.333333,
+            "key": "s2.length"
+          },
+          {
+            "gap": 66.666667,
+            "key": "s3.cut"
+          },
+          {
+            "gap": 92,
+            "key": "s3.e1.enter.ms"
+          },
+          {
+            "gap": 0,
+            "key": "s3.e1.enter.x"
+          },
+          {
+            "gap": 3,
+            "key": "s3.e1.exit.scale"
+          },
+          {
+            "gap": 14,
+            "key": "s3.e1.exit.scale.tau"
+          },
+          {
+            "gap": 33.333333,
+            "key": "s3.length"
+          },
+          {
+            "gap": 0,
+            "key": "shots"
+          }
+        ],
+        "matched": 26,
+        "measures": 26,
+        "unmatched": 6
+      },
+      "status": "ready"
+    },
+    {
+      "clip": "e7009fb3a8e11c29ddd8fc19bdecda5788711fde59e71a8bd082677341e3db3d",
+      "contact_sheet": {
+        "frames": [
+          0,
+          7,
+          8,
+          15,
+          16,
+          23,
+          95,
+          100,
+          105,
+          110,
+          115,
+          116,
+          121,
+          127,
+          199
+        ],
+        "hash": "234036ab53a84eb979146c28f0ef2182a75a96082036137c09ce769534d1f084"
+      },
+      "features": {
+        "duration": {
+          "unit": "ms",
+          "value": 6666.666667
+        },
+        "s1.cut": {
+          "unit": "ms",
+          "value": 6666.666667
+        },
+        "s1.e1.appears": {
+          "unit": "ms",
+          "value": 0
+        },
+        "s1.e1.enter.ms": {
+          "unit": "ms",
+          "value": 540
+        },
+        "s1.e1.enter.y": {
+          "unit": "px",
+          "value": -22
+        },
+        "s1.e1.visible": {
+          "unit": "ms",
+          "value": 2700
+        },
+        "s1.e2.after_first": {
+          "unit": "ms",
+          "value": 266.666667
+        },
+        "s1.e2.appears": {
+          "unit": "ms",
+          "value": 266.666667
+        },
+        "s1.e2.enter.ms": {
+          "unit": "ms",
+          "value": 540
+        },
+        "s1.e2.enter.y": {
+          "unit": "px",
+          "value": -22
+        },
+        "s1.e2.visible": {
+          "unit": "ms",
+          "value": 2900
+        },
+        "s1.e3.after_first": {
+          "unit": "ms",
+          "value": 3166.666667
+        },
+        "s1.e3.appears": {
+          "unit": "ms",
+          "value": 3166.666667
+        },
+        "s1.e3.enter.ms": {
+          "unit": "ms",
+          "value": 360
+        },
+        "s1.e3.enter.scale": {
+          "unit": "permille",
+          "value": 999
+        },
+        "s1.e3.move1.at": {
+          "unit": "ms",
+          "value": 500.333333
+        },
+        "s1.e3.move1.ms": {
+          "unit": "ms",
+          "value": 375
+        },
+        "s1.e3.move1.x": {
+          "unit": "px",
+          "value": -272
+        },
+        "s1.e3.visible": {
+          "unit": "ms",
+          "value": 3500
+        },
+        "s1.e4.after_first": {
+          "unit": "ms",
+          "value": 3866.666667
+        },
+        "s1.e4.appears": {
+          "unit": "ms",
+          "value": 3866.666667
+        },
+        "s1.e4.enter.ms": {
+          "unit": "ms",
+          "value": 360
+        },
+        "s1.e4.enter.x": {
+          "unit": "px",
+          "value": -42
+        },
+        "s1.e4.visible": {
+          "unit": "ms",
+          "value": 2800
+        },
+        "s1.layers": {
+          "unit": "count",
+          "value": 4
+        },
+        "s1.length": {
+          "unit": "ms",
+          "value": 6666.666667
+        },
+        "shots": {
+          "unit": "count",
+          "value": 1
+        }
+      },
+      "id": "0008-closing-lockup",
+      "reference_coverage": {
+        "golden_gap": [
+          {
+            "gap": 0,
+            "key": "duration"
+          },
+          {
+            "gap": 0,
+            "key": "s1.cut"
+          },
+          {
+            "gap": 41.666667,
+            "key": "s1.e1.appears"
+          },
+          {
+            "gap": 40,
+            "key": "s1.e1.enter.ms"
+          },
+          {
+            "gap": 0,
+            "key": "s1.e1.enter.y"
+          },
+          {
+            "gap": 33.333333,
+            "key": "s1.e1.visible"
+          },
+          {
+            "gap": 16.666667,
+            "key": "s1.e2.after_first"
+          },
+          {
+            "gap": 25,
+            "key": "s1.e2.appears"
+          },
+          {
+            "gap": 316.666667,
+            "key": "s1.e2.visible"
+          },
+          {
+            "gap": 83.333333,
+            "key": "s1.e3.move1.ms"
+          },
+          {
+            "gap": 63,
+            "key": "s1.e3.move1.x"
+          },
+          {
+            "gap": 8.333333,
+            "key": "s1.e4.appears"
+          },
+          {
+            "gap": 193.333333,
+            "key": "s1.e4.enter.ms"
+          },
+          {
+            "gap": 0,
+            "key": "s1.length"
+          },
+          {
+            "gap": 0,
+            "key": "shots"
+          }
+        ],
+        "matched": 15,
+        "measures": 15,
+        "unmatched": 6
+      },
+      "status": "ready"
+    },
+    {
+      "clip": "a457a8f447bb79afa7790f65cf5b83352350fd6c78d1a450b0d10b4cdaae58c8",
+      "contact_sheet": {
+        "frames": [
+          0,
+          23,
+          46,
+          119,
+          120,
+          193,
+          201,
+          209,
+          269,
+          270,
+          405,
+          413,
+          420,
+          421,
+          438,
+          457,
+          465,
+          483,
+          500,
+          599,
+          600,
+          612,
+          613,
+          626,
+          627,
+          630,
+          639,
+          641,
+          647,
+          648,
+          654,
+          666,
+          668,
+          683,
+          698,
+          709,
+          719,
+          725,
+          736,
+          746,
+          869
+        ],
+        "hash": "5c2b68e777bbf6a211a07f7ea81e306672433404fdafeb14e31318d60daf9f2b"
+      },
+      "features": {
+        "duration": {
+          "unit": "ms",
+          "value": 14500
+        },
+        "s1.cut": {
+          "unit": "ms",
+          "value": 2000
+        },
+        "s1.e1.appears": {
+          "unit": "ms",
+          "value": 0
+        },
+        "s1.e1.enter.ms": {
+          "unit": "ms",
+          "value": 780
+        },
+        "s1.e1.enter.scale": {
+          "unit": "permille",
+          "value": 40
+        },
+        "s1.e1.visible": {
+          "unit": "ms",
+          "value": 2000
+        },
+        "s1.e2.after_first": {
+          "unit": "ms",
+          "value": 250
+        },
+        "s1.e2.appears": {
+          "unit": "ms",
+          "value": 250
+        },
+        "s1.e2.visible": {
+          "unit": "ms",
+          "value": 1750
+        },
+        "s1.layers": {
+          "unit": "count",
+          "value": 2
+        },
+        "s1.length": {
+          "unit": "ms",
+          "value": 2000
+        },
+        "s2.cut": {
+          "unit": "ms",
+          "value": 4500
+        },
+        "s2.e1.appears": {
+          "unit": "ms",
+          "value": 0
+        },
+        "s2.e1.visible": {
+          "unit": "ms",
+          "value": 2500
+        },
+        "s2.e2.after_first": {
+          "unit": "ms",
+          "value": 0
+        },
+        "s2.e2.appears": {
+          "unit": "ms",
+          "value": 0
+        },
+        "s2.e2.exit.ms": {
+          "unit": "ms",
+          "value": 270
+        },
+        "s2.e2.exit.scale": {
+          "unit": "permille",
+          "value": -9
+        },
+        "s2.e2.exit.scale.tau": {
+          "unit": "ms",
+          "value": 125
+        },
+        "s2.e2.exit.x": {
+          "unit": "px",
+          "value": -8
+        },
+        "s2.e2.exit.x.tau": {
+          "unit": "ms",
+          "value": 125
+        },
+        "s2.e2.hold": {
+          "unit": "ms",
+          "value": 1230
+        },
+        "s2.e2.visible": {
+          "unit": "ms",
+          "value": 1500
+        },
+        "s2.e3.after_first": {
+          "unit": "ms",
+          "value": 0
+        },
+        "s2.e3.appears": {
+          "unit": "ms",
+          "value": 0
+        },
+        "s2.e3.visible": {
+          "unit": "ms",
+          "value": 2500
+        },
+        "s2.e4.after_first": {
+          "unit": "ms",
+          "value": 1500
+        },
+        "s2.e4.appears": {
+          "unit": "ms",
+          "value": 1500
+        },
+        "s2.e4.visible": {
+          "unit": "ms",
+          "value": 1000
+        },
+        "s2.e5.after_first": {
+          "unit": "ms",
+          "value": 2000
+        },
+        "s2.e5.appears": {
+          "unit": "ms",
+          "value": 2000
+        },
+        "s2.e5.visible": {
+          "unit": "ms",
+          "value": 500
+        },
+        "s2.layers": {
+          "unit": "count",
+          "value": 5
+        },
+        "s2.length": {
+          "unit": "ms",
+          "value": 2500
+        },
+        "s3.cut": {
+          "unit": "ms",
+          "value": 10000
+        },
+        "s3.e1.appears": {
+          "unit": "ms",
+          "value": 0
+        },
+        "s3.e1.move1.at": {
+          "unit": "ms",
+          "value": 2500
+        },
+        "s3.e1.move1.ms": {
+          "unit": "ms",
+          "value": 630
+        },
+        "s3.e1.move1.scale": {
+          "unit": "permille",
+          "value": -250
+        },
+        "s3.e1.move2.at": {
+          "unit": "ms",
+          "value": 2500
+        },
+        "s3.e1.move2.ms": {
+          "unit": "ms",
+          "value": 630
+        },
+        "s3.e1.move2.x": {
+          "unit": "px",
+          "value": -18
+        },
+        "s3.e1.move3.at": {
+          "unit": "ms",
+          "value": 2500
+        },
+        "s3.e1.move3.ms": {
+          "unit": "ms",
+          "value": 630
+        },
+        "s3.e1.move3.y": {
+          "unit": "px",
+          "value": -200
+        },
+        "s3.e1.visible": {
+          "unit": "ms",
+          "value": 5500
+        },
+        "s3.e2.after_first": {
+          "unit": "ms",
+          "value": 0
+        },
+        "s3.e2.appears": {
+          "unit": "ms",
+          "value": 0
+        },
+        "s3.e2.move1.at": {
+          "unit": "ms",
+          "value": 2500
+        },
+        "s3.e2.move1.ms": {
+          "unit": "ms",
+          "value": 630
+        },
+        "s3.e2.move1.scale": {
+          "unit": "permille",
+          "value": -250
+        },
+        "s3.e2.move2.at": {
+          "unit": "ms",
+          "value": 2500
+        },
+        "s3.e2.move2.ms": {
+          "unit": "ms",
+          "value": 630
+        },
+        "s3.e2.move2.y": {
+          "unit": "px",
+          "value": -200
+        },
+        "s3.e2.visible": {
+          "unit": "ms",
+          "value": 5500
+        },
+        "s3.e3.after_first": {
+          "unit": "ms",
+          "value": 500
+        },
+        "s3.e3.appears": {
+          "unit": "ms",
+          "value": 500
+        },
+        "s3.e3.exit.ms": {
+          "unit": "ms",
+          "value": 270
+        },
+        "s3.e3.exit.scale": {
+          "unit": "permille",
+          "value": -9
+        },
+        "s3.e3.exit.scale.tau": {
+          "unit": "ms",
+          "value": 125
+        },
+        "s3.e3.exit.x": {
+          "unit": "px",
+          "value": -8
+        },
+        "s3.e3.exit.x.tau": {
+          "unit": "ms",
+          "value": 125
+        },
+        "s3.e3.hold": {
+          "unit": "ms",
+          "value": 1750
+        },
+        "s3.e3.visible": {
+          "unit": "ms",
+          "value": 2016.666667
+        },
+        "s3.e4.after_first": {
+          "unit": "ms",
+          "value": 3250
+        },
+        "s3.e4.appears": {
+          "unit": "ms",
+          "value": 3250
+        },
+        "s3.e4.enter.ms": {
+          "unit": "ms",
+          "value": 600
+        },
+        "s3.e4.enter.x": {
+          "unit": "px",
+          "value": -539
+        },
+        "s3.e4.visible": {
+          "unit": "ms",
+          "value": 2250
+        },
+        "s3.e5.after_first": {
+          "unit": "ms",
+          "value": 3850
+        },
+        "s3.e5.appears": {
+          "unit": "ms",
+          "value": 3850
+        },
+        "s3.e5.visible": {
+          "unit": "ms",
+          "value": 1650
+        },
+        "s3.layers": {
+          "unit": "count",
+          "value": 5
+        },
+        "s3.length": {
+          "unit": "ms",
+          "value": 5500
+        },
+        "s4.cut": {
+          "unit": "ms",
+          "value": 14500
+        },
+        "s4.e1.appears": {
+          "unit": "ms",
+          "value": 0
+        },
+        "s4.e1.enter.ms": {
+          "unit": "ms",
+          "value": 450
+        },
+        "s4.e1.enter.x": {
+          "unit": "px",
+          "value": -373
+        },
+        "s4.e1.enter.y": {
+          "unit": "px",
+          "value": 240
+        },
+        "s4.e1.visible": {
+          "unit": "ms",
+          "value": 4500
+        },
+        "s4.e2.after_first": {
+          "unit": "ms",
+          "value": 200
+        },
+        "s4.e2.appears": {
+          "unit": "ms",
+          "value": 200
+        },
+        "s4.e2.enter.ms": {
+          "unit": "ms",
+          "value": 600
+        },
+        "s4.e2.enter.scale": {
+          "unit": "permille",
+          "value": 121000
+        },
+        "s4.e2.enter.x": {
+          "unit": "px",
+          "value": 160
+        },
+        "s4.e2.move1.at": {
+          "unit": "ms",
+          "value": 1433.333333
+        },
+        "s4.e2.move1.ms": {
+          "unit": "ms",
+          "value": 366.666667
+        },
+        "s4.e2.move1.scale": {
+          "unit": "permille",
+          "value": 0
+        },
+        "s4.e2.visible": {
+          "unit": "ms",
+          "value": 4300
+        },
+        "s4.e3.after_first": {
+          "unit": "ms",
+          "value": 650
+        },
+        "s4.e3.appears": {
+          "unit": "ms",
+          "value": 650
+        },
+        "s4.e3.enter.ms": {
+          "unit": "ms",
+          "value": 500
+        },
+        "s4.e3.enter.scale": {
+          "unit": "permille",
+          "value": 53000
+        },
+        "s4.e3.move1.at": {
+          "unit": "ms",
+          "value": 1433.333333
+        },
+        "s4.e3.move1.ms": {
+          "unit": "ms",
+          "value": 366.666667
+        },
+        "s4.e3.move1.scale": {
+          "unit": "permille",
+          "value": 0
+        },
+        "s4.e3.visible": {
+          "unit": "ms",
+          "value": 3850
+        },
+        "s4.e4.after_first": {
+          "unit": "ms",
+          "value": 800
+        },
+        "s4.e4.appears": {
+          "unit": "ms",
+          "value": 800
+        },
+        "s4.e4.enter.ms": {
+          "unit": "ms",
+          "value": 600
+        },
+        "s4.e4.enter.x": {
+          "unit": "px",
+          "value": 56
+        },
+        "s4.e4.visible": {
+          "unit": "ms",
+          "value": 3700
+        },
+        "s4.layers": {
+          "unit": "count",
+          "value": 4
+        },
+        "s4.length": {
+          "unit": "ms",
+          "value": 4500
+        },
+        "shots": {
+          "unit": "count",
+          "value": 4
+        }
+      },
+      "id": "designer-feature-film",
+      "reference_coverage": null,
+      "status": "ready"
+    }
+  ]
+}

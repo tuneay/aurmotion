@@ -1,0 +1,44 @@
+{
+  "brief": "aurmotion'ın açılışı, üç başlık, ürün adı ve iki iddia, siyah zemin, Hanken Grotesk, 94 BPM",
+  "brief_source": "docs/altin-ornekler-raporu.md §6.1",
+  "id": "0007-launch-titles",
+  "moment": "opening",
+  "ours": {
+    "assets": {
+      "font_display": {
+        "blake3": "cd9f2c1750ab4ce6ec421198723606eab73756a193766bffd7dfd9fb5b5faad8",
+        "file": "fonts/hanken-grotesk/HankenGrotesk[wght].ttf"
+      }
+    },
+    "batch": "packages/sdk/examples/out/golden/0007-launch-titles.batch.json",
+    "batch_sha256": "c0b244b5d2db6a91a6bcb2d1ce858f47a06ae5065b0e633aef84f12dfdb3730b",
+    "document": "9262498412090d6eea163b97ebf07b2d864bc9ada79b487295b98608f29e8810",
+    "gates": {
+      "banding": true,
+      "brand_color.png": true,
+      "brand_color.video": true,
+      "cadence": true,
+      "color_tags": true,
+      "decodable": true,
+      "determinism": true,
+      "empty_frames": true,
+      "flash": true
+    },
+    "render_document": "9262498412090d6eea163b97ebf07b2d864bc9ada79b487295b98608f29e8810",
+    "script": "packages/sdk/examples/golden/0007-launch-titles.ts"
+  },
+  "reference": {
+    "end_ms": 15933,
+    "fps": 30,
+    "frames": [
+      174,
+      478
+    ],
+    "id": "0007",
+    "source_sha256": "8705ff0e9a2c03f02b819c96c665dc2d51b0a6ac93bb5ba831531eda7f708de1",
+    "start_ms": 5800,
+    "tier": "a",
+    "video": "launch-film/0007-openai-introducing-gpt5/source.mp4"
+  },
+  "status": "ready"
+}

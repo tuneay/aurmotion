@@ -1,0 +1,51 @@
+{
+  "brief": "kapanış: iki satırlık rol ayrımı sloganı ve kilit",
+  "brief_source": "docs/altin-ornekler-raporu.md §6.1",
+  "id": "0008-closing-lockup",
+  "moment": "logo_lockup",
+  "ours": {
+    "assets": {
+      "font_display": {
+        "blake3": "cd9f2c1750ab4ce6ec421198723606eab73756a193766bffd7dfd9fb5b5faad8",
+        "file": "fonts/hanken-grotesk/HankenGrotesk[wght].ttf"
+      },
+      "mark": {
+        "blake3": "b87178c5ac1fef413e8e24be4a44dfe151589129de75c2252676db390e3ebeb7",
+        "file": "docs/marka/simge.svg",
+        "note": "The engine cannot draw the official mark: docs/marka/simge.svg cuts its sparkle with an SVG mask (UnsupportedVector: group has a mask). The render reads a mask-free derivative, the sparkle as a reversed subpath, without the mask's 0.8-unit rounding; not a brand asset (docs/altin-ornekler-raporu.md §5 E1; ADR 0103 §6)",
+        "render": "evals/golden/0008-closing-lockup/render-only/simge-nomask.svg",
+        "render_blake3": "c3f83d2da7c9a02494f85619d2336e09551cdee5232806e0b19639381c915cf2"
+      }
+    },
+    "batch": "packages/sdk/examples/out/golden/0008-closing-lockup.batch.json",
+    "batch_sha256": "dec862dbbd43d205159438227b6a6a548219482dbc9ee7c30a7b98ba9f6897d4",
+    "document": "15734600d0cb9934a82c11a42cf81115a6ce16e14492eaf7338196a11a48f7bb",
+    "gates": {
+      "banding": true,
+      "brand_color.png": true,
+      "brand_color.video": true,
+      "cadence": true,
+      "color_tags": true,
+      "decodable": true,
+      "determinism": true,
+      "empty_frames": true,
+      "flash": true
+    },
+    "render_document": "58e33b0b667d795d8c1f453a97dec3bbeb0f71a69d4cdd92b235d3352c3c0a56",
+    "script": "packages/sdk/examples/golden/0008-closing-lockup.ts"
+  },
+  "reference": {
+    "end_ms": 80667,
+    "fps": 24,
+    "frames": [
+      1776,
+      1936
+    ],
+    "id": "0008",
+    "source_sha256": "508ea02bde8b32b7a86e3bc3561e09c37ebe5973bfc9f36a2c71ad0cc75a41a1",
+    "start_ms": 74000,
+    "tier": "a",
+    "video": "feature-launch/0008-claude-cowork/source.mp4"
+  },
+  "status": "ready"
+}

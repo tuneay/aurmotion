@@ -1,0 +1,1219 @@
+{
+  "frames": [
+    0,
+    870
+  ],
+  "measured": [
+    {
+      "shot": "s1_serit",
+      "spec": {
+        "motion_spec": {
+          "by": "atelier-perception@0",
+          "critiques": [],
+          "events": [
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 0,
+                  "x2_milli": 0,
+                  "y1_milli": 250,
+                  "y2_milli": 950
+                }
+              },
+              "element": "serit",
+              "end_ms": {
+                "den": 1,
+                "num": 780
+              },
+              "from": 960,
+              "peak_ms": {
+                "den": 3,
+                "num": 50
+              },
+              "property": "scale",
+              "start_ms": {
+                "den": 1,
+                "num": 0
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "serit",
+              "end_ms": {
+                "den": 1,
+                "num": 2000
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 0
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "etiket_film",
+              "end_ms": {
+                "den": 1,
+                "num": 2000
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 250
+              },
+              "to": 1000,
+              "unit": "permille"
+            }
+          ],
+          "kind": "measurement",
+          "relations": [
+            {
+              "a": {
+                "edge": "start",
+                "element": "etiket_film"
+              },
+              "b": {
+                "edge": "start",
+                "element": "serit"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 1,
+                "num": 250
+              }
+            }
+          ],
+          "shot": "s1_serit"
+        }
+      },
+      "text": "s1_serit measurement, by atelier-perception@0\n0.00–0.78 s: serit scale 960→1000‰, bezier (0.000, 0.250, 0.000, 0.950), peak speed at 0.02 s.\n0.00–2.00 s: serit visible.\n0.25–2.00 s: etiket_film visible.\netiket_film starts 250 ms after serit starts.\n"
+    },
+    {
+      "shot": "s2_degisiklik",
+      "spec": {
+        "motion_spec": {
+          "by": "atelier-perception@0",
+          "critiques": [
+            {
+              "elements": [
+                "serit_yakin"
+              ],
+              "end_ms": {
+                "den": 1,
+                "num": 4500
+              },
+              "evidence": "standard",
+              "expected": {
+                "unit": "px",
+                "value": {
+                  "den": 1,
+                  "num": 0
+                },
+                "what": "outside"
+              },
+              "level": "warning",
+              "measured": {
+                "unit": "px",
+                "value": {
+                  "den": 5,
+                  "num": 11356
+                },
+                "what": "outside"
+              },
+              "rule": "GRS-12",
+              "start_ms": {
+                "den": 3,
+                "num": 6050
+              },
+              "suggestion": {
+                "text": "serit_yakin reaches 2271.2 px past action safe (3.5 % per edge, SMPTE ST 2046-1); bring it inside"
+              }
+            },
+            {
+              "elements": [],
+              "end_ms": {
+                "den": 1,
+                "num": 4500
+              },
+              "evidence": "standard",
+              "level": "info",
+              "measured": {
+                "unit": "count",
+                "value": {
+                  "den": 1,
+                  "num": 30
+                },
+                "what": "frames"
+              },
+              "rule": "unmeasured",
+              "start_ms": {
+                "den": 1,
+                "num": 4000
+              },
+              "suggestion": {
+                "text": "GRS-14: 30 frames between 4000 and 4500 ms show a shader, a layer whose geometry was not read, or a flat part under the flashing area; the engine's pixel gate counts them"
+              }
+            }
+          ],
+          "events": [
+            {
+              "curve": "unclassified",
+              "element": "serit_yakin",
+              "end_ms": {
+                "den": 1,
+                "num": 4500
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 2000
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "token_eski",
+              "end_ms": {
+                "den": 1,
+                "num": 3500
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 2000
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "token_on",
+              "end_ms": {
+                "den": 1,
+                "num": 4500
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 2000
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "exp_in": {
+                  "tau_ms": 125
+                }
+              },
+              "element": "token_eski",
+              "end_ms": {
+                "den": 1,
+                "num": 3500
+              },
+              "from": 1000,
+              "peak_ms": {
+                "den": 3,
+                "num": 10400
+              },
+              "property": "scale",
+              "start_ms": {
+                "den": 1,
+                "num": 3230
+              },
+              "to": 991,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "exp_in": {
+                  "tau_ms": 125
+                }
+              },
+              "element": "token_eski",
+              "end_ms": {
+                "den": 1,
+                "num": 3500
+              },
+              "from": 978,
+              "peak_ms": {
+                "den": 3,
+                "num": 10400
+              },
+              "property": "x",
+              "start_ms": {
+                "den": 1,
+                "num": 3230
+              },
+              "to": 970,
+              "unit": "px"
+            },
+            {
+              "curve": "unclassified",
+              "element": "token_yeni",
+              "end_ms": {
+                "den": 1,
+                "num": 4500
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 3500
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "degisen_yakin",
+              "end_ms": {
+                "den": 1,
+                "num": 4500
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 4000
+              },
+              "to": 1000,
+              "unit": "permille"
+            }
+          ],
+          "kind": "measurement",
+          "relations": [
+            {
+              "a": {
+                "edge": "start",
+                "element": "token_yeni"
+              },
+              "b": {
+                "edge": "start",
+                "element": "serit_yakin"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 1,
+                "num": 1500
+              }
+            },
+            {
+              "a": {
+                "edge": "start",
+                "element": "degisen_yakin"
+              },
+              "b": {
+                "edge": "start",
+                "element": "token_yeni"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 1,
+                "num": 500
+              }
+            }
+          ],
+          "shot": "s2_degisiklik"
+        }
+      },
+      "text": "s2_degisiklik measurement, by atelier-perception@0\n2.00–4.50 s: serit_yakin visible.\n2.00–3.50 s: token_eski visible.\n2.00–4.50 s: token_on visible.\n3.23–3.50 s: token_eski scale 1000→991‰, exp-in τ 125 ms, peak speed at 3.47 s.\n3.23–3.50 s: token_eski x 978→970 px, exp-in τ 125 ms, peak speed at 3.47 s.\n3.50–4.50 s: token_yeni visible.\n4.00–4.50 s: degisen_yakin visible.\nserit_yakin, token_eski and token_on start together at 2.00 s.\ntoken_yeni starts 1500 ms after serit_yakin starts.\ndegisen_yakin starts 500 ms after token_yeni starts.\n⚠ warning 2.02–4.50 s GRS-12: serit_yakin reaches 2271.2 px past action safe (3.5 % per edge, SMPTE ST 2046-1); bring it inside [measured outside 2271.20 px; expected 0 px]\n· 4.00–4.50 s unmeasured: GRS-14: 30 frames between 4000 and 4500 ms show a shader, a layer whose geometry was not read, or a flat part under the flashing area; the engine's pixel gate counts them [measured frames 30]\n"
+    },
+    {
+      "shot": "s3_kanit",
+      "spec": {
+        "motion_spec": {
+          "by": "atelier-perception@0",
+          "critiques": [
+            {
+              "elements": [
+                "degisen"
+              ],
+              "end_ms": {
+                "den": 3,
+                "num": 22100
+              },
+              "evidence": "recommendation",
+              "expected": {
+                "unit": "px",
+                "value": {
+                  "den": 1,
+                  "num": 10
+                },
+                "what": "screen_speed"
+              },
+              "level": "warning",
+              "measured": {
+                "unit": "px",
+                "value": {
+                  "den": 100,
+                  "num": 5839
+                },
+                "what": "screen_speed"
+              },
+              "rule": "HRK-16",
+              "start_ms": {
+                "den": 3,
+                "num": 21800
+              },
+              "suggestion": {
+                "text": "degisen moves up to 58.4 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5)"
+              }
+            },
+            {
+              "elements": [
+                "serit_genis"
+              ],
+              "end_ms": {
+                "den": 3,
+                "num": 22100
+              },
+              "evidence": "recommendation",
+              "expected": {
+                "unit": "px",
+                "value": {
+                  "den": 1,
+                  "num": 10
+                },
+                "what": "screen_speed"
+              },
+              "level": "warning",
+              "measured": {
+                "unit": "px",
+                "value": {
+                  "den": 20,
+                  "num": 1197
+                },
+                "what": "screen_speed"
+              },
+              "rule": "HRK-16",
+              "start_ms": {
+                "den": 3,
+                "num": 21800
+              },
+              "suggestion": {
+                "text": "serit_genis moves up to 59.9 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5)"
+              }
+            },
+            {
+              "elements": [
+                "sayi_218"
+              ],
+              "end_ms": {
+                "den": 3,
+                "num": 23950
+              },
+              "evidence": "recommendation",
+              "expected": {
+                "unit": "px",
+                "value": {
+                  "den": 1,
+                  "num": 10
+                },
+                "what": "screen_speed"
+              },
+              "level": "warning",
+              "measured": {
+                "unit": "px",
+                "value": {
+                  "den": 1000,
+                  "num": 172699
+                },
+                "what": "screen_speed"
+              },
+              "rule": "HRK-16",
+              "start_ms": {
+                "den": 1,
+                "num": 7750
+              },
+              "suggestion": {
+                "text": "sayi_218 moves up to 172.7 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5)"
+              }
+            }
+          ],
+          "events": [
+            {
+              "curve": "unclassified",
+              "element": "degisen",
+              "end_ms": {
+                "den": 1,
+                "num": 10000
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 4500
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "serit_genis",
+              "end_ms": {
+                "den": 1,
+                "num": 10000
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 4500
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "etiket_yalnizca",
+              "end_ms": {
+                "den": 3,
+                "num": 21050
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 5000
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "exp_in": {
+                  "tau_ms": 125
+                }
+              },
+              "element": "etiket_yalnizca",
+              "end_ms": {
+                "den": 1,
+                "num": 7020
+              },
+              "from": 1000,
+              "peak_ms": {
+                "den": 3,
+                "num": 20950
+              },
+              "property": "scale",
+              "start_ms": {
+                "den": 1,
+                "num": 6750
+              },
+              "to": 991,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "exp_in": {
+                  "tau_ms": 125
+                }
+              },
+              "element": "etiket_yalnizca",
+              "end_ms": {
+                "den": 1,
+                "num": 7020
+              },
+              "from": 1032,
+              "peak_ms": {
+                "den": 3,
+                "num": 20950
+              },
+              "property": "x",
+              "start_ms": {
+                "den": 1,
+                "num": 6750
+              },
+              "to": 1024,
+              "unit": "px"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 920,
+                  "x2_milli": 60,
+                  "y1_milli": 30,
+                  "y2_milli": 980
+                }
+              },
+              "element": "degisen",
+              "end_ms": {
+                "den": 1,
+                "num": 7630
+              },
+              "from": 1000,
+              "peak_ms": {
+                "den": 3,
+                "num": 21950
+              },
+              "property": "scale",
+              "start_ms": {
+                "den": 1,
+                "num": 7000
+              },
+              "to": 750,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 920,
+                  "x2_milli": 60,
+                  "y1_milli": 30,
+                  "y2_milli": 980
+                }
+              },
+              "element": "degisen",
+              "end_ms": {
+                "den": 1,
+                "num": 7630
+              },
+              "from": 1032,
+              "peak_ms": {
+                "den": 3,
+                "num": 21950
+              },
+              "property": "x",
+              "start_ms": {
+                "den": 1,
+                "num": 7000
+              },
+              "to": 1014,
+              "unit": "px"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 920,
+                  "x2_milli": 60,
+                  "y1_milli": 30,
+                  "y2_milli": 980
+                }
+              },
+              "element": "degisen",
+              "end_ms": {
+                "den": 1,
+                "num": 7630
+              },
+              "from": 500,
+              "peak_ms": {
+                "den": 3,
+                "num": 21950
+              },
+              "property": "y",
+              "start_ms": {
+                "den": 1,
+                "num": 7000
+              },
+              "to": 300,
+              "unit": "px"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 920,
+                  "x2_milli": 60,
+                  "y1_milli": 30,
+                  "y2_milli": 980
+                }
+              },
+              "element": "serit_genis",
+              "end_ms": {
+                "den": 1,
+                "num": 7630
+              },
+              "from": 1000,
+              "peak_ms": {
+                "den": 3,
+                "num": 21950
+              },
+              "property": "scale",
+              "start_ms": {
+                "den": 1,
+                "num": 7000
+              },
+              "to": 750,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 920,
+                  "x2_milli": 60,
+                  "y1_milli": 30,
+                  "y2_milli": 980
+                }
+              },
+              "element": "serit_genis",
+              "end_ms": {
+                "den": 1,
+                "num": 7630
+              },
+              "from": 500,
+              "peak_ms": {
+                "den": 3,
+                "num": 21950
+              },
+              "property": "y",
+              "start_ms": {
+                "den": 1,
+                "num": 7000
+              },
+              "to": 300,
+              "unit": "px"
+            },
+            {
+              "curve": "unclassified",
+              "element": "sayi_218",
+              "end_ms": {
+                "den": 1,
+                "num": 10000
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 7750
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 0,
+                  "x2_milli": 0,
+                  "y1_milli": 250,
+                  "y2_milli": 950
+                }
+              },
+              "element": "sayi_218",
+              "end_ms": {
+                "den": 1,
+                "num": 8350
+              },
+              "from": 960,
+              "peak_ms": {
+                "den": 3,
+                "num": 23300
+              },
+              "property": "x",
+              "start_ms": {
+                "den": 1,
+                "num": 7750
+              },
+              "to": 421,
+              "unit": "px"
+            },
+            {
+              "curve": "unclassified",
+              "element": "etiket_ayni",
+              "end_ms": {
+                "den": 1,
+                "num": 10000
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 8350
+              },
+              "to": 1000,
+              "unit": "permille"
+            }
+          ],
+          "kind": "measurement",
+          "relations": [
+            {
+              "a": {
+                "edge": "start",
+                "element": "etiket_yalnizca"
+              },
+              "b": {
+                "edge": "start",
+                "element": "degisen"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 1,
+                "num": 500
+              }
+            },
+            {
+              "a": {
+                "edge": "start",
+                "element": "sayi_218"
+              },
+              "b": {
+                "edge": "start",
+                "element": "etiket_yalnizca"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 1,
+                "num": 2750
+              }
+            },
+            {
+              "a": {
+                "edge": "start",
+                "element": "etiket_ayni"
+              },
+              "b": {
+                "edge": "start",
+                "element": "sayi_218"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 1,
+                "num": 600
+              }
+            }
+          ],
+          "shot": "s3_kanit"
+        }
+      },
+      "text": "s3_kanit measurement, by atelier-perception@0\n4.50–10.00 s: degisen visible.\n4.50–10.00 s: serit_genis visible.\n5.00–7.02 s: etiket_yalnizca visible.\n6.75–7.02 s: etiket_yalnizca scale 1000→991‰, exp-in τ 125 ms, peak speed at 6.98 s.\n6.75–7.02 s: etiket_yalnizca x 1032→1024 px, exp-in τ 125 ms, peak speed at 6.98 s.\n7.00–7.63 s: degisen scale 1000→750‰, bezier (0.920, 0.030, 0.060, 0.980), peak speed at 7.32 s.\n7.00–7.63 s: degisen x 1032→1014 px, bezier (0.920, 0.030, 0.060, 0.980), peak speed at 7.32 s.\n7.00–7.63 s: degisen y 500→300 px, bezier (0.920, 0.030, 0.060, 0.980), peak speed at 7.32 s.\n7.00–7.63 s: serit_genis scale 1000→750‰, bezier (0.920, 0.030, 0.060, 0.980), peak speed at 7.32 s.\n7.00–7.63 s: serit_genis y 500→300 px, bezier (0.920, 0.030, 0.060, 0.980), peak speed at 7.32 s.\n7.75–10.00 s: sayi_218 visible.\n7.75–8.35 s: sayi_218 x 960→421 px, bezier (0.000, 0.250, 0.000, 0.950), peak speed at 7.77 s.\n8.35–10.00 s: etiket_ayni visible.\ndegisen and serit_genis start together at 4.50 s.\netiket_yalnizca starts 500 ms after degisen starts.\nsayi_218 starts 2750 ms after etiket_yalnizca starts.\netiket_ayni starts 600 ms after sayi_218 starts.\n⚠ warning 7.27–7.37 s HRK-16: degisen moves up to 58.4 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5) [measured screen_speed 58.39 px; expected 10 px]\n⚠ warning 7.27–7.37 s HRK-16: serit_genis moves up to 59.9 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5) [measured screen_speed 59.85 px; expected 10 px]\n⚠ warning 7.75–7.98 s HRK-16: sayi_218 moves up to 172.7 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5) [measured screen_speed 172.70 px; expected 10 px]\n"
+    },
+    {
+      "shot": "s4_imza",
+      "spec": {
+        "motion_spec": {
+          "by": "atelier-perception@0",
+          "critiques": [
+            {
+              "elements": [
+                "govde"
+              ],
+              "end_ms": {
+                "den": 3,
+                "num": 30500
+              },
+              "evidence": "recommendation",
+              "expected": {
+                "unit": "px",
+                "value": {
+                  "den": 1,
+                  "num": 10
+                },
+                "what": "screen_speed"
+              },
+              "level": "warning",
+              "measured": {
+                "unit": "px",
+                "value": {
+                  "den": 250,
+                  "num": 33501
+                },
+                "what": "screen_speed"
+              },
+              "rule": "HRK-16",
+              "start_ms": {
+                "den": 1,
+                "num": 10000
+              },
+              "suggestion": {
+                "text": "govde moves up to 134.0 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5)"
+              }
+            },
+            {
+              "elements": [
+                "daire"
+              ],
+              "end_ms": {
+                "den": 3,
+                "num": 31000
+              },
+              "evidence": "recommendation",
+              "expected": {
+                "unit": "px",
+                "value": {
+                  "den": 1,
+                  "num": 10
+                },
+                "what": "screen_speed"
+              },
+              "level": "warning",
+              "measured": {
+                "unit": "px",
+                "value": {
+                  "den": 1000,
+                  "num": 52443
+                },
+                "what": "screen_speed"
+              },
+              "rule": "HRK-16",
+              "start_ms": {
+                "den": 1,
+                "num": 10200
+              },
+              "suggestion": {
+                "text": "daire moves up to 52.4 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5)"
+              }
+            },
+            {
+              "elements": [
+                "ad"
+              ],
+              "end_ms": {
+                "den": 3,
+                "num": 32500
+              },
+              "evidence": "recommendation",
+              "expected": {
+                "unit": "px",
+                "value": {
+                  "den": 1,
+                  "num": 10
+                },
+                "what": "screen_speed"
+              },
+              "level": "warning",
+              "measured": {
+                "unit": "px",
+                "value": {
+                  "den": 1000,
+                  "num": 17943
+                },
+                "what": "screen_speed"
+              },
+              "rule": "HRK-16",
+              "start_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "suggestion": {
+                "text": "ad moves up to 17.9 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5)"
+              }
+            }
+          ],
+          "events": [
+            {
+              "curve": "unclassified",
+              "element": "govde",
+              "end_ms": {
+                "den": 1,
+                "num": 14500
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 10000
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 0,
+                  "x2_milli": 0,
+                  "y1_milli": 250,
+                  "y2_milli": 950
+                }
+              },
+              "element": "govde",
+              "end_ms": {
+                "den": 1,
+                "num": 10450
+              },
+              "from": 1014,
+              "peak_ms": {
+                "den": 3,
+                "num": 30050
+              },
+              "property": "x",
+              "start_ms": {
+                "den": 1,
+                "num": 10000
+              },
+              "to": 641,
+              "unit": "px"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 0,
+                  "x2_milli": 0,
+                  "y1_milli": 250,
+                  "y2_milli": 950
+                }
+              },
+              "element": "govde",
+              "end_ms": {
+                "den": 1,
+                "num": 10450
+              },
+              "from": 300,
+              "peak_ms": {
+                "den": 3,
+                "num": 30050
+              },
+              "property": "y",
+              "start_ms": {
+                "den": 1,
+                "num": 10000
+              },
+              "to": 540,
+              "unit": "px"
+            },
+            {
+              "curve": {
+                "spring": {
+                  "bounce_milli": 150,
+                  "duration_ms": 500
+                }
+              },
+              "element": "daire",
+              "end_ms": {
+                "den": 1,
+                "num": 10700
+              },
+              "from": 1000,
+              "peak_ms": {
+                "den": 3,
+                "num": 30850
+              },
+              "property": "scale",
+              "start_ms": {
+                "den": 1,
+                "num": 10200
+              },
+              "to": 122000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "daire",
+              "end_ms": {
+                "den": 1,
+                "num": 14500
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 10200
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 0,
+                  "x2_milli": 0,
+                  "y1_milli": 250,
+                  "y2_milli": 950
+                }
+              },
+              "element": "daire",
+              "end_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "from": 431,
+              "peak_ms": {
+                "den": 3,
+                "num": 30650
+              },
+              "property": "x",
+              "start_ms": {
+                "den": 1,
+                "num": 10200
+              },
+              "to": 591,
+              "unit": "px"
+            },
+            {
+              "curve": {
+                "spring": {
+                  "bounce_milli": 150,
+                  "duration_ms": 500
+                }
+              },
+              "element": "parilti",
+              "end_ms": {
+                "den": 1,
+                "num": 11150
+              },
+              "from": 1000,
+              "peak_ms": {
+                "den": 3,
+                "num": 32200
+              },
+              "property": "scale",
+              "start_ms": {
+                "den": 1,
+                "num": 10650
+              },
+              "to": 54000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "parilti",
+              "end_ms": {
+                "den": 1,
+                "num": 14500
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 10650
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "ad",
+              "end_ms": {
+                "den": 1,
+                "num": 14500
+              },
+              "from": 0,
+              "property": "visible",
+              "start_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "to": 1000,
+              "unit": "permille"
+            },
+            {
+              "curve": {
+                "bezier": {
+                  "x1_milli": 0,
+                  "x2_milli": 0,
+                  "y1_milli": 250,
+                  "y2_milli": 950
+                }
+              },
+              "element": "ad",
+              "end_ms": {
+                "den": 1,
+                "num": 11400
+              },
+              "from": 641,
+              "peak_ms": {
+                "den": 3,
+                "num": 32450
+              },
+              "property": "x",
+              "start_ms": {
+                "den": 1,
+                "num": 10800
+              },
+              "to": 697,
+              "unit": "px"
+            },
+            {
+              "curve": "unclassified",
+              "element": "daire",
+              "end_ms": {
+                "den": 1,
+                "num": 12000
+              },
+              "from": 122000,
+              "peak_ms": {
+                "den": 3,
+                "num": 35150
+              },
+              "property": "scale",
+              "start_ms": {
+                "den": 3,
+                "num": 34900
+              },
+              "to": 122000,
+              "unit": "permille"
+            },
+            {
+              "curve": "unclassified",
+              "element": "parilti",
+              "end_ms": {
+                "den": 1,
+                "num": 12450
+              },
+              "from": 54000,
+              "peak_ms": {
+                "den": 3,
+                "num": 36500
+              },
+              "property": "scale",
+              "start_ms": {
+                "den": 3,
+                "num": 36250
+              },
+              "to": 54000,
+              "unit": "permille"
+            }
+          ],
+          "kind": "measurement",
+          "relations": [
+            {
+              "a": {
+                "edge": "start",
+                "element": "daire"
+              },
+              "b": {
+                "edge": "start",
+                "element": "govde"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 1,
+                "num": 200
+              }
+            },
+            {
+              "a": {
+                "edge": "start",
+                "element": "parilti"
+              },
+              "b": {
+                "edge": "start",
+                "element": "daire"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 1,
+                "num": 450
+              }
+            },
+            {
+              "a": {
+                "edge": "start",
+                "element": "ad"
+              },
+              "b": {
+                "edge": "start",
+                "element": "parilti"
+              },
+              "bound": "exactly",
+              "offset_ms": {
+                "den": 1,
+                "num": 150
+              }
+            }
+          ],
+          "shot": "s4_imza"
+        }
+      },
+      "text": "s4_imza measurement, by atelier-perception@0\n10.00–14.50 s: govde visible.\n10.00–10.45 s: govde x 1014→641 px, bezier (0.000, 0.250, 0.000, 0.950), peak speed at 10.02 s.\n10.00–10.45 s: govde y 300→540 px, bezier (0.000, 0.250, 0.000, 0.950), peak speed at 10.02 s.\n10.20–10.70 s: daire scale 1000→122000‰, spring T 500 ms b 150‰, peak speed at 10.28 s.\n10.20–14.50 s: daire visible.\n10.20–10.80 s: daire x 431→591 px, bezier (0.000, 0.250, 0.000, 0.950), peak speed at 10.22 s.\n10.65–11.15 s: parilti scale 1000→54000‰, spring T 500 ms b 150‰, peak speed at 10.73 s.\n10.65–14.50 s: parilti visible.\n10.80–14.50 s: ad visible.\n10.80–11.40 s: ad x 641→697 px, bezier (0.000, 0.250, 0.000, 0.950), peak speed at 10.82 s.\n11.63–12.00 s: daire scale 122000→122000‰, unclassified curve, peak speed at 11.72 s.\n12.08–12.45 s: parilti scale 54000→54000‰, unclassified curve, peak speed at 12.17 s.\ndaire starts 200 ms after govde starts.\nparilti starts 450 ms after daire starts.\nad starts 150 ms after parilti starts.\n⚠ warning 10.00–10.17 s HRK-16: govde moves up to 134.0 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5) [measured screen_speed 134.00 px; expected 10 px]\n⚠ warning 10.20–10.33 s HRK-16: daire moves up to 52.4 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5) [measured screen_speed 52.44 px; expected 10 px]\n⚠ warning 10.80–10.83 s HRK-16: ad moves up to 17.9 px a frame at 1080p with the shutter closed; it strobes past 10. Slow it, or blur it: the engine has the shutter (ADR 0070), the document cannot carry it yet (roadmap 1.5) [measured screen_speed 17.94 px; expected 10 px]\n"
+    }
+  ]
+}

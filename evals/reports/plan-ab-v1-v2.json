@@ -1,0 +1,117 @@
+{
+  "plan": "ab-v1-v2",
+  "reading": {
+    "asks": 384,
+    "blocked": [
+      {
+        "brief": "b7-ui-feature-1",
+        "needs": "P10: a mastered interface component of the product (asset mastery); without it a feature film would invent its screens (GRS-10)"
+      },
+      {
+        "brief": "b8-ui-feature-2",
+        "needs": "P10, as b7"
+      }
+    ],
+    "briefs": 8,
+    "comparisons": 32,
+    "cost_usd": {
+      "ab": [
+        221.161024,
+        285.161024
+      ],
+      "calibration": 33.612,
+      "films": [
+        194.191424,
+        258.191424
+      ],
+      "judges": {
+        "opus-5-5": 10.75584,
+        "other-family": 10.75584,
+        "sonnet-5-5": 5.45792
+      },
+      "total": [
+        254.773024,
+        318.773024
+      ]
+    },
+    "cross_family": true,
+    "films": 64,
+    "judges": {
+      "human": 3,
+      "model": 3
+    },
+    "judgments": 192,
+    "power": {
+      "detectable": [
+        {
+          "n": 32,
+          "preference": 0.74
+        },
+        {
+          "n": 192,
+          "preference": 0.61
+        }
+      ],
+      "preliminary": true,
+      "required": 194
+    },
+    "ready_briefs": 6,
+    "ready_only": {
+      "asks": 288,
+      "blocked": [],
+      "briefs": 6,
+      "comparisons": 24,
+      "cost_usd": {
+        "ab": [
+          165.870768,
+          213.870768
+        ],
+        "calibration": 33.612,
+        "films": [
+          145.643568,
+          193.643568
+        ],
+        "judges": {
+          "opus-5-5": 8.06688,
+          "other-family": 8.06688,
+          "sonnet-5-5": 4.09344
+        },
+        "total": [
+          199.482768,
+          247.482768
+        ]
+      },
+      "cross_family": true,
+      "films": 48,
+      "judges": {
+        "human": 3,
+        "model": 3
+      },
+      "judgments": 144,
+      "power": {
+        "detectable": [
+          {
+            "n": 24,
+            "preference": 0.78
+          },
+          {
+            "n": 144,
+            "preference": 0.62
+          }
+        ],
+        "preliminary": true,
+        "required": 194
+      },
+      "ready_briefs": 6,
+      "time": {
+        "films_hours": 2.795,
+        "human_minutes_each": 72
+      }
+    },
+    "time": {
+      "films_hours": 3.726667,
+      "human_minutes_each": 96
+    }
+  },
+  "version": 1
+}

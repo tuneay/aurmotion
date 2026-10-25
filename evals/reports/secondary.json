@@ -1,0 +1,106 @@
+[
+  {
+    "declared_bond_share": 1,
+    "entrance_bundle_share": 0.25,
+    "fabricated_data": 0,
+    "film": "golden/0007-launch-titles",
+    "focus_height_share": "unmeasured",
+    "l1": {
+      "error": {},
+      "info": {},
+      "warning": {
+        "HRK-16": 2
+      }
+    },
+    "object_layer_share": 0,
+    "run": null,
+    "substitutions": 0,
+    "typography_only_share": 1,
+    "verified_bond_share": "unmeasured"
+  },
+  {
+    "declared_bond_share": null,
+    "entrance_bundle_share": 0.5,
+    "fabricated_data": 0,
+    "film": "golden/0008-closing-lockup",
+    "focus_height_share": "unmeasured",
+    "l1": {
+      "error": {},
+      "info": {},
+      "warning": {
+        "HRK-16": 3
+      }
+    },
+    "object_layer_share": 0.25,
+    "run": null,
+    "substitutions": 0,
+    "typography_only_share": 0.475,
+    "verified_bond_share": "unmeasured"
+  },
+  {
+    "declared_bond_share": 1,
+    "entrance_bundle_share": 0.333333,
+    "fabricated_data": 0,
+    "film": "golden/designer-feature-film",
+    "focus_height_share": "unmeasured",
+    "l1": {
+      "error": {},
+      "info": {
+        "unmeasured": 1
+      },
+      "warning": {
+        "GRS-12": 1,
+        "HRK-16": 6
+      }
+    },
+    "object_layer_share": 0.5,
+    "run": null,
+    "substitutions": 0,
+    "typography_only_share": 0,
+    "verified_bond_share": "unmeasured"
+  },
+  {
+    "declared_bond_share": 0,
+    "entrance_bundle_share": 1,
+    "fabricated_data": null,
+    "film": "fixture/challenger-0007",
+    "focus_height_share": "unmeasured",
+    "l1": {
+      "error": {},
+      "info": {},
+      "warning": {}
+    },
+    "object_layer_share": 0,
+    "run": null,
+    "substitutions": null,
+    "typography_only_share": 1,
+    "verified_bond_share": "unmeasured"
+  },
+  {
+    "declared_bond_share": 1,
+    "entrance_bundle_share": null,
+    "fabricated_data": 1,
+    "film": "fixture/film-1",
+    "focus_height_share": "unmeasured",
+    "l1": {
+      "error": {},
+      "info": {
+        "unmeasured": 14
+      },
+      "warning": {
+        "HRK-14": 2,
+        "HRK-16": 1
+      }
+    },
+    "object_layer_share": 0,
+    "run": {
+      "attempts": 5,
+      "calls": 13,
+      "model_ms": 558821.715042,
+      "usd": 2.068482
+    },
+    "substitutions": 0,
+    "typography_only_share": 0.958333,
+    "verified_bond_share": "unmeasured"
+  }
+]

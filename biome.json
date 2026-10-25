@@ -21,6 +21,10 @@
       "!packages/sdk/examples/out",
       "!packages/sdk/experiment/raw",
       "!directives/ci/reports",
+      "!evals/golden",
+      "!evals/plans",
+      "!evals/reports",
+      "!evals/fixtures/**/*.json",
       "!services/api-brain/experiment/a4.2/runs"
     ]
   },

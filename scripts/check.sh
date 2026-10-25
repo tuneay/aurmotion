@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs exactly the checks CI runs (.github/workflows/ci.yml), so a green local run means a green CI run.
-# Usage: scripts/check.sh [rust|media|ts|types|tokens|refs|brain|api|all]
+# Usage: scripts/check.sh [rust|media|ts|types|tokens|refs|brain|api|evals|all]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -119,6 +119,15 @@ api() {
   pnpm --filter @atelier/api-brain --silent test:api
 }
 
+# The golden set and the evals' derived files (ADR 0103): no GPU, no cargo, no model. Each rendered
+# document's state hash, frame-hash range, canonical telemetry and asset BLAKE3s are checked
+# against its pair; every derived file is built twice, the builds must be byte-identical and equal
+# to the committed one. The bit-for-bit render reproduction is local (evals/scripts/reproduce.ts).
+evals() {
+  pnpm install --frozen-lockfile --reporter=silent
+  pnpm --filter @atelier/evals --silent run verify
+}
+
 # The catalog builder validates every meta.json and rewrites the generated files.
 # If rewriting changes them, the committed catalog was stale.
 refs() {
@@ -145,6 +154,7 @@ case "${1:-all}" in
   refs) refs ;;
   brain) brain ;;
   api) api ;;
+  evals) evals ;;
   # Separate statements, not `rust && ts && refs`: bash ignores `set -e` inside a function
   # that runs as part of an `&&` list, which let a failing check inside `ts` pass silently.
   all)
@@ -156,9 +166,10 @@ case "${1:-all}" in
     refs
     brain
     api
+    evals
     ;;
   *)
-    echo "usage: $0 [rust|media|ts|types|tokens|refs|brain|api|all]" >&2
+    echo "usage: $0 [rust|media|ts|types|tokens|refs|brain|api|evals|all]" >&2
     exit 2
     ;;
 esac
