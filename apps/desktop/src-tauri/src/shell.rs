@@ -1262,18 +1262,8 @@ impl Shell {
             Command::Undo => self.edit(|s, _| s.undo()),
             Command::Redo => self.edit(|s, _| s.redo()),
             Command::OpenPalette => self.open_palette(now),
-            Command::SetGround { ground } => {
-                if let Some(g) = Ground::of(&ground) {
-                    self.canvas.ground = g;
-                    self.dirty = true;
-                }
-            }
-            Command::SetTool { tool } => {
-                if let Some(t) = Tool::of(&tool) {
-                    self.canvas.tool = t;
-                    self.dirty = true;
-                }
-            }
+            Command::SetGround { ground } => self.set_ground(&ground),
+            Command::SetTool { tool } => self.set_tool(&tool),
             Command::SetRoleTints { on } => {
                 self.role_tints = on;
                 self.dirty = true;
@@ -1294,6 +1284,22 @@ impl Shell {
                 width,
                 height,
             } => telemetry::event("web_raf", json!({ "what": what, "w": width, "h": height })),
+        }
+    }
+
+    /// Picks the canvas ground named by the palette or the menu; an unknown name changes nothing.
+    fn set_ground(&mut self, ground: &str) {
+        if let Some(g) = Ground::of(ground) {
+            self.canvas.ground = g;
+            self.dirty = true;
+        }
+    }
+
+    /// Picks the canvas tool named by the palette or the tool pill; an unknown name changes nothing.
+    fn set_tool(&mut self, tool: &str) {
+        if let Some(t) = Tool::of(tool) {
+            self.canvas.tool = t;
+            self.dirty = true;
         }
     }
 
