@@ -288,7 +288,9 @@ Harf aralıkları Apple'ın boyuta göre izleme tablosundan gelir. 20 pikselin �
   - Tuval ve zaman çizelgesi Tab sırasında bir duraktır (sahnelerden sonra, özelliklerden önce); oradayken yüzey kendi halkasını çizer, Tab ve ⇧Tab panele döner, esc her yerden tuvale döner (A7.1, [ADR 0072](adr/0072-yerli-zaman-cizelgesi-tuval-ve-alt-pencereler.md)).
   - Taşıma tuşları (←, →, Home, End) bir metin alanı ya da onları kendisi kullanan bir denetim (kaydırıcı, bölümlü denetim, menü) odakta değilse her yerde oynatmanındır; ␣ odaktaki düğmeyi basar, odak yoksa oynatır.
 - **Azaltılmış hareket:** §3.2.
-- **Renk körlüğü:** Renk tek başına bilgi taşımaz (§5.2).
+- **Renk körlüğü:** Renk tek başına bilgi taşımaz (§5.2). Durum işaretleri şekliyle de ayrılır ve ekran okuyucuya adıyla gider: doğrulandı ✓, uyarı üçgen, hata daire (`StatusItem`, A7.2).
+- **Yüksek kontrast:** Her temanın token setinde açıkça seçilmiş bir "daha fazla kontrast" hâli; metin 7:1 (WCAG 2.2 SC 1.4.6), işaret ve halka 4,5:1 (ev kuralı). Panel `prefers-contrast: more`'u, yüzey sistemin artırılmış kontrast ayarını izler ([ADR 0091](adr/0091-masaustu-devreden-kararlar-esitleme-k3-k4-bosta-baglanti.md) §4; uygulaması yol haritasında 7.5).
+- **Arayüz ölçeği:** Tek bir uygulama tercihi; basamakları token, üst sınırı %200 (WCAG 2.2 SC 1.4.4). Panel ve yüzeyin metni ve yerleşimi aynı katsayıyla büyür (aynı kayıt, 7.5).
 
 ---
 
@@ -301,8 +303,10 @@ Harf aralıkları Apple'ın boyuta göre izleme tablosundan gelir. 20 pikselin �
 | Tuval yaprağı | Film karesi, çift çizgili seçim, boyut etiketi. Altta yüzen araç hapı: seç, el, metin, şekil, kalem, yakınlaştırma, tuval zemini. |
 | Özellikler | Seçili katmanın adı; tasarım ve hareket sekmeleri. Dönüşüm, giriş yayı ve eğrisi, zamanlama (sar, doldur, sabit), vuruşa yapıştırma. |
 | Zaman çizelgesi | Oynatma, zaman kodu, vuruş ızgarası, yakınlaştırma. Cetvelde yönetmen, durum ve yorum işaretleri. İzlerde rol tonlu klipler, anahtar kareler ve seçili klipte giriş eğrisi. Oynatma kafasının üstünde zaman. |
-| Durum çubuğu | Kanıt (değişen ve aynı kalan kareler, hash), kalite kapısı, kredi, kayıt durumu |
+| Durum çubuğu | Kanıt (değişen ve aynı kalan kareler, hash), kalite kapısı, kredi, kayıt durumu ("pakette · kayıt N" ya da kaydedilmemiş düzenleme sayısı ve "Paket olarak kaydet", A7.2) |
 | Komut paleti | Ortada; öneriler ve gezinme; altta ↑↓ gez · ↵ seç · esc kapat |
+
+**Küçük pencerede paneller kullanıcının elindedir** ([ADR 0091](adr/0091-masaustu-devreden-kararlar-esitleme-k3-k4-bosta-baglanti.md) §3): kenar çubuğu (⌃⌘S) ve özellikler (⌥⌘I) Görünüm menüsünden, başlık çubuğundaki düğmeden ve kısayolla gizlenir; gizlenen panelin yeri tuvale geçer, durum pencereyle hatırlanır. Pencere bir paneli kendiliğinden kapatmaz: yerleşim kullanıcının elinin altında değişmez. En küçük pencere 720 × 480.
 
 **P1'in dördüncü kuralı** ([ADR 0019](adr/0019-mac-kabugu-tauri-kalir.md)): Tuvalin ve zaman çizelgesinin üstüne yalnızca yerli öğe çıkar. Bu yüzden şu öğeler HTML değil, yerli ya da motorun çizdiği öğelerdir:
 
