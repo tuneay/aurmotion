@@ -38,7 +38,7 @@
 
 ## 3. Durum (2026-10-25 akşam, üçüncü devir)
 
-**`main`:** `scripts/check.sh all` yeşil (2026-10-25 akşam, `coord/merge-a73` deneme dalında; 3.3b ve A7.3 dahil); 546 Rust testi (56 test ikilisi); TypeScript: `packages/ui` 57, `packages/sdk` 25, `packages/types` 8, `directives` 29, `services/api-brain` 28 (+ `test:engine` 17, `test:api` 15), `apps/desktop` 17, `apps/site` 22 test.
+**`main`:** `scripts/check.sh all` yeşil (2026-10-25 gece, `coord/merge-brain` deneme dalında; beyin incelemesi ve altın örnekler dahil); 546 Rust testi (56 test ikilisi); TypeScript: `packages/ui` 57, `packages/sdk` 27, `packages/types` 8, `directives` 29, `services/api-brain` 28 (+ `test:engine` 17, `test:api` 15), `apps/desktop` 17, `apps/site` 22 test.
 
 **Bitenler:**
 - A0; A1.1–A1.5 (**A1 ✅**; şema 2: veri tablosu, uzamsal fark kısıtları, `film.shutter` ve `film.grain`, göç; ADR 0087–0089); A2.1–A2.6 (🏁 **M1 kapandı** 2026-10-24; görüntüleyici ADR 0067–0068); A3.1, A3.1b, A3.2, A3.3, 3.3b (dither, 4×4, hareket bulanıklığı, gren, shader düğümü, final 4×4, x264 ayarı, telemetri, analizör, L1 linter, görünüm metrikleri; ilk primitifler: kanallar, metin hareket modeli, `text@2`, `cursor@1`, `focus@1`, `iris@1`, `word_swap@1`, on iki teknik emsalle yan yana; motor şema 2'yi okur: `primitive::placed` tek konum okuyucusu, `film.shutter` obtüratör, film geneli gren çıktı dönüşümünden önce; ADR 0069–0071, 0077–0078, 0081–0086, 0095). 3.3'ün tasarımcı imzası (şeritlerin göz onayı) kurucuda.
