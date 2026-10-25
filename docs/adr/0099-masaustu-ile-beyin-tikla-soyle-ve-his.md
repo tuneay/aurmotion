@@ -36,7 +36,13 @@
 4. **Editör yamayı belgenin sözlüğünde yazar** (`services/api-brain/src/agents/suggest.ts`, `tools/patch.ts`): belge çekirdeğe doğuşu olarak girer (kullanıcının kaydı) ve durum hash'i masaüstünün gönderdiğiyle aynı olmalı, değilse model çağrılmaz. Editörün araçları: `reading` (en olası okuma ve, belirsizse, bir alternatif), `apply_ops` (bir okumanın sıradaki değişikliği: tek operasyon, birlikte gitmesi gerekenler için tek `batch`; her çağrı kullanıcının alabileceği ya da bırakabileceği bir kayıt), `claims`, `lint` (gönderilen belgede zaten olan bulgular editörün değil), `decline`. Model, rolün effort'u (`medium`), önbellek katmanları ve altı tur 0075'inkidir; değişmez. Her çağrı koşunun defterindedir (`runs/suggest/<istek>/calls.jsonl`, istek, cevap, konuşma ve iddialar yanında).
 5. **Belirsizlikte en çok iki okuma:** en olası okuma ve bir alternatif, iki öneri dalı (alternatif işaretli; maliyet isteğindir, ilkinde yazılır). En olası okuma cevap gelince denenir (perde açılır: önce/sonra), alternatif yanındadır. "En olası yorum uygulanır" (ürün akışı §5) burada bir tık ötededir: yapay zekâ belgeye doğrudan yazmaz ([0098](0098-oneri-dallari.md)).
 6. **His kaydırıcıları adımlıdır ve "Öner" ile istenir:** üç kaydırıcı (daha premium, daha enerjik, daha sakin), 0–3 adım (hiç, biraz, belirgin, çok), kapsam bütün film ya da oynatma kafasının sahnesi; enerjik ile sakin birlikte istenmez. **His sözlüğü direktiflerdedir** (`directives/lexicon/feel.json`, A9; tasarımcılar tanımlar); masaüstü yalnızca hangi his ve kaç adım der, anlamı beynindir. Sözlük gelene kadar editör hissi iki somut okumayla yazar (direktifi böyle diyor). Bırakmak istek göndermez: her istek paradır.
-7. **Tek tık ve tuşun tabanı:** rapor §4.8'in ölçümüne göre (opak yüzey ve tam ekran, olay kuyruğu girdisi, A7.3'ün dürüst sayımıyla) karar bu maddede yazılıdır.
+7. **Tek tık ve tuşun tabanı pencerenin bileştirilmesidir; tuvali ayrı ve opak bir katmana almak onu değiştirmez ve yapılmaz** (rapor §4.8). Olay kuyruğu girdisi, ilk-kare belgesi, A7.3'ün dürüst sayımı, koşu başına 11 girdi:
+   - Pencerede tık p50 31,0 ve 32,8 ms, tuş 39,3 ve 32,8 ms.
+   - Yüzey her yerde opakken (`ATELIER_DESKTOP_OPAQUE=1`; ayrı ve opak bir tuval katmanının kazanabileceğinin üst sınırı, paneller kararır): tık 32,8, tuş 32,9 ms. **Kazanç yok.**
+   - Tam ekranda tık 14,9 ms (%91 ≤ 16), tuş 19,4 ms; opak ve tam ekranda tık 14,0 ms (%100), tuş 17,3 ms.
+   - Kurucunun eliyle pencerede tık 28,0–28,3 ms, tuş 28,6–28,9 ms (§4.9).
+
+   Tek yüzey ([0067](0067-apps-desktop-iskeleti-ve-kabuk-motor-koprusu.md)) kalır: opak katman pencerede kazandırmıyor ve panelleri iki katmana bölerdi. Pencerede tek girdide 16 ms bu mimariyle tutmuyor; tam ekranda tık bütçede, tuş 1–3 ms üstünde. Doğrudan sunumun ve drawable'a render'ın yolu R2'nindir ve tam ekranda ölçülür. [0091](0091-masaustu-devreden-kararlar-esitleme-k3-k4-bosta-baglanti.md)'in yeniden açma koşulu bu ölçümle kapandı.
 8. **Maliyet ölçümdür:** cevabın maliyeti önerinin satırında ("0,61 $ · 41 sn · 4 çağrı · ölçüm, kredi değil") ve günlükte; kredi defteri A8.5'te. Liste fiyatı 0075'in tablosundan.
 9. **Tıkla-söyle:** Yönetmen sekmesinin kutusu ya da paletin "Yönetmene sor: …"u (sorgu bir komuta uymayınca sorgudan türer; tasarım sistemi §14.3). Yer: seçili katman (tuvalde ya da izde tık) ve oynatma kafası; panel yeri sözle gösterir ("kare 36 · mark · sh02"). İstek sürerken Kutup çizgisi panelde yanar (yönetmen çalışıyor, §5.3), "Durdur" süreci öldürür.
 
@@ -44,7 +50,10 @@ Belirleyici gerekçe: sözleşme taşıyıcıdan bağımsız olunca bulut geldi�
 
 ## Sonuçlar
 
-- **Ölçüldü:** rapor §4.4–§4.8 (kayıttan oynatılan cevapla istekten öneri dalına ve kabule; kurucunun onayıyla gerçek koşu ve maliyeti; tek tık ve tuş deneyi).
+- **Ölçüldü** (Apple M5 Pro, macOS 27.0.1, `--release`, 2026-10-25; rapor §4):
+  - Gerçek koşu, film-1 (1080p, 864 kare): 4 istek, 19 çağrı, 1,08 USD. Tıkla-söyle 52,3 ve 57,8 sn (0,40 ve 0,31 USD); his 36,3 sn (0,17 USD). Önce yol dilbilgisi verilmeden yapılan bir his isteği 6 turda başarısız (0,19 USD). Girdi token'ı istek başına 8–14, bağlamın gerisi önbellekte.
+  - Cevaptan öneri dalına 6,4–9,1 ms; perdeye konması 0,8–1,3 ms.
+  - Tek tık ve tuş: 7. madde.
 - **Kazanç:**
   - Tıkla-söyle ve his kaydırıcıları beyinden öneri dalı üretir; kullanıcı dener, kısmen alır, reddeder.
   - Beyin yokken uygulama aynıdır; yalnızca yönetmen bir cümleyle yoktur.
@@ -56,6 +65,7 @@ Belirleyici gerekçe: sözleşme taşıyıcıdan bağımsız olunca bulut geldi�
   - İddialar koşunun kaydında kalır; proje kuralı olarak saklanmaları (ilke 9) sonraki adımın.
 - **Yeniden açma koşulu:**
   - A8'in API'si kimlik ve kredi defteriyle hazır olunca: taşıyıcı bulut olur, yerel süreç geliştirme düğmesi kalır.
+  - macOS'un bileştiricisi değişirse ya da kurucunun eliyle pencerede tek tık 40 ms'yi geçerse: tek tık tabanı yeniden ölçülür.
   - SDK doğumdan sonra düzenleme betiği yazınca: editör betik yazar, desen değişir.
   - Bir istek 6 turda ölçülür biçimde sık sık bitmiyorsa ya da maliyeti istek başına 2 USD'yi geçiyorsa: tur ve bağlam yeniden tartılır (0075'in alanı).
   - His sözlüğü (A9) gelince: kaydırıcının adımı sözlüğün parametre vektörüne bağlanır.

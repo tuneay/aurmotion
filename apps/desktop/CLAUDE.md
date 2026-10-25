@@ -111,4 +111,5 @@ Yönetmen (ortam değişkenleri, ADR 0099): `ATELIER_BRAIN=<betik>` beynin giri�
 - A7.4: yönetmenin bulut taşıyıcısı, kimliği ve kredi defteri A8'de (ADR 0099); bu derlemede beyin yerel süreçtir ve anahtar beynin `.env`'indedir. Öneriler ve kare hash'leri budanmaz. Beynin iddiaları (`claims`) koşunun kaydında kalır; proje kuralı olarak saklanmaları sonraki adımın.
 - Hesap (A8.2): organizasyon değiştirme yok (ilk organizasyona kapsanır); çevrimdışıyken ad gösterilmez (profil önbelleklenmez); operasyon günlüğünün `actor`'u hâlâ `local` (`edit.rs`; giriş yapan kişinin `users.id`'si A7.2'nin kalıcı günlüğüyle bağlanır).
 - Ses katmanı belge modelinde yok (A5): dalga formunun çizimi testli, gösterilecek analiz yok.
-- Tek tık ve tuşun deneyi A7.3'te ölçüldü (rapor §4.3); doğrudan drawable'a render ve 10 bit drawable R2'nin.
+- Tek tık ve tuşun tabanı pencerenin bileştirilmesi (A7.4 raporu §4.8, ADR 0099 §7): opak yüzey pencerede kazandırmıyor, tam ekranda tık 14–15 ms; opak katman yok, doğrudan drawable'a render ve 10 bit drawable R2'nin.
+- 7.4b: beynin 1080p 60 fps filmi editörde gerçek zamanlı oynamıyor (kare başına render 27–36 ms, önbellek ~64 kare); M4'ün kurucu turu orada.

@@ -49,7 +49,11 @@ Belirleyici gerekçe: değişikliğin birimi yazarın kaydıdır; masaüstü onu
 
 ## Sonuçlar
 
-- **Ölçüldü:** rapor §4.1–§4.3 (dalın kurulması, denemenin kanıtı, kabulün süresi; ilk-kare belgesi ve kayıttan oynatılan cevapla, `run.sh director`).
+- **Ölçüldü** (Apple M5 Pro, macOS 27.0.1, `--release`, 2026-10-25; rapor §4.1–§4.3, §4.5):
+  - İki değişiklikli bir önerinin kabul hattındaki payı: ilk-karede dalın kurulması 0,11 ms, şimdiki duruma göre (üç durum) 0,31 ms, kabulü 0,10 ms; beynin 864 karelik 1080p filminde (film-1) 1,27 / 3,61 / 1,23 ms.
+  - Denemenin kanıtı (yeni üç durumun bütün kareleri): ilk-karede 2,8 sn (betikli koşu), film-1'de bir durum ~32 sn, üç durum ~95 sn (kare başına 36,5 ms).
+  - Kabul, yönetmen anının üçüncü adımında 0,9–2,3 ms; tam kabulün kanıtı denenirken hash'lenen karelerden (test).
+  - Kanıtını bekleyen an film-1'de 47 sn sürdü; yeni kabulü tutmaz (rapor §5, 7).
 - **Kazanç:**
   - Yapay zekâ belgeye doğrudan yazmaz; öneri dene, kabul, kısmi kabul ve retle pakette ve geçmiştedir.
   - Her değişikliğin kaç kareyi değiştireceği ve kapsam dışına sızıp sızmadığı kabulden önce ölçülmüştür.
