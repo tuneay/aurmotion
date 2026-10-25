@@ -386,7 +386,12 @@ fn safe_area(tel: &Telemetry, element: &Element, out: &mut Vec<Critique>) {
             .windows(2)
             .filter(|p| p[1].visible() && p[0].bounds == p[1].bounds)
             .map(|p| &p[1])
-            .filter(|x| matches!(x.drawn, Drawn::Shape | Drawn::Vector | Drawn::Text))
+            .filter(|x| {
+                matches!(
+                    x.drawn,
+                    Drawn::Shape | Drawn::Vector | Drawn::Text | Drawn::Drawing
+                )
+            })
             .collect()
     };
     let safe = inset(if read {

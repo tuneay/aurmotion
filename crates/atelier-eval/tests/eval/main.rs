@@ -11,5 +11,6 @@ mod errors;
 mod instants;
 mod keyframes;
 mod motions;
+mod primitives;
 mod scene;
 mod shader;

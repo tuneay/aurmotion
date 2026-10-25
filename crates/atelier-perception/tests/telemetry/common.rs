@@ -62,6 +62,7 @@ pub(crate) fn film_at(nodes: &str, fps: i64) -> Document {
   }},
   "assets": {{
     "rect": {{ "kind": "vector", "hash": "{rect}", "note": "Test dikdörtgeni" }},
+    "photo": {{ "kind": "image", "hash": "{rect}", "note": "Bir fotoğraf: görüntü düğümünü bekler" }},
     "serif": {{ "kind": "font", "hash": "{font}", "note": "Fraunces" }}
   }},
   "locks": {{}}

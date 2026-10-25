@@ -1,0 +1,1386 @@
+{
+  "assets": {
+    "fraunces": {
+      "hash": "20a7176f5b5732683073e8b2d54adcbcc845659ce4104b5133552fe6cf73d20c",
+      "kind": "font",
+      "note": "Fraunces, SIL OFL 1.1; fonts/manifest.json, aile fraunces"
+    },
+    "sparkle": {
+      "hash": "22343787815f66ea30982aea9587cfc304486c450cd3c4dda95f00b2a6cb7dec",
+      "kind": "vector",
+      "note": "Test şekli: işaretin pırıltısı (crates/atelier-engine/tests/frames/sparkle.svg)"
+    }
+  },
+  "constraints": {
+    "cover_after": {
+      "cause": "Örtme itişten sonra gelir",
+      "delta": {
+        "ms": 1500
+      },
+      "from": "s6.start",
+      "kind": "offset",
+      "to": "orb.cover.start"
+    },
+    "focus_late": {
+      "cause": "Kamera okunduktan sonra iter",
+      "delta": {
+        "ms": 400
+      },
+      "from": "s8.start",
+      "kind": "offset",
+      "to": "camera.push.start"
+    },
+    "iris_late": {
+      "cause": "Halka şerit kurulduktan sonra kapanır",
+      "delta": {
+        "ms": 600
+      },
+      "from": "s5.start",
+      "kind": "offset",
+      "to": "iris.close.start"
+    },
+    "move_first": {
+      "cause": "İmleç hemen yola çıkar",
+      "delta": {
+        "ms": 100
+      },
+      "from": "s7.start",
+      "kind": "offset",
+      "to": "pointer.move.start"
+    },
+    "press_after": {
+      "cause": "İmleç varınca basar",
+      "delta": {
+        "ms": 900
+      },
+      "from": "s7.start",
+      "kind": "offset",
+      "to": "pointer.press.start"
+    },
+    "push_late": {
+      "cause": "İşaret cümleyi okununca iter",
+      "delta": {
+        "ms": 300
+      },
+      "from": "s6.start",
+      "kind": "offset",
+      "to": "orb.push.start"
+    },
+    "row1_after": {
+      "cause": "Satırlar on kare arayla",
+      "delta": {
+        "ms": 167
+      },
+      "from": "row0.start",
+      "kind": "offset",
+      "to": "row1.start"
+    },
+    "row2_after": {
+      "cause": "Satırlar on kare arayla",
+      "delta": {
+        "ms": 167
+      },
+      "from": "row1.start",
+      "kind": "offset",
+      "to": "row2.start"
+    },
+    "turn_late": {
+      "cause": "Konuk imleç yön değiştirir",
+      "delta": {
+        "ms": 300
+      },
+      "from": "s7.start",
+      "kind": "offset",
+      "to": "guest.turn.start"
+    }
+  },
+  "locks": {},
+  "nodes": {
+    "accented": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {
+        "enter": {
+          "cause": "Test",
+          "curve": "ease.glide",
+          "duration": {
+            "ms": 780
+          },
+          "props": {
+            "accent": {
+              "token": "color.accent"
+            },
+            "style": {
+              "enum": "reveal"
+            }
+          },
+          "role": "enter"
+        }
+      },
+      "order": "b",
+      "parent": "s1",
+      "props": {
+        "align": {
+          "enum": "center"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "style": {
+          "token": "type.card"
+        },
+        "text": {
+          "text": "Gerisi aynı kalır."
+        },
+        "x": {
+          "px": 640
+        },
+        "y": {
+          "px": 460
+        }
+      },
+      "text_role": "read",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "text@2"
+    },
+    "button": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {},
+      "order": "a",
+      "parent": "s7",
+      "props": {
+        "align": {
+          "enum": "center"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "style": {
+          "token": "type.code"
+        },
+        "text": {
+          "text": "Onayla"
+        },
+        "x": {
+          "px": 760
+        },
+        "y": {
+          "px": 420
+        }
+      },
+      "text_role": "read",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "text@1"
+    },
+    "camera": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {
+        "push": {
+          "cause": "Test",
+          "curve": "ease.glide",
+          "duration": {
+            "ms": 700
+          },
+          "props": {
+            "to_scale": {
+              "milli": 1300
+            }
+          },
+          "role": "standard"
+        }
+      },
+      "order": "b",
+      "parent": "s8",
+      "props": {
+        "depth": {
+          "enum": "blur"
+        },
+        "guide": {
+          "token": "color.guide"
+        },
+        "h": {
+          "px": 70
+        },
+        "handles": {
+          "enum": "frame"
+        },
+        "ink": {
+          "token": "color.ink"
+        },
+        "w": {
+          "px": 560
+        },
+        "x": {
+          "px": 640
+        },
+        "y": {
+          "px": 300
+        }
+      },
+      "text_role": "none",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "focus@1"
+    },
+    "closing": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {
+        "exit": {
+          "cause": "Test",
+          "curve": "ease.exit",
+          "duration": {
+            "ms": 450
+          },
+          "props": {
+            "into": {
+              "node": "dot"
+            },
+            "style": {
+              "enum": "collapse_edges"
+            }
+          },
+          "role": "exit"
+        }
+      },
+      "order": "c",
+      "parent": "s2",
+      "props": {
+        "align": {
+          "enum": "center"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "style": {
+          "token": "type.card"
+        },
+        "text": {
+          "text": "Gerisi aynı kalır."
+        },
+        "x": {
+          "px": 640
+        },
+        "y": {
+          "px": 460
+        }
+      },
+      "text_role": "read",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "text@1"
+    },
+    "codes": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {},
+      "order": "b",
+      "parent": "s5",
+      "props": {
+        "align": {
+          "enum": "center"
+        },
+        "color": {
+          "token": "color.paper"
+        },
+        "style": {
+          "token": "type.code"
+        },
+        "text": {
+          "text": "a3f9     e04b     7c21     91d6     5b8e"
+        },
+        "x": {
+          "px": 640
+        },
+        "y": {
+          "px": 360
+        }
+      },
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "text@1"
+    },
+    "context": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {},
+      "order": "a",
+      "parent": "s8",
+      "props": {
+        "align": {
+          "enum": "center"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "style": {
+          "token": "type.code"
+        },
+        "text": {
+          "text": "a3f9     e04b     7c21     91d6     5b8e"
+        },
+        "x": {
+          "px": 640
+        },
+        "y": {
+          "px": 300
+        }
+      },
+      "text_role": "texture",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "text@1"
+    },
+    "dot": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {},
+      "order": "a",
+      "parent": "s2",
+      "props": {
+        "color": {
+          "token": "color.ink"
+        },
+        "scale": {
+          "milli": 1000
+        },
+        "shape": {
+          "asset": "sparkle"
+        },
+        "size": {
+          "px": 40
+        },
+        "x": {
+          "px": 640
+        },
+        "y": {
+          "px": 460
+        }
+      },
+      "text_role": "none",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "mark@1"
+    },
+    "field": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {},
+      "order": "a",
+      "parent": "s5",
+      "props": {
+        "color": {
+          "token": "color.field"
+        }
+      },
+      "text_role": "none",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "solid@1"
+    },
+    "film": {
+      "arrange": "sequence",
+      "background": "color.paper",
+      "canvas": {
+        "height_px": 720,
+        "width_px": 1280
+      },
+      "fps": {
+        "den": 1,
+        "num": 30
+      },
+      "genre": "feature",
+      "kind": "film",
+      "language": "tr",
+      "narrative_contract": "Bir tasarımcı tek kareyi işaret eder, motor yalnızca o kareyi yeniden yazar.",
+      "tempo": {
+        "beats_per_bar": 4,
+        "bpm_milli": 120000,
+        "origin_ms": 0
+      },
+      "timing": {
+        "mode": "hug"
+      }
+    },
+    "ground": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {},
+      "order": "a",
+      "parent": "s4",
+      "props": {
+        "flow": {
+          "milli": 40
+        },
+        "grain": {
+          "milli": 848
+        },
+        "palette": {
+          "token": "palette.w1"
+        },
+        "seed": {
+          "int": 7
+        }
+      },
+      "text_role": "none",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "grain_gradient@2"
+    },
+    "guest": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {
+        "turn": {
+          "cause": "Test",
+          "curve": "ease.glide",
+          "duration": {
+            "ms": 500
+          },
+          "props": {
+            "by": {
+              "mdeg": 90000
+            }
+          },
+          "role": "standard"
+        }
+      },
+      "order": "c",
+      "parent": "s7",
+      "props": {
+        "color": {
+          "token": "color.accent"
+        },
+        "label": {
+          "enum": "name"
+        },
+        "name": {
+          "text": "Deniz"
+        },
+        "rim": {
+          "token": "color.paper"
+        },
+        "size": {
+          "px": 16
+        },
+        "style": {
+          "token": "type.tag"
+        },
+        "tag": {
+          "token": "color.accent"
+        },
+        "tag_ink": {
+          "token": "color.paper"
+        },
+        "x": {
+          "px": 300
+        },
+        "y": {
+          "px": 200
+        }
+      },
+      "text_role": "none",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "cursor@1"
+    },
+    "iris": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {
+        "close": {
+          "cause": "Test",
+          "curve": "spring.calm",
+          "props": {},
+          "role": "exit"
+        }
+      },
+      "order": "c",
+      "parent": "s5",
+      "props": {
+        "end_size": {
+          "px": 160
+        },
+        "x": {
+          "px": 640
+        },
+        "y": {
+          "px": 360
+        }
+      },
+      "text_role": "none",
+      "timing": {
+        "mode": "hug"
+      },
+      "use": "iris@1"
+    },
+    "label": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {},
+      "order": "b",
+      "parent": "s4",
+      "props": {
+        "align": {
+          "enum": "end"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "style": {
+          "token": "type.card"
+        },
+        "text": {
+          "text": "Dışa aktar:"
+        },
+        "x": {
+          "px": 600
+        },
+        "y": {
+          "px": 360
+        }
+      },
+      "text_role": "read",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "text@1"
+    },
+    "leaving": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {
+        "exit": {
+          "cause": "Test",
+          "curve": "ease.exit",
+          "duration": {
+            "ms": 300
+          },
+          "props": {
+            "style": {
+              "enum": "accelerate_out"
+            }
+          },
+          "role": "exit"
+        }
+      },
+      "order": "b",
+      "parent": "s2",
+      "props": {
+        "align": {
+          "enum": "center"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "style": {
+          "token": "type.card"
+        },
+        "text": {
+          "text": "Bir kare düzelir."
+        },
+        "x": {
+          "px": 640
+        },
+        "y": {
+          "px": 260
+        }
+      },
+      "text_role": "read",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "text@1"
+    },
+    "name": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {
+        "enter": {
+          "cause": "Test",
+          "curve": "ease.glide",
+          "duration": {
+            "ms": 600
+          },
+          "props": {
+            "source": {
+              "node": "seed"
+            },
+            "style": {
+              "enum": "bridge_from"
+            }
+          },
+          "role": "enter"
+        }
+      },
+      "order": "b",
+      "parent": "s3",
+      "props": {
+        "align": {
+          "enum": "center"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "style": {
+          "token": "type.signature"
+        },
+        "text": {
+          "text": "aurmotion"
+        },
+        "x": {
+          "px": 640
+        },
+        "y": {
+          "px": 420
+        }
+      },
+      "text_role": "read",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "text@1"
+    },
+    "orb": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {
+        "cover": {
+          "cause": "Test",
+          "curve": "ease.exit",
+          "duration": {
+            "ms": 400
+          },
+          "props": {
+            "to_size": {
+              "px": 1800
+            }
+          },
+          "role": "standard"
+        },
+        "push": {
+          "cause": "Test",
+          "curve": "spring.calm",
+          "props": {
+            "split_after_word": {
+              "int": 1
+            },
+            "target": {
+              "node": "sentence"
+            },
+            "to_size": {
+              "px": 120
+            }
+          },
+          "role": "standard"
+        }
+      },
+      "order": "b",
+      "parent": "s6",
+      "props": {
+        "color": {
+          "token": "color.accent"
+        },
+        "scale": {
+          "milli": 1000
+        },
+        "shape": {
+          "asset": "sparkle"
+        },
+        "size": {
+          "px": 24
+        },
+        "x": {
+          "px": 640
+        },
+        "y": {
+          "px": 360
+        }
+      },
+      "text_role": "none",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "mark@1"
+    },
+    "point": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {},
+      "order": "c",
+      "parent": "s8",
+      "props": {
+        "align": {
+          "enum": "center"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "style": {
+          "token": "type.card"
+        },
+        "text": {
+          "text": "Tek kare."
+        },
+        "x": {
+          "px": 640
+        },
+        "y": {
+          "px": 480
+        }
+      },
+      "text_role": "read",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "text@1"
+    },
+    "pointer": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {
+        "move": {
+          "cause": "Test",
+          "curve": "ease.glide",
+          "duration": {
+            "ms": 780
+          },
+          "props": {
+            "from_x": {
+              "px": 340
+            },
+            "from_y": {
+              "px": 640
+            }
+          },
+          "role": "standard"
+        },
+        "press": {
+          "cause": "Test",
+          "curve": "ease.even",
+          "duration": {
+            "ms": 183
+          },
+          "props": {},
+          "role": "standard"
+        }
+      },
+      "order": "b",
+      "parent": "s7",
+      "props": {
+        "color": {
+          "token": "color.ink"
+        },
+        "label": {
+          "enum": "none"
+        },
+        "rim": {
+          "token": "color.paper"
+        },
+        "size": {
+          "px": 36
+        },
+        "x": {
+          "px": 790
+        },
+        "y": {
+          "px": 436
+        }
+      },
+      "text_role": "none",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "cursor@1"
+    },
+    "row0": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {
+        "enter": {
+          "cause": "Test",
+          "curve": "ease.glide",
+          "duration": {
+            "ms": 780
+          },
+          "props": {
+            "style": {
+              "enum": "reveal"
+            }
+          },
+          "role": "enter"
+        }
+      },
+      "order": "a",
+      "parent": "s9",
+      "props": {
+        "align": {
+          "enum": "start"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "style": {
+          "token": "type.list"
+        },
+        "text": {
+          "text": "Doğrula: müşteri kim"
+        },
+        "x": {
+          "px": 120
+        },
+        "y": {
+          "px": 260
+        }
+      },
+      "text_role": "read",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "text@1"
+    },
+    "row1": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {
+        "enter": {
+          "cause": "Test",
+          "curve": "ease.glide",
+          "duration": {
+            "ms": 780
+          },
+          "props": {
+            "style": {
+              "enum": "reveal"
+            }
+          },
+          "role": "enter"
+        }
+      },
+      "order": "b",
+      "parent": "s9",
+      "props": {
+        "align": {
+          "enum": "start"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "style": {
+          "token": "type.list"
+        },
+        "text": {
+          "text": "Sor: e-posta, sipariş"
+        },
+        "x": {
+          "px": 120
+        },
+        "y": {
+          "px": 350
+        }
+      },
+      "text_role": "read",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "text@1"
+    },
+    "row2": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {
+        "enter": {
+          "cause": "Test",
+          "curve": "ease.glide",
+          "duration": {
+            "ms": 780
+          },
+          "props": {
+            "style": {
+              "enum": "reveal"
+            }
+          },
+          "role": "enter"
+        }
+      },
+      "order": "c",
+      "parent": "s9",
+      "props": {
+        "align": {
+          "enum": "start"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "style": {
+          "token": "type.list"
+        },
+        "text": {
+          "text": "Bak: sipariş durumu"
+        },
+        "x": {
+          "px": 120
+        },
+        "y": {
+          "px": 440
+        }
+      },
+      "text_role": "read",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "text@1"
+    },
+    "s1": {
+      "arrange": "parallel",
+      "intent": "Bir tekniği gösterir",
+      "kind": "scene",
+      "order": "a",
+      "parent": "film",
+      "product_truth": "Motor bu tekniği çizer",
+      "timing": {
+        "duration": {
+          "ms": 3000
+        },
+        "mode": "fixed"
+      }
+    },
+    "s2": {
+      "arrange": "parallel",
+      "intent": "Bir tekniği gösterir",
+      "kind": "scene",
+      "order": "b",
+      "parent": "film",
+      "product_truth": "Motor bu tekniği çizer",
+      "timing": {
+        "duration": {
+          "ms": 2000
+        },
+        "mode": "fixed"
+      }
+    },
+    "s3": {
+      "arrange": "parallel",
+      "intent": "Bir tekniği gösterir",
+      "kind": "scene",
+      "order": "c",
+      "parent": "film",
+      "product_truth": "Motor bu tekniği çizer",
+      "timing": {
+        "duration": {
+          "ms": 2000
+        },
+        "mode": "fixed"
+      }
+    },
+    "s4": {
+      "arrange": "parallel",
+      "intent": "Bir tekniği gösterir",
+      "kind": "scene",
+      "order": "d",
+      "parent": "film",
+      "product_truth": "Motor bu tekniği çizer",
+      "timing": {
+        "duration": {
+          "ms": 3000
+        },
+        "mode": "fixed"
+      }
+    },
+    "s5": {
+      "arrange": "parallel",
+      "intent": "Bir tekniği gösterir",
+      "kind": "scene",
+      "order": "e",
+      "parent": "film",
+      "product_truth": "Motor bu tekniği çizer",
+      "timing": {
+        "duration": {
+          "ms": 2400
+        },
+        "mode": "fixed"
+      }
+    },
+    "s6": {
+      "arrange": "parallel",
+      "intent": "Bir tekniği gösterir",
+      "kind": "scene",
+      "order": "f",
+      "parent": "film",
+      "product_truth": "Motor bu tekniği çizer",
+      "timing": {
+        "duration": {
+          "ms": 2400
+        },
+        "mode": "fixed"
+      }
+    },
+    "s7": {
+      "arrange": "parallel",
+      "intent": "Bir tekniği gösterir",
+      "kind": "scene",
+      "order": "g",
+      "parent": "film",
+      "product_truth": "Motor bu tekniği çizer",
+      "timing": {
+        "duration": {
+          "ms": 2000
+        },
+        "mode": "fixed"
+      }
+    },
+    "s8": {
+      "arrange": "parallel",
+      "intent": "Bir tekniği gösterir",
+      "kind": "scene",
+      "order": "h",
+      "parent": "film",
+      "product_truth": "Motor bu tekniği çizer",
+      "timing": {
+        "duration": {
+          "ms": 2400
+        },
+        "mode": "fixed"
+      }
+    },
+    "s9": {
+      "arrange": "parallel",
+      "intent": "Bir tekniği gösterir",
+      "kind": "scene",
+      "order": "i",
+      "parent": "film",
+      "product_truth": "Motor bu tekniği çizer",
+      "timing": {
+        "duration": {
+          "ms": 2400
+        },
+        "mode": "fixed"
+      }
+    },
+    "seed": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {},
+      "order": "a",
+      "parent": "s3",
+      "props": {
+        "color": {
+          "token": "color.ink"
+        },
+        "scale": {
+          "milli": 1000
+        },
+        "shape": {
+          "asset": "sparkle"
+        },
+        "size": {
+          "px": 40
+        },
+        "x": {
+          "px": 640
+        },
+        "y": {
+          "px": 300
+        }
+      },
+      "text_role": "none",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "mark@1"
+    },
+    "sentence": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {},
+      "order": "a",
+      "parent": "s6",
+      "props": {
+        "align": {
+          "enum": "center"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "style": {
+          "token": "type.card"
+        },
+        "text": {
+          "text": "Ölç her kareyi"
+        },
+        "x": {
+          "px": 640
+        },
+        "y": {
+          "px": 360
+        }
+      },
+      "text_role": "read",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "text@1"
+    },
+    "typed": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {
+        "enter": {
+          "cause": "Test",
+          "curve": "ease.glide",
+          "duration": {
+            "ms": 780
+          },
+          "props": {
+            "style": {
+              "enum": "reveal"
+            }
+          },
+          "role": "enter"
+        }
+      },
+      "order": "a",
+      "parent": "s1",
+      "props": {
+        "align": {
+          "enum": "center"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "style": {
+          "token": "type.card"
+        },
+        "text": {
+          "text": "Bir kare düzelir."
+        },
+        "x": {
+          "px": 640
+        },
+        "y": {
+          "px": 280
+        }
+      },
+      "text_role": "read",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "text@1"
+    },
+    "word": {
+      "keyframes": {},
+      "kind": "layer",
+      "motions": {
+        "swap_in": {
+          "cause": "Test",
+          "curve": "ease.glide",
+          "duration": {
+            "ms": 360
+          },
+          "props": {},
+          "role": "standard"
+        },
+        "swap_out": {
+          "cause": "Test",
+          "curve": "ease.exit",
+          "duration": {
+            "ms": 270
+          },
+          "props": {},
+          "role": "standard"
+        }
+      },
+      "order": "c",
+      "parent": "s4",
+      "props": {
+        "align": {
+          "enum": "start"
+        },
+        "bg_sync": {
+          "node": "ground"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "every": {
+          "time": {
+            "beats": 2,
+            "div": 1
+          }
+        },
+        "palettes": {
+          "list": [
+            {
+              "token": "palette.w1"
+            },
+            {
+              "token": "palette.w2"
+            },
+            {
+              "token": "palette.w3"
+            }
+          ]
+        },
+        "style": {
+          "token": "type.card"
+        },
+        "words": {
+          "list": [
+            {
+              "text": "ProRes"
+            },
+            {
+              "text": "H.264"
+            },
+            {
+              "text": "WebM"
+            }
+          ]
+        },
+        "x": {
+          "px": 640
+        },
+        "y": {
+          "px": 360
+        }
+      },
+      "text_role": "read",
+      "timing": {
+        "mode": "fill"
+      },
+      "use": "word_swap@1"
+    }
+  },
+  "schema": 1,
+  "tokens": {
+    "color.accent": {
+      "kind": "color",
+      "source": "document",
+      "srgb": "#b8361f"
+    },
+    "color.field": {
+      "kind": "color",
+      "source": "document",
+      "srgb": "#2b3a55"
+    },
+    "color.guide": {
+      "kind": "color",
+      "source": "document",
+      "srgb": "#9a948a"
+    },
+    "color.ink": {
+      "kind": "color",
+      "source": "document",
+      "srgb": "#17150f"
+    },
+    "color.paper": {
+      "kind": "color",
+      "source": "document",
+      "srgb": "#f1ece2"
+    },
+    "ease.even": {
+      "kind": "linear",
+      "max_ms": 10000,
+      "min_ms": 1,
+      "source": "document"
+    },
+    "ease.exit": {
+      "kind": "exp_in",
+      "max_ms": 700,
+      "min_ms": 270,
+      "source": "atelier.motion@1",
+      "tau_ms": 125
+    },
+    "ease.glide": {
+      "kind": "bezier",
+      "max_ms": 780,
+      "min_ms": 360,
+      "source": "atelier.motion@1",
+      "x1_milli": 0,
+      "x2_milli": 0,
+      "y1_milli": 250,
+      "y2_milli": 950
+    },
+    "palette.w1": {
+      "kind": "palette",
+      "source": "document",
+      "srgb": ["#f1ece2", "#ece5d7", "#e6ddcb"]
+    },
+    "palette.w2": {
+      "kind": "palette",
+      "source": "document",
+      "srgb": ["#e9eef2", "#dbe3ea", "#cfd9e2"]
+    },
+    "palette.w3": {
+      "kind": "palette",
+      "source": "document",
+      "srgb": ["#f2e9ec", "#e8d9de", "#ddc9d0"]
+    },
+    "spring.calm": {
+      "bounce_milli": 0,
+      "duration_ms": 550,
+      "kind": "spring",
+      "source": "atelier.motion@1"
+    },
+    "type.card": {
+      "font": "fraunces",
+      "kind": "type",
+      "line_height_milli": 1040,
+      "size_px": 84,
+      "source": "document",
+      "tracking_milli_em": -12,
+      "weight": 600
+    },
+    "type.code": {
+      "font": "fraunces",
+      "kind": "type",
+      "line_height_milli": 1200,
+      "size_px": 32,
+      "source": "document",
+      "tracking_milli_em": 15,
+      "weight": 440
+    },
+    "type.list": {
+      "font": "fraunces",
+      "kind": "type",
+      "line_height_milli": 1200,
+      "size_px": 40,
+      "source": "document",
+      "tracking_milli_em": 0,
+      "weight": 500
+    },
+    "type.signature": {
+      "font": "fraunces",
+      "kind": "type",
+      "line_height_milli": 1000,
+      "size_px": 120,
+      "source": "document",
+      "tracking_milli_em": -15,
+      "weight": 600
+    },
+    "type.tag": {
+      "font": "fraunces",
+      "kind": "type",
+      "line_height_milli": 1200,
+      "size_px": 14,
+      "source": "document",
+      "tracking_milli_em": 0,
+      "weight": 600
+    }
+  }
+}

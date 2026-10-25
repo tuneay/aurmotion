@@ -4,7 +4,7 @@
   "about": "One line or block of set type at a position: the sentence a scene says.",
   "when": "A sentence the viewer reads: a title, a card, a closing line. Prefer one focus per beat and at most five words per card.",
   "not_when": "Texture text (streaming answers, status lines, code) that must not take focus: use text_role texture, never read. A word that changes on the beat: use word_swap@1.",
-  "techniques": ["T01", "T17", "T69"],
+  "techniques": ["T01", "T09", "T17", "T69", "T70"],
   "text_roles": ["read", "texture"],
   "props": {
     "text": { "text": {} },
@@ -25,17 +25,17 @@
   "slots": {
     "enter": {
       "roles": ["enter"],
-      "does": "Brings the text in at the node's start. reveal: the Apple WWDC24 family; glyph opacity eases in, blur falls from glyph height / 16 to 0, the offset rises from the descender to 0 on the motion's curve. bridge_from: the text grows out of the source layer's shape (T01).",
+      "does": "Brings the text in at the node's start. reveal: T70's type and glide, measured on 0007 (ADR 0085). The first one to three words, within two thirds of the first line, appear whole on the first frame; 333 ms later the rest is typed, a word's glyphs 67 ms apart and the first after a space 133 ms after the last, each glyph whole in one frame with no fade, blur or rise; the pace is the content's, never an equal stagger (T09). From the first typed glyph the line glides on the motion's curve from where the chunk sits alone to its place in the whole line. The schedule is compressed, never stretched, to end with the motion, so the reading window opens on the whole text. bridge_from: the text opens from the source layer's anchor, its edges drawn apart, and slides from there to its own place, both on the motion's curve (T01's mask, measured on 0001; the shape's morph is P9's).",
       "props": {
         "style": {
           "enum": {
             "reveal": {
               "props": {},
-              "animates": { "opacity": "opacity", "blur": "blur", "offset": "translate" }
+              "animates": { "opacity": "opacity", "offset": "translate" }
             },
             "bridge_from": {
               "props": { "source": { "node": {} } },
-              "animates": { "mask": "mask", "offset": "translate", "scale": "scale" }
+              "animates": { "mask": "mask", "offset": "translate" }
             }
           }
         }
@@ -44,7 +44,7 @@
     },
     "exit": {
       "roles": ["exit"],
-      "does": "Takes the text out by the node's end. accelerate_out: the T69 exit; the text speeds up on the curve and never slows, scale 1 to 0.99, and the cut falls on its fastest frame. collapse_edges: the text is masked from its edges into the target layer (T17).",
+      "does": "Takes the text out by the node's end. accelerate_out: T69's exit, measured on 0007 (ADR 0085): the text speeds up on the motion's curve and never slows, against the reading direction by 0.83 % of the canvas's height, scale 1 to 0.99; the cut falls on its fastest frame, the end. collapse_edges: the text is masked from both its edges toward the into layer's anchor, the edges hopping a glyph at a time on the motion's curve, shut by the node's end; the glyphs left keep their place and size (T17, measured on 0001).",
       "props": {
         "style": {
           "enum": {
@@ -54,7 +54,7 @@
             },
             "collapse_edges": {
               "props": { "into": { "node": {} } },
-              "animates": { "mask": "mask", "scale": "scale" }
+              "animates": { "mask": "mask" }
             }
           }
         }

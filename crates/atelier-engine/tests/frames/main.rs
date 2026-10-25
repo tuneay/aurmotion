@@ -22,6 +22,7 @@ mod gates;
 mod golden;
 mod graph;
 mod leak;
+mod primitives;
 mod render;
 mod report;
 mod shader;

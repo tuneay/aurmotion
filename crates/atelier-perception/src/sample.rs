@@ -13,7 +13,9 @@ use atelier_doc::{
     ContentHash, Document, Id, KeyframeValue, Layer, Node, PropValue, Rational, Srgb, TextRole,
     Token, text::scalar_count,
 };
-use atelier_eval::{Content, EvalCode, EvalError, Offset, Path, Seg, Transform, evaluate_layers};
+use atelier_eval::{
+    Content, EvalCode, EvalError, Offset, Part, Path, Seg, Transform, evaluate_layers,
+};
 use atelier_motion::{Channel, Param, Reading, contract};
 use atelier_solver::{Curve, Solution, ms};
 
@@ -424,6 +426,7 @@ fn drawn(content: &Content) -> Drawn {
         Content::Text { .. } => Drawn::Text,
         Content::Vector { .. } => Drawn::Vector,
         Content::Shader { .. } => Drawn::Shader,
+        Content::Drawing(_) => Drawn::Drawing,
     }
 }
 
@@ -433,7 +436,8 @@ fn ink(content: &Content) -> Option<Srgb> {
         | Content::Shape { color, .. }
         | Content::Text { color, .. }
         | Content::Vector { color, .. } => Some(color.clone()),
-        Content::Nothing | Content::Shader { .. } => None,
+        // A drawing's parts each have their own paint (ADR 0086): no single ink.
+        Content::Nothing | Content::Shader { .. } | Content::Drawing(_) => None,
     }
 }
 
@@ -556,8 +560,91 @@ impl<'a> Geometry<'a> {
                     ]
                 })
             }
+            Content::Drawing(parts) => self.drawing(parts, place, &mut print)?,
         };
         Ok((bounds, print.finish()))
+    }
+
+    /// A drawing's bounds: the union of its parts', paths as a vector's and a label as a text set
+    /// at its anchor in the layer's coordinates (ADR 0086).
+    fn drawing(
+        &mut self,
+        parts: &[Part],
+        place: Transform,
+        print: &mut Print,
+    ) -> Result<Option<[f64; 4]>, Unmeasured> {
+        let at = |p: [f64; 2]| {
+            [
+                place.translate[0] + place.scale * p[0],
+                place.translate[1] + place.scale * p[1],
+            ]
+        };
+        // The union of the parts: paths as a vector's, a label as a text set at its
+        // anchor in the layer's coordinates (ADR 0086).
+        let mut all: Option<[f64; 4]> = None;
+        for part in parts {
+            let bounds = match part {
+                Part::Paths { paths, .. } => {
+                    for path in paths {
+                        for seg in &path.segs {
+                            print.seg(seg);
+                        }
+                    }
+                    ink_of_paths(paths).map(|[x0, y0, x1, y1]| {
+                        let (p, q) = (at([x0, y0]), at([x1, y1]));
+                        [
+                            p[0].min(q[0]),
+                            p[1].min(q[1]),
+                            p[0].max(q[0]),
+                            p[1].max(q[1]),
+                        ]
+                    })
+                }
+                Part::Text {
+                    text,
+                    language,
+                    style,
+                    align,
+                    at: anchor,
+                    backing,
+                    ..
+                } => {
+                    print.text(text);
+                    print.text(style.font.as_str());
+                    print.int(style.size_px);
+                    print.int(style.weight);
+                    print.int(style.tracking_milli_em);
+                    print.int(style.line_height_milli);
+                    print.text(&format!("{align:?}"));
+                    print.text(&format!("{anchor:?}"));
+                    let origin = at(*anchor);
+                    // The backing pill reaches `pad` past the line on each side; its
+                    // height sits around the line where it is drawn and is not measured
+                    // here.
+                    let pad = backing.as_ref().map_or(0.0, |b| b.pad * place.scale);
+                    self.text(text, language.as_str(), style, *align, place.scale)?
+                        .map(|[x0, y0, x1, y1]| {
+                            [
+                                origin[0] + x0 - pad,
+                                origin[1] + y0,
+                                origin[0] + x1 + pad,
+                                origin[1] + y1,
+                            ]
+                        })
+                }
+            };
+            all = match (all, bounds) {
+                (Some(a), Some(b)) => Some([
+                    a[0].min(b[0]),
+                    a[1].min(b[1]),
+                    a[2].max(b[2]),
+                    a[3].max(b[3]),
+                ]),
+                (a, None) => a,
+                (None, b) => b,
+            };
+        }
+        Ok(all)
     }
 
     fn shape(&mut self, asset: &ContentHash) -> Result<[f64; 4], Unmeasured> {

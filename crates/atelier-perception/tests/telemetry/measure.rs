@@ -185,37 +185,26 @@ fn a_code_backed_primitive_is_seen() {
 
 #[test]
 fn what_the_engine_cannot_evaluate_is_named() {
-    // reveal blurs and lifts the glyphs: no evaluation meaning before A3.3.
-    let reveal = motion(
-        "enter",
-        "enter",
-        "spring.smooth",
-        None,
-        r#""style": { "enum": "reveal" }"#,
-    );
-    let doc = film(&text(
-        "title",
-        2000,
-        "Zaman kuraldan gelir",
-        (960, 540),
-        "color.ink",
-        &reveal,
-    ));
+    // A mark drawn from an image waits for the image node (render-mimarisi §6): no evaluation
+    // meaning yet.
+    let logo = mark("logo", "film", 2000, (960, 540, 300), "")
+        .replace(r#""asset": "rect""#, r#""asset": "photo""#);
+    let doc = film(&logo);
     let (t, a, critiques) = measured(&doc);
-    let title = t.element("title").unwrap();
-    let why = title.track.as_ref().unwrap_err();
+    let logo = t.element("logo").unwrap();
+    let why = logo.track.as_ref().unwrap_err();
     assert_eq!(
         (why.code.as_str(), why.path.as_str()),
-        ("unsupported_channel", "nodes/title/motions/enter")
+        ("unsupported_primitive", "nodes/logo/use")
     );
-    assert_eq!(a.of("title").count(), 0);
+    assert_eq!(a.of("logo").count(), 0);
     let named = critiques.iter().find(|c| c.rule == "unmeasured").unwrap();
     assert!(
         named
             .suggestion
             .text
             .as_str()
-            .contains("unsupported_channel")
+            .contains("unsupported_primitive")
     );
     assert_eq!(named.measured.value.num, 0);
 }

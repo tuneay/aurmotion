@@ -1,7 +1,7 @@
 //! The primitive contract (`spec/02` §10, ADR 0028): the types a contract file is read into.
 //!
-//! Every field is required; only range bounds, `uses`, `repeat` and `content_change` may be
-//! absent. An absent bound means the value type's own range (`spec/01`).
+//! Every field is required; only range bounds, `uses`, `repeat`, `content_change` and
+//! `superseded_by` may be absent. An absent bound means the value type's own range (`spec/01`).
 
 use std::collections::BTreeMap;
 
@@ -43,6 +43,10 @@ pub struct Contract {
     pub randomness: Randomness,
     /// What evaluates it: the engine's built-in evaluation of this data, or code.
     pub behavior: Behavior,
+    /// A later primitive that took its place (ADR 0086). Documents bound to this one keep it
+    /// and its meaning; new ones are written with the successor.
+    #[serde(default)]
+    pub superseded_by: Option<PrimitiveRef>,
 }
 
 /// What evaluates a primitive. Code-backed primitives are first-class: they declare the same

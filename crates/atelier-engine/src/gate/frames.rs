@@ -27,7 +27,7 @@ impl Shown {
             .iter()
             .any(|n| matches!(n.op, Op::Vector { .. }));
         let black_ground = graph.nodes.first().is_some_and(
-            |n| matches!(n.op, Op::Composite { color, coverage: None } if color[..3] == [0.0; 3]),
+            |n| matches!(n.op, Op::Composite { color, coverage: None, .. } if color[..3] == [0.0; 3]),
         );
         Shown {
             flat,

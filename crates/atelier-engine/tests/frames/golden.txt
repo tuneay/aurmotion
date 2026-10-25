@@ -6,3 +6,15 @@ Metal | Apple M5 Pro | polygon-frame 0 | 8c9418101c4eae1e7cf9d5e2c8d8a10e73fa6dc
 Metal | Apple M5 Pro | text-frame 0 | 0975d8877bada65f7ffc0c6deb91433650719f14b78d83dd7097ea48d53d4c54
 Metal | Apple M5 Pro | text-frame 30 | dbcc5b08d28fc5f7eec20e8db3d2eaed31a105b8c60d4981da4dd1dd2bbd2603
 Metal | Apple M5 Pro | text-sheet 0 | f82e18a73c5f14bac35726513ddddec2ea19c21fc7e476b85a397148b246950b
+Metal | Apple M5 Pro | typing 12 | 55253e3b91b94476e84bc4e7aac20c5a645644ccc05dac8145be619c994c58ae
+Metal | Apple M5 Pro | leaving 145 | 23a85ad560d62ad0c5b453646f95232d6436549e677d7f95ebf51a89e21b93d7
+Metal | Apple M5 Pro | bridge 156 | 13cfb9b7b5f1876feb89258cf84ca5d54d29459f03851222c217505ec25a0b6d
+Metal | Apple M5 Pro | swap 240 | 5f2dd655a8815b12dd3e2931ada8529a0169d9298cfb4dc4122d791b569ca2b4
+Metal | Apple M5 Pro | iris 325 | 0404ae7208e4fc75f224deb317d8b8ca63c8261ddae9dd14d961f6d4343aa022
+Metal | Apple M5 Pro | push 390 | 23fdfa61e71836f3bdb15fa950f8d2a32e18ded3ac5a2b773619a71ab5ed34ad
+Metal | Apple M5 Pro | cover 425 | c6cfa040cc350127fd161fe0dda71002088ec5c73d2b43931a42ec3d0f9bd83e
+Metal | Apple M5 Pro | cursor 452 | e607612682a66860e605dce79a9a7df46baf92f0103fe6c58717a4ae354899ea
+Metal | Apple M5 Pro | turn 458 | 5e55d18129ef271454a01c60da32dab00658b7a872b65f0d493f7b8da8df1feb
+Metal | Apple M5 Pro | press 473 | 6640f7ef550eb9d5caa8fca444347265764859f9377030bf12166fea048e56f0
+Metal | Apple M5 Pro | focus 525 | d4dc6c18eec2467e94c7b2cb24f342104ba4a9b102a097fa5d66979a8d8c2c29
+Metal | Apple M5 Pro | list 600 | 19f3bb5e7d4307943e688140cfadcf961db3c04f3348925138b28be2d606a6c8

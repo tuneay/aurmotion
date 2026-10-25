@@ -43,7 +43,8 @@ fn every_example_obeys_the_contracts() {
 
 /// The six draft contracts of `spec/ornekler/README.md` are published, and the M2 example uses
 /// every one of them. Beside them: `burst@1`, the first code-backed primitive (P5, ADR 0046),
-/// and `grain_gradient@2`, the first drawn by its shader (A3.1, ADR 0071).
+/// `grain_gradient@2`, the first drawn by its shader (A3.1, ADR 0071), and A3.3's `text@2`,
+/// `cursor@1` and `focus@1` (ADR 0086).
 #[test]
 fn the_six_drafts_are_contracts() {
     let names: Vec<&str> = contracts().map(|(id, _)| id).collect();
@@ -51,26 +52,42 @@ fn the_six_drafts_are_contracts() {
         names,
         [
             "burst@1",
+            "cursor@1",
+            "focus@1",
             "grain_gradient@1",
             "grain_gradient@2",
             "iris@1",
             "mark@1",
             "solid@1",
             "text@1",
+            "text@2",
             "word_swap@1"
         ]
     );
     let m2 = example("03-m2-0001-54-67");
-    for name in names
-        .into_iter()
-        .filter(|&n| n != "burst@1" && n != "grain_gradient@2")
-    {
+    for name in [
+        "grain_gradient@1",
+        "iris@1",
+        "mark@1",
+        "solid@1",
+        "text@1",
+        "word_swap@1",
+    ] {
         assert!(m2.contains(&format!("\"use\": \"{name}\"")), "{name}");
     }
-    // The first three are defined, the rest wait for their evaluation (A3.3).
-    for id in ["text@1", "word_swap@1", "mark@1"] {
-        assert_eq!(contract(id).unwrap().stage, atelier_motion::Stage::Defined);
+    // A3.3 settled every draft (ADR 0086): all are defined, and @1 of the grain field points
+    // to its successor.
+    for (id, c) in contracts() {
+        assert_eq!(c.stage, atelier_motion::Stage::Defined, "{id}");
     }
+    assert_eq!(
+        contract("grain_gradient@1")
+            .unwrap()
+            .superseded_by
+            .as_ref()
+            .map(atelier_doc::PrimitiveRef::as_str),
+        Some("grain_gradient@2")
+    );
 }
 
 #[test]

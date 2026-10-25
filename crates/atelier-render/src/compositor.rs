@@ -1,20 +1,22 @@
 //! The linear float compositor on wgpu (ADR 0031): the frame is premultiplied RGBA f32 in a
 //! storage buffer; each composite node is one source-over dispatch; the output transform
 //! encodes to sRGB in a last dispatch. A supersampled vector node is drawn at its factor and
-//! resolved to one f32 coverage per pixel first (ADR 0069). Every pixel is computed
+//! resolved to one f32 coverage per pixel first (ADR 0069); so is a blurred one, then blurred
+//! along rows and down columns, and one a mask reads (ADR 0084). A group draws onto a fresh
+//! frame and merges onto the one below it under its mask. Every pixel is computed
 //! independently, without atomics, so the result depends only on the inputs and the backend.
 
 use std::cell::RefCell;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::mpsc;
 
 use wgpu::util::DeviceExt;
 
 use crate::gpu::Gpu;
-use crate::graph::{NodeId, Op, RenderGraph};
+use crate::graph::{Layering, Node, NodeId, Op, RenderGraph};
 use crate::resolve::{self, Resolver, dispatch, entry, settle};
 use crate::vector::{Fill, VectorBackend};
-use crate::{RenderCode, RenderError};
+use crate::{RenderCode, RenderError, exact};
 
 const WORKGROUP: u32 = 8;
 
@@ -24,6 +26,12 @@ pub(crate) struct Compositor {
     over: wgpu::ComputePipeline,
     encode: wgpu::ComputePipeline,
     resolver: Resolver,
+    /// A blur's passes (ADR 0084).
+    blur: wgpu::ComputePipeline,
+    /// Source-over with a mask's coverage.
+    over_masked: wgpu::ComputePipeline,
+    /// A group's frame onto the one below it.
+    merge: wgpu::ComputePipeline,
     /// Shader nodes' pipelines by their program's BLAKE3 (ADR 0071): compiled once a renderer.
     shaders: RefCell<BTreeMap<[u8; 32], wgpu::ComputePipeline>>,
     /// Bound where a composite has no coverage; never read.
@@ -82,6 +90,9 @@ impl Compositor {
             over: pipeline(include_str!("composite.wgsl"), "over"),
             encode: pipeline(include_str!("encode.wgsl"), "encode"),
             resolver: Resolver::new(gpu),
+            blur: pipeline(include_str!("layers.wgsl"), "blur"),
+            over_masked: pipeline(include_str!("layers.wgsl"), "over_masked"),
+            merge: pipeline(include_str!("layers.wgsl"), "merge"),
             shaders: RefCell::new(BTreeMap::new()),
             empty,
         }
@@ -98,17 +109,35 @@ impl Compositor {
         let (w, h) = (graph.width, graph.height);
         let mut coverage: BTreeMap<&NodeId, Mask> = BTreeMap::new();
         let backend_failed = |e: crate::BackendError| RenderError::new(RenderCode::Backend, e.0);
+        // A masked composite and a merge read their coverages as f32 buffers.
+        let mut buffered: BTreeSet<&NodeId> = BTreeSet::new();
+        for node in &graph.nodes {
+            if let Op::Composite {
+                coverage,
+                mask: Some(mask),
+                ..
+            } = &node.op
+            {
+                buffered.insert(mask);
+                buffered.extend(coverage);
+            }
+        }
         for node in &graph.nodes {
             let Op::Vector {
                 drawn,
                 supersample,
                 moments,
+                blur,
                 ..
             } = &node.op
             else {
                 continue;
             };
-            let mask = if supersample.is_none() && moments.is_empty() {
+            let mask = if supersample.is_none()
+                && moments.is_empty()
+                && *blur == 0.0
+                && !buffered.contains(&node.id)
+            {
                 Mask::Texture(
                     backend
                         .coverage(gpu, drawn, w, h)
@@ -116,7 +145,12 @@ impl Compositor {
                         .texture,
                 )
             } else {
-                Mask::Resolved(self.resolved(gpu, backend, node, (w, h))?)
+                let resolved = self.resolved(gpu, backend, node, (w, h))?;
+                if *blur > 0.0 {
+                    Mask::Resolved(self.blurred(gpu, &resolved, *blur, (w, h))?)
+                } else {
+                    Mask::Resolved(resolved)
+                }
             };
             coverage.insert(&node.id, mask);
         }
@@ -142,13 +176,7 @@ impl Compositor {
         for v in [w, h, 0, 0] {
             dims.extend_from_slice(&v.to_le_bytes());
         }
-        let uniform = gpu
-            .device
-            .create_buffer_init(&wgpu::util::BufferInitDescriptor {
-                label: Some("size"),
-                contents: &dims,
-                usage: wgpu::BufferUsages::UNIFORM,
-            });
+        let uniform = uniform(gpu, "size", &dims);
         let bind = gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some("encode"),
             layout: &self.encode.get_bind_group_layout(0),
@@ -184,7 +212,7 @@ impl Compositor {
         &self,
         gpu: &Gpu,
         backend: &mut dyn VectorBackend,
-        node: &crate::graph::Node,
+        node: &Node,
         (w, h): (u32, u32),
     ) -> Result<wgpu::Buffer, RenderError> {
         let Op::Vector {
@@ -335,7 +363,8 @@ impl Compositor {
         dispatch(commands, pipeline, &bind, groups);
     }
 
-    /// One source-over dispatch per composite node, in order.
+    /// One source-over dispatch per composite node, in order; a group's nodes onto its own
+    /// frame, merged onto the frame below at its close.
     fn composites(
         &self,
         gpu: &Gpu,
@@ -346,74 +375,268 @@ impl Compositor {
         groups: (u32, u32),
     ) -> Result<(), RenderError> {
         let (w, h) = (graph.width, graph.height);
+        // The groups opened and not yet merged, innermost last; the frame is under them all.
+        let mut open: Vec<wgpu::Buffer> = Vec::new();
         for node in &graph.nodes {
+            let target = open.last().unwrap_or(frame);
             if let Op::Shader { .. } = &node.op {
-                self.shade(gpu, &node.op, frame, commands, (w, h), groups);
+                self.shade(gpu, &node.op, target, commands, (w, h), groups);
                 continue;
             }
-            let Op::Composite {
-                color,
-                coverage: id,
-            } = &node.op
-            else {
+            let Op::Composite { mask, layering, .. } = &node.op else {
                 continue;
             };
-            let mask = match id {
-                Some(id) => Some(coverage.get(id).ok_or_else(|| {
-                    RenderError::new(RenderCode::Graph, format!("{} reads no node {id}", node.id))
-                })?),
-                None => None,
-            };
-            let mut op = Vec::with_capacity(32);
-            for c in color {
-                op.extend_from_slice(&c.to_le_bytes());
-            }
-            for v in [w, h, u32::from(id.is_some()), 0] {
-                op.extend_from_slice(&v.to_le_bytes());
-            }
-            let uniform = gpu
-                .device
-                .create_buffer_init(&wgpu::util::BufferInitDescriptor {
-                    label: Some("op"),
-                    contents: &op,
-                    usage: wgpu::BufferUsages::UNIFORM,
-                });
-            if let Some(Mask::Resolved(cover)) = mask {
-                let over = self.resolver.over();
-                let bind = gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
-                    label: Some(node.id.as_str()),
-                    layout: &over.get_bind_group_layout(0),
-                    entries: &[
-                        entry(6, uniform.as_entire_binding()),
-                        entry(7, frame.as_entire_binding()),
-                        entry(8, cover.as_entire_binding()),
-                    ],
-                });
-                dispatch(commands, over, &bind, groups);
-                continue;
-            }
-            let view = match mask {
-                Some(Mask::Texture(t)) => {
-                    Some(t.create_view(&wgpu::TextureViewDescriptor::default()))
+            match layering {
+                Layering::Open => {
+                    // wgpu zero-initializes buffers: the group starts transparent black.
+                    open.push(gpu.device.create_buffer(&wgpu::BufferDescriptor {
+                        label: Some(node.id.as_str()),
+                        size: u64::from(w) * u64::from(h) * 16,
+                        usage: wgpu::BufferUsages::STORAGE,
+                        mapped_at_creation: false,
+                    }));
                 }
-                _ => None,
+                Layering::Merge => {
+                    let mask = mask.as_ref().ok_or_else(|| {
+                        RenderError::new(RenderCode::Graph, format!("{} has no mask", node.id))
+                    })?;
+                    let mask = buffer_of(coverage, mask, &node.id)?;
+                    let grouped = open.pop().ok_or_else(|| {
+                        RenderError::new(RenderCode::Graph, format!("{} merges no group", node.id))
+                    })?;
+                    let target = open.last().unwrap_or(frame);
+                    self.merged(
+                        gpu,
+                        commands,
+                        &node.id,
+                        (&grouped, target, mask),
+                        (w, h),
+                        groups,
+                    );
+                }
+                Layering::Over => {
+                    self.over_target(gpu, commands, node, (coverage, target), ((w, h), groups))?;
+                }
+            }
+        }
+        if open.is_empty() {
+            Ok(())
+        } else {
+            Err(RenderError::new(
+                RenderCode::Graph,
+                "a group is never merged",
+            ))
+        }
+    }
+
+    /// A group merged over the target through its mask.
+    fn merged(
+        &self,
+        gpu: &Gpu,
+        commands: &mut wgpu::CommandEncoder,
+        id: &NodeId,
+        (grouped, target, mask): (&wgpu::Buffer, &wgpu::Buffer, &wgpu::Buffer),
+        (w, h): (u32, u32),
+        groups: (u32, u32),
+    ) {
+        let mut size = Vec::with_capacity(16);
+        for v in [w, h, 0, 0] {
+            size.extend_from_slice(&v.to_le_bytes());
+        }
+        let uniform = uniform(gpu, "merge", &size);
+        let bind = gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some(id.as_str()),
+            layout: &self.merge.get_bind_group_layout(0),
+            entries: &[
+                entry(8, uniform.as_entire_binding()),
+                entry(9, grouped.as_entire_binding()),
+                entry(5, target.as_entire_binding()),
+                entry(7, mask.as_entire_binding()),
+            ],
+        });
+        dispatch(commands, &self.merge, &bind, groups);
+    }
+
+    /// A composite over the target: through its mask when it has one, else by its coverage
+    /// (a texture or a resolved buffer) or over the whole frame.
+    fn over_target(
+        &self,
+        gpu: &Gpu,
+        commands: &mut wgpu::CommandEncoder,
+        node: &Node,
+        (coverage, target): (&BTreeMap<&NodeId, Mask>, &wgpu::Buffer),
+        ((w, h), groups): ((u32, u32), (u32, u32)),
+    ) -> Result<(), RenderError> {
+        let Op::Composite {
+            color,
+            coverage: id,
+            mask,
+            ..
+        } = &node.op
+        else {
+            return Ok(());
+        };
+        let mut op = Vec::with_capacity(32);
+        for c in color {
+            op.extend_from_slice(&c.to_le_bytes());
+        }
+        for v in [w, h, u32::from(id.is_some()), 0] {
+            op.extend_from_slice(&v.to_le_bytes());
+        }
+        let uniform = uniform(gpu, "op", &op);
+        if let Some(mask) = mask {
+            let mask = buffer_of(coverage, mask, &node.id)?;
+            let cover = match id {
+                Some(id) => buffer_of(coverage, id, &node.id)?,
+                None => mask,
             };
             let bind = gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
                 label: Some(node.id.as_str()),
-                layout: &self.over.get_bind_group_layout(0),
+                layout: &self.over_masked.get_bind_group_layout(0),
                 entries: &[
-                    entry(0, uniform.as_entire_binding()),
-                    entry(1, frame.as_entire_binding()),
-                    entry(
-                        2,
-                        wgpu::BindingResource::TextureView(view.as_ref().unwrap_or(&self.empty)),
-                    ),
+                    entry(4, uniform.as_entire_binding()),
+                    entry(5, target.as_entire_binding()),
+                    entry(6, cover.as_entire_binding()),
+                    entry(7, mask.as_entire_binding()),
                 ],
             });
-            dispatch(commands, &self.over, &bind, groups);
+            dispatch(commands, &self.over_masked, &bind, groups);
+            return Ok(());
         }
+        let mask = match id {
+            Some(id) => Some(coverage_of(coverage, id, &node.id)?),
+            None => None,
+        };
+        if let Some(Mask::Resolved(cover)) = mask {
+            let over = self.resolver.over();
+            let bind = gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
+                label: Some(node.id.as_str()),
+                layout: &over.get_bind_group_layout(0),
+                entries: &[
+                    entry(6, uniform.as_entire_binding()),
+                    entry(7, target.as_entire_binding()),
+                    entry(8, cover.as_entire_binding()),
+                ],
+            });
+            dispatch(commands, over, &bind, groups);
+            return Ok(());
+        }
+        let view = match mask {
+            Some(Mask::Texture(t)) => Some(t.create_view(&wgpu::TextureViewDescriptor::default())),
+            _ => None,
+        };
+        let bind = gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some(node.id.as_str()),
+            layout: &self.over.get_bind_group_layout(0),
+            entries: &[
+                entry(0, uniform.as_entire_binding()),
+                entry(1, target.as_entire_binding()),
+                entry(
+                    2,
+                    wgpu::BindingResource::TextureView(view.as_ref().unwrap_or(&self.empty)),
+                ),
+            ],
+        });
+        dispatch(commands, &self.over, &bind, groups);
         Ok(())
     }
+
+    /// A resolved coverage blurred by a Gaussian of `sigma` px (ADR 0084): along rows, then down
+    /// columns, each into a fresh buffer; the weights sum to exactly 1 in the shader's order.
+    fn blurred(
+        &self,
+        gpu: &Gpu,
+        coverage: &wgpu::Buffer,
+        sigma: f64,
+        (w, h): (u32, u32),
+    ) -> Result<wgpu::Buffer, RenderError> {
+        let taps = exact::gaussian_f32(sigma);
+        let bytes: Vec<u8> = taps.weights.iter().flat_map(|w| w.to_le_bytes()).collect();
+        let weights = gpu
+            .device
+            .create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("blur weights"),
+                contents: &bytes,
+                usage: wgpu::BufferUsages::STORAGE,
+            });
+        let count = u32::try_from(taps.weights.len())
+            .map_err(|_| RenderError::new(RenderCode::Graph, "a blur wider than a frame"))?;
+        let mut commands = gpu
+            .device
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("blur"),
+            });
+        let mut input = coverage;
+        let across = Resolver::buffer(gpu, (w, h));
+        let down = Resolver::buffer(gpu, (w, h));
+        for (vertical, out) in [(0u32, &across), (1, &down)] {
+            let mut p = Vec::with_capacity(32);
+            for v in [w, h, count] {
+                p.extend_from_slice(&v.to_le_bytes());
+            }
+            p.extend_from_slice(&taps.first.to_le_bytes());
+            for v in [vertical, 0, 0, 0] {
+                p.extend_from_slice(&v.to_le_bytes());
+            }
+            let params = uniform(gpu, "blur", &p);
+            let bind = gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
+                label: Some("blur"),
+                layout: &self.blur.get_bind_group_layout(0),
+                entries: &[
+                    entry(0, params.as_entire_binding()),
+                    entry(1, weights.as_entire_binding()),
+                    entry(2, input.as_entire_binding()),
+                    entry(3, out.as_entire_binding()),
+                ],
+            });
+            dispatch(
+                &mut commands,
+                &self.blur,
+                &bind,
+                (w.div_ceil(WORKGROUP), h.div_ceil(WORKGROUP)),
+            );
+            input = out;
+        }
+        gpu.queue.submit([commands.finish()]);
+        settle(gpu)?;
+        Ok(down)
+    }
+}
+
+/// A uniform buffer holding `bytes`.
+/// The coverage of node `id` as composite `node` reads it.
+fn coverage_of<'a>(
+    coverage: &'a BTreeMap<&NodeId, Mask>,
+    id: &NodeId,
+    node: &NodeId,
+) -> Result<&'a Mask, RenderError> {
+    coverage
+        .get(id)
+        .ok_or_else(|| RenderError::new(RenderCode::Graph, format!("{node} reads no node {id}")))
+}
+
+/// The coverage of node `id` as an f32 buffer, as composite `node` reads it.
+fn buffer_of<'a>(
+    coverage: &'a BTreeMap<&NodeId, Mask>,
+    id: &NodeId,
+    node: &NodeId,
+) -> Result<&'a wgpu::Buffer, RenderError> {
+    match coverage_of(coverage, id, node)? {
+        Mask::Resolved(buffer) => Ok(buffer),
+        Mask::Texture(_) => Err(RenderError::new(
+            RenderCode::Graph,
+            format!("{node} reads {id} as a buffer"),
+        )),
+    }
+}
+
+fn uniform(gpu: &Gpu, label: &str, bytes: &[u8]) -> wgpu::Buffer {
+    gpu.device
+        .create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some(label),
+            contents: bytes,
+            usage: wgpu::BufferUsages::UNIFORM,
+        })
 }
 
 fn read(gpu: &Gpu, buffer: &wgpu::Buffer) -> Result<Vec<f32>, RenderError> {

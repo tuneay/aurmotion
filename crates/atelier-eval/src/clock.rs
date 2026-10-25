@@ -57,6 +57,14 @@ impl<'a> Clock<'a> {
             .checked_mul(self.scale)
     }
 
+    /// The frame an exact instant falls on, on this clock's grid: a repeated slot's later
+    /// occurrence is its anchors shifted by whole periods, quantized like an anchor
+    /// (`spec/01` §6.4).
+    pub(crate) fn frame_of_ticks(&self, ticks: i128) -> Option<i64> {
+        atelier_solver::frame(ticks, self.solution.ticks_per_ms(), self.fps)?
+            .checked_mul(self.scale)
+    }
+
     /// A keyframe's frame on this clock's grid.
     pub(crate) fn keyframe_frame(&self, layer: &str, keyframe: &str) -> Option<i64> {
         self.solution
@@ -70,6 +78,16 @@ impl<'a> Clock<'a> {
             num: self.fps.num.saturating_mul(self.scale),
             den: self.fps.den,
         }
+    }
+
+    /// How many times finer than the film's this grid is.
+    pub(crate) fn scale(&self) -> i64 {
+        self.scale
+    }
+
+    /// The film's own rate.
+    pub(crate) fn film_fps(&self) -> Fps {
+        self.fps
     }
 
     /// The instant, on the grid.

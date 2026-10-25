@@ -6,7 +6,7 @@ use atelier_perception::agent::{
 };
 use atelier_perception::spec::{measure, text};
 
-use crate::common::{film, mark, measured, motion, solid, text as text_layer, travel};
+use crate::common::{film, mark, measured, motion, solid, travel};
 
 fn scene(id: &str, children: &str) -> String {
     format!(
@@ -201,21 +201,15 @@ fn the_diff_of_a_met_plan_is_empty_and_of_a_missed_one_a_critique() {
 
 #[test]
 fn a_planned_motion_on_an_element_the_engine_cannot_evaluate_is_called_unmeasured() {
-    let reveal = motion(
-        "enter",
-        "enter",
-        "spring.smooth",
-        None,
-        r#""style": { "enum": "reveal" }"#,
-    );
-    let title = text_layer("title", 2000, "Zaman", (960, 540), "color.ink", &reveal)
-        .replace(r#""parent": "film""#, r#""parent": "s1""#);
-    let doc = film(&scene("s1", &title));
+    // A mark drawn from an image waits for the image node (render-mimarisi §6).
+    let logo = mark("logo", "s1", 2000, (960, 540, 300), "")
+        .replace(r#""asset": "rect""#, r#""asset": "photo""#);
+    let doc = film(&scene("s1", &logo));
     let (t, a, c) = measured(&doc);
     let measured = measure(&t, &a, &c, "s1").unwrap();
     let mut wanted = plan(0);
     wanted.events = vec![event(
-        "title",
+        "logo",
         "opacity",
         (0, 500),
         (0, 1000),
@@ -243,7 +237,7 @@ fn a_planned_motion_on_an_element_the_engine_cannot_evaluate_is_called_unmeasure
             .suggestion
             .text
             .as_str()
-            .contains("unsupported_channel")
+            .contains("unsupported_primitive")
     );
 }
 

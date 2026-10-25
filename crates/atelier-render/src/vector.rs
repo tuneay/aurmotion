@@ -148,7 +148,12 @@ impl Shape {
     /// The fills mapped by `p ↦ scale·p + offset`.
     #[must_use]
     pub fn mapped(&self, scale: f64, offset: [f64; 2]) -> Vec<Fill> {
-        let m = |p: [f64; 2]| [scale * p[0] + offset[0], scale * p[1] + offset[1]];
+        self.mapped_by(|p| [scale * p[0] + offset[0], scale * p[1] + offset[1]])
+    }
+
+    /// The fills with every point mapped by `m`.
+    #[must_use]
+    pub fn mapped_by(&self, m: impl Fn([f64; 2]) -> [f64; 2]) -> Vec<Fill> {
         self.fills
             .iter()
             .map(|f| Fill {

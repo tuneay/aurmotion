@@ -187,6 +187,8 @@ pub enum Drawn {
     Vector,
     /// A shader over the whole canvas: its pixels are its code's (ADR 0071).
     Shader,
+    /// Filled paths and labels in several inks under one transform (`cursor@1`, ADR 0086).
+    Drawing,
 }
 
 /// One frame of one layer.

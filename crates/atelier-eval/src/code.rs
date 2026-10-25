@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 
 use atelier_code::{LogicInput, Prop, Resolved};
-use atelier_doc::{Canvas, Document, Id, Layer, PropValue, Token};
+use atelier_doc::{Id, Layer, PropValue, Token};
 use atelier_motion::{Contract, Randomness};
 
 use crate::clock::Clock;
@@ -16,13 +16,13 @@ use crate::{Content, EvalCode, EvalError, MotionState, ShaderValue, Transform, k
 /// A code-backed layer at the clock's instant. Between frames (ADR 0070) the logic sees the
 /// film on the clock's finer grid: its frame, rate and slot frames all scaled alike.
 pub(crate) fn resolve(
-    doc: &Document,
-    canvas: Canvas,
+    cx: &crate::primitive::Cx<'_>,
     clock: &Clock<'_>,
     id: &Id,
     layer: &Layer,
     contract: &Contract,
 ) -> Result<crate::Layer, EvalError> {
+    let (doc, canvas) = (cx.doc, cx.canvas);
     let at = |anchor: String| {
         clock
             .frame(&anchor)
@@ -33,18 +33,7 @@ pub(crate) fn resolve(
         let keyed = keyframe::value(doc, clock, id, layer, name.as_str())?;
         props.insert(name.clone(), prop(value, keyed));
     }
-    let seed = match &contract.randomness {
-        Randomness::None => None,
-        Randomness::Seed(name) => match layer.props.get(name) {
-            Some(PropValue::Int(n)) => Some(*n),
-            _ => {
-                return Err(EvalError::inconsistent(
-                    format!("nodes/{id}/props/{name}"),
-                    "the seed is not an int",
-                ));
-            }
-        },
-    };
+    let seed = seed(id, layer, contract)?;
     if let Some((source, entry)) = atelier_code::shader_module(contract).map_err(|e| {
         EvalError::new(
             EvalCode::CodeRejected,
@@ -52,7 +41,7 @@ pub(crate) fn resolve(
             format!("{}: {e}", layer.primitive.as_str()),
         )
     })? {
-        return shaded(doc, clock, id, layer, contract, (source, entry), seed);
+        return shaded(cx, clock, id, layer, contract, (source, entry), seed);
     }
     let motions = motion::progress(doc, clock, id, layer, contract)?;
     let slots = motions
@@ -116,17 +105,37 @@ pub(crate) fn resolve(
     Ok(crate::Layer {
         id: id.clone(),
         primitive: layer.primitive.clone(),
-        transform: Transform { translate, scale },
+        transform: Transform {
+            translate,
+            scale,
+            rotate: 0.0,
+        },
         opacity,
         content,
         motions: states,
+        blur: 0.0,
+        mask: None,
     })
+}
+
+/// The layer's seed, if its contract takes one.
+fn seed(id: &Id, layer: &Layer, contract: &Contract) -> Result<Option<i64>, EvalError> {
+    match &contract.randomness {
+        Randomness::None => Ok(None),
+        Randomness::Seed(name) => match layer.props.get(name) {
+            Some(PropValue::Int(n)) => Ok(Some(*n)),
+            _ => Err(EvalError::inconsistent(
+                format!("nodes/{id}/props/{name}"),
+                "the seed is not an int",
+            )),
+        },
+    }
 }
 
 /// A shader-only layer (ADR 0071): its parameters as the shader takes them, the frame's seed,
 /// the seconds since its start; its opacity its motions'.
 fn shaded(
-    doc: &Document,
+    cx: &crate::primitive::Cx<'_>,
     clock: &Clock<'_>,
     id: &Id,
     layer: &Layer,
@@ -134,11 +143,19 @@ fn shaded(
     (source, entry): (&str, &str),
     seed: Option<i64>,
 ) -> Result<crate::Layer, EvalError> {
+    let doc = cx.doc;
     let mut values = Vec::new();
     for name in contract.props.keys() {
         let path = format!("nodes/{id}/props/{name}");
         let keyed = keyframe::value(doc, clock, id, layer, name.as_str())?;
-        let value = match layer.props.get(name) {
+        // While a word swap drives this ground (T13), its palette is the word's.
+        let linked = cx
+            .links
+            .palettes
+            .get(id)
+            .filter(|_| name.as_str() == "palette")
+            .map(|t| PropValue::Token(t.clone()));
+        let value = match linked.as_ref().or_else(|| layer.props.get(name)) {
             Some(PropValue::Px(n) | PropValue::Milli(n) | PropValue::Mdeg(n)) => {
                 let raw = keyed.unwrap_or(crate::primitive::real(*n));
                 ShaderValue::Number(match layer.props.get(name) {
@@ -174,7 +191,7 @@ fn shaded(
     let fps = clock.fps();
     #[expect(clippy::cast_precision_loss, reason = "frame counts far below 2^53")]
     let seconds = (clock.now() - start) as f64 * fps.den as f64 / fps.num as f64;
-    let (motions, opacity) = motion::evaluate(doc, clock, id, layer, contract)?;
+    let (motions, opacity) = crate::primitive::faded(doc, clock, id, layer, contract)?;
     Ok(crate::Layer {
         id: id.clone(),
         primitive: layer.primitive.clone(),
@@ -187,6 +204,8 @@ fn shaded(
             seconds,
         },
         motions,
+        blur: 0.0,
+        mask: None,
     })
 }
 
@@ -207,4 +226,89 @@ fn prop(value: &PropValue, keyed: Option<f64>) -> Prop {
         PropValue::Node(n) => Prop::Node(n.clone()),
         PropValue::List(items) => Prop::List(items.iter().map(|v| prop(v, None)).collect()),
     }
+}
+
+/// `grain_gradient@1`, superseded by `grain_gradient@2` (ADR 0086): drawn by @2's shader. Its
+/// `palette` and `flow` are @2's; its `grain`, ‰ of no unit, is read against @2's range: 1000‰
+/// is the top of ADR 0049's source range, 3.8 codes, so @2's `grain` is 3.8 times it. @1 has no
+/// seed: its grain is the seed 0's, the same pattern in every @1 layer (ADR 0028's cost). While
+/// a word swap drives the ground (`bg_sync`, T13), the palette is the word's.
+pub(crate) fn superseded_grain(
+    cx: &crate::primitive::Cx<'_>,
+    clock: &Clock<'_>,
+    id: &Id,
+    layer: &Layer,
+) -> Result<crate::Layer, EvalError> {
+    /// ADR 0049: `grain.fine.sigma`'s source range tops out at 3.8 codes, in P6's unit (ADR
+    /// 0048: the delivered 8-bit luma code, limited range).
+    const GRAIN_TOP_CODES: f64 = 3.8;
+    let doc = cx.doc;
+    let path = format!("nodes/{id}/use");
+    let v2 = atelier_motion::contract("grain_gradient@2")
+        .ok_or_else(|| EvalError::inconsistent(&path, "grain_gradient@2 is not published"))?;
+    let (source, entry) = atelier_code::shader_module(v2)
+        .map_err(|e| EvalError::new(EvalCode::CodeRejected, &path, format!("{e}")))?
+        .ok_or_else(|| EvalError::inconsistent(&path, "grain_gradient@2 has no shader"))?;
+    let milli = |name: &str| match layer.props.get(name) {
+        Some(PropValue::Milli(n)) => Ok(crate::primitive::real(*n) / 1000.0),
+        _ => Err(EvalError::inconsistent(
+            format!("nodes/{id}/props/{name}"),
+            "not a milli value",
+        )),
+    };
+    let palette = match cx.links.palettes.get(id) {
+        Some(p) => p,
+        None => match layer.props.get("palette") {
+            Some(PropValue::Token(t)) => t,
+            _ => {
+                return Err(EvalError::inconsistent(
+                    format!("nodes/{id}/props/palette"),
+                    "not a token",
+                ));
+            }
+        },
+    };
+    let Some(Token::Palette(colors)) = doc.tokens.get(palette) else {
+        return Err(EvalError::inconsistent(
+            format!("nodes/{id}/props/palette"),
+            "not a palette token",
+        ));
+    };
+    // @2's parameters in the order of their names: flow, grain, palette, seed.
+    let values = vec![
+        ShaderValue::Number(milli("flow")?),
+        ShaderValue::Number(milli("grain")? * GRAIN_TOP_CODES / luma_per_grain_code()),
+        ShaderValue::Palette(colors.srgb.clone()),
+        ShaderValue::Number(0.0),
+    ];
+    let start = clock
+        .frame(&format!("{id}.start"))
+        .ok_or_else(|| EvalError::inconsistent("", format!("no anchor {id}.start")))?;
+    let fps = clock.fps();
+    #[expect(clippy::cast_precision_loss, reason = "frame counts far below 2^53")]
+    let seconds = (clock.now() - start) as f64 * fps.den as f64 / fps.num as f64;
+    Ok(crate::Layer {
+        id: id.clone(),
+        primitive: layer.primitive.clone(),
+        transform: Transform::IDENTITY,
+        opacity: 1.0,
+        content: Content::Shader {
+            program: atelier_code::shader::program(source, entry),
+            values,
+            seed: atelier_code::shader::frame_seed(0, clock.now()),
+            seconds,
+        },
+        motions: BTreeMap::new(),
+        blur: 0.0,
+        mask: None,
+    })
+}
+
+/// P6's luma codes (ADR 0048: 8-bit, limited range) per code of `grain_gradient@2`'s `grain`,
+/// which is σ on each channel in full-range codes: luma grain plus 0.46 of independent chroma
+/// grain (ADR 0071). Rec. 709's luma of that is `√(1 + 0.46² · Σ w²)` codes, scaled by
+/// 219/255: 0.9084. A3.2 measured 0.907 on rendered frames.
+fn luma_per_grain_code() -> f64 {
+    let (r, g, b): (f64, f64, f64) = (0.2126, 0.7152, 0.0722);
+    219.0 / 255.0 * (1.0 + 0.46 * 0.46 * (r * r + g * g + b * b)).sqrt()
 }

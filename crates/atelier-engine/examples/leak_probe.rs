@@ -85,6 +85,7 @@ fn alone(graph: &RenderGraph, v: usize, fills: &[Fill], width: u32, height: u32)
                 drawn,
                 supersample,
                 moments,
+                ..
             } => {
                 f.clone_from(&fills.to_vec());
                 drawn.clone_from(&fills.to_vec());

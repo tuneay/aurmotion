@@ -1,7 +1,7 @@
 {
   "id": "iris@1",
-  "stage": "draft",
-  "about": "A circular mask over the scene that closes onto a point (T14).",
+  "stage": "defined",
+  "about": "A circular mask over the scene that closes onto a point (T14): the layers before it in its parent are drawn as one and masked by the circle (ADR 0086).",
   "when": "A transition that hands the eye to one point of the next scene.",
   "not_when": "As a default transition between every scene: a cut with a bond is enough.",
   "techniques": ["T14"],
@@ -16,7 +16,7 @@
   "slots": {
     "close": {
       "roles": ["exit"],
-      "does": "The circle closes on (x, y) to end_size by the node's end.",
+      "does": "The circle on (x, y) closes from the canvas's farthest corner to end_size across, on the motion's curve, by the node's end. A closed iris stays closed until its parent ends: an exit is not undone.",
       "props": {},
       "animates": { "radius": "mask" }
     }
