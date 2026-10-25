@@ -21,10 +21,13 @@
 //! - A layer's position at rest is the spatial solution's where a constraint places it
 //!   (ADR 0088), read in one place for every reader; its motions add to it (ADR 0095).
 //! - The film's grain (`film.grain`) is the scene's, for the renderer's last stage (ADR 0095).
+//! - The film's camera (`film.camera`, schema 3) frames the scene last: every layer, shader
+//!   grounds included, by its depth; a cut is not blurred across (ADR 0096).
 //!
 //! Architecture: `docs/cekirdek-mimari.md` §4, `docs/render-mimarisi.md` §1.
 
 mod adjust;
+mod camera;
 mod channel;
 mod clock;
 mod code;
@@ -43,6 +46,7 @@ use atelier_solver::Solution;
 
 pub use atelier_code::shader::SHADER_ABI;
 pub use atelier_code::{ENGINE as CODE_ENGINE, FillRule, Path, Seg};
+pub use camera::cuts;
 pub use clock::Offset;
 pub use error::{EvalCode, EvalError};
 
@@ -537,8 +541,9 @@ fn in_span<'a>(
     spanned
 }
 
-/// Links, then each layer, then the adjustment layers (ADR 0085, 0084). A layer whose step
-/// fails keeps its error and leaves the steps after it; an error no layer owns is the frame's.
+/// Links, then each layer, then the adjustment layers (ADR 0085, 0084), then the film's camera
+/// (ADR 0096). A layer whose step fails keeps its error and leaves the steps after it; an error
+/// no layer owns is the frame's.
 /// Returns the layers in paint order and the clips, their runs indexing those layers.
 fn resolve_all(
     doc: &Document,
@@ -586,6 +591,8 @@ fn resolve_all(
             }
         }
     };
+    let mut clips = clips;
+    camera::apply(doc, canvas, clock, &mut resolved, &mut clips)?;
     let mut layers = Vec::with_capacity(spanned.len());
     let mut places = Vec::with_capacity(resolved.len());
     let mut done = resolved.into_iter();

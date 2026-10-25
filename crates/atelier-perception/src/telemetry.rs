@@ -30,6 +30,9 @@ pub struct Telemetry {
     pub shots: Vec<Shot>,
     /// Every layer of the document, in id order.
     pub elements: Vec<Element>,
+    /// The frames the film's camera cuts on, in order (ADR 0096): the framing changes from the
+    /// frame before, so no motion is read across them.
+    pub cuts: Vec<i64>,
 }
 
 /// A scene over its span.
@@ -102,6 +105,16 @@ pub enum Source {
     /// Two hand-pinned keyframes on one property, the second reached from the first.
     Keyframes {
         /// The property.
+        property: Id,
+        /// The keyframe it leaves.
+        from: Id,
+        /// The keyframe it reaches.
+        to: Id,
+    },
+    /// Two keyframes of the film's camera on one property (ADR 0096): the frame moves, and
+    /// every layer on it with the frame. Telemetry is the eye's: positions are on the frame.
+    Camera {
+        /// `x`, `y` or `zoom`.
         property: Id,
         /// The keyframe it leaves.
         from: Id,
@@ -216,6 +229,8 @@ pub struct Sample {
     /// A fingerprint of the drawn geometry in the layer's own coordinates: it changes when the
     /// content does (a word, a path), not when the layer only moves.
     pub shape: u64,
+    /// The film's camera cut onto this frame (ADR 0096): it does not follow the frame before.
+    pub cut: bool,
 }
 
 impl Sample {

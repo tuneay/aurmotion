@@ -185,6 +185,12 @@ fn shaded(
                 ));
             }
         };
+        if layer.primitive.as_str() == "grain_gradient@2"
+            && name.as_str() == "grain"
+            && matches!(value, ShaderValue::Number(g) if g > 0.0)
+        {
+            grain_under_camera(doc, &path)?;
+        }
         values.push(value);
     }
     let start = clock
@@ -276,6 +282,9 @@ pub(crate) fn superseded_grain(
             "not a palette token",
         ));
     };
+    if milli("grain")? > 0.0 {
+        grain_under_camera(doc, &format!("nodes/{id}/props/grain"))?;
+    }
     // @2's parameters in the order of their names: flow, grain, palette, seed.
     let values = vec![
         ShaderValue::Number(milli("flow")?),
@@ -304,6 +313,22 @@ pub(crate) fn superseded_grain(
         blur: 0.0,
         mask: None,
     })
+}
+
+/// `grain_gradient`'s grain under the film's camera (ADR 0096): its module draws one grain a
+/// pixel of its own plane (ABI 1's `p`), so a camera that grows the plane grows the grain's
+/// cells, and one that shows the plane past its top or left edge collapses them. The film's
+/// grain (`film.grain`) is per output pixel; a camera film writes that instead.
+fn grain_under_camera(doc: &atelier_doc::Document, path: &str) -> Result<(), EvalError> {
+    match crate::primitive::film(doc)?.camera {
+        Some(_) => Err(EvalError::new(
+            EvalCode::UnsupportedChannel,
+            path,
+            "a ground's grain is drawn per pixel of its plane, which the film's camera moves; \
+             write the film's grain (film.grain) instead",
+        )),
+        None => Ok(()),
+    }
 }
 
 /// P6's luma codes (ADR 0048: 8-bit, limited range) per code of `grain_gradient@2`'s `grain`,

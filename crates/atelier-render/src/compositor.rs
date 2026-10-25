@@ -347,6 +347,7 @@ impl Compositor {
             seed,
             seconds,
             opacity,
+            place,
         } = op
         else {
             return;
@@ -372,13 +373,16 @@ impl Compositor {
         });
         #[expect(clippy::cast_precision_loss, reason = "canvas sides far below 2^24")]
         let size = [w as f32, h as f32];
-        let mut input = Vec::with_capacity(32 + 16 * values.len());
+        let mut input = Vec::with_capacity(48 + 16 * values.len());
         for v in [size[0], size[1], *seconds] {
             input.extend_from_slice(&v.to_le_bytes());
         }
         input.extend_from_slice(&seed.to_le_bytes());
         input.extend_from_slice(&opacity.to_le_bytes());
         for v in [w, h, 0] {
+            input.extend_from_slice(&v.to_le_bytes());
+        }
+        for v in [place[0], place[1], place[2], 0.0] {
             input.extend_from_slice(&v.to_le_bytes());
         }
         for v in values.iter().flatten() {

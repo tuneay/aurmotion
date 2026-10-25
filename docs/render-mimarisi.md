@@ -129,6 +129,7 @@ Metin, motion design'ın en görünür kalite işareti. Ayrıntılı tipografi k
   - **Ölçüldü:** 180°'de 13,3 ve 40 px/kare kayan kenar 6,60 ve 20,00 px'lik rampaya yayılıyor (beklenen 6,67 ve 20).
   - **Belgeden** (3.3b, [ADR 0095](adr/0095-sema-2nin-motor-okuyuculari.md)): açı `film.shutter.angle_mdeg`'den; alan yoksa obtüratör kapalı, motorun varsayılan açısı yok. Anların kesri açının kaba biriminde yazılır: tam derece 0070'in anlarını bit bit verir, çünkü aradaki anın sahnesi kesrin ızgarasına bağlı (T70'in süzülmesi o ızgaraya yuvarlanır). 172,8°'de kare başına 40 px kayan kenarın rampası 19,20 px (beklenen 19,20). Render kaydı açıyı yazar.
   - **A3.3'ün hareketleri** ([ADR 0084](adr/0084-kanallar-ve-render-dugumleri.md)): yalnızca tek vektör düğümlü ve maskesiz katman an alır. Birden çok koşulu bir metin (T05'in oturan glifleri) ya da maskeli bir katman obtüratör açıkken kendi anında çizilir.
+  - **Filmin kamerası** (3.3c, [ADR 0096](adr/0096-sema-3-film-kamerasi.md)): kamera katmanların yerini değiştirir, hareket eden katman anlarını kendiliğinden alır. **Kesme bulanmaz:** obtüratörü kesmeden geçen karede kamera kesmeye kıstırılır, kesme karesinin anları kesmeden sonraki çerçevelemeyi görür (ölçüldü: anlar kendi karesinin 20 px'lik komşuluğunda; kesmeden önceki çerçeveleme 300 px öteydi). Katmanların kendi hareketi kıstırılmaz. Shader zemini kameranın görüşüyle çizilir (motorun girişi pikseli zeminin düzlemine çevirir) ama an almaz.
 
 ---
 

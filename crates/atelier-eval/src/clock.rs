@@ -37,6 +37,7 @@ pub(crate) struct Clock<'a> {
     fps: Fps,
     scale: i64,
     now: i64,
+    frame: i64,
 }
 
 impl<'a> Clock<'a> {
@@ -47,6 +48,7 @@ impl<'a> Clock<'a> {
             fps,
             scale: offset.den,
             now: frame.saturating_mul(offset.den).saturating_add(offset.num),
+            frame,
         }
     }
 
@@ -93,5 +95,10 @@ impl<'a> Clock<'a> {
     /// The instant, on the grid.
     pub(crate) fn now(&self) -> i64 {
         self.now
+    }
+
+    /// The frame the instant belongs to, on the film's grid: the one being exposed.
+    pub(crate) fn film_frame(&self) -> i64 {
+        self.frame
     }
 }

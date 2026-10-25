@@ -85,10 +85,16 @@ fn a_fake_library_token_is_rejected() {
         r#"{ "kind": "spring", "duration_ms": 550, "bounce_milli": 0, "source": "atelier.motion@1" }"#,
     );
     assert_eq!(rules(&real), []);
+    // `@2` holds `@1`'s tokens with the same values (ADR 0096).
+    let later = with_spring(
+        "spring.calm",
+        r#"{ "kind": "spring", "duration_ms": 550, "bounce_milli": 0, "source": "atelier.motion@2" }"#,
+    );
+    assert_eq!(rules(&later), []);
     // A name the library does not have, a version not published, a malformed claim.
     for (id, source) in [
         ("spring.lively", "atelier.motion@1"),
-        ("spring.calm", "atelier.motion@2"),
+        ("spring.calm", "atelier.motion@3"),
         ("spring.calm", "atelier.motion"),
     ] {
         let doc = with_spring(

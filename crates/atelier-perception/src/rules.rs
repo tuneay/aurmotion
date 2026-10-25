@@ -507,8 +507,8 @@ fn speed_jumps(tel: &Telemetry, element: &Element, analysis: &Analysis, out: &mu
             let Ok(i) = usize::try_from(f - base) else {
                 continue;
             };
-            if i == 0 || i + 1 >= v.len() {
-                // The span's own edges are cuts.
+            if i == 0 || i + 1 >= v.len() || samples[i].cut || samples[i + 1].cut {
+                // The span's own edges are cuts, as the camera's are (ADR 0096).
                 continue;
             }
             let (v_in, v_out) = (v[i] - v[i - 1], v[i + 1] - v[i]);
@@ -562,7 +562,8 @@ fn speed_jumps(tel: &Telemetry, element: &Element, analysis: &Analysis, out: &mu
 fn linear_easing(e: &Element, a: &Analysis, out: &mut Vec<Critique>) {
     let mut seen: Vec<Option<usize>> = Vec::new();
     for m in a.of(e.id.as_str()) {
-        if !m.property.spatial() || m.class != crate::agent::CurveClass::Linear {
+        // The camera's motion is the frame's, not this element's (ADR 0096).
+        if m.camera || !m.property.spatial() || m.class != crate::agent::CurveClass::Linear {
             continue;
         }
         if m.window.is_some() && seen.contains(&m.window) {
@@ -603,7 +604,11 @@ fn simultaneous(tel: &Telemetry, analysis: &Analysis, out: &mut Vec<Critique>) {
     for e in &tel.elements {
         // One window's x and y travel together.
         let mut by_window: BTreeMap<(i64, Option<usize>), (f64, f64, f64)> = BTreeMap::new();
-        for m in analysis.of(e.id.as_str()).filter(|m| m.property.spatial()) {
+        // The camera moves every element at once; it is one motion of the frame (ADR 0096).
+        for m in analysis
+            .of(e.id.as_str())
+            .filter(|m| m.property.spatial() && !m.camera)
+        {
             let entry = by_window
                 .entry((m.frames.0, m.window))
                 .or_insert((0.0, 0.0, 0.0));
@@ -686,7 +691,11 @@ fn group_key(e: &Element) -> Id {
 fn stagger(t: &Telemetry, a: &Analysis, out: &mut Vec<Critique>) {
     let mut by_parent: BTreeMap<&Id, Vec<(i64, &Id)>> = BTreeMap::new();
     for e in &t.elements {
-        let first_motion = a.of(e.id.as_str()).map(|m| m.frames.0).min();
+        let first_motion = a
+            .of(e.id.as_str())
+            .filter(|m| !m.camera)
+            .map(|m| m.frames.0)
+            .min();
         let first_seen = a
             .seen
             .iter()

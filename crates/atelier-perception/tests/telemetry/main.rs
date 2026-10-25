@@ -7,6 +7,7 @@
     reason = "test helpers run outside #[test] fns; a panic is a test failure"
 )]
 
+mod camera;
 mod common;
 mod measure;
 mod report;

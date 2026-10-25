@@ -54,7 +54,8 @@ pub fn measure(
         .collect();
     let mut events = Vec::new();
     for m in &a.motions {
-        if !members.contains(&&m.element) || m.property == Property::Content {
+        // The camera's motion is the film's, not an element's (ADR 0096).
+        if !members.contains(&&m.element) || m.property == Property::Content || m.camera {
             continue;
         }
         let (unit, k) = match m.property {

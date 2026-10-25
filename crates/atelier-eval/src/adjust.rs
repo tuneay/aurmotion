@@ -5,12 +5,15 @@
 //!   A closed iris stays closed until its parent ends: an exit is not undone.
 //! - `focus@1` (T18): a camera push. The same layers scale about its point and the point moves
 //!   toward the canvas's center; with `depth`, they blur by the background blur token's σ.
-//!   Shader layers stay: a ground is far, a push does not grow it.
+//!   Shader layers stay: a ground is far, a push does not grow it. The push is the film camera's
+//!   view on those layers alone (`camera::View`, ADR 0097): their masks and a parting of words
+//!   move with them.
 
 use std::ops::Range;
 
 use atelier_doc::{Document, Id, Node, PropValue};
 
+use crate::camera::View;
 use crate::clock::Clock;
 use crate::motion::{self, Timed};
 use crate::primitive::{Cx, placed, real};
@@ -199,24 +202,23 @@ fn camera(
         real(cx.canvas.width_px) / 2.0,
         real(cx.canvas.height_px) / 2.0,
     ];
-    let s = 1.0 + (to - 1.0) * a;
+    let view = View {
+        from: focus,
+        to: [0, 1].map(|k| focus[k] + (center[k] - focus[k]) * a),
+        scale: 1.0 + (to - 1.0) * a,
+    };
     let sigma = DEPTH_SIGMA * real(cx.canvas.height_px) * a;
     // The focus's own handles move with the camera: its drawing is in canvas pixels.
     if let Some(own) = layers.iter_mut().find(|l| &l.id == id)
         && matches!(own.content, Content::Drawing(_))
     {
-        own.transform.translate =
-            [0, 1].map(|k| focus[k] + (center[k] - focus[k]) * a - s * focus[k]);
-        own.transform.scale = s;
+        view.place(own);
     }
     for l in &mut layers[run] {
         if matches!(l.content, Content::Shader { .. }) {
             continue;
         }
-        let t = l.transform.translate;
-        l.transform.translate =
-            [0, 1].map(|k| focus[k] + (center[k] - focus[k]) * a + s * (t[k] - focus[k]));
-        l.transform.scale *= s;
+        view.place(l);
         if blur {
             l.blur = (l.blur * l.blur + sigma * sigma).sqrt();
         }

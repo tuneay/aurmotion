@@ -10,8 +10,8 @@
 use std::collections::BTreeMap;
 
 use atelier_doc::{
-    ContentHash, Document, Id, KeyframeValue, Layer, Node, PropValue, Rational, Srgb, TextRole,
-    Token, text::scalar_count,
+    CameraProperty, ContentHash, Document, Id, KeyframeValue, Layer, Node, PropValue, Rational,
+    Srgb, TextRole, Token, text::scalar_count,
 };
 use atelier_eval::{
     Content, EvalCode, EvalError, Offset, Part, Path, Seg, Transform, evaluate_layers,
@@ -85,6 +85,7 @@ pub fn telemetry(
             .ok_or_else(|| missing(&format!("no anchor {anchor}")))
     };
     let frames = (frame_of("film.start")?, frame_of("film.end")?);
+    let cuts = atelier_eval::cuts(doc, solution);
     let Some(Token::Color(ground)) = doc.tokens.get(&film.background) else {
         return Err(missing("the film's background is not a color token"));
     };
@@ -93,21 +94,7 @@ pub fn telemetry(
     for (id, node) in &doc.nodes {
         match node {
             Node::Layer(layer) => elements.push(element(doc, solution, fps, id, layer)?),
-            Node::Scene(_) => {
-                let at = |end: &str| {
-                    let name = format!("{id}.{end}");
-                    match (solution.frame(&name, fps), solution.ms(&name)) {
-                        (Some(f), Some(m)) => Ok((f, m)),
-                        _ => Err(missing(&format!("no anchor {name}"))),
-                    }
-                };
-                let ((s, s_ms), (e, e_ms)) = (at("start")?, at("end")?);
-                shots.push(Shot {
-                    id: id.clone(),
-                    span: (s, e),
-                    span_ms: (s_ms, e_ms),
-                });
-            }
+            Node::Scene(_) => shots.push(shot(solution, fps, id)?),
             Node::Film(_) | Node::Group(_) => {}
         }
     }
@@ -144,6 +131,7 @@ pub fn telemetry(
                 }
             };
             samples.push(Sample {
+                cut: cuts.binary_search(&frame).is_ok(),
                 frame,
                 z: u32::try_from(z).unwrap_or(u32::MAX),
                 x: layer.transform.translate[0],
@@ -174,6 +162,24 @@ pub fn telemetry(
         background: ground.srgb.clone(),
         shots,
         elements,
+        cuts,
+    })
+}
+
+/// A scene over its span.
+fn shot(solution: &Solution, fps: atelier_doc::Fps, id: &Id) -> Result<Shot, EvalError> {
+    let at = |end: &str| {
+        let name = format!("{id}.{end}");
+        match (solution.frame(&name, fps), solution.ms(&name)) {
+            (Some(f), Some(m)) => Ok((f, m)),
+            _ => Err(missing(&format!("no anchor {name}"))),
+        }
+    };
+    let ((s, s_ms), (e, e_ms)) = (at("start")?, at("end")?);
+    Ok(Shot {
+        id: id.clone(),
+        span: (s, e),
+        span_ms: (s_ms, e_ms),
     })
 }
 
@@ -219,6 +225,7 @@ fn element(
     });
     let mut windows = slot_windows(doc, solution, fps, id, layer)?;
     windows.extend(keyframe_windows(doc, solution, fps, id, layer));
+    windows.extend(camera_windows(doc, solution, fps));
     windows.sort_by_key(|w| (w.frames, source_key(&w.source)));
     let text = text_info(doc, layer);
     Ok(Element {
@@ -365,10 +372,66 @@ fn keyframe_windows(
     windows
 }
 
+/// The windows of the film camera's segments (ADR 0096), every layer's: a camera keyframe
+/// reached from another moves the frame, and with it each layer on the frame. `x` and `y` move
+/// the layers' placement along their axis; `zoom` moves both and their scale.
+fn camera_windows(doc: &Document, solution: &Solution, fps: atelier_doc::Fps) -> Vec<Window> {
+    let Some(Node::Film(film)) = doc.nodes.get("film") else {
+        return Vec::new();
+    };
+    let Some(camera) = &film.camera else {
+        return Vec::new();
+    };
+    let mut windows = Vec::new();
+    for (k, key) in &camera.keyframes {
+        let Some(from) = &key.from else {
+            continue;
+        };
+        let at = |name: &Id| -> Option<(i64, i128)> {
+            Some((
+                solution.camera_keyframe_frame(name.as_str(), fps)?,
+                solution.camera_keyframe(name.as_str())?,
+            ))
+        };
+        let (Some((f0, t0)), Some((f1, t1))) = (at(from), at(k)) else {
+            continue;
+        };
+        let tpm = solution.ticks_per_ms();
+        let (Some(m0), Some(m1), Some(duration)) = (ms(t0, tpm), ms(t1, tpm), ms(t1 - t0, tpm))
+        else {
+            continue;
+        };
+        let Some(token) = key.curve.as_ref().and_then(|c| doc.tokens.get(c)) else {
+            continue;
+        };
+        let (Some(curve), Some(class)) = (Curve::of(token, duration), curve_class(token)) else {
+            continue;
+        };
+        let moves = match key.property {
+            CameraProperty::X => vec![Property::X],
+            CameraProperty::Y => vec![Property::Y],
+            CameraProperty::Zoom => vec![Property::X, Property::Y, Property::Scale],
+        };
+        windows.push(Window {
+            source: Source::Camera {
+                property: Id::new(key.property.as_str()).unwrap_or_else(|_| k.clone()),
+                from: from.clone(),
+                to: k.clone(),
+            },
+            moves,
+            frames: (f0, f1),
+            ms: (m0, m1),
+            curve,
+            class,
+        });
+    }
+    windows
+}
+
 fn source_key(source: &Source) -> (String, String) {
     match source {
         Source::Slot { slot, .. } => (slot.as_str().to_owned(), String::new()),
-        Source::Keyframes { property, to, .. } => {
+        Source::Keyframes { property, to, .. } | Source::Camera { property, to, .. } => {
             (property.as_str().to_owned(), to.as_str().to_owned())
         }
     }

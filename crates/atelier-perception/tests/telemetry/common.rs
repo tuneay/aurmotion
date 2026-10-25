@@ -30,10 +30,20 @@ pub(crate) fn assets() -> (Assets, String, String) {
 
 /// A document with `nodes` (JSON members, without braces) under the film, at `fps`.
 pub(crate) fn film_at(nodes: &str, fps: i64) -> Document {
+    film_with(nodes, fps, None)
+}
+
+/// A schema 3 document at 30 fps whose film has `camera` (JSON), with `nodes` under it.
+pub(crate) fn camera_film(nodes: &str, camera: &str) -> Document {
+    film_with(nodes, 30, Some(camera))
+}
+
+fn film_with(nodes: &str, fps: i64, camera: Option<&str>) -> Document {
     let (_, font, rect) = assets();
+    let (schema, camera) = camera.map_or((1, String::new()), |c| (3, format!(r#""camera": {c},"#)));
     let json = format!(
         r##"{{
-  "schema": 1,
+  "schema": {schema},
   "nodes": {{
     "film": {{
       "kind": "film", "genre": "brand",
@@ -42,6 +52,7 @@ pub(crate) fn film_at(nodes: &str, fps: i64) -> Document {
       "canvas": {{ "width_px": 1920, "height_px": 1080 }},
       "fps": {{ "num": {fps}, "den": 1 }},
       "background": "color.paper",
+      {camera}
       "timing": {{ "mode": "hug" }},
       "arrange": "parallel"
     }}{sep}{nodes}

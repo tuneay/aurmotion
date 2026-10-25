@@ -7,7 +7,9 @@
 //! fn entry(p: vec2<f32>, size: vec2<f32>, t: f32, seed: u32, v: array<vec4<f32>, 32>) -> vec4<f32>
 //! ```
 //!
-//! - `p`: the pixel's center on the canvas, px (`x + ½`, `y + ½`).
+//! - `p`: the point of the layer's own plane the pixel's center shows, px: the pixel's center
+//!   on the canvas (`x + ½`, `y + ½`) through the inverse of the layer's placement. A layer is
+//!   placed only by the film's camera (ADR 0096); without one, `p` is the pixel's center.
 //! - `size`: the canvas, px.
 //! - `t`: seconds since the layer's start, at the frame.
 //! - `seed`: the layer's randomness for this frame, from its contract's seed and the frame's
@@ -53,6 +55,7 @@ struct AtelierShaderInput {{
     width: u32,
     height: u32,
     pad: u32,
+    place: vec4<f32>,
     v: array<vec4<f32>, {SLOTS}>,
 }}
 
@@ -64,7 +67,7 @@ fn atelier_main(@builtin(global_invocation_id) atelier_id: vec3<u32>) {{
     if atelier_id.x >= atelier_input.width || atelier_id.y >= atelier_input.height {{
         return;
     }}
-    let atelier_p = vec2<f32>(f32(atelier_id.x) + 0.5, f32(atelier_id.y) + 0.5);
+    let atelier_p = (vec2<f32>(f32(atelier_id.x) + 0.5, f32(atelier_id.y) + 0.5) - atelier_input.place.xy) / atelier_input.place.z;
     let atelier_src = {entry}(atelier_p, atelier_input.size, atelier_input.t, atelier_input.seed, atelier_input.v) * atelier_input.opacity;
     let atelier_i = atelier_id.y * atelier_input.width + atelier_id.x;
     atelier_frame[atelier_i] = atelier_src + atelier_frame[atelier_i] * (1.0 - atelier_src.a);

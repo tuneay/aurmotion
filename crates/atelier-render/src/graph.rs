@@ -37,6 +37,9 @@ use crate::{ENGINE, RenderCode, RenderError, exact, flatten, overlap};
 /// Value slots a shader takes (ADR 0071): `atelier_code::shader::SLOTS`.
 pub const SHADER_SLOTS: usize = 32;
 
+/// A shader layer's placement without the film's camera: the module sees the pixel's center.
+pub const SHADER_AT_REST: [f32; 3] = [0.0, 0.0, 1.0];
+
 /// The cache key domain (`spec/05` §2: every hash kind has its own context string).
 pub const NODE_KEY_CONTEXT: &str = "atelier 2026-10-24 render node key v1";
 
@@ -98,6 +101,9 @@ pub enum Op {
         seconds: f32,
         /// The layer's opacity.
         opacity: f32,
+        /// The layer's placement, `[x, y, scale]`: the module sees the point `(p − [x, y]) /
+        /// scale` of its own plane (ADR 0096). `[0, 0, 1]` without the film's camera.
+        place: [f32; 3],
     },
     /// Source-over onto the frame: `color` (linear, premultiplied) times the coverage of
     /// `coverage`, or of the whole frame without one, times the coverage of `mask` if it has
@@ -364,12 +370,13 @@ impl Compiling<'_> {
                 seed,
                 seconds,
             } => {
-                if layer.mask.is_some() || layer.blur > 0.0 {
+                if layer.mask.is_some() || layer.blur > 0.0 || layer.transform.rotate != 0.0 {
                     return Err(RenderError::new(
                         RenderCode::Graph,
-                        format!("layer {id}: a shader layer is neither masked nor blurred"),
+                        format!("layer {id}: a shader layer is neither masked, blurred nor turned"),
                     ));
                 }
+                let t = layer.transform;
                 self.below = shader(
                     &mut self.nodes,
                     id,
@@ -380,6 +387,8 @@ impl Compiling<'_> {
                         #[expect(clippy::cast_possible_truncation, reason = "the shader's f32")]
                         seconds: *seconds as f32,
                         opacity: alpha,
+                        #[expect(clippy::cast_possible_truncation, reason = "the shader's f32")]
+                        place: [t.translate[0] as f32, t.translate[1] as f32, t.scale as f32],
                     },
                     self.below,
                     self.size,
@@ -1293,6 +1302,7 @@ fn shader(
         seed,
         seconds,
         opacity,
+        place,
     } = &op
     {
         h.text(program);
@@ -1302,6 +1312,12 @@ fn shader(
         h.bytes(&seed.to_le_bytes());
         h.bytes(&seconds.to_bits().to_le_bytes());
         h.bytes(&opacity.to_bits().to_le_bytes());
+        // Read only where the camera places the layer: a frame without one keeps its key.
+        if *place != SHADER_AT_REST {
+            for v in place {
+                h.bytes(&v.to_bits().to_le_bytes());
+            }
+        }
     }
     h.input(Some(&below));
     let key = h.finish();

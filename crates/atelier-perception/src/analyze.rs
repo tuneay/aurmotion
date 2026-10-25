@@ -13,12 +13,14 @@
 //! - **Its peak** is the frame of the largest central difference inside the window.
 //! - **A spring's tail** runs on past its window (`spec/02` §5): its motion ends where the
 //!   value stops changing, or where the next window on the property starts.
+//! - **A camera cut** (ADR 0096) is not a step: no motion, speed or difference is read across
+//!   it. A window the cut ends stops on the frame before it.
 
 use atelier_doc::{Id, Rational};
 use atelier_solver::Curve;
 
 use crate::agent::CurveClass;
-use crate::telemetry::{Element, Property, Sample, Telemetry};
+use crate::telemetry::{Element, Property, Sample, Source, Telemetry};
 
 /// The largest difference, relative to a motion's amplitude, between a sampled value and the
 /// replayed curve that still counts as the curve: f64 round-off of `v0 + (v1 − v0)·p` is a few
@@ -51,6 +53,8 @@ pub struct Motion {
     pub peak_speed: f64,
     /// The window of [`Element::windows`] it is, if any.
     pub window: Option<usize>,
+    /// Its window is the film camera's (ADR 0096): the frame moved, not the element on it.
+    pub camera: bool,
 }
 
 /// What the analyzer read from telemetry.
@@ -123,7 +127,7 @@ pub fn screen_speed(samples: &[Sample]) -> Vec<Option<f64>> {
     samples
         .windows(2)
         .map(|w| match (w[0].bounds, w[1].bounds) {
-            (Some(a), Some(b)) if w[0].visible() && w[1].visible() => {
+            (Some(a), Some(b)) if w[0].visible() && w[1].visible() && !w[1].cut => {
                 Some((0..4).map(|k| (b[k] - a[k]).abs()).fold(0.0, f64::max))
             }
             _ => None,
@@ -136,6 +140,74 @@ fn moves(a: f64, b: f64) -> bool {
     (b - a).abs() > ROUND_OFF * a.abs().max(b.abs()).max(1.0)
 }
 
+/// One property's values over an element's span: which steps change it, and where the camera
+/// cuts (ADR 0096).
+struct Track {
+    values: Vec<f64>,
+    /// `changes[i]`: the step from `i` to `i + 1` moves the value. A step onto a cut does not:
+    /// the frame was framed anew.
+    changes: Vec<bool>,
+    /// The indices the camera cuts on.
+    cuts: Vec<usize>,
+    /// The span's first frame.
+    base: i64,
+}
+
+impl Track {
+    fn of(element: &Element, samples: &[Sample], property: Property) -> Track {
+        let values = series(samples, property);
+        let changes = values
+            .windows(2)
+            .zip(&samples[1..])
+            .map(|(w, next)| moves(w[0], w[1]) && !next.cut)
+            .collect();
+        let cuts = (1..values.len()).filter(|&i| samples[i].cut).collect();
+        Track {
+            values,
+            changes,
+            cuts,
+            base: element.span.0,
+        }
+    }
+
+    fn index(&self, frame: i64) -> Option<usize> {
+        usize::try_from(frame - self.base)
+            .ok()
+            .filter(|&i| i < self.values.len())
+    }
+
+    fn frame(&self, i: usize) -> i64 {
+        self.base + i64::try_from(i).unwrap_or(0)
+    }
+
+    /// The frames between the cuts around `[s, e]`: no difference reads past them.
+    fn shot(&self, s: usize, e: usize) -> (usize, usize) {
+        let lo = self
+            .cuts
+            .iter()
+            .copied()
+            .filter(|&c| c <= s)
+            .max()
+            .unwrap_or(0);
+        let hi = self
+            .cuts
+            .iter()
+            .copied()
+            .find(|&c| c > e)
+            .map_or(self.values.len() - 1, |c| c - 1);
+        (lo, hi)
+    }
+
+    /// `e`, or the frame before the first cut in `(s, e]`: a window a cut ends stops there.
+    fn before_cut(&self, s: usize, e: usize) -> usize {
+        self.cuts
+            .iter()
+            .copied()
+            .find(|&c| c > s && c <= e)
+            .map_or(e, |c| c - 1)
+    }
+}
+
 /// The motions of one property: one per window that moves it, then the runs no window
 /// explains.
 fn property_motions(
@@ -144,11 +216,9 @@ fn property_motions(
     samples: &[Sample],
     property: Property,
 ) -> Vec<Motion> {
-    let values = series(samples, property);
+    let track = Track::of(element, samples, property);
+    let (values, changes) = (&track.values, &track.changes);
     let len = values.len();
-    let base = element.span.0;
-    let index = |frame: i64| usize::try_from(frame - base).ok().filter(|&i| i < len);
-    let changes: Vec<bool> = values.windows(2).map(|w| moves(w[0], w[1])).collect();
     let mut covered = vec![false; changes.len()];
     let mut out = Vec::new();
     let starts: Vec<i64> = element
@@ -161,10 +231,13 @@ fn property_motions(
         if !w.moves.contains(&property) {
             continue;
         }
-        let (Some(s), Some(e)) = (index(w.frames.0), index(w.frames.1).or(len.checked_sub(1)))
-        else {
+        let (Some(s), Some(e)) = (
+            track.index(w.frames.0),
+            track.index(w.frames.1).or(len.checked_sub(1)),
+        ) else {
             continue;
         };
+        let e = track.before_cut(s, e);
         // The motion runs from the window's start to its end; a spring's tail on until the
         // value stops changing or the next window on the property starts.
         let next = starts
@@ -172,7 +245,7 @@ fn property_motions(
             .copied()
             .filter(|&f| f > w.frames.0)
             .min()
-            .and_then(index)
+            .and_then(|f| track.index(f))
             .unwrap_or(len - 1);
         let mut end = e.min(next);
         if matches!(w.curve, Curve::Spring { .. }) {
@@ -188,27 +261,37 @@ fn property_motions(
         for c in &mut covered[s..end] {
             *c = true;
         }
-        let (from, to) = (values[s], values[end]);
-        let class = classify(tel, &values, s, e.min(end), base, w.curve, w.frames)
-            .map_or_else(|| linear_or_unclassified(&values, s, end), |()| w.class);
-        let (peak, peak_speed) = peak(&values, s, end);
+        let class = classify(tel, values, s, e.min(end), track.base, w.curve, w.frames)
+            .map_or_else(|| linear_or_unclassified(values, s, end), |()| w.class);
+        let (peak, peak_speed) = peak(values, s, end, track.shot(s, end));
         out.push(Motion {
             element: element.id.clone(),
             property,
-            frames: (
-                base + i64::try_from(s).unwrap_or(0),
-                base + i64::try_from(end).unwrap_or(0),
-            ),
+            frames: (track.frame(s), track.frame(end)),
             ms: w.ms,
-            from,
-            to,
+            from: values[s],
+            to: values[end],
             class,
-            peak: base + i64::try_from(peak).unwrap_or(0),
+            peak: track.frame(peak),
             peak_speed,
             window: Some(wi),
+            camera: matches!(w.source, Source::Camera { .. }),
         });
     }
-    // Runs no window explains.
+    out.extend(unexplained(tel, element, property, &track, &covered));
+    out
+}
+
+/// The runs of change no window explains (a code-backed primitive's own motion).
+fn unexplained(
+    tel: &Telemetry,
+    element: &Element,
+    property: Property,
+    track: &Track,
+    covered: &[bool],
+) -> Vec<Motion> {
+    let (values, changes) = (&track.values, &track.changes);
+    let mut out = Vec::new();
     let mut i = 0;
     while i < changes.len() {
         if !changes[i] || covered[i] {
@@ -220,11 +303,8 @@ fn property_motions(
             i += 1;
         }
         let end = i;
-        let (peak, peak_speed) = peak(&values, s, end);
-        let (f0, f1) = (
-            base + i64::try_from(s).unwrap_or(0),
-            base + i64::try_from(end).unwrap_or(0),
-        );
+        let (peak, peak_speed) = peak(values, s, end, track.shot(s, end));
+        let (f0, f1) = (track.frame(s), track.frame(end));
         out.push(Motion {
             element: element.id.clone(),
             property,
@@ -232,10 +312,11 @@ fn property_motions(
             ms: (tel.ms(f0), tel.ms(f1)),
             from: values[s],
             to: values[end],
-            class: linear_or_unclassified(&values, s, end),
-            peak: base + i64::try_from(peak).unwrap_or(0),
+            class: linear_or_unclassified(values, s, end),
+            peak: track.frame(peak),
             peak_speed,
             window: None,
+            camera: false,
         });
     }
     out
@@ -290,12 +371,11 @@ fn linear_or_unclassified(v: &[f64], s: usize, end: usize) -> CurveClass {
 }
 
 /// The frame of the largest central difference in `[s, end]` (the first of equals) and the
-/// largest step.
-fn peak(v: &[f64], s: usize, end: usize) -> (usize, f64) {
-    let last = v.len() - 1;
+/// largest step; the differences read no frame outside `[lo, hi]`, the shot between cuts.
+fn peak(v: &[f64], s: usize, end: usize, (lo, hi): (usize, usize)) -> (usize, f64) {
     let mut best = (s, -1.0);
     for i in s..=end {
-        let central = (v[(i + 1).min(last)] - v[i.saturating_sub(1)]).abs();
+        let central = (v[(i + 1).min(hi)] - v[i.saturating_sub(1).max(lo)]).abs();
         if central > best.1 {
             best = (i, central);
         }
@@ -337,7 +417,10 @@ mod tests {
     #[test]
     fn the_peak_is_the_largest_central_difference() {
         let v = [0.0, 0.0, 1.0, 3.0, 4.0, 4.0, 4.0];
-        assert_eq!(peak(&v, 1, 4), (2, 2.0));
+        assert_eq!(peak(&v, 1, 4, (0, 6)), (2, 2.0));
+        // A cut after frame 3: the difference at 3 does not read frame 4.
+        assert_eq!(peak(&v, 1, 3, (0, 3)), (2, 2.0));
+        assert_eq!(peak(&[0.0, 1.0, 9.0, 9.5], 0, 1, (0, 1)), (0, 1.0));
         let v = [0.0, 1.0, 2.0, 3.0];
         assert_eq!(linear_or_unclassified(&v, 0, 3), CurveClass::Linear);
         let v = [0.0, 1.0, 3.0, 4.0];

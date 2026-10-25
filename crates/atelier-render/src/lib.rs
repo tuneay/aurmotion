@@ -30,7 +30,7 @@ pub use frame_hash::{FRAME_HASH_CONTEXT, FrameHash, os_build};
 pub use gpu::Gpu;
 pub use graph::{
     Assets, CacheKey, Exposure, FontUse, Layering, Moment, NODE_KEY_CONTEXT, Node, NodeId, Op,
-    RenderGraph, SHADER_SLOTS, compile, compile_exposed,
+    RenderGraph, SHADER_AT_REST, SHADER_SLOTS, compile, compile_exposed,
 };
 pub use overlap::{GRID_BITS, I_OVERLAY_VERSION, UNION, united};
 pub use resolve::{FINAL as FINAL_SUPERSAMPLE, Filter, Supersample, Taps, resolution};

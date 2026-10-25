@@ -7,7 +7,7 @@ Algı (A3.2): hareket telemetrisi, analizör, L1 linter paketi, ölçülen harek
 | Modül | İş | Nerede koşar |
 |---|---|---|
 | `telemetry` | Tipler: film, eleman (ebeveyn, grup, sahne, aralık, okuma penceresi, metin, hareket pencereleri), kare başına örnek (z, `x`, `y`, ölçek, opaklık, çizim, mürekkep, sınır, parmak izi), `Unmeasured` | her yerde |
-| `sample` | Örnekleyici: her kare `atelier_eval::evaluate_layers`; metnin sınırı `atelier-text` ile, işaretinki `usvg` ile, kodlu primitifinki yollarından; eğrilerin uç noktaları kesin; `Assets` (BLAKE3), `family` (TYP-10 için fontun adı) | `eval` özelliği |
+| `sample` | Örnekleyici: her kare `atelier_eval::evaluate_layers` (filmin kamerası uygulanmış: ekran uzayı); kameranın parçaları her elemanın penceresi (`Source::Camera`), kesmeleri `Telemetry::cuts` ve `Sample::cut`; metnin sınırı `atelier-text` ile, işaretinki `usvg` ile, kodlu primitifinki yollarından; eğrilerin uç noktaları kesin; `Assets` (BLAKE3), `family` (TYP-10 için fontun adı) | `eval` özelliği |
 | `analyze` | Hız, ivme, sarsıntı; ekran hızı; ölçülen hareket (çözümün penceresi ya da açıklanmayan koşu), eğri sınıfı yeniden oynatmayla (`ROUND_OFF`), tepe; görünürlük | her yerde |
 | `rules` | Telemetri kuralları eleştiri olarak: TYP-01, TYP-07 (WCAG, APCA), GRS-12, GRS-14, TYP-08, HRK-01, HRK-04, HRK-06, HRK-14, HRK-16, `collision`, `unmeasured` | her yerde |
 | `spec` | Çekimin ölçülen `MotionSpec`'i (`measure`) ve her şartnamenin metni (`text`) | her yerde |
@@ -25,6 +25,7 @@ Algı (A3.2): hareket telemetrisi, analizör, L1 linter paketi, ölçülen harek
 - **Eğri yeniden yazılmaz, uydurulmaz.** Sınıflama pencerenin kendi eğrisini aynı karelerde yeniden oynatır; tutmazsa `linear` ya da `unclassified`.
 - **WASM'a girmeyen bağımlılık yalnızca `eval` özelliğinde.** `atelier-core` crate'i özelliksiz alır; `cargo clippy -p atelier-core --target wasm32-unknown-unknown` bunu sınar.
 - **Kütüphane bilgisi `atelier-motion`'dan gelir**; burada token değeri yazılmaz.
+- **Telemetri gözündür, ekran uzayındadır** (ADR 0096): konum, sınır ve hız karededir; güvenli alan, kontrast, çakma (HRK-16) ve hız sıçraması (HRK-14) filmin kamerasıyla birlikte okunur. Kameranın hareketi bir kez sayılır: kameranın penceresindeki hareket (`Motion::camera`) HRK-01'e, HRK-04'e, HRK-06'ya ve ölçülen şartnameye elemanın hareketi olarak girmez. Kesmeden hiçbir değişim, hız ya da fark okunmaz.
 - **Görünüm P6'nın biriminde:** ışık BT.1886 (γ 2,4), luma sınırlı aralık 8 bit kodu. `measure_look.py` değişirse port da değişir.
 
 ## Komutlar
@@ -38,7 +39,7 @@ cargo run -p atelier-perception --bin atelier-perception-schema -- <çıktı.jso
 ## Testler
 
 - `tests/lint/`: belge kuralları, her biri geçen ve düşen belgeyle (örnek 01'in düzenlenmişleri); H.264 marka rengi ve TYP-10 kayıtları.
-- `tests/telemetry/` (`eval`): 1920 × 1080, 30 fps sentetik filmler, Fraunces depo dışında (ADR 0020). `measure`: render'sız ve bit bit aynı, bilinen hız, bilinen eğri, kodlu primitif, ölçülemeyenin adı, fontun aile adı. `rules`: her telemetri kuralı geçen ve düşen filmle. `spec`: ölçülen şartname, metni, plan farkı, ölçülemeyen elemanın farkı, kademeli ilişki. `report`: JSON çağrısı ve retleri.
+- `tests/telemetry/` (`eval`): 1920 × 1080, 30 fps sentetik filmler, Fraunces depo dışında (ADR 0020). `measure`: render'sız ve bit bit aynı, bilinen hız, bilinen eğri, kodlu primitif, ölçülemeyenin adı, fontun aile adı. `camera`: pan karenin tek hareketi (kameranın eğrisiyle sınıflanır, HRK-01 ve HRK-06 yok, HRK-16 var), kesme hareket değil, güvenli alan karede. `rules`: her telemetri kuralı geçen ve düşen filmle. `spec`: ölçülen şartname, metni, plan farkı, ölçülemeyen elemanın farkı, kademeli ilişki. `report`: JSON çağrısı ve retleri.
 - `tests/look/`: kırpılan ve yuvarlanan rampa, bilinen σ'lı gren ve plastik gradyan, keskin ve Gauss kenar.
 - `tests/agent/`: ajan şemalarının fikstürleri (ADR 0066).
 - Motor tarafı (`crates/atelier-engine/tests/frames/`): `telemetry` sınırları render grafiğinin çizdiği geometriyle karşılaştırır; `shader`'ın `the_look_reads_the_grain_in_p6s_units`'i `grain_gradient@2`'nin σ'sını P6'nın biriminde okur.
