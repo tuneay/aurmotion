@@ -41,6 +41,8 @@ export {
   type ListProps,
   SceneRow,
   type SceneRowProps,
+  VersionRow,
+  type VersionRowProps,
 } from "./list";
 export { isReducedMotion, useReducedMotion, useSpringFollower } from "./motion";
 export {

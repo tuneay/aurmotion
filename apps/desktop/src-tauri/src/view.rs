@@ -391,6 +391,13 @@ impl SurfaceView {
         (local.x, self.bounds().size.height - local.y)
     }
 
+    /// A top-left-origin point of the view in the window's coordinates: where an event posted
+    /// for the measurements lands on it.
+    pub(crate) fn window_point(&self, x: f64, y: f64) -> NSPoint {
+        let local = NSPoint::new(x, self.bounds().size.height - y);
+        self.convertPoint_toView(local, None)
+    }
+
     fn pointer(&self, event: &NSEvent) -> Pointer {
         let local = self.convertPoint_fromView(event.locationInWindow(), None);
         let (x, y) = self.top_left(local);

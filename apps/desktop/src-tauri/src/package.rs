@@ -8,7 +8,9 @@
 //! and the history it changed. Opening replays the records after the newest snapshot that
 //! reads back (`atelier_doc::replay`) and checks the state hash; a damaged snapshot is named
 //! and an older one is used. After a crash SQLite's WAL leaves the last committed record: the
-//! package opens at the last consistent state.
+//! package opens at the last consistent state. A package of an older format or schema opens
+//! and is brought up to date (ADR 0094): its log replays to the state it recorded, then the
+//! migration is its next record and the manifest says the current format and schema.
 
 use std::collections::BTreeMap;
 use std::io::Write as _;
@@ -25,9 +27,14 @@ use crate::edit::{Editor, Entry, Resume};
 /// The package folder's extension: the file name users see (`Lansman Filmi.aurmotion`).
 pub const EXTENSION: &str = "aurmotion";
 
-/// The package format this build reads and writes: the folder's layout and `project.sqlite`'s
-/// tables. A package of another format is refused, not guessed at.
-pub const FORMAT: i64 = 1;
+/// The package format this build writes: the folder's layout, `project.sqlite`'s tables and
+/// the history entry's shape. Format 2 (ADR 0094): an entry's write may remove what it wrote
+/// to (its `new` absent), so a node removed and a version gone back to are in the history.
+pub const FORMAT: i64 = 2;
+
+/// The formats this build reads; an older one is brought up to [`FORMAT`] as it opens. A
+/// package of another format is refused, not guessed at.
+pub const FORMATS: [i64; 2] = [1, 2];
 
 /// `PRAGMA application_id`: the four bytes `ATLR` in the database header, so a stray SQLite
 /// file is not taken for a project.
@@ -208,19 +215,19 @@ impl Manifest {
                 .ok_or_else(|| bad("`engine` is not a string".into()))?
                 .to_owned(),
         };
-        if manifest.format != FORMAT {
+        if !FORMATS.contains(&manifest.format) {
             return Err(PackageError::new(
                 format!(
-                    "Paket {} biçiminde; bu sürüm {FORMAT} biçimini açar. Paketi yazan sürümle aç.",
+                    "Paket {} biçiminde; bu sürüm en çok {FORMAT} biçimini açar. Paketi yazan sürümle aç.",
                     manifest.format
                 ),
                 format!("{}: format {}", path.display(), manifest.format),
             ));
         }
-        if manifest.schema != atelier_doc::SCHEMA {
+        if !atelier_doc::SCHEMAS.contains(&manifest.schema) {
             return Err(PackageError::new(
                 format!(
-                    "Paketin belgesi şema {} ile yazılmış; bu motor şema {}'i açar.",
+                    "Paketin belgesi şema {} ile yazılmış; bu motor en çok şema {}'yi açar.",
                     manifest.schema,
                     atelier_doc::SCHEMA
                 ),
@@ -332,7 +339,11 @@ pub struct OpenStats {
     pub damaged: Vec<(i64, String)>,
     /// The history could not be read and was left empty: why.
     pub history: Option<String>,
-    /// Reading and replaying, milliseconds.
+    /// The schema the log was in when it was migrated as it opened.
+    pub migrated: Option<i64>,
+    /// The format the package was in when it was brought up to date as it opened.
+    pub upgraded: Option<i64>,
+    /// Reading, replaying and bringing up to date, milliseconds.
     pub ms: f64,
 }
 
@@ -447,18 +458,20 @@ fn hex_hash(text: &str) -> Option<StateHash> {
 }
 
 /// A history entry as canonical JSON: its label, its writes (path, the value before, absent
-/// when there was none, the value after) and the states before and after.
+/// when there was none, the value after, absent when the entry removed it; format 2) and the
+/// states before and after.
 fn entry_bytes(entry: &Entry) -> Vec<u8> {
     let writes = entry
         .writes
         .iter()
         .map(|(path, old, new)| {
-            let mut w = BTreeMap::from([
-                ("path".to_owned(), Value::String(path.as_str().to_owned())),
-                ("new".to_owned(), new.clone()),
-            ]);
+            let mut w =
+                BTreeMap::from([("path".to_owned(), Value::String(path.as_str().to_owned()))]);
             if let Some(old) = old {
                 w.insert("old".to_owned(), old.clone());
+            }
+            if let Some(new) = new {
+                w.insert("new".to_owned(), new.clone());
             }
             Value::Object(w)
         })
@@ -489,8 +502,7 @@ fn read_entry(bytes: &[u8]) -> Result<Entry, String> {
         .iter()
         .map(|w| {
             let path = atelier_doc::Path::new(text(w, "path")?).map_err(|e| e.detail)?;
-            let new = w.get("new").cloned().ok_or("`new` is missing")?;
-            Ok((path, w.get("old").cloned(), new))
+            Ok((path, w.get("old").cloned(), w.get("new").cloned()))
         })
         .collect::<Result<Vec<_>, String>>()?;
     Ok(Entry {
@@ -619,7 +631,7 @@ impl Package {
     )]
     pub fn open(dir: &Path) -> Result<Loaded, PackageError> {
         let started = Instant::now();
-        Manifest::read(dir)?;
+        let manifest = Manifest::read(dir)?;
         let db = connect(dir, false)?;
         let path = dir.join("project.sqlite");
         let fail = |e: rusqlite::Error| PackageError::db("okunamadı", &path, &e);
@@ -629,7 +641,7 @@ impl Package {
         let version: i64 = db
             .query_row("PRAGMA user_version", [], |r| r.get(0))
             .map_err(fail)?;
-        if app != APPLICATION_ID || version != FORMAT {
+        if app != APPLICATION_ID || !FORMATS.contains(&version) {
             return Err(PackageError::new(
                 "Paketin project.sqlite dosyası bir proje veritabanı değil ya da başka bir biçimde.",
                 format!(
@@ -791,6 +803,21 @@ impl Package {
             // The rows that did not read are rewritten from the empty history.
             editor.mark_history_unsaved();
         }
+        // The log reached the state it recorded; an older schema is migrated now, as the
+        // log's next record (`spec/05` §3.4): writing is only in the current schema.
+        let schema = editor.schema();
+        let migrated = editor
+            .migrate()
+            .map_err(|e| {
+                PackageError::new(
+                    format!(
+                        "Paketin belgesi şema {schema}'den {}'ye göçürülemedi; paket açılmadı.",
+                        atelier_doc::SCHEMA
+                    ),
+                    e.words(),
+                )
+            })?
+            .then_some(schema);
         let document = editor
             .document()
             .map_err(|e| PackageError::new("Paketin son durumu bir belge değil.", e))?;
@@ -805,7 +832,20 @@ impl Package {
         if !damaged.is_empty() || history.is_some() {
             // A fresh snapshot at the head: the next open does not pass over the damaged one.
             package.write_snapshot(&editor)?;
+        }
+        if !damaged.is_empty() || history.is_some() || migrated.is_some() {
             package.commit(&mut editor)?;
+        }
+        let upgraded = (version != FORMAT).then_some(version);
+        if upgraded.is_some() || manifest.format != FORMAT || manifest.schema != atelier_doc::SCHEMA
+        {
+            // The log first, then the database's format, then the manifest: an open that stops
+            // in between finds an older manifest over a newer log, which it reads.
+            package
+                .db
+                .pragma_update(None, "user_version", FORMAT)
+                .map_err(|e| PackageError::db("yazılamadı", &path, &e))?;
+            Manifest::current().write(dir)?;
         }
         Ok(Loaded {
             package,
@@ -816,6 +856,8 @@ impl Package {
                 replayed: count,
                 damaged,
                 history,
+                migrated,
+                upgraded,
                 ms: started.elapsed().as_secs_f64() * 1e3,
             },
         })
@@ -1401,6 +1443,8 @@ mod tests {
         include_bytes!("../../../../crates/atelier-engine/tests/frames/first-frame.json");
     const SPARKLE: &[u8] =
         include_bytes!("../../../../crates/atelier-engine/tests/frames/sparkle.svg");
+    const TEXT: &[u8] =
+        include_bytes!("../../../../crates/atelier-engine/tests/frames/text-frame.json");
 
     /// A fresh folder under the system's temporary directory for one test.
     fn temp(name: &str) -> PathBuf {
@@ -1458,7 +1502,8 @@ mod tests {
         // Two edits before the package exists, then the package, then more.
         edit(&mut e, None, 2, 0.0);
         let mut package = Package::create(&dir, &mut e, std::slice::from_ref(&asset)).unwrap();
-        assert_eq!(package.written(), 2);
+        // The migration and two edits.
+        assert_eq!(package.written(), 3);
         edit(&mut e, Some(&mut package), 3, 10.0);
         e.undo().unwrap();
         package.commit(&mut e).unwrap();
@@ -1468,7 +1513,7 @@ mod tests {
             e.history().to_vec(),
             e.redo_entries().to_vec(),
         );
-        assert_eq!((seq, undo.len(), redo.len()), (6, 4, 1));
+        assert_eq!((seq, undo.len(), redo.len()), (7, 4, 1));
         drop(package);
 
         let loaded = Package::open(&dir).unwrap();
@@ -1482,13 +1527,13 @@ mod tests {
         assert_eq!(e.history(), undo.as_slice());
         assert_eq!(e.redo_entries(), redo.as_slice());
         assert_eq!(loaded.stats.snapshot, 0);
-        assert_eq!(loaded.stats.replayed, 6);
+        assert_eq!(loaded.stats.replayed, 7);
         let mut package = loaded.package;
         // Redo and undo work after the reopen, and new edits are new records: their op ids
         // follow the logged ones without meeting them.
         e.redo().unwrap();
         edit(&mut e, Some(&mut package), 1, 100.0);
-        assert_eq!(e.seq(), 8);
+        assert_eq!(e.seq(), 9);
         for _ in 0..6 {
             e.undo().unwrap();
         }
@@ -1503,7 +1548,7 @@ mod tests {
         drop(package);
         let again = Package::open(&dir).unwrap();
         assert_eq!(again.editor.state_hash(), first);
-        assert_eq!(again.editor.seq(), 14);
+        assert_eq!(again.editor.seq(), 15);
         assert_eq!(again.editor.history().len(), 0);
         assert_eq!(again.editor.redo_entries().len(), 6);
     }
@@ -1525,7 +1570,7 @@ mod tests {
         drop(package);
         assert!(Package::open(&dir).is_ok());
         let manifest = std::fs::read_to_string(dir.join("manifest.json")).unwrap();
-        assert!(manifest.contains("\"format\": 1"), "{manifest}");
+        assert!(manifest.contains("\"format\": 2"), "{manifest}");
     }
 
     #[test]
@@ -1552,7 +1597,7 @@ mod tests {
         drop(loaded);
         // The open wrote a fresh snapshot at the head: the next one starts there.
         let again = Package::open(&dir).unwrap();
-        assert_eq!(again.stats.snapshot, SNAPSHOT_EVERY + 3);
+        assert_eq!(again.stats.snapshot, SNAPSHOT_EVERY + 4);
         assert_eq!(again.stats.damaged.len(), 0);
         drop(again);
         sql(&dir)
@@ -1561,7 +1606,7 @@ mod tests {
         let err = Package::open(&dir).unwrap_err();
         assert!(err.text.contains("anlık görüntüleri okunamıyor"), "{err:?}");
         assert!(
-            err.text.contains(&format!("{}", SNAPSHOT_EVERY + 3)) && err.text.contains('0'),
+            err.text.contains(&format!("{}", SNAPSHOT_EVERY + 4)) && err.text.contains('0'),
             "{err:?}"
         );
     }
@@ -1575,7 +1620,7 @@ mod tests {
         edit(&mut e, Some(&mut package), 4, 0.0);
         drop(package);
         sql(&dir)
-            .execute("UPDATE record SET state = zeroblob(32) WHERE seq = 4", [])
+            .execute("UPDATE record SET state = zeroblob(32) WHERE seq = 5", [])
             .unwrap();
         let err = Package::open(&dir).unwrap_err();
         assert!(err.text.contains("başka bir duruma"), "{err:?}");
@@ -1593,12 +1638,12 @@ mod tests {
         drop(Package::create(&dir, &mut editor(), &[]).unwrap());
         let path = dir.join("manifest.json");
         let good = std::fs::read_to_string(&path).unwrap();
-        std::fs::write(&path, good.replace("\"format\": 1", "\"format\": 2")).unwrap();
+        std::fs::write(&path, good.replace("\"format\": 2", "\"format\": 3")).unwrap();
         assert!(
             Package::open(&dir)
                 .unwrap_err()
                 .text
-                .contains("2 biçiminde")
+                .contains("3 biçiminde")
         );
         let schema = format!("\"schema\": {}", atelier_doc::SCHEMA);
         std::fs::write(&path, good.replace(&schema, "\"schema\": 99")).unwrap();
@@ -1611,6 +1656,126 @@ mod tests {
                 .contains("proje paketi değil")
         );
         assert!(!is_package(&root.join("nothing")));
+    }
+
+    /// Writes the manifest and the database's format as a build before format 2 and schema 2
+    /// left them.
+    fn age(dir: &Path, schema: i64) {
+        std::fs::write(
+            dir.join("manifest.json"),
+            format!(
+                "{{\n  \"engine\": \"atelier-render 0.0.0\",\n  \"format\": 1,\n  \"schema\": {schema}\n}}\n"
+            ),
+        )
+        .unwrap();
+        sql(dir).pragma_update(None, "user_version", 1).unwrap();
+    }
+
+    #[test]
+    fn a_schema_1_package_opens_migrated_and_its_log_reaches_the_same_state() {
+        let root = temp("schema-1");
+        let dir = root.join("eski.aurmotion");
+        // A package as the builds before schema 2 wrote it: a schema 1 document, its records
+        // at schema 1, format 1.
+        let doc = atelier_doc::parse_document(FIRST).unwrap();
+        let mut e = Editor::unmigrated(&doc).unwrap();
+        assert_eq!(e.schema(), 1);
+        edit(&mut e, None, 3, 0.0);
+        assert!(e.records().iter().all(|r| r.proposal.schema_ver == 1));
+        let head = e.state_hash();
+        let canonical = String::from_utf8(e.snapshot().unwrap().canonical).unwrap();
+        let undo = e.history().to_vec();
+        drop(Package::create(&dir, &mut e, &[]).unwrap());
+        age(&dir, 1);
+
+        let loaded = Package::open(&dir).unwrap();
+        assert_eq!(loaded.stats.migrated, Some(1));
+        assert_eq!(loaded.stats.upgraded, Some(1));
+        let e = &loaded.editor;
+        // The log replayed to the state it recorded (the open checks it), then the migration.
+        assert_eq!(e.states()[2], head);
+        assert_eq!(e.seq(), 4);
+        assert!(matches!(
+            e.records()[3].proposal.op,
+            atelier_doc::Op::MigrateSchema(_)
+        ));
+        assert_eq!(
+            String::from_utf8(e.snapshot().unwrap().canonical).unwrap(),
+            canonical.replace(r#""schema":1"#, r#""schema":2"#),
+            "only the version byte changed"
+        );
+        assert_eq!(e.history(), undo.as_slice(), "the history comes with it");
+        let manifest = std::fs::read_to_string(dir.join("manifest.json")).unwrap();
+        assert!(
+            manifest.contains("\"format\": 2") && manifest.contains("\"schema\": 2"),
+            "{manifest}"
+        );
+        let mut e = loaded.editor;
+        let mut package = loaded.package;
+        // An undo after the migration is a schema 2 record.
+        e.undo().unwrap();
+        package.commit(&mut e).unwrap();
+        assert_eq!(e.records().last().unwrap().proposal.schema_ver, 2);
+        let state = e.state_hash();
+        drop(package);
+        let again = Package::open(&dir).unwrap();
+        assert_eq!((again.stats.migrated, again.stats.upgraded), (None, None));
+        assert_eq!(again.editor.state_hash(), state);
+        assert_eq!(again.editor.seq(), 5);
+    }
+
+    #[test]
+    fn a_format_1_package_of_schema_2_is_brought_up_to_format_2() {
+        let root = temp("format-1");
+        let dir = root.join("a.aurmotion");
+        let mut e = editor();
+        let mut package = Package::create(&dir, &mut e, &[]).unwrap();
+        edit(&mut e, Some(&mut package), 2, 0.0);
+        let state = e.state_hash();
+        drop(package);
+        age(&dir, 2);
+        let loaded = Package::open(&dir).unwrap();
+        assert_eq!(
+            (loaded.stats.migrated, loaded.stats.upgraded),
+            (None, Some(1))
+        );
+        assert_eq!(loaded.editor.state_hash(), state);
+        assert_eq!(
+            loaded.package.settings().unwrap()[5],
+            ("user_version".to_owned(), FORMAT.to_string())
+        );
+    }
+
+    #[test]
+    fn a_write_that_removes_is_kept_in_the_history() {
+        let root = temp("removal");
+        let dir = root.join("a.aurmotion");
+        let mut e = Editor::open(&atelier_doc::parse_document(TEXT).unwrap()).unwrap();
+        let mut package = Package::create(&dir, &mut e, &[]).unwrap();
+        let before = e.value().unwrap().clone();
+        let node = atelier_doc::parse(
+            br#"{"kind":"layer","parent":"film","order":"c","use":"text@1","text_role":"read",
+            "timing":{"mode":"fixed","duration":{"ms":3000}},
+            "props":{"text":{"text":"Not"},"style":{"token":"type.line"},"color":{"token":"color.ink"},
+            "align":{"enum":"start"},"x":{"px":100},"y":{"px":600}},"motions":{},"keyframes":{}}"#,
+        )
+        .unwrap();
+        e.insert("metin", "note", node).unwrap();
+        e.replace("geri dön", &before).unwrap();
+        package.commit(&mut e).unwrap();
+        let history = e.history().to_vec();
+        assert!(
+            history[1]
+                .writes
+                .iter()
+                .any(|(p, old, new)| p.as_str() == "nodes/note" && old.is_some() && new.is_none())
+        );
+        drop(package);
+        let mut loaded = Package::open(&dir).unwrap();
+        assert_eq!(loaded.editor.history(), history.as_slice());
+        // Its undo brings the node back.
+        let change = loaded.editor.undo().unwrap();
+        assert!(change.document.nodes.contains_key("note"));
     }
 
     #[test]
@@ -1662,8 +1827,12 @@ mod tests {
             vec![("ilk".to_owned(), 0), ("müşteriye giden".to_owned(), 3)]
         );
         assert_eq!(package.state_at(3).unwrap().hash, at3);
-        assert_eq!(package.state_at(0).unwrap().hash, first);
-        assert!(package.state_at(6).is_err());
+        assert_eq!(
+            package.state_at(1).unwrap().hash,
+            first,
+            "after the migration"
+        );
+        assert!(package.state_at(7).is_err());
         // Save as: a new package with the same log, history and versions.
         let copy = package.save_as(&root.join("b.aurmotion")).unwrap();
         assert_eq!(copy.versions().unwrap().len(), 2);

@@ -17,12 +17,14 @@
 pub mod account;
 pub mod bridge;
 pub mod cache;
+pub mod direct;
 pub mod draw;
 pub mod edit;
 pub mod engine;
 pub mod host;
 pub mod icons;
 pub mod layout;
+pub mod leave;
 pub mod package;
 pub mod present;
 pub mod proof;

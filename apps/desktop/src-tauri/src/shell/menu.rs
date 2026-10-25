@@ -2,6 +2,8 @@
 //! English default is not installed. An item's id is the palette's command id, so a menu item,
 //! a palette row and a key run the same code. A key that types (␣, ←, →, ⇧1) is no menu key
 //! equivalent: the menu would take it from a text field; the surface and the panels handle it.
+//! Quitting is the app's own item, not the system's: a plain JSON document with edits asks
+//! before it goes (ADR 0093).
 
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Runtime};
@@ -29,7 +31,7 @@ pub(crate) fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             &PredefinedMenuItem::hide_others(app, Some("Diğerlerini gizle"))?,
             &PredefinedMenuItem::show_all(app, Some("Tümünü göster"))?,
             &line()?,
-            &PredefinedMenuItem::quit(app, Some("aurmotion'dan çık"))?,
+            &item("quit", "aurmotion'dan çık", Some("CmdOrCtrl+Q"))?,
         ],
     )?;
     let file = Submenu::with_items(
@@ -41,6 +43,7 @@ pub(crate) fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             &item("save", "Kaydet", Some("CmdOrCtrl+S"))?,
             &item("save-as", "Paket olarak kaydet…", Some("CmdOrCtrl+Shift+S"))?,
             &item("version", "Sürüm olarak işaretle", None)?,
+            &item("hash-report", "Hash raporu…", None)?,
             &line()?,
             &item("assets", "Varlık ekle…", None)?,
             &line()?,
@@ -73,6 +76,10 @@ pub(crate) fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             &item("hundred", "%100", Some("CmdOrCtrl+0"))?,
             &item("fit", "Sığdır", None)?,
             &item("pixels", "Piksel piksel", None)?,
+            &line()?,
+            &item("sidebar", "Kenar çubuğu", Some("Ctrl+Cmd+S"))?,
+            &item("inspector", "Özellikler", Some("Alt+Cmd+I"))?,
+            &item("compare-last", "Önce/sonra: son düzenleme", None)?,
             &line()?,
             &item("palette", "Komut paleti", Some("CmdOrCtrl+K"))?,
             &item("tints", "Rol tonları", None)?,

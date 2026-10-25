@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The viewer's measurement runs (docs/a2.6-goruntuleyici-raporu.md §3), on the release binary.
-# Usage: apps/desktop/measure/run.sh <play|scrub|seam|exit|idle> <out dir> <document> [asset…]
+# Usage: apps/desktop/measure/run.sh <play|scrub|seam|exit|idle|drag|click|keys|versions|tour|reopen> <out dir> <document> [asset…]
 #   play   8 s of playback after a 2 s hold; the resident size is sampled every half second.
 #   scrub  4 s of synthetic scrubs: a virtual pointer event a tick, uniformly in the last frame.
 #   seam   8 s of programmatic resizing with a magenta window ground and a black backdrop,
@@ -9,6 +9,18 @@
 #   idle   12 s idle, one edit, 5 s for its proof, 10 s idle (findings G5): the link pauses, the engine's
 #          replies wake it; the analyzer reports the CPU of each idle stage. A package as the
 #          document times its saves too.
+#   drag   6 s of a layer dragged through the app's event queue (ADR 0093): input to photon of
+#          the outline, the record per step, the engine's frame of the dragged state, the proof.
+#   click  6 s of lone clicks on the canvas through the event queue, a layer then the ground.
+#   keys   6 s of lone → and ← keys through the event queue.
+#   versions  the document saved as a package, a version named, an edit, the version beside it
+#          (its open), the hash report of the current state, going back to the version.
+#   tour   a plain JSON document through the menu and the question: an edit, the text tool,
+#          ⌘+ ⌘− ⌘0 ⌘Z, ⌘Q then esc (stays), the window's close then "Paket olarak kaydet…" then
+#          esc on the save panel (stays), ⌘Q then "Kaydetme" (quits). Keys go through the event
+#          queue to the key window.
+#   reopen three launches on one package: saved, a version named, an edit; reopened, an edit and
+#          its undo, the version beside it, gone back to; reopened, an undo of the going back.
 # Each run writes <out dir>/<mode>-<document>.jsonl and the analyzer's summary beside it.
 # Every launch must end with status 0, no new crash report, and a teardown event: the shell,
 # the child windows and the backdrop released on the main thread while AppKit still runs, so
@@ -21,6 +33,7 @@ name=${name%.aurmotion}
 bin=target/release/atelier-desktop
 [[ -n "${CARGO_TARGET_DIR:-}" ]] && bin="$CARGO_TARGET_DIR/release/atelier-desktop"
 mkdir -p "$out"
+abs=$(cd "$out" && pwd)
 log="$out/$mode-$name.jsonl"
 case "$mode" in
   play) run="wait:2,play:8,quit" ;;
@@ -28,7 +41,18 @@ case "$mode" in
   seam) run="wait:3,stress:8,wait:1,quit" ;;
   exit) run="wait:1,quit" ;;
   idle) run="wait:3,idle:12,edit,idle:5,idle:10,quit" ;;
-  *) echo "usage: $0 <play|scrub|seam|exit|idle> <out dir> <document> [asset…]" >&2; exit 2 ;;
+  drag) run="wait:3,drag:6,wait:4,quit" ;;
+  click) run="wait:3,click:6,wait:1,quit" ;;
+  keys) run="wait:3,keys:6,wait:1,quit" ;;
+  tour) run="wait:3,edit,wait:1,text:Merhaba,wait:1,key:cmd-plus,wait:0.5,key:cmd-minus,wait:0.5,key:cmd-0,wait:0.5,key:cmd-z,wait:1,key:cmd-q,wait:1,key:esc,wait:1,close,wait:1.5,answer:Paket olarak kaydet…,wait:1.5,key:esc,wait:1,key:cmd-q,wait:1,answer:Kaydetme,wait:3,quit" ;;
+  reopen)
+    rm -rf "$abs/reopen-$name.aurmotion"
+    run="wait:3,save:$abs/reopen-$name.aurmotion,name:ilk,edit,wait:2,quit" ;;
+  versions)
+    # A JSON document is saved as a package first: versions are the package's.
+    rm -rf "$abs/versions-$name.aurmotion"
+    run="wait:3,save:$abs/versions-$name.aurmotion,name:ölçüm,edit,wait:4,look:ölçüm,report:$abs/versions-$name.hash-report.json,restore:ölçüm,wait:4,quit" ;;
+  *) echo "usage: $0 <play|scrub|seam|exit|idle|drag|click|keys|versions|tour|reopen> <out dir> <document> [asset…]" >&2; exit 2 ;;
 esac
 reports="$HOME/Library/Logs/DiagnosticReports"
 # Checks how a launch ended: its status, a crash report newer than the marker, the teardown.
@@ -78,6 +102,20 @@ wait "$app" || status=$?
 echo "max rss ${rss} KB" | tee "$out/$mode-$name.rss"
 failed=0
 ended "$status" "$marker" "$log" || failed=1
+if [[ "$mode" == reopen ]]; then
+  # The package again, twice: what the first launch saved is there, and its history.
+  pkg="$abs/reopen-$name.aurmotion"
+  launch=0
+  for step in "wait:3,edit,wait:2,undo,wait:2,look:ilk,restore:ilk,wait:3,quit" "wait:3,undo,wait:3,quit"; do
+    launch=$((launch + 1))
+    again="$out/reopen-$name-$launch.jsonl"
+    touch "$marker"
+    status=0
+    env ATELIER_DESKTOP_LOG="$again" ATELIER_DESKTOP_RUN="$step" "$bin" "$pkg" \
+      >"$again.out" 2>&1 || status=$?
+    ended "$status" "$marker" "$again" || failed=1
+  done
+fi
 if [[ "$mode" == exit ]]; then
   # The person's way out: the window closes, the app exits with its last window.
   close="$out/close-$name.jsonl"

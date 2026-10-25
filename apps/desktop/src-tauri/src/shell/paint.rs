@@ -3,8 +3,10 @@
 //! its clip), one present. And the accessibility elements of the surface's own controls, from
 //! the same targets the pointer uses (`tasarim-sistemi.md` §12).
 
-use super::{Shell, with};
-use crate::draw::{self, CanvasView, Film, Marker, Target, TimelineView, View, What};
+use super::{Drag, Shell, with};
+use crate::draw::{
+    self, CanvasView, CompareSheet, Film, Marker, Selection, Target, TimelineView, View, What,
+};
 use crate::time;
 use crate::view::Cause;
 
@@ -71,8 +73,9 @@ fn accessibility_of(targets: &[Target]) -> Vec<Element> {
                     | What::Ground
                     | What::Marker(_)
                     | What::Clip(_)
-                    | What::Key(..) => "AXButton",
-                    What::Ruler => "AXSlider",
+                    | What::Key(..)
+                    | What::Handle(_) => "AXButton",
+                    What::Ruler | What::Curtain => "AXSlider",
                     What::Canvas => "AXImage",
                     What::Name(_) | What::Lanes | What::Transport => return None,
                 };
@@ -133,7 +136,26 @@ impl Shell {
         let drawn = film_state
             .map(|f| f.session.drawn(self.moment.moved))
             .unwrap_or_default();
-        let selection = film_state.and_then(|f| f.session.selection_ink(f.shown()));
+        // While the hand drags, the outline is where it put the ink; then the session's.
+        let selection = film_state.and_then(|f| {
+            let ink = match &self.drag {
+                Drag::Layer { ink, .. } => Some(*ink),
+                _ => f.session.selection_ink(f.shown()),
+            }?;
+            let handles = f
+                .session
+                .selected
+                .as_deref()
+                .and_then(|id| f.session.grip(id))
+                .is_some_and(|g| g.size.is_some());
+            Some(Selection { ink, handles })
+        });
+        let caret = film_state.and_then(|f| f.text_at.map(|(at, _)| at));
+        let note = self.compare_note();
+        let before = film_state
+            .and_then(|f| f.session.compare.as_ref())
+            .map(|c| c.label.clone())
+            .unwrap_or_default();
         let empty = Vec::new();
         let (first, end, fps, beats, tracks) = film_state.map_or(
             (
@@ -165,12 +187,23 @@ impl Shell {
                 height: f.height,
                 texture: f.uploaded.as_ref().map(|u| &u.texture),
             }),
+            compare: film_state.and_then(|f| {
+                let c = f.session.compare.as_ref()?;
+                Some(CompareSheet {
+                    texture: f.compare_uploaded.as_ref().map(|u| &u.texture),
+                    split: c.split,
+                    before: &before,
+                    note: &note,
+                })
+            }),
+            panels: self.panels,
             canvas: CanvasView {
                 ground: self.canvas.ground,
                 tool: self.canvas.tool,
                 zoom: self.canvas.zoom,
                 pan: self.canvas.pan,
                 selection,
+                caret,
             },
             timeline: TimelineView {
                 playhead: film_state.map_or(0.0, super::OpenFilm::follower_value_now),

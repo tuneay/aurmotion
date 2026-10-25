@@ -255,6 +255,8 @@ fn measure() {
         accepts.sort_by(f64::total_cmp);
         commits.sort_by(f64::total_cmp);
         let canonical = editor.snapshot().unwrap().canonical.len();
+        // The head: the migration of a schema 1 document, then the edits.
+        let head = editor.seq();
         drop(package);
         let db = rusqlite_size(&dir);
         println!(
@@ -277,7 +279,7 @@ fn measure() {
             drop(c);
             // A snapshot exactly `behind` records back, from a replay.
             let loaded = Package::open(&copy).unwrap();
-            let at = loaded.package.state_at(n - behind).unwrap();
+            let at = loaded.package.state_at(head - behind).unwrap();
             drop(loaded);
             let c = sql(&copy);
             c.execute(

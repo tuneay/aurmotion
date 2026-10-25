@@ -1,12 +1,17 @@
 //! The macOS shell (ADR 0067, ADR 0068, ADR 0072, ADR 0073): the Tauri window, the engine's
 //! surface installed over it, the child windows, the playhead and its clock, the frame cache,
 //! the open film's session (its branch, its proof, its markers, the director moment), the
-//! projection the panels subscribe to and the commands they send. All of this lives on the main
-//! thread; the engine renders on its own thread and the panels run in the web view.
+//! projection the panels subscribe to and the commands they send; the canvas's direct editing,
+//! the version tree and the hash report, the panels the user hides and the question before
+//! edits in memory are left (ADR 0093, ADR 0094). All of this lives on the main thread; the
+//! engine renders on its own thread and the panels run in the web view.
 
+mod ask;
 mod input;
 mod menu;
 mod paint;
+mod post;
+mod versions;
 
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -38,9 +43,11 @@ use crate::bridge::{
 };
 use crate::cache::{Cached, FrameCache};
 use crate::compose::Composer;
+use crate::direct::Hand;
 use crate::draw::{Ground, Target, Tool};
 use crate::engine::{Engine, OpenRequest, Opened, Reply};
-use crate::layout::{Regions, Scale, Sheet, Size, Timeline};
+use crate::layout::{Panels, Regions, Scale, Sheet, Size, Timeline};
+use crate::leave::Leaving;
 use crate::package::{self, Loaded};
 use crate::present::Presenter;
 use crate::session::{MomentView, Session, Source};
@@ -86,6 +93,15 @@ struct OpenFilm {
     click: Option<[f64; 2]>,
     /// When the frame hashes noted for the package's cache were last written.
     flushed: f64,
+    /// The earlier state's frame on the sheet beside the current one (ADR 0094).
+    compare_uploaded: Option<Uploaded>,
+    /// When the comparison was asked for, until its frame is on the sheet: the version's open.
+    compare_asked: Option<f64>,
+    /// Where the text tool was pressed, film pixels, and on which frame (ADR 0093).
+    text_at: Option<([f64; 2], i64)>,
+    /// The last change's state and when it was made, until its proof is in: the proof's
+    /// duration (ADR 0093's measurement).
+    proving: Option<(StateHash, f64)>,
 }
 
 impl OpenFilm {
@@ -133,6 +149,28 @@ enum Stage {
     Stress(f64),
     /// Toggles full screen: the 16 ms experiment's other setting (ADR 0019).
     FullScreen,
+    /// Drags the first layer that moves through the event queue for this long (ADR 0093).
+    Drag(f64),
+    /// Clicks the canvas through the event queue for this long: a layer, then the ground.
+    Click(f64),
+    /// Presses → and ← through the event queue for this long.
+    Keys(f64),
+    /// Names the current state a version: this name.
+    Name(String),
+    /// Puts the named version beside the current state.
+    Look(String),
+    /// Goes back to the named version.
+    Restore(String),
+    /// Writes the current state's hash report to this path and waits for it.
+    HashReport(PathBuf),
+    /// Posts a named key through the event queue: a menu's key equivalent, an alert's key.
+    Key(String),
+    /// Presses the button with this title on the window's sheet.
+    Answer(String),
+    /// The text tool on the sheet's middle, then these words as the inspector sends them.
+    Text(String),
+    /// Undoes the last entry, as ⌘Z does.
+    Undo,
     Quit,
     /// Closes the window as a person does; the app exits with its last window.
     Close,
@@ -152,6 +190,8 @@ struct Script {
     started: Option<f64>,
     stress_origin: Option<NSRect>,
     rng: u64,
+    /// The posted input's state: what it pressed and when it last posted.
+    post: post::Posting,
 }
 
 impl Script {
@@ -184,6 +224,17 @@ impl Script {
                             "idle" => Some(Stage::Idle(seconds.unwrap_or(10.0))),
                             "edit" => Some(Stage::Edit),
                             "save" => Some(Stage::SaveAs(PathBuf::from(arg))),
+                            "drag" => Some(Stage::Drag(seconds.unwrap_or(4.0))),
+                            "click" => Some(Stage::Click(seconds.unwrap_or(4.0))),
+                            "keys" => Some(Stage::Keys(seconds.unwrap_or(4.0))),
+                            "name" => Some(Stage::Name(arg.to_owned())),
+                            "look" => Some(Stage::Look(arg.to_owned())),
+                            "restore" => Some(Stage::Restore(arg.to_owned())),
+                            "report" => Some(Stage::HashReport(PathBuf::from(arg))),
+                            "key" => Some(Stage::Key(arg.to_owned())),
+                            "answer" => Some(Stage::Answer(arg.to_owned())),
+                            "text" => Some(Stage::Text(arg.to_owned())),
+                            "undo" => Some(Stage::Undo),
                             _ => None,
                         }
                     })
@@ -196,6 +247,7 @@ impl Script {
             started: None,
             stress_origin: None,
             rng: 0x9E37_79B9_7F4A_7C15,
+            post: post::Posting::default(),
         }
     }
 
@@ -216,7 +268,7 @@ impl Script {
 }
 
 /// What a press-and-drag on the surface does.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 enum Drag {
     /// Nothing.
     None,
@@ -224,6 +276,18 @@ enum Drag {
     Scrub,
     /// Moving the sheet: where the drag began (points) and the pan then (pixels).
     Pan { x: f64, y: f64, pan: [i64; 2] },
+    /// Moving or resizing a layer (ADR 0093): the hand, the frame it is on, where the ink is,
+    /// and the drag's pace: one step at the engine at a time.
+    Layer {
+        hand: Box<Hand>,
+        frame: i64,
+        ink: [f64; 4],
+        pace: crate::direct::Pace,
+    },
+    /// A press on a layer the hand cannot take: a drag says why.
+    Refused(String),
+    /// Moving the curtain between two states (ADR 0094).
+    Curtain,
 }
 
 /// The canvas's view state: not the document's.
@@ -274,6 +338,8 @@ struct Shell {
     drag: Drag,
     /// The oldest input not yet on screen: its kind and `NSEvent.timestamp`.
     pending_input: Option<(&'static str, f64)>,
+    /// The last input noted, on screen or not: what a drag step's record follows.
+    last_input: Option<(&'static str, f64)>,
     dirty: bool,
     shown: bool,
     wanted: (Option<i64>, Vec<i64>),
@@ -313,6 +379,16 @@ struct Shell {
     interactive_until: f64,
     /// Signing in (ADR 0079); absent when the build has no WorkOS client id.
     account: Option<AccountWorker>,
+    /// Which side panels are shown (ADR 0091 §3): the user's, remembered with the window.
+    panels: Panels,
+    /// A hash report on its way (ADR 0094).
+    reporting: Option<versions::Reporting>,
+    /// The question before edits in memory are left is on the window.
+    asking: bool,
+    /// What waits for the package to be saved: the question's first answer.
+    after_save: Option<Leaving>,
+    /// The window is closing or the app quitting after the question: no second question.
+    closing: bool,
 }
 
 /// The process's processor time so far, every thread, seconds: the scripted idle stage's CPU
@@ -332,6 +408,36 @@ fn cpu_seconds() -> f64 {
 /// How often the frame hashes noted for a package's cache are written, seconds: a write is one
 /// transaction for every hash since the last.
 const FLUSH_S: f64 = 0.5;
+
+/// Where the window remembers its panels (ADR 0091 §3), beside its frame's autosave name.
+const PANEL_KEYS: [&str; 2] = ["main.panels.sidebar", "main.panels.inspector"];
+
+/// The panels the user left shown, as the window remembers them; both on a first launch and
+/// in a scripted run, whose measurements start from the same layout.
+fn remembered_panels() -> Panels {
+    if std::env::var_os("ATELIER_DESKTOP_RUN").is_some() {
+        return Panels::BOTH;
+    }
+    let defaults = objc2_foundation::NSUserDefaults::standardUserDefaults();
+    let read = |key: &str| {
+        let key = NSString::from_str(key);
+        defaults.objectForKey(&key).is_none() || defaults.boolForKey(&key)
+    };
+    Panels {
+        sidebar: read(PANEL_KEYS[0]),
+        inspector: read(PANEL_KEYS[1]),
+    }
+}
+
+/// Remembers the panels with the window, outside a scripted run.
+fn remember_panels(panels: Panels) {
+    if std::env::var_os("ATELIER_DESKTOP_RUN").is_some() {
+        return;
+    }
+    let defaults = objc2_foundation::NSUserDefaults::standardUserDefaults();
+    defaults.setBool_forKey(panels.sidebar, &NSString::from_str(PANEL_KEYS[0]));
+    defaults.setBool_forKey(panels.inspector, &NSString::from_str(PANEL_KEYS[1]));
+}
 
 /// Runs `f` on the shell unless the shell is busy (a re-entrant `AppKit` call) or not installed;
 /// afterwards the display link runs for at least one tick, which pauses it again if nothing
@@ -402,6 +508,14 @@ pub fn run() {
         .on_menu_event(|_, event| {
             let id = event.id().as_ref().to_owned();
             with(|s| s.run(&id, Shell::now()));
+        })
+        .on_window_event(|_, event| {
+            // A plain JSON document with edits asks before the window goes (ADR 0093).
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event
+                && with(Shell::close_requested).unwrap_or(false)
+            {
+                api.prevent_close();
+            }
         })
         .setup(move |app| {
             let window = app
@@ -560,6 +674,7 @@ unsafe fn install(
         reduced_motion: reduced,
         drag: Drag::None,
         pending_input: None,
+        last_input: None,
         dirty: true,
         shown: false,
         wanted: (None, Vec::new()),
@@ -589,10 +704,15 @@ unsafe fn install(
         animating: false,
         interactive_until: 0.0,
         account,
+        panels: remembered_panels(),
+        reporting: None,
+        asking: false,
+        after_save: None,
+        closing: false,
     };
     let held = match args.split_first() {
         Some((doc, assets)) => {
-            shell.open(doc.clone(), assets.to_vec());
+            shell.open_now(doc.clone(), assets.to_vec());
             true
         }
         None => false,
@@ -827,7 +947,7 @@ fn reduced_motion() -> bool {
 /// Whether `(x, y)` (points, top-left origin) is the surface's: the canvas or the timeline.
 pub(crate) fn is_native(x: f64, y: f64) -> bool {
     with(|s| {
-        let regions = Regions::of(s.size());
+        let regions = Regions::with(s.size(), s.panels);
         regions.canvas.contains(x, y) || regions.timeline.contains(x, y)
     })
     .unwrap_or(false)
@@ -955,7 +1075,7 @@ impl Shell {
 
     /// The timeline's geometry for the window's size and the open film.
     fn timeline(&self) -> Timeline {
-        let regions = Regions::of(self.size());
+        let regions = Regions::with(self.size(), self.panels);
         let (first, end) = self
             .film
             .as_ref()
@@ -978,6 +1098,8 @@ impl Shell {
             visible_height: size.height,
             scale: self.view.scale(),
             lights_width,
+            sidebar: self.panels.sidebar,
+            inspector: self.panels.inspector,
         };
         if self.layout_sent != Some(layout) {
             self.layout_sent = Some(layout);
@@ -989,9 +1111,32 @@ impl Shell {
         }
     }
 
+    /// Opens a document with its asset files once the open one's edits in memory are saved or
+    /// let go (ADR 0093).
+    fn open(&mut self, doc: PathBuf, assets: Vec<PathBuf>) {
+        self.leave(Leaving::Open(doc, assets));
+    }
+
+    /// Shows or hides a side panel (ADR 0091 §3): `sidebar` or `inspector`. Its column goes to
+    /// the canvas or comes back; the window remembers it.
+    fn toggle_panel(&mut self, panel: &str) {
+        match panel {
+            "sidebar" => self.panels.sidebar = !self.panels.sidebar,
+            "inspector" => self.panels.inspector = !self.panels.inspector,
+            _ => return,
+        }
+        remember_panels(self.panels);
+        telemetry::event(
+            "ui",
+            json!({ "panels": [self.panels.sidebar, self.panels.inspector] }),
+        );
+        self.send_layout();
+        self.dirty = true;
+    }
+
     /// Opens a document with its asset files; a `*.critiques.json` among them is the director's
     /// critiques of it (A4.1's schema) rather than an asset.
-    fn open(&mut self, doc: PathBuf, mut assets: Vec<PathBuf>) {
+    fn open_now(&mut self, doc: PathBuf, mut assets: Vec<PathBuf>) {
         let is_critiques = |p: &PathBuf| p.to_string_lossy().ends_with(".critiques.json");
         self.critiques = assets.iter().find(|p| is_critiques(p)).cloned();
         assets.retain(|p| !is_critiques(p));
@@ -1125,9 +1270,11 @@ impl Shell {
             directory.as_deref(),
             "Proje paketi: günlük, anlık görüntüler ve varlıklar tek klasörde",
             |path| {
-                if let Some(path) = path {
-                    with(|s| s.save_as(&path));
-                }
+                with(|s| match path {
+                    Some(path) => s.save_as(&path),
+                    // A cancelled save panel stays: nothing the question asked for goes on.
+                    None => s.after_save = None,
+                });
             },
         );
     }
@@ -1171,23 +1318,15 @@ impl Shell {
                     .setTitle(&NSString::from_str(&film.session.view.name));
                 let url = NSURL::fileURLWithPath(&NSString::from_str(&dir.to_string_lossy()));
                 self.ns_window.setRepresentedURL(Some(&url));
+                // The question asked to save first: now what it was asked for goes on.
+                if let Some(leaving) = self.after_save.take() {
+                    self.go(leaving);
+                }
             }
-            Err(e) => self.projection.error = Some(ProblemView::new(e.text, e.detail)),
-        }
-        self.dirty = true;
-    }
-
-    /// Names the current state a version of the package.
-    fn name_version(&mut self) {
-        let Some(film) = &mut self.film else {
-            return;
-        };
-        match film.session.name_version() {
-            Ok(v) => {
-                telemetry::event("version", json!({ "name": v.name, "seq": v.seq }));
-                self.projection.error = None;
+            Err(e) => {
+                self.after_save = None;
+                self.projection.error = Some(ProblemView::new(e.text, e.detail));
             }
-            Err(e) => self.projection.error = Some(ProblemView::new(e.text, e.detail)),
         }
         self.dirty = true;
     }
@@ -1211,8 +1350,6 @@ impl Shell {
                     with(|s| s.open_paths(paths));
                 },
             ),
-            Command::SaveAs => self.prompt_save_as(),
-            Command::NameVersion => self.name_version(),
             Command::Open { path, assets } => {
                 self.open(
                     PathBuf::from(path),
@@ -1269,6 +1406,25 @@ impl Shell {
                 self.dirty = true;
             }
             Command::Zoom { by } => self.zoom(by),
+            other => self.handle_document(other),
+        }
+    }
+
+    /// The commands about the document as a whole and the panels: saving, versions, the
+    /// comparison, the hash report, the text tool's words, the side panels; and the account's
+    /// and the panel's own reports.
+    fn handle_document(&mut self, command: Command) {
+        match command {
+            Command::SaveAs => self.prompt_save_as(),
+            Command::NameVersion { name } => self.name_version(name.as_deref()),
+            Command::CompareVersion { name } => self.compare_version(&name),
+            Command::CompareLast => self.compare_last(),
+            Command::CloseCompare => self.close_compare(),
+            Command::RestoreVersion { name } => self.restore_version(&name),
+            Command::HashReport => self.prompt_report(),
+            Command::TogglePanel { panel } => self.toggle_panel(&panel),
+            Command::InsertText { text } => self.insert_text(&text),
+            Command::CancelText => self.cancel_text(),
             Command::SignIn => self.with_account(|a| a.sign_in(Screen::SignIn)),
             Command::SignUp => self.with_account(|a| a.sign_in(Screen::SignUp)),
             Command::CancelSignIn => self.with_account(AccountWorker::cancel),
@@ -1284,6 +1440,36 @@ impl Shell {
                 width,
                 height,
             } => telemetry::event("web_raf", json!({ "what": what, "w": width, "h": height })),
+            // The playback, selection and edit commands are `handle`'s.
+            _ => {}
+        }
+    }
+
+    /// Adds a text layer saying `text` where the text tool was pressed; the tool goes back to
+    /// select, so the next press selects.
+    fn insert_text(&mut self, text: &str) {
+        let Some((at, frame, before)) = self
+            .film
+            .as_ref()
+            .and_then(|f| f.text_at.map(|(at, frame)| (at, frame, f.session.state)))
+        else {
+            return;
+        };
+        let text = text.to_owned();
+        self.edit(move |s, _| s.insert_text(&text, at, frame).map(|_| ()));
+        if let Some(film) = &mut self.film
+            && film.session.state != before
+        {
+            film.text_at = None;
+            self.canvas.tool = Tool::Select;
+        }
+    }
+
+    /// Forgets where the text tool was pressed.
+    fn cancel_text(&mut self) {
+        if let Some(film) = &mut self.film {
+            film.text_at = None;
+            self.dirty = true;
         }
     }
 
@@ -1378,8 +1564,11 @@ impl Shell {
         let Some(film) = &mut self.film else {
             return;
         };
-        match f(&mut film.session, now) {
+        let result = f(&mut film.session, now);
+        let edit_ms = (Self::now() - now) * 1e3;
+        match result {
             Ok(()) => {
+                film.proving = Some((film.session.state, now));
                 self.projection.document = Some(film.session.view.clone());
                 self.projection.error = film
                     .session
@@ -1401,6 +1590,7 @@ impl Shell {
                         "state": film.session.state.to_hex(),
                         "seq": film.session.editor.seq(),
                         "save_ms": film.session.save_ms,
+                        "edit_ms": edit_ms,
                     }),
                 );
             }
@@ -1424,6 +1614,10 @@ impl Shell {
                 .unwrap_or_else(|| Scale::hundred(backing));
             self.canvas.zoom = Some(current.step(by, backing));
         }
+        telemetry::event(
+            "ui",
+            json!({ "zoom": by, "scale": self.canvas.zoom.map(crate::draw::scale_name) }),
+        );
         self.dirty = true;
     }
 
@@ -1522,6 +1716,10 @@ impl Shell {
                     }
                 }
                 Reply::Frame(Err((generation, state, n, e))) => {
+                    // A drag step whose frame failed does not hold the next ones back.
+                    if let Drag::Layer { pace, .. } = &mut self.drag {
+                        pace.failed(state);
+                    }
                     if self.film.as_ref().is_some_and(|f| {
                         f.session.generation == generation && f.session.state == state
                     }) {
@@ -1557,6 +1755,7 @@ impl Shell {
                         self.dirty = true;
                     }
                 }
+                Reply::Report(generation, report) => self.report_reply(generation, report),
                 Reply::Thumbnail(t) => {
                     if let Some(film) = &mut self.film
                         && film.session.generation == t.generation
@@ -1660,7 +1859,13 @@ impl Shell {
             bounds_sent: None,
             click: None,
             flushed: Self::now(),
+            compare_uploaded: None,
+            compare_asked: None,
+            text_at: None,
+            proving: None,
         });
+        self.reporting = None;
+        self.projection.report = crate::bridge::ReportView::None;
         self.sync_engine();
         self.engine.want_thumbnails(thumbnails);
         self.dirty = true;
@@ -1685,21 +1890,40 @@ impl Shell {
             // The frames wanted were of the old state.
             self.wanted = (None, Vec::new());
         }
-        let proof = film.session.proof_frames();
+        let shown = film.shown();
+        // While the hand drags a layer the engine draws only the hand's newest state: the
+        // outline is the hand's, the proof waits for the drag's last state (ADR 0093).
+        let dragging = matches!(self.drag, Drag::Layer { .. });
+        // The earlier state's frame on the sheet comes before the proofs' frames (ADR 0094).
+        let mut proof = if dragging {
+            Vec::new()
+        } else {
+            film.session.proof_frames()
+        };
+        if let Some(c) = &film.session.compare
+            && !self.cache.has(c.before, shown)
+        {
+            proof.retain(|f| *f != (c.before, shown));
+            proof.insert(0, (c.before, shown));
+        }
         if proof != film.proof_sent {
             self.engine.want_proof(proof.clone());
             film.proof_sent = proof;
         }
-        let shown = film.shown();
-        let want = (film.session.selected.is_some() || film.click.is_some())
-            .then_some((film.session.state, shown))
-            .filter(|&(state, frame)| {
-                !film
-                    .session
-                    .bounds
-                    .as_ref()
-                    .is_some_and(|b| b.state == state && b.frame == frame)
-            });
+        let rests = !film.playback.playing() && !film.follower.moving() && self.drag == Drag::None;
+        let want = crate::session::bounds_wanted(
+            film.session.selected.is_some() || film.click.is_some(),
+            rests,
+            dragging,
+        )
+        .then_some((film.session.state, shown))
+        .filter(|&(state, frame)| {
+            !film
+                .session
+                .bounds
+                .as_ref()
+                .is_some_and(|b| b.state == state && b.frame == frame)
+        });
         if let Some(w) = want
             && film.bounds_sent != Some(w)
         {
@@ -1729,14 +1953,20 @@ impl Shell {
     }
 
     /// Asks the engine for the frame on the playhead and the second ahead of it, those not
-    /// cached, once per change.
+    /// cached, once per change. While the hand drags a layer only the frame on the playhead:
+    /// each step is a new state, the frames ahead of an old one are not shown.
     fn want(&mut self, frame: i64) {
         let Some(film) = &self.film else {
             return;
         };
         let state = film.session.state;
         let (first, len) = (film.session.frames.start, film.len());
-        let ahead: Vec<i64> = (1..=prefetch(film))
+        let ahead_n = if matches!(self.drag, Drag::Layer { .. }) {
+            0
+        } else {
+            prefetch(film)
+        };
+        let ahead: Vec<i64> = (1..=ahead_n)
             .map(|k| first + (frame - first + k).rem_euclid(len))
             .filter(|n| !self.cache.has(state, *n))
             .collect();
@@ -1771,6 +2001,14 @@ impl Shell {
                 .texture_rgba16(cached.width, cached.height, &cached.texels)
         {
             film.upload_ms = (Self::now() - started) * 1e3;
+            if let Drag::Layer { pace, .. } = &mut self.drag
+                && let Some(input) = pace.arrived(state)
+            {
+                telemetry::event(
+                    "drag_frame",
+                    json!({ "ms": (Self::now() - input) * 1e3, "render_ms": cached.render_ms }),
+                );
+            }
             film.uploaded = Some(Uploaded {
                 state,
                 n: frame,
@@ -1839,13 +2077,17 @@ impl Shell {
                             .map(|n| n.to_string_lossy().into_owned())
                             .unwrap_or_default(),
                         written: p.written(),
-                        versions: s.versions,
+                        versions: s.versions.len(),
                     },
                     None => SaveView::Memory {
-                        records: s.editor.seq(),
+                        records: i64::try_from(s.editor.edits()).unwrap_or(i64::MAX),
                     },
                 },
+                versions: Vec::new(),
             };
+            self.projection.text = film
+                .text_at
+                .map(|([x, y], _)| crate::bridge::TextPoint { x, y });
             self.projection.findings = s
                 .suggestions
                 .iter()
@@ -1881,7 +2123,10 @@ impl Shell {
             self.projection.shown = None;
             self.projection.edit = EditView::default();
             self.projection.findings = Vec::new();
+            self.projection.text = None;
         }
+        self.projection.edit.versions = self.versions_view();
+        self.projection.compare = self.compare_view();
         let zoom = self
             .sheet
             .map_or(100.0, |s| s.scale.percent(self.view.scale()));
@@ -1930,6 +2175,7 @@ impl Shell {
         let now = Self::now();
         self.log_environment();
         self.drain();
+        self.log_proof(now);
         self.take_account();
         self.act(now);
         self.settle_input(now);
@@ -1939,7 +2185,9 @@ impl Shell {
         if let Some(frame) = self.playhead(target, now) {
             self.want(frame);
             self.upload(frame);
+            self.upload_compare(frame);
         }
+        self.drag_on();
         self.update_projection();
         let moving = chrome::with(|c| c.tick(now)).unwrap_or(false);
         let moment = self
@@ -1976,6 +2224,34 @@ impl Shell {
             && self.panel_ready
             && self.script.lets_idle()
             && !std::env::var("ATELIER_DESKTOP_IDLE").is_ok_and(|v| v == "0")
+    }
+
+    /// The last change's proof is in: how long it took from the change, every frame of both
+    /// states rendered or read from the cache (ADR 0093's measurement).
+    fn log_proof(&mut self, now: f64) {
+        let Some(film) = &mut self.film else {
+            return;
+        };
+        let Some((state, since)) = film.proving else {
+            return;
+        };
+        let Some(last) = film.session.last.as_ref().filter(|l| l.after == state) else {
+            film.proving = None;
+            return;
+        };
+        if let Some(proof) = &last.proof {
+            let (_, frames) = film.session.proof_progress();
+            telemetry::event(
+                "proof",
+                json!({
+                    "ms": (now - since) * 1e3,
+                    "frames": frames,
+                    "changed": proof.changed,
+                    "label": last.label,
+                }),
+            );
+            film.proving = None;
+        }
     }
 
     /// Steps the director moment: the card's close, the line, the move, the glow.
@@ -2105,6 +2381,51 @@ impl Shell {
         }
     }
 
+    /// The scripted stages of A7.3's measurements (ADR 0093, ADR 0094): posted input, the
+    /// version tree, the hash report. `true` when the stage is done.
+    fn script_editing(&mut self, stage: &Stage, elapsed: f64, now: f64) -> bool {
+        match stage {
+            Stage::Drag(s) => self.post_drag(elapsed, *s),
+            Stage::Click(s) => self.post_click(elapsed, *s, now),
+            Stage::Keys(s) => self.post_keys(elapsed, *s, now),
+            Stage::Name(name) => {
+                self.name_version(Some(name));
+                true
+            }
+            Stage::Look(name) => {
+                if elapsed == 0.0 {
+                    self.compare_version(name);
+                }
+                // Done once the version's frame is on the sheet and both states are hashed.
+                let ready = self.film.as_ref().is_some_and(|f| {
+                    f.compare_uploaded.is_some() && f.session.compare_proof().is_some()
+                });
+                ready || elapsed > 60.0
+            }
+            Stage::Restore(name) => {
+                self.restore_version(name);
+                true
+            }
+            Stage::HashReport(path) => {
+                if elapsed == 0.0 {
+                    self.start_report(path.clone());
+                }
+                self.reporting.is_none() || elapsed > 120.0
+            }
+            Stage::Key(name) => {
+                self.post_named_key(name);
+                true
+            }
+            Stage::Answer(title) => self.press_sheet_button(title) || elapsed > 3.0,
+            Stage::Text(words) => self.post_text(words, elapsed),
+            Stage::Undo => {
+                self.handle(Command::Undo);
+                true
+            }
+            _ => true,
+        }
+    }
+
     fn script(&mut self, now: f64) {
         let Some(stage) = self.script.stages.get(self.script.index).cloned() else {
             return;
@@ -2199,6 +2520,7 @@ impl Shell {
                     false
                 }
             }
+            ref other => self.script_editing(other, elapsed, now),
         };
         if done {
             telemetry::event(

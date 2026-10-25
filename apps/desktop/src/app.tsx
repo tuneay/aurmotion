@@ -2,18 +2,24 @@
 // bar, the scenes, the inspector and the status bar, every control a packages/ui component.
 // Every edit is a typed command to the shell, which writes it to the document's operation log
 // and answers with the projection (ADR 0073); the panel keeps no copy of the document. The
+// sidebar also holds the package's versions: name one, look at it beside the current state,
+// go back to it (ADR 0094). Either side panel hides from the title bar (ADR 0091 §3). The
 // canvas, the timeline and what opens over them (the palette, the card, tips) are the engine's
 // and the shell's (ADR 0043, ADR 0068); the holes in the middle and along the bottom are under
 // the surface.
 import type {
   AccountView,
+  CompareView,
   DocumentView,
   LayerView,
+  Layout,
   MotionView,
   ParamView,
   Projection,
   PropValue,
+  ReportView,
   SaveView,
+  TextPoint,
 } from "@atelier/types/desktop";
 import {
   Avatar,
@@ -40,6 +46,7 @@ import {
   TextField,
   Toggle,
   ValueField,
+  VersionRow,
 } from "@atelier/ui";
 import {
   type CSSProperties,
@@ -144,9 +151,14 @@ export function App() {
     "--lights-width": `${layout.lights_width}px`,
   } as CSSProperties;
   return (
-    <div className="d-window" style={style}>
-      <Titlebar projection={projection} />
-      <Scenes doc={doc} frame={projection.playback.frame} />
+    <div
+      className="d-window"
+      style={style}
+      data-sidebar={layout.sidebar ? "shown" : "hidden"}
+      data-inspector={layout.inspector ? "shown" : "hidden"}
+    >
+      <Titlebar projection={projection} layout={layout} />
+      <Sidebar projection={projection} />
       <main className="d-canvas">
         {/* The surface's stop in the Tab order, under the surface: reaching it gives the
             keyboard to the canvas and the timeline, and gives up the page's focus so the web
@@ -163,7 +175,7 @@ export function App() {
           Tuval ve zaman çizelgesi
         </button>
       </main>
-      <Inspector doc={doc} layer={layer} />
+      <Inspector doc={doc} layer={layer} text={projection.text} />
       <div className="d-timeline" aria-hidden="true" />
       <Status projection={projection} />
     </div>
@@ -177,7 +189,13 @@ function filmLine(doc: DocumentView): string {
   return `${film.width_px} × ${film.height_px} · ${fps} fps · ${whole.format(film.end_frame - film.first_frame)} kare`;
 }
 
-function Titlebar({ projection }: { readonly projection: Projection }) {
+function Titlebar({
+  projection,
+  layout,
+}: {
+  readonly projection: Projection;
+  readonly layout: Layout;
+}) {
   const doc = projection.document;
   const missing = doc?.assets.some((a) => !a.supplied) ?? false;
   return (
@@ -185,6 +203,15 @@ function Titlebar({ projection }: { readonly projection: Projection }) {
     // buttons stay clicks, as Tauri's drag script leaves clickable elements alone.
     <header className="d-titlebar" data-tauri-drag-region="deep">
       <span className="d-titlebar-side">
+        <span>
+          <IconButton
+            label={layout.sidebar ? "Kenar çubuğunu gizle" : "Kenar çubuğunu göster"}
+            shortcut={["⌃", "⌘", "S"]}
+            onPress={() => send({ kind: "toggle_panel", panel: "sidebar" })}
+          >
+            <Icon name="sidebar" />
+          </IconButton>
+        </span>
         <Button onPress={() => send({ kind: "open_dialog" })}>
           Aç… <Kbd keys={["⌘", "O"]} />
         </Button>
@@ -229,6 +256,15 @@ function Titlebar({ projection }: { readonly projection: Projection }) {
           </span>
         ) : null}
         <Account account={projection.account} />
+        <span className="d-mirror">
+          <IconButton
+            label={layout.inspector ? "Özellikleri gizle" : "Özellikleri göster"}
+            shortcut={["⌥", "⌘", "I"]}
+            onPress={() => send({ kind: "toggle_panel", panel: "inspector" })}
+          >
+            <Icon name="sidebar" />
+          </IconButton>
+        </span>
       </span>
     </header>
   );
@@ -309,6 +345,138 @@ function Account({ account }: { readonly account: AccountView }) {
   }
 }
 
+/** The left panel: the scenes, or the package's versions (ADR 0094). */
+function Sidebar({ projection }: { readonly projection: Projection }) {
+  const [tab, setTab] = useState<"scenes" | "versions">("scenes");
+  const doc = projection.document;
+  return (
+    <aside className="d-scenes">
+      {doc ? (
+        <span data-probe="kenar">
+          <SegmentedControl
+            label="Kenar çubuğu"
+            segments={[
+              { id: "scenes", label: "Sahneler" },
+              { id: "versions", label: "Sürümler" },
+            ]}
+            selected={tab}
+            onChange={setTab}
+          />
+        </span>
+      ) : (
+        <div className="d-head">
+          <span>Sahneler</span>
+        </div>
+      )}
+      {tab === "versions" && doc ? (
+        <Versions projection={projection} />
+      ) : (
+        <Scenes doc={doc} frame={projection.playback.frame} />
+      )}
+    </aside>
+  );
+}
+
+/**
+ * The package's versions (ADR 0094): a name for the current state, the named ones newest
+ * first; choosing one puts it beside the current state on the sheet, where the curtain moves
+ * between them; going back to it is one record.
+ */
+function Versions({ projection }: { readonly projection: Projection }) {
+  const { edit, compare } = projection;
+  const [name, setName] = useState("");
+  if (edit.save.state !== "package") {
+    return (
+      <EmptyState
+        title="Sürümler pakette"
+        actions={
+          <Button variant="primary" onPress={() => send({ kind: "save_as" })}>
+            Paket olarak kaydet…
+          </Button>
+        }
+      >
+        Sürüm, günlüğün bir kaydına verilen addır. Paket olmayan belgenin günlüğü bellekte kalır.
+      </EmptyState>
+    );
+  }
+  const mark = () => {
+    if (name.trim() === "") return;
+    send({ kind: "name_version", name });
+    setName("");
+  };
+  return (
+    <>
+      <div className="d-version-name">
+        <TextField
+          label="Sürüm adı"
+          value={name}
+          onChange={setName}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") mark();
+          }}
+        />
+        <Button isDisabled={name.trim() === ""} onPress={mark}>
+          İşaretle
+        </Button>
+      </div>
+      {edit.versions.length > 0 ? (
+        <List
+          aria-label="Sürümler"
+          selectedKeys={compare?.version ? [compare.label] : []}
+          onSelect={(k) => send({ kind: "compare_version", name: String(k) })}
+        >
+          {edit.versions.map((v) => (
+            <VersionRow
+              key={v.name}
+              id={v.name}
+              name={v.name}
+              meta={`kayıt ${whole.format(v.seq)} · ${v.state.slice(0, 8)}`}
+              current={v.current}
+            />
+          ))}
+        </List>
+      ) : (
+        <p className="d-note">
+          Adlı sürüm yok. Bu durumu adlandır; sonra ona bakar, karşılaştırır ya da dönersin.
+        </p>
+      )}
+      {compare ? <Compare compare={compare} /> : null}
+      {!compare && edit.proof.state === "ready" ? (
+        <Button variant="ghost" onPress={() => send({ kind: "compare_last" })}>
+          Önce/sonra: son düzenleme
+        </Button>
+      ) : null}
+      <Button variant="ghost" onPress={() => send({ kind: "hash_report" })}>
+        Hash raporu…
+      </Button>
+    </>
+  );
+}
+
+/** Two states on the sheet: what the hashes say, the way back, the way out. */
+function Compare({ compare }: { readonly compare: CompareView }) {
+  return (
+    <Group title="Önce/sonra" meta={compare.label}>
+      <p className="d-note">
+        {compare.changed !== undefined && compare.unchanged !== undefined
+          ? `${whole.format(compare.changed)} kare değişti · kalan ${whole.format(compare.unchanged)} kare aynı, hash eşit`
+          : `kareler hash'leniyor · ${whole.format(compare.done)} / ${whole.format(compare.total)}`}
+      </p>
+      <p className="d-note">Perdeyi tuvalde sürükle: solda {compare.label}, sağda şimdi.</p>
+      <span className="d-actions">
+        {compare.version ? (
+          <Button onPress={() => send({ kind: "restore_version", name: compare.label })}>
+            Bu sürüme dön
+          </Button>
+        ) : null}
+        <Button variant="ghost" onPress={() => send({ kind: "close_compare" })}>
+          Kapat <Kbd keys={["esc"]} />
+        </Button>
+      </span>
+    </Group>
+  );
+}
+
 function Scenes({
   doc,
   frame,
@@ -319,10 +487,7 @@ function Scenes({
   const current =
     doc?.scenes.find((s) => frame >= s.first_frame && frame < s.end_frame) ?? doc?.scenes[0];
   return (
-    <aside className="d-scenes">
-      <div className="d-head">
-        <span>Sahneler</span>
-      </div>
+    <>
       {doc ? (
         <List
           aria-label="Sahneler"
@@ -363,7 +528,7 @@ function Scenes({
             : "Sahneye tıklamak oynatma kafasını ilk karesine götürür."}
         </p>
       ) : null}
-    </aside>
+    </>
   );
 }
 
@@ -406,12 +571,21 @@ function prop(v: PropValue): string {
 function Inspector({
   doc,
   layer,
+  text,
 }: {
   readonly doc: DocumentView | undefined;
   readonly layer: LayerView | null;
+  readonly text: TextPoint | undefined;
 }) {
   const [tab, setTab] = useState<"design" | "motion">("design");
   if (!doc) return <aside className="d-inspector" />;
+  if (text) {
+    return (
+      <aside className="d-inspector">
+        <NewText at={text} />
+      </aside>
+    );
+  }
   if (!layer) {
     return (
       <aside className="d-inspector">
@@ -464,6 +638,42 @@ function Inspector({
         </p>
       </Group>
     </aside>
+  );
+}
+
+/**
+ * The words of a new text layer where the text tool was pressed (ADR 0093): ↵ adds it, esc
+ * lets it go. Its type, color and alignment are the ones the document's text layers use most.
+ */
+function NewText({ at }: { readonly at: TextPoint }) {
+  const [words, setWords] = useState("");
+  const add = () => {
+    if (words.trim() !== "") send({ kind: "insert_text", text: words });
+  };
+  return (
+    <Group title="Yeni metin" meta={`${whole.format(at.x)}, ${whole.format(at.y)} px`}>
+      <TextField
+        label="Metin"
+        value={words}
+        onChange={setWords}
+        autoFocus
+        onKeyDown={(e) => {
+          if (e.key === "Enter") add();
+          if (e.key === "Escape") send({ kind: "cancel_text" });
+        }}
+      />
+      <span className="d-actions">
+        <Button variant="primary" isDisabled={words.trim() === ""} onPress={add}>
+          Ekle
+        </Button>
+        <Button variant="ghost" onPress={() => send({ kind: "cancel_text" })}>
+          Vazgeç <Kbd keys={["esc"]} />
+        </Button>
+      </span>
+      <p className="d-note">
+        Belgenin metin katmanlarının yazısı, rengi ve hizasıyla, sahnesini doldurarak eklenir.
+      </p>
+    </Group>
   );
 }
 
@@ -787,6 +997,29 @@ function Saved({ save }: { readonly save: SaveView }) {
   return null;
 }
 
+/** The hash report on its way or written (ADR 0094); the file's path behind it. */
+function Reported({ report }: { readonly report: ReportView }) {
+  if (report.state === "writing") {
+    return (
+      <StatusItem>
+        hash raporu · {whole.format(report.done)} / {whole.format(report.total)} kare
+      </StatusItem>
+    );
+  }
+  if (report.state === "written") {
+    const file = report.path.split("/").pop() ?? report.path;
+    return (
+      <StatusItem state="ok">
+        <span title={report.path}>
+          hash raporu yazıldı · {whole.format(report.frames)} kare, {whole.format(report.checked)}{" "}
+          kanıtla aynı · {file}
+        </span>
+      </StatusItem>
+    );
+  }
+  return null;
+}
+
 function Status({ projection }: { readonly projection: Projection }) {
   const { shown, document: doc, error, edit, findings } = projection;
   const { proof } = edit;
@@ -831,6 +1064,7 @@ function Status({ projection }: { readonly projection: Projection }) {
         </StatusItem>
       ))}
       <StatusSpacer />
+      <Reported report={projection.report} />
       <Saved save={edit.save} />
       {cloud ? (
         <StatusItem {...(cloud.error ? { state: "error" as const } : {})}>
