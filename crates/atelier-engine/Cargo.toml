@@ -13,7 +13,7 @@ atelier-doc.workspace = true
 atelier-eval.workspace = true
 atelier-media.workspace = true
 atelier-motion.workspace = true
-atelier-perception.workspace = true
+atelier-perception = { workspace = true, features = ["eval"] }
 atelier-render.workspace = true
 atelier-solver.workspace = true
 atelier-text.workspace = true
