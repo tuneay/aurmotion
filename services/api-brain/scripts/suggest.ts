@@ -12,9 +12,9 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadSet } from "@atelier/directives/ci";
 import type { BrainReply, BrainRequest } from "@atelier/types/desktop";
-import { suggest } from "../src/agents/suggest.ts";
 import { Core } from "../src/engine/core.ts";
 import { anthropicMessages, Ledger, Model } from "../src/model/client.ts";
+import { suggest } from "../src/suggest.ts";
 import { loadEnv } from "./env.ts";
 
 const input = readFileSync(0, "utf8");

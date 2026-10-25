@@ -9,10 +9,15 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { loadSet } from "@atelier/directives/ci";
 import type { BrainRequest } from "@atelier/types/desktop";
-import { suggest } from "../../src/agents/suggest.ts";
 import { Core } from "../../src/engine/core.ts";
 import { Ledger, Model } from "../../src/model/client.ts";
-import { birthOf, type DocumentValue, PatchError, PatchSession } from "../../src/tools/patch.ts";
+import {
+  birthOf,
+  type DocumentValue,
+  PatchError,
+  PatchSession,
+  suggest,
+} from "../../src/suggest.ts";
 import { message, scripted, text, toolUse } from "../unit/fake.ts";
 
 const core = Core.load();
@@ -124,8 +129,11 @@ test("each change is its own record by the editor; a refused one goes back to it
   );
   assert.equal(reply.cost.calls, 3, "every model call of the request");
   assert.ok(reply.cost.usd > 0);
-  // The editor's role and its cache layers: ADR 0075's, unchanged.
+  // The editor's role and its cache layers: ADR 0075's, unchanged; the operations' grammar is
+  // `spec/04` §2–§3, verbatim, in the cached context.
   const first_request = api.requests[0];
+  const context = JSON.stringify(first_request?.messages[0]);
+  assert.ok(context.includes("## 2. Operasyon türleri") && context.includes("## 3. Yollar"));
   assert.equal(first_request?.model, "claude-opus-5-5");
   assert.equal(first_request?.output_config?.effort, "medium");
 });

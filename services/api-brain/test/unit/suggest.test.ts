@@ -4,8 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { BrainRequest } from "@atelier/types/desktop";
-import { requestWords } from "../../src/agents/suggest.ts";
-import { birthOf } from "../../src/tools/patch.ts";
+import { birthOf, requestWords } from "../../src/suggest.ts";
 
 const base: Omit<BrainRequest, "ask"> = {
   id: "r1",
