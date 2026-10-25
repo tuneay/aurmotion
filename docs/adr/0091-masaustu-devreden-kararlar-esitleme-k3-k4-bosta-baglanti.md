@@ -59,3 +59,5 @@ Belirleyici gerekçe: 16 ms sürekli girdide karşılanıyor ve oynatmayı bozmu
   - Bir ekranın güncellenmediği görülürse (kaçan uyandırma): o giriş uyandırma listesine eklenir ve bir testle tutulur.
   - Eşitlemesiz sunum bir donanımda yırtılma gösterirse ya da oynatma dışında ritmi bozarsa ([0072](0072-yerli-zaman-cizelgesi-tuval-ve-alt-pencereler.md)'nin koşulu).
   - A7.3'ün deneyi tık ve tuşu 16 ms'ye indiremezse: tuvali ayrı ve opak bir katmana almak ([0067](0067-apps-desktop-iskeleti-ve-kabuk-motor-koprusu.md)'in tek yüzey kararı) tartılır.
+
+**Not (2026-10-25, A7.3, [0093](0093-masaustunde-dogrudan-duzenleme.md) §6):** §2'nin deneyi ölçüldü. (a) etkisiz (A7.1 basışta zaten kapatıyordu; iki politika aynı sayı), eklenmedi; (b) kaldı (tıkın seçimi kendi sunumunda). Dinlenmiş hatta tek tık ve tuş p50 33 ms, sık arayla 26 ms; her tick sunarak da 25,8 ms. Son yeniden açma koşulu tuttu: tuvali ayrı ve opak bir katmana almak ya da doğrudan sunum R2'yle tartılır. K3'ün kodu 0093 §8'de.

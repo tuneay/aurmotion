@@ -64,6 +64,15 @@ test("esc gives the keyboard to the surface; command keys work outside fields", 
   assert.deepEqual(command(meta("k"), "text"), { kind: "open_palette" });
 });
 
+test("command plus zooms in from the panels, where the web view keeps it from the menu", () => {
+  assert.deepEqual(command(meta("="), "none"), { kind: "zoom", by: 1 });
+  assert.deepEqual(command(meta("+", true), "control"), { kind: "zoom", by: 1 });
+  assert.equal(command(meta("="), "text"), undefined);
+  // ⌘− and ⌘0 reach the menu.
+  assert.equal(command(meta("-"), "none"), undefined);
+  assert.equal(command(meta("0"), "none"), undefined);
+});
+
 test("shift and the 1 key fit the sheet, whatever character the layout types", () => {
   const fit = { key: "!", code: "Digit1", shift: true, meta: false };
   assert.deepEqual(command(fit, "control"), { kind: "zoom", by: 0 });

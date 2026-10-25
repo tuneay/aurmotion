@@ -52,6 +52,92 @@ pub struct Projection {
     pub findings: Vec<FindingView>,
     /// Who is signed in, if anyone (ADR 0079). The app works without it; the cloud does not.
     pub account: AccountView,
+    /// An earlier state beside the current one on the sheet, if any (ADR 0094).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub compare: Option<CompareView>,
+    /// The hash report being written or last written (ADR 0094).
+    pub report: ReportView,
+    /// Where the text tool was pressed: the inspector asks for the words (ADR 0093).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<TextPoint>,
+}
+
+// Direct editing, the version tree, before and after, the hash report (A7.3, ADR 0093–0094).
+
+/// A named version of the package (ADR 0090): a point of the log.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct VersionView {
+    /// The name the user gave it.
+    pub name: String,
+    /// The last record it includes.
+    pub seq: i64,
+    /// The state hash there, hex.
+    pub state: String,
+    /// Whether it is the current state.
+    pub current: bool,
+}
+
+/// Two states on the sheet: an earlier one left of the curtain, the current one right of it.
+#[derive(Clone, Debug, PartialEq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct CompareView {
+    /// The earlier state's name: a version's, or the last change's before.
+    pub label: String,
+    /// The earlier state's hash, hex.
+    pub state: String,
+    /// A named version's: going back to it is offered.
+    pub version: bool,
+    /// Where the curtain is, 0 (all current) to 1 (all earlier).
+    pub split: f64,
+    /// The frames hashed of both states, and how many there are.
+    pub done: usize,
+    /// Frames needed: every frame of both.
+    pub total: usize,
+    /// Once both are hashed: frames whose hash differs.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub changed: Option<usize>,
+    /// Once both are hashed: frames with the same hash in both.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unchanged: Option<usize>,
+    /// The frame on the sheet: whether its hash is the same in both, once both are known.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub frame_equal: Option<bool>,
+}
+
+/// Where a hash report stands.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(tag = "state", rename_all = "snake_case", deny_unknown_fields)]
+pub enum ReportView {
+    /// None asked for.
+    #[default]
+    None,
+    /// Every frame of the state is being rendered again for it.
+    Writing {
+        /// Frames rendered.
+        done: usize,
+        /// Frames in all.
+        total: usize,
+    },
+    /// Written.
+    Written {
+        /// The file.
+        path: String,
+        /// Frames it holds.
+        frames: usize,
+        /// Frames whose hash the proofs had measured before, all equal.
+        checked: usize,
+    },
+}
+
+/// A point on the sheet the text tool was pressed at, film pixels.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct TextPoint {
+    /// From the left edge.
+    pub x: f64,
+    /// From the top edge.
+    pub y: f64,
 }
 
 /// Who is signed in (ADR 0079): the title bar's account control and the status bar read it.
@@ -115,6 +201,8 @@ pub struct EditView {
     pub proof: ProofView,
     /// Where the log is kept: in memory or in a project package (ADR 0090).
     pub save: SaveView,
+    /// The package's named versions, newest first (ADR 0094); none for a plain JSON document.
+    pub versions: Vec<VersionView>,
 }
 
 // The project package (A7.2, ADR 0090).
@@ -129,7 +217,7 @@ pub enum SaveView {
     /// A plain JSON document: its records are in memory until it is saved as a package; the
     /// JSON file itself never changes.
     Memory {
-        /// Records not in any package.
+        /// Edits not in any package: the user's records, not a migration.
         records: i64,
     },
     /// A project package: every accepted record is in it.
@@ -180,7 +268,7 @@ pub enum ProofView {
 pub struct CanvasState {
     /// `checker`, `black`, `white` or `gray`.
     pub ground: String,
-    /// `select` or `hand`.
+    /// `select`, `hand` or `text`.
     pub tool: String,
     /// The scale the sheet is shown at: `"%100"`.
     pub zoom: String,
@@ -613,7 +701,7 @@ pub enum Command {
         /// The ground.
         ground: String,
     },
-    /// The canvas tool: `select` or `hand`.
+    /// The canvas tool: `select`, `hand` or `text`.
     SetTool {
         /// The tool.
         tool: String,
@@ -646,8 +734,41 @@ pub enum Command {
     SignOut,
     /// Save the document as a new project package (ADR 0090): the native save panel.
     SaveAs,
-    /// Name the current state as a version of the package (ADR 0090).
-    NameVersion,
+    /// Name the current state as a version of the package (ADR 0090): `name`, or the next
+    /// `sürüm N`. A name given again moves.
+    NameVersion {
+        /// The name.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        name: Option<String>,
+    },
+    /// Put a named version beside the current state on the sheet (ADR 0094).
+    CompareVersion {
+        /// The version's name.
+        name: String,
+    },
+    /// Put the last change's state before beside the current one.
+    CompareLast,
+    /// Take the earlier state off the sheet.
+    CloseCompare,
+    /// Go back to a named version: one record, one history entry (ADR 0094).
+    RestoreVersion {
+        /// The version's name.
+        name: String,
+    },
+    /// Write the current state's hash report to a file: the native save panel (ADR 0050).
+    HashReport,
+    /// Show or hide a panel (ADR 0091 §3): `sidebar` or `inspector`.
+    TogglePanel {
+        /// Which.
+        panel: String,
+    },
+    /// Add a text layer saying `text` where the text tool was pressed (ADR 0093).
+    InsertText {
+        /// The words.
+        text: String,
+    },
+    /// Forget where the text tool was pressed.
+    CancelText,
     /// The panel's own measurement for the report: its first animation frame at a size.
     Report {
         /// What was measured.
@@ -662,7 +783,7 @@ pub enum Command {
 /// What the shell tells the panel about the window (ADR 0019, rule 2): the web view is as
 /// tall as the screen and the window clips it, so the panel lays its status bar out at the
 /// visible height itself.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Layout {
     /// The window's width in points.
@@ -674,6 +795,10 @@ pub struct Layout {
     /// The right edge of the window's standard buttons (close, minimize, zoom) in points, as the
     /// window reports it; the title bar's leading content starts after it.
     pub lights_width: f64,
+    /// The scene sidebar is shown (ADR 0091 §3); hidden, its column is the canvas's.
+    pub sidebar: bool,
+    /// The inspector is shown; hidden, its column is the canvas's.
+    pub inspector: bool,
 }
 
 /// The bridge's root, for the schema only: every type the panels and the shell share.

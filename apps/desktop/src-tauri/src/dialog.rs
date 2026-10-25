@@ -1,12 +1,16 @@
-//! The native open and save panels (`NSOpenPanel`, `NSSavePanel`), as sheets on the window: the
-//! document (a package folder or a JSON file) and its asset files in one pick, more asset files
-//! for the open document, or where a new project package goes.
+//! The native open and save panels (`NSOpenPanel`, `NSSavePanel`) and alert (`NSAlert`), as
+//! sheets on the window: the document (a package folder or a JSON file) and its asset files in
+//! one pick, more asset files for the open document, where a new project package or a hash
+//! report goes, and the question before edits in memory are left.
 
 use std::path::{Path, PathBuf};
 
 use block2::RcBlock;
 use objc2::MainThreadMarker;
-use objc2_app_kit::{NSModalResponseOK, NSOpenPanel, NSSavePanel, NSWindow};
+use objc2_app_kit::{
+    NSAlert, NSAlertFirstButtonReturn, NSModalResponse, NSModalResponseOK, NSOpenPanel,
+    NSSavePanel, NSWindow,
+};
 use objc2_foundation::{NSString, NSURL};
 
 /// Opens the panel on `window`; `done` gets the chosen paths, none if the user cancelled.
@@ -73,4 +77,32 @@ pub(crate) fn save(
         done(path);
     });
     panel.beginSheetModalForWindow_completionHandler(window, &handler);
+}
+
+/// Asks `message` (and `informative` under it) in an alert sheet on `window` with `buttons`,
+/// the first the default (↵), the last esc's; `done` gets the index of the button pressed.
+/// Main thread only.
+pub(crate) fn ask(
+    window: &NSWindow,
+    message: &str,
+    informative: &str,
+    buttons: &[&str],
+    done: impl Fn(isize) + 'static,
+) {
+    let Some(mtm) = MainThreadMarker::new() else {
+        return;
+    };
+    let alert = NSAlert::new(mtm);
+    alert.setMessageText(&NSString::from_str(message));
+    alert.setInformativeText(&NSString::from_str(informative));
+    for (i, title) in buttons.iter().enumerate() {
+        let button = alert.addButtonWithTitle(&NSString::from_str(title));
+        if i + 1 == buttons.len() && i > 0 {
+            button.setKeyEquivalent(&NSString::from_str("\u{1b}"));
+        }
+    }
+    let handler = RcBlock::new(move |response: NSModalResponse| {
+        done(response - NSAlertFirstButtonReturn);
+    });
+    alert.beginSheetModalForWindow_completionHandler(window, Some(&handler));
 }

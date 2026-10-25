@@ -1,7 +1,8 @@
 //! The engine on its own thread: it owns the renderer and the open document's states, renders
 //! the frames the shell wants (the layer bounds of the frame on the sheet first, then the target
 //! frame, the frames ahead of it, every frame of the states a proof compares, then thumbnails)
-//! and hands each back as the cached frame the canvas uploads. Every frame is
+//! and hands each back as the cached frame the canvas uploads; last, a state's hash report, a
+//! frame at a time between the others (ADR 0094). Every frame is
 //! `atelier_engine::render_frame`'s; nothing else draws the film (ADR 0068). The device is shared
 //! with the main thread, which presents on it.
 
@@ -13,8 +14,11 @@ use std::thread::{self, JoinHandle};
 use std::time::Instant;
 
 use atelier_doc::{Document, Fps, Node, StateHash, parse_document};
-use atelier_engine::render_frame;
-use atelier_render::{Assets, Frame, Gpu, Op, PathEl, Renderer, compile};
+use atelier_engine::{HashReport, render_frame};
+use atelier_render::{
+    Assets, FRAME_HASH_CONTEXT, FontUse, Frame, FrameHash, Gpu, Op, PathEl, RenderRecord, Renderer,
+    compile,
+};
 
 use crate::bridge::{DocumentView, ProblemView};
 use crate::cache::Cached;
@@ -100,6 +104,24 @@ pub struct Bounds {
 /// Why a frame failed: the generation, the state, the frame and the engine's words.
 pub type FrameError = (u64, StateHash, i64, String);
 
+/// Where a hash report stands.
+#[derive(Debug)]
+pub enum Report {
+    /// Frames rendered of the report's.
+    Progress {
+        /// The state reported.
+        state: StateHash,
+        /// Frames rendered.
+        done: usize,
+        /// Frames in all.
+        total: usize,
+    },
+    /// Every frame rendered: the report.
+    Done(Box<HashReport>),
+    /// A frame did not render: which and why.
+    Failed(StateHash, String),
+}
+
 /// What the engine thread sends back.
 #[derive(Debug)]
 pub enum Reply {
@@ -111,6 +133,22 @@ pub enum Reply {
     Bounds(Bounds),
     /// A scene's thumbnail.
     Thumbnail(Thumbnail),
+    /// A hash report's progress, or the report: the open's generation and where it stands.
+    Report(u64, Report),
+}
+
+/// A hash report in progress: every frame of a state rendered in order, between the frames
+/// the shell wants, the fonts of each merged into the record (`atelier_engine::hash_report`'s
+/// rule).
+struct ReportJob {
+    generation: u64,
+    state: StateHash,
+    doc: Arc<Document>,
+    frames: Range<i64>,
+    next: i64,
+    hashes: Vec<FrameHash>,
+    record: Option<RenderRecord>,
+    fonts: BTreeSet<FontUse>,
 }
 
 #[derive(Default)]
@@ -126,6 +164,7 @@ struct Queue {
     /// Frames of each state a proof needs.
     proof: Vec<(StateHash, i64)>,
     thumbnails: Vec<(String, i64)>,
+    report: Option<ReportJob>,
     generation: u64,
     closed: bool,
 }
@@ -135,6 +174,7 @@ enum Job {
     Bounds(u64, StateHash, Arc<Document>, i64),
     Frame(u64, StateHash, Arc<Document>, i64),
     Thumbnail(u64, Arc<Document>, String, i64),
+    Report(u64, StateHash, Arc<Document>, i64),
 }
 
 /// The engine thread's handle on the main thread.
@@ -246,6 +286,7 @@ impl Engine {
         q.ahead.clear();
         q.proof.clear();
         q.thumbnails.clear();
+        q.report = None;
         wake.notify_one();
         q.generation
     }
@@ -297,6 +338,24 @@ impl Engine {
         let (queue, wake) = &*self.shared;
         let mut q = lock(queue);
         q.thumbnails = thumbnails;
+        wake.notify_one();
+    }
+
+    /// Renders every frame of `state` (its document `doc`) for its hash report, after every
+    /// other job; replaces a report in progress.
+    pub fn want_report(&self, state: StateHash, doc: Arc<Document>, frames: Range<i64>) {
+        let (queue, wake) = &*self.shared;
+        let mut q = lock(queue);
+        q.report = Some(ReportJob {
+            generation: q.generation,
+            state,
+            doc,
+            next: frames.start,
+            frames,
+            hashes: Vec::new(),
+            record: None,
+            fonts: BTreeSet::new(),
+        });
         wake.notify_one();
     }
 
@@ -374,6 +433,14 @@ fn next_job(shared: &(Mutex<Queue>, Condvar)) -> Option<Job> {
             let (id, n) = q.thumbnails.remove(0);
             return Some(Job::Thumbnail(generation, doc, id, n));
         }
+        if let Some(r) = q.report.as_ref().filter(|r| r.generation == generation) {
+            return Some(Job::Report(
+                r.generation,
+                r.state,
+                Arc::clone(&r.doc),
+                r.next,
+            ));
+        }
         q = wake
             .wait(q)
             .unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -428,6 +495,18 @@ fn run(
                     None => continue,
                 }
             }
+            Job::Report(generation, state, doc, n) => {
+                match open.as_ref().filter(|o| o.generation == generation) {
+                    Some(o) => {
+                        let made = render_frame(&doc, n, &o.assets, renderer);
+                        match report_step(shared, generation, state, n, made) {
+                            Some(report) => Reply::Report(generation, report),
+                            None => continue,
+                        }
+                    }
+                    None => continue,
+                }
+            }
             Job::Thumbnail(generation, doc, id, n) => {
                 match open.as_ref().filter(|o| o.generation == generation) {
                     Some(o) => match render_frame(&doc, n, &o.assets, renderer) {
@@ -448,6 +527,57 @@ fn run(
         // The shell reads replies on its tick; an idle shell has no tick until it is woken.
         wake();
     }
+}
+
+/// Takes a report's frame `n` in: its hash and its fonts. The report when it was the last
+/// frame, its progress otherwise; `None` when the report was replaced meanwhile.
+fn report_step(
+    shared: &(Mutex<Queue>, Condvar),
+    generation: u64,
+    state: StateHash,
+    n: i64,
+    made: Result<atelier_engine::Rendered, atelier_engine::EngineError>,
+) -> Option<Report> {
+    let (queue, _) = shared;
+    let mut q = lock(queue);
+    let job = q
+        .report
+        .as_mut()
+        .filter(|r| r.generation == generation && r.state == state && r.next == n)?;
+    let made = match made {
+        Ok(made) => made,
+        Err(e) => {
+            q.report = None;
+            return Some(Report::Failed(state, format!("kare {n}: {e}")));
+        }
+    };
+    job.hashes.push(made.frame.hash());
+    job.fonts.extend(made.record.fonts.iter().cloned());
+    if job.record.is_none() {
+        job.record = Some(made.record);
+    }
+    job.next += 1;
+    let total = usize::try_from(job.frames.end - job.frames.start).unwrap_or(0);
+    if job.next < job.frames.end {
+        return Some(Report::Progress {
+            state,
+            done: job.hashes.len(),
+            total,
+        });
+    }
+    let job = q.report.take()?;
+    let mut render = job.record?;
+    render.fonts = job.fonts.into_iter().collect();
+    Some(match atelier_doc::canonical_bytes(&job.doc) {
+        Ok(canonical) => Report::Done(Box::new(HashReport {
+            document: StateHash::of(&canonical).to_string(),
+            frames: [job.frames.start, job.frames.end],
+            frame_hash: FRAME_HASH_CONTEXT.into(),
+            hashes: job.hashes,
+            render,
+        })),
+        Err(e) => Report::Failed(state, format!("{e:?}")),
+    })
 }
 
 /// The bounds of every layer of `doc` at frame `n`, bottom first: the render graph's own

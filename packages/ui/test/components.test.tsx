@@ -27,6 +27,7 @@ import {
   Toggle,
   usePaletteShortcut,
   ValueField,
+  VersionRow,
 } from "../src/index";
 
 const tr = (ui: React.ReactNode) => render(<I18nProvider locale="tr-TR">{ui}</I18nProvider>);
@@ -303,6 +304,17 @@ describe("List", () => {
       </List>,
     );
     expect(screen.getByRole("option", { name: "Açılış" })).toBeTruthy();
+  });
+
+  it("names a version row by its name and marks the current state", () => {
+    tr(
+      <List aria-label="Sürümler">
+        <VersionRow id="ilk" name="ilk" meta="kayıt 1" current />
+        <VersionRow id="sürüm 2" name="sürüm 2" meta="kayıt 7" />
+      </List>,
+    );
+    expect(screen.getByRole("option", { name: "ilk" })).toBeTruthy();
+    expect(screen.getAllByRole("img", { name: "şimdiki durum" })).toHaveLength(1);
   });
 });
 

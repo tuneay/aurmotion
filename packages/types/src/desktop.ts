@@ -176,6 +176,50 @@ export type Command =
     }
   | {
       kind: "name_version";
+      /**
+       * The name.
+       */
+      name?: string;
+    }
+  | {
+      kind: "compare_version";
+      /**
+       * The version's name.
+       */
+      name: string;
+    }
+  | {
+      kind: "compare_last";
+    }
+  | {
+      kind: "close_compare";
+    }
+  | {
+      kind: "restore_version";
+      /**
+       * The version's name.
+       */
+      name: string;
+    }
+  | {
+      kind: "hash_report";
+    }
+  | {
+      kind: "toggle_panel";
+      /**
+       * Which.
+       */
+      panel: string;
+    }
+  | {
+      kind: "insert_text";
+      /**
+       * The words.
+       */
+      text: string;
+    }
+  | {
+      kind: "cancel_text";
     }
   | {
       /**
@@ -365,7 +409,7 @@ export type SaveView =
     }
   | {
       /**
-       * Records not in any package.
+       * Edits not in any package: the user's records, not a migration.
        */
       records: number;
       state: "memory";
@@ -384,6 +428,42 @@ export type SaveView =
        * The last record it holds.
        */
       written: number;
+    };
+/**
+ * Where a hash report stands.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "ReportView".
+ */
+export type ReportView =
+  | {
+      state: "none";
+    }
+  | {
+      /**
+       * Frames rendered.
+       */
+      done: number;
+      state: "writing";
+      /**
+       * Frames in all.
+       */
+      total: number;
+    }
+  | {
+      /**
+       * Frames whose hash the proofs had measured before, all equal.
+       */
+      checked: number;
+      /**
+       * Frames it holds.
+       */
+      frames: number;
+      /**
+       * The file.
+       */
+      path: string;
+      state: "written";
     };
 
 /**
@@ -446,6 +526,10 @@ export interface Focus {
  */
 export interface Layout {
   /**
+   * The inspector is shown; hidden, its column is the canvas's.
+   */
+  inspector: boolean;
+  /**
    * The right edge of the window's standard buttons (close, minimize, zoom) in points, as the
    * window reports it; the title bar's leading content starts after it.
    */
@@ -454,6 +538,10 @@ export interface Layout {
    * The display's scale.
    */
   scale: number;
+  /**
+   * The scene sidebar is shown (ADR 0091 §3); hidden, its column is the canvas's.
+   */
+  sidebar: boolean;
   /**
    * The window's height in points: where the status bar's bottom edge is.
    */
@@ -483,6 +571,10 @@ export interface Projection {
    */
   canvas: CanvasState;
   /**
+   * An earlier state beside the current one on the sheet, if any (ADR 0094).
+   */
+  compare?: CompareView;
+  /**
    * The open document, if any.
    */
   document?: DocumentView;
@@ -503,9 +595,17 @@ export interface Projection {
    */
   playback: PlaybackView;
   /**
+   * The hash report being written or last written (ADR 0094).
+   */
+  report: ReportView;
+  /**
    * The frame on the canvas, with its proof.
    */
   shown?: ShownFrame;
+  /**
+   * Where the text tool was pressed: the inspector asks for the words (ADR 0093).
+   */
+  text?: TextPoint;
 }
 /**
  * A problem as the status bar says it (findings G2): a sentence of what happened and what to
@@ -577,13 +677,57 @@ export interface CanvasState {
    */
   role_tints: boolean;
   /**
-   * `select` or `hand`.
+   * `select`, `hand` or `text`.
    */
   tool: string;
   /**
    * The scale the sheet is shown at: `"%100"`.
    */
   zoom: string;
+}
+/**
+ * Two states on the sheet: an earlier one left of the curtain, the current one right of it.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "CompareView".
+ */
+export interface CompareView {
+  /**
+   * Once both are hashed: frames whose hash differs.
+   */
+  changed?: number;
+  /**
+   * The frames hashed of both states, and how many there are.
+   */
+  done: number;
+  /**
+   * The frame on the sheet: whether its hash is the same in both, once both are known.
+   */
+  frame_equal?: boolean;
+  /**
+   * The earlier state's name: a version's, or the last change's before.
+   */
+  label: string;
+  /**
+   * Where the curtain is, 0 (all current) to 1 (all earlier).
+   */
+  split: number;
+  /**
+   * The earlier state's hash, hex.
+   */
+  state: string;
+  /**
+   * Frames needed: every frame of both.
+   */
+  total: number;
+  /**
+   * Once both are hashed: frames with the same hash in both.
+   */
+  unchanged?: number;
+  /**
+   * A named version's: going back to it is offered.
+   */
+  version: boolean;
 }
 /**
  * The open document as the panels show it.
@@ -954,6 +1098,34 @@ export interface EditView {
    * Records in the branch's log.
    */
   seq: number;
+  /**
+   * The package's named versions, newest first (ADR 0094); none for a plain JSON document.
+   */
+  versions: VersionView[];
+}
+/**
+ * A named version of the package (ADR 0090): a point of the log.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "VersionView".
+ */
+export interface VersionView {
+  /**
+   * Whether it is the current state.
+   */
+  current: boolean;
+  /**
+   * The name the user gave it.
+   */
+  name: string;
+  /**
+   * The last record it includes.
+   */
+  seq: number;
+  /**
+   * The state hash there, hex.
+   */
+  state: string;
 }
 /**
  * A finding or an open suggestion.
@@ -1102,4 +1274,20 @@ export interface FontView {
    * The file's content hash.
    */
   hash: string;
+}
+/**
+ * A point on the sheet the text tool was pressed at, film pixels.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "TextPoint".
+ */
+export interface TextPoint {
+  /**
+   * From the left edge.
+   */
+  x: number;
+  /**
+   * From the top edge.
+   */
+  y: number;
 }

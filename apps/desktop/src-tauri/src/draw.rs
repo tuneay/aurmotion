@@ -16,7 +16,8 @@ use atelier_tokens::{
     Oklch, Palette, Shadow, TypeStyle, canvas, opacity, radius, shadow, size, space, typography,
 };
 
-use crate::layout::{PxRect, Rect, Regions, Scale, Sheet, Timeline, sheet_at};
+use crate::direct::Corner;
+use crate::layout::{Panels, PxRect, Rect, Regions, Scale, Sheet, Timeline, sheet_at};
 use crate::present::{Quad, oklab};
 use crate::time::float;
 use crate::tracks::{KeyId, Role, Track};
@@ -95,11 +96,13 @@ pub enum Tool {
     Select,
     /// Move the sheet when it is larger than the canvas.
     Hand,
+    /// Add a text layer where the sheet is pressed (ADR 0093).
+    Text,
 }
 
 impl Tool {
     /// The pill's tools, in order.
-    pub const ALL: [Tool; 2] = [Tool::Select, Tool::Hand];
+    pub const ALL: [Tool; 3] = [Tool::Select, Tool::Hand, Tool::Text];
 
     /// The bridge's name.
     #[must_use]
@@ -107,6 +110,7 @@ impl Tool {
         match self {
             Tool::Select => "select",
             Tool::Hand => "hand",
+            Tool::Text => "text",
         }
     }
 
@@ -122,6 +126,7 @@ impl Tool {
         match self {
             Tool::Select => "Seç",
             Tool::Hand => "El",
+            Tool::Text => "Metin",
         }
     }
 
@@ -129,6 +134,7 @@ impl Tool {
         match self {
             Tool::Select => "pointer",
             Tool::Hand => "hand",
+            Tool::Text => "text",
         }
     }
 }
@@ -245,6 +251,10 @@ pub enum What {
     Transport,
     /// The canvas.
     Canvas,
+    /// A handle of the selection: a press resizes the layer (ADR 0093).
+    Handle(Corner),
+    /// The sheet while two states are on it: a press moves the curtain (ADR 0094).
+    Curtain,
 }
 
 /// A place the pointer can act on, with the name an accessibility element reads.
@@ -349,8 +359,32 @@ pub struct CanvasView {
     pub zoom: Option<Scale>,
     /// How far the sheet is moved, in pixels.
     pub pan: [i64; 2],
-    /// The selected layer's ink on the frame shown, `[left, top, right, bottom]` in film pixels.
-    pub selection: Option<[f64; 4]>,
+    /// The selected layer's ink on the frame shown, and whether it has handles.
+    pub selection: Option<Selection>,
+    /// Where the text tool was pressed, film pixels: a caret there until the words come.
+    pub caret: Option<[f64; 2]>,
+}
+
+/// The selection on the sheet (§12.1).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Selection {
+    /// The layer's ink, `[left, top, right, bottom]` in film pixels.
+    pub ink: [f64; 4],
+    /// Handles on its corners: the layer's size is a parameter the hand can write (ADR 0093).
+    pub handles: bool,
+}
+
+/// An earlier state on the sheet beside the current one (ADR 0094): left of the curtain.
+#[derive(Clone, Copy)]
+pub struct CompareSheet<'a> {
+    /// The earlier state's frame, or none while it is rendered.
+    pub texture: Option<&'a wgpu::Texture>,
+    /// Where the curtain is, 0–1 of the sheet's width from its left edge.
+    pub split: f64,
+    /// The earlier state's name, on its side of the curtain.
+    pub before: &'a str,
+    /// What the frame's two hashes say, under the curtain.
+    pub note: &'a str,
 }
 
 /// The state the surface draws.
@@ -365,6 +399,10 @@ pub struct View<'a> {
     pub shadow: &'a [Shadow],
     /// The open film, if any.
     pub film: Option<Film<'a>>,
+    /// An earlier state beside the film's, if any.
+    pub compare: Option<CompareSheet<'a>>,
+    /// Which side panels are shown: a hidden one's column is the canvas's.
+    pub panels: Panels,
     /// The canvas.
     pub canvas: CanvasView,
     /// The timeline.
@@ -561,7 +599,7 @@ fn fit(text: &str, style: TypeStyle, max: f64, measure: &dyn Fn(&str, TypeStyle)
 /// Builds the drawing of `view`.
 #[must_use]
 pub fn draw<'a>(view: &View<'a>) -> Drawing<'a> {
-    let regions = Regions::of(view.window);
+    let regions = Regions::with(view.window, view.panels);
     let mut list = List {
         items: Vec::new(),
         clip: None,
@@ -671,8 +709,13 @@ fn draw_canvas<'a>(
         ),
         None => list.quad(Quad::solid(s.film, rgba(p.fill), corner)),
     }
-    if let Some(ink) = view.canvas.selection {
-        draw_selection(view, &s, ink, list);
+    if let Some(compare) = view.compare {
+        draw_compare(view, &s, film, compare, canvas_px, list, targets);
+    } else if let Some(selection) = view.canvas.selection {
+        draw_selection(view, &s, selection, list, targets);
+    }
+    if let Some([x, y]) = view.canvas.caret {
+        draw_caret(view, &s, x, y, list);
     }
     list.clip = None;
     draw_pill(view, regions, list, targets);
@@ -686,9 +729,17 @@ fn on_sheet(s: &Sheet, x: f64, y: f64) -> [f64; 2] {
 }
 
 /// The selection (§12.1): `space.xs` outside the ink, a `selection-line` hairline inside a
-/// `selection-halo` hairline, a handle on each corner, the size tag under it.
-fn draw_selection(view: &View<'_>, sheet: &Sheet, ink: [f64; 4], list: &mut List<'_>) {
+/// `selection-halo` hairline, a handle on each corner when the layer resizes (ADR 0093), the
+/// size tag under it.
+fn draw_selection(
+    view: &View<'_>,
+    sheet: &Sheet,
+    selection: Selection,
+    list: &mut List<'_>,
+    targets: &mut Vec<Target>,
+) {
     let (scale, p) = (view.scale, view.palette);
+    let ink = selection.ink;
     let [left, top] = on_sheet(sheet, ink[0], ink[1]);
     let [right, bottom] = on_sheet(sheet, ink[2], ink[3]);
     let pad = pt(space::XS) * scale;
@@ -724,12 +775,13 @@ fn draw_selection(view: &View<'_>, sheet: &Sheet, ink: [f64; 4], list: &mut List
         hair_f,
     ));
     let side = px(pt(size::HANDLE) * scale);
-    for (cx, cy) in [
-        (sel.x, sel.y),
-        (sel.x + sel.w, sel.y),
-        (sel.x, sel.y + sel.h),
-        (sel.x + sel.w, sel.y + sel.h),
-    ] {
+    let corners = [
+        (Corner::TopLeft, sel.x, sel.y),
+        (Corner::TopRight, sel.x + sel.w, sel.y),
+        (Corner::BottomLeft, sel.x, sel.y + sel.h),
+        (Corner::BottomRight, sel.x + sel.w, sel.y + sel.h),
+    ];
+    for (corner, cx, cy) in corners.into_iter().filter(|_| selection.handles) {
         let handle = PxRect {
             x: cx - side / 2,
             y: cy - side / 2,
@@ -742,6 +794,18 @@ fn draw_selection(view: &View<'_>, sheet: &Sheet, ink: [f64; 4], list: &mut List
             rgba(p.selection_line),
             0.0,
         ));
+        // The handle takes a press `space.2xs` around its square: eight points are small.
+        let reach = pt(space::XXS);
+        targets.push(Target {
+            rect: Rect {
+                x: float(handle.x) / scale - reach,
+                y: float(handle.y) / scale - reach,
+                w: float(handle.w) / scale + 2.0 * reach,
+                h: float(handle.h) / scale + 2.0 * reach,
+            },
+            what: What::Handle(corner),
+            label: corner.label().into(),
+        });
     }
     let tag = format!(
         "{} × {}",
@@ -773,6 +837,192 @@ fn draw_selection(view: &View<'_>, sheet: &Sheet, ink: [f64; 4], list: &mut List
     });
 }
 
+/// A chip with a line of `selection-text` on `selection-line`, as the size tag's (§12.1):
+/// the compare's names and its note.
+fn chip_text(
+    view: &View<'_>,
+    text: &str,
+    x: f64,
+    y: f64,
+    anchor: Anchor,
+    within: (f64, f64),
+) -> Text {
+    let (scale, p) = (view.scale, view.palette);
+    Text {
+        segments: vec![Segment {
+            text: text.to_owned(),
+            color: p.selection_text,
+        }],
+        style: typography::PLAYHEAD,
+        x,
+        y,
+        anchor,
+        chip: Some(Chip {
+            fill: p.selection_line,
+            edge: Some(p.selection_halo),
+            radius: radius_px(radius::XS, scale),
+            pad_x: pt(space::XS) * scale,
+            pad_y: pt(space::XXS) * scale,
+            within,
+        }),
+        within: None,
+    }
+}
+
+/// Two states on the sheet (ADR 0094): the earlier frame left of the curtain, the current one
+/// right of it; the curtain a `selection-line` hairline in a `selection-halo` one with a grip
+/// at its middle; each side's name at the top, the frame's hash note under the curtain. The
+/// sheet is one target: a press moves the curtain.
+#[expect(clippy::too_many_lines, reason = "the curtain's parts, in paint order")]
+fn draw_compare<'a>(
+    view: &View<'a>,
+    sh: &Sheet,
+    film: Film<'a>,
+    compare: CompareSheet<'a>,
+    canvas_px: PxRect,
+    list: &mut List<'a>,
+    targets: &mut Vec<Target>,
+) {
+    let (scale, palette) = (view.scale, view.palette);
+    let corner = radius_px(radius::L, scale);
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "a sheet's width in pixels, small"
+    )]
+    let split = sh.film.x + px(compare.split.clamp(0.0, 1.0) * sh.film.w as f64);
+    let (from_x, to_x) = (
+        canvas_px.x.max(sh.film.x),
+        (canvas_px.x + canvas_px.w).min(split),
+    );
+    let (from_y, to_y) = (
+        canvas_px.y.max(sh.film.y),
+        (canvas_px.y + canvas_px.h).min(sh.film.y + sh.film.h),
+    );
+    if to_x > from_x && to_y > from_y {
+        list.clip = Some(PxRect {
+            x: from_x,
+            y: from_y,
+            w: to_x - from_x,
+            h: to_y - from_y,
+        });
+        match compare.texture {
+            Some(texture) => list.film(
+                texture,
+                Quad::frame(sh.film, sh.scale, film.width, film.height, corner),
+            ),
+            None => list.quad(Quad::solid(sh.film, rgba(palette.fill), corner)),
+        }
+        list.clip = Some(canvas_px);
+    }
+    let hair = px(pt(size::HAIRLINE) * scale).max(1);
+    let line = |x: i64, w: i64| PxRect {
+        x,
+        y: sh.film.y,
+        w,
+        h: sh.film.h,
+    };
+    list.quad(Quad::solid(
+        line(split - hair, 3 * hair),
+        rgba(palette.selection_halo),
+        0.0,
+    ));
+    list.quad(Quad::solid(
+        line(split, hair),
+        rgba(palette.selection_line),
+        0.0,
+    ));
+    let side = px(pt(size::HANDLE) * scale);
+    let grip = PxRect {
+        x: split + hair / 2 - side / 2,
+        y: sh.film.y + sh.film.h / 2 - side / 2,
+        w: side,
+        h: side,
+    };
+    list.quad(Quad::solid(grip, rgba(palette.selection_halo), 0.0));
+    list.quad(Quad::solid(
+        PxRect {
+            x: grip.x + hair,
+            y: grip.y + hair,
+            w: grip.w - 2 * hair,
+            h: grip.h - 2 * hair,
+        },
+        rgba(palette.selection_line),
+        0.0,
+    ));
+    let style = typography::PLAYHEAD;
+    let (left, right) = (float(sh.film.x), float(sh.film.x + sh.film.w));
+    let inset = pt(space::S) * scale;
+    let line_h = pt(style.line_height) * scale;
+    let pad_y = pt(space::XXS) * scale;
+    let top = float(sh.film.y) + inset + pad_y + line_h / 2.0;
+    list.text(chip_text(
+        view,
+        compare.before,
+        left + inset + pt(space::XS) * scale,
+        top,
+        Anchor::Left,
+        (left, right),
+    ));
+    let now = "şimdi";
+    let now_w = ((view.measure)(now, style) + pt(space::XS)) * scale;
+    list.text(chip_text(
+        view,
+        now,
+        right - inset - now_w,
+        top,
+        Anchor::Left,
+        (left, right),
+    ));
+    let bottom = float(sh.film.y + sh.film.h) - inset - pad_y - line_h / 2.0;
+    list.text(chip_text(
+        view,
+        compare.note,
+        float(split),
+        bottom,
+        Anchor::Center,
+        (left, right),
+    ));
+    let shown_x = sh.film.x.max(canvas_px.x);
+    let sheet = Rect {
+        x: float(shown_x) / scale,
+        y: float(from_y) / scale,
+        w: float((canvas_px.x + canvas_px.w).min(sh.film.x + sh.film.w) - shown_x) / scale,
+        h: float(to_y - from_y) / scale,
+    };
+    if sheet.w > 0.0 && sheet.h > 0.0 {
+        targets.push(Target {
+            rect: sheet,
+            what: What::Curtain,
+            label: format!("Perde: solda {}, sağda şimdi", compare.before),
+        });
+    }
+}
+
+/// The text tool's caret where the sheet was pressed: a `selection-line` hairline in a
+/// `selection-halo` one, `size.row` tall, until the words come (ADR 0093).
+fn draw_caret(view: &View<'_>, sheet: &Sheet, film_x: f64, film_y: f64, list: &mut List<'_>) {
+    let (scale, palette) = (view.scale, view.palette);
+    let [cx, cy] = on_sheet(sheet, film_x, film_y);
+    let hair = px(pt(size::HAIRLINE) * scale).max(1);
+    let tall = px(pt(size::ROW) * scale);
+    let at = |left: i64, wide: i64| PxRect {
+        x: left,
+        y: px(cy) - tall / 2,
+        w: wide,
+        h: tall,
+    };
+    list.quad(Quad::solid(
+        at(px(cx) - hair, 3 * hair),
+        rgba(palette.selection_halo),
+        0.0,
+    ));
+    list.quad(Quad::solid(
+        at(px(cx), hair),
+        rgba(palette.selection_line),
+        0.0,
+    ));
+}
+
 /// The tool pill (§12.1): under the sheet, centered, `space.l` above the canvas's bottom edge.
 #[expect(clippy::too_many_lines, reason = "the pill's items, in order")]
 fn draw_pill(view: &View<'_>, regions: &Regions, list: &mut List<'_>, targets: &mut Vec<Target>) {
@@ -794,7 +1044,10 @@ fn draw_pill(view: &View<'_>, regions: &Regions, list: &mut List<'_>, targets: &
     let (pad, gap) = (pt(space::XS), pt(space::XXS));
     let divider = pt(space::XS) * 2.0 + pt(size::HAIRLINE);
     let zoom_w = (view.measure)(&zoom_text, label) + 2.0 * pt(space::S);
-    let width = 2.0 * pad + 3.0 * tool + 2.0 * divider + zoom_w + 5.0 * gap;
+    // The tools and the ground chip are tool-sized; a gap after each but the last.
+    #[expect(clippy::cast_precision_loss, reason = "a handful of tools")]
+    let tools = Tool::ALL.len() as f64;
+    let width = 2.0 * pad + (tools + 1.0) * tool + 2.0 * divider + zoom_w + (tools + 3.0) * gap;
     let height = 2.0 * pad + tool;
     let canvas = regions.canvas;
     let pill = Rect {
@@ -1555,12 +1808,18 @@ mod tests {
             palette: &atelier_tokens::DARK,
             shadow: shadow::POPOVER_DARK,
             film,
+            compare: None,
+            panels: Panels::BOTH,
             canvas: CanvasView {
                 ground: Ground::Black,
                 tool: Tool::Select,
                 zoom: None,
                 pan: [0, 0],
-                selection: Some([520.0, 240.0, 760.0, 480.0]),
+                selection: Some(Selection {
+                    ink: [520.0, 240.0, 760.0, 480.0],
+                    handles: true,
+                }),
+                caret: None,
             },
             timeline: TimelineView {
                 playhead: 36.5,
@@ -1658,6 +1917,10 @@ mod tests {
     }
 
     #[test]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "the sheet, the selection and the pill, in order"
+    )]
     fn the_sheet_the_selection_and_the_pill_are_drawn_with_their_tokens() {
         let fx = fixture();
         // The scale that fits is continuous: 1300 px of room for 1280, about 51 %.
@@ -1711,16 +1974,33 @@ mod tests {
             tag.chip.unwrap().edge,
             Some(atelier_tokens::DARK.selection_halo)
         );
-        // The pill: two tools, the zoom, the ground; its shadow before its plane.
+        // The pill: three tools, the zoom, the ground; its shadow before its plane. The four
+        // handles are targets over the canvas.
         let whats: Vec<What> = d.targets.iter().map(|t| t.what).collect();
         for w in [
             What::Tool(Tool::Select),
             What::Tool(Tool::Hand),
+            What::Tool(Tool::Text),
             What::Zoom,
             What::Ground,
+            What::Handle(Corner::TopLeft),
+            What::Handle(Corner::BottomRight),
         ] {
             assert!(whats.contains(&w), "{w:?}");
         }
+        let handle = d
+            .targets
+            .iter()
+            .find(|t| t.what == What::Handle(Corner::BottomRight))
+            .unwrap();
+        assert_eq!(handle.rect.w, pt(size::HANDLE) + 2.0 * pt(space::XXS));
+        assert!(
+            whats
+                .iter()
+                .position(|w| *w == What::Handle(Corner::TopLeft))
+                < whats.iter().position(|w| *w == What::Canvas),
+            "a handle is over the canvas"
+        );
         let zoom = d.targets.iter().find(|t| t.what == What::Zoom).unwrap();
         assert_eq!(zoom.label, "Yakınlaştırma %50");
         let pill_bottom = zoom.rect.bottom() + pt(space::XS);
@@ -1754,6 +2034,84 @@ mod tests {
                 .iter()
                 .any(|(c, i)| *c == Some(canvas) && matches!(i, Item::Text(_)))
         );
+    }
+
+    #[test]
+    fn a_layer_without_a_size_has_no_handles_and_the_caret_marks_the_text_point() {
+        let fx = fixture();
+        let mut v = view(Some(FILM), &fx, &[]);
+        v.canvas.zoom = Some(Scale::Up(1));
+        v.canvas.selection = Some(Selection {
+            ink: [520.0, 240.0, 760.0, 480.0],
+            handles: false,
+        });
+        v.canvas.caret = Some([100.0, 50.0]);
+        let d = draw(&v);
+        assert!(!d.targets.iter().any(|t| matches!(t.what, What::Handle(_))));
+        let q = quads(&d);
+        assert_eq!(
+            q.iter()
+                .filter(|q| q.kind == 0 && q.extra[0] == 0.0 && q.rect[2] == 16.0)
+                .count(),
+            0
+        );
+        // The caret: a 2 px line in a 6 px halo, 56 px tall, at film (100, 50) on the sheet.
+        let caret: Vec<&&Quad> = q
+            .iter()
+            .filter(|q| q.rect[3] == 56.0 && q.rect[1] == 190.0 + 50.0 - 28.0)
+            .collect();
+        assert_eq!(caret.len(), 2);
+        assert_eq!(caret[1].rect[0], 524.0 + 100.0);
+        assert_eq!(caret[1].color, rgba(atelier_tokens::DARK.selection_line));
+    }
+
+    #[test]
+    fn two_states_share_the_sheet_at_the_curtain() {
+        let fx = fixture();
+        let mut v = view(Some(FILM), &fx, &[]);
+        v.canvas.zoom = Some(Scale::Up(1));
+        v.compare = Some(CompareSheet {
+            texture: None,
+            split: 0.25,
+            before: "sürüm 2",
+            note: "kare 36 · hash eşit",
+        });
+        let d = draw(&v);
+        // The earlier frame (its placeholder while it renders) is clipped left of the curtain.
+        let split = 524 + 320;
+        assert!(d.items.iter().any(|(c, i)| {
+            c.is_some_and(|c| c.x == 524 && c.x + c.w == split) && matches!(i, Item::Quads(_))
+        }));
+        let curtain = d.targets.iter().find(|t| t.what == What::Curtain).unwrap();
+        assert_eq!((curtain.rect.x, curtain.rect.w), (262.0, 640.0));
+        assert!(curtain.label.contains("sürüm 2"));
+        // The selection gives way to the curtain.
+        assert!(!d.targets.iter().any(|t| matches!(t.what, What::Handle(_))));
+        let words: Vec<String> = texts(&d)
+            .iter()
+            .map(|t| t.segments[0].text.clone())
+            .collect();
+        for w in ["sürüm 2", "şimdi", "kare 36 · hash eşit"] {
+            assert!(words.iter().any(|x| x == w), "{w}: {words:?}");
+        }
+        let line = quads(&d)
+            .into_iter()
+            .find(|q| q.rect[0] == 844.0 && q.rect[2] == 2.0)
+            .unwrap();
+        assert_eq!(line.color, rgba(atelier_tokens::DARK.selection_line));
+        // A hidden sidebar gives its column to the canvas.
+        v.compare = None;
+        v.panels = Panels {
+            sidebar: false,
+            inspector: true,
+        };
+        let wide = draw(&v);
+        let canvas = wide
+            .targets
+            .iter()
+            .find(|t| t.what == What::Canvas)
+            .unwrap();
+        assert_eq!((canvas.rect.x, canvas.rect.w), (0.0, 1200.0 - 268.0));
     }
 
     #[test]

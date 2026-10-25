@@ -1,11 +1,15 @@
 //! The surface's input: presses, drags, hover and its tips, the scroll wheel, keys; what the
 //! child windows ask; the command palette's commands. Selection and hover are instant
-//! (`motion.instant`); the playhead follows a scrub on `motion.drag`.
+//! (`motion.instant`); the playhead follows a scrub on `motion.drag`. On the canvas a press on a
+//! layer selects it and a drag moves it, a handle resizes it, the text tool marks where a text
+//! layer goes, and the curtain between two states moves (ADR 0093, ADR 0094).
 
 use objc2_foundation::NSPoint;
 
 use super::{Drag, Shell, with};
+use crate::bridge::ProblemView;
 use crate::chrome::{self, Action, CardSpec, Command as PaletteCommand, Item};
+use crate::direct::Corner;
 use crate::draw::{Ground, Tool, What};
 use crate::layout::Scale;
 use crate::session::Source;
@@ -101,6 +105,7 @@ impl Shell {
         if self.pending_input.is_none() {
             self.pending_input = Some((kind, timestamp));
         }
+        self.last_input = Some((kind, timestamp));
     }
 
     fn pointer_down(&mut self, p: Pointer) {
@@ -158,14 +163,32 @@ impl Shell {
                 self.scrub_to(p.x, now);
             }
             What::Canvas => self.press_canvas(p, now),
+            What::Handle(corner) => self.press_handle(corner, p),
+            What::Curtain => {
+                self.drag = Drag::Curtain;
+                self.view.set_interactive(true);
+                self.move_curtain(p);
+            }
             What::Transport => {}
         }
         self.dirty = true;
         self.at_event();
     }
 
-    /// A press on the canvas: the hand moves the sheet; the pointer selects the topmost layer
-    /// under it, or none on the ground, once the frame's layer bounds are in.
+    /// Where a point of the surface (points) is on the film, in film pixels.
+    fn film_point(&self, p: &Pointer) -> Option<[f64; 2]> {
+        let sheet = self.sheet?;
+        let (scale, k) = (self.view.scale(), sheet.scale.pixels());
+        Some([
+            (p.x * scale - float(sheet.film.x)) / k,
+            (p.y * scale - float(sheet.film.y)) / k,
+        ])
+    }
+
+    /// A press on the canvas: the hand moves the sheet; the text tool marks where a text layer
+    /// goes; the pointer selects the topmost layer under it, or none on the ground, and a drag
+    /// from there moves it (ADR 0093). The frame's bounds are usually in already (they are
+    /// wanted while the playhead rests); otherwise the selection waits for them.
     fn press_canvas(&mut self, p: Pointer, _now: f64) {
         if self.canvas.tool == Tool::Hand {
             self.drag = Drag::Pan {
@@ -176,21 +199,30 @@ impl Shell {
             self.view.set_interactive(true);
             return;
         }
-        let scale = self.view.scale();
-        let Some(sheet) = self.sheet else {
+        let Some([fx, fy]) = self.film_point(&p) else {
             return;
         };
+        let text = self.canvas.tool == Tool::Text;
         let Some(film) = &mut self.film else {
             return;
         };
-        let k = sheet.scale.pixels();
-        let fx = (p.x * scale - float(sheet.film.x)) / k;
-        let fy = (p.y * scale - float(sheet.film.y)) / k;
-        if fx < 0.0 || fy < 0.0 || fx >= f64::from(film.width) || fy >= f64::from(film.height) {
+        let outside =
+            fx < 0.0 || fy < 0.0 || fx >= f64::from(film.width) || fy >= f64::from(film.height);
+        let shown = film.shown();
+        if text {
+            if !outside {
+                film.text_at = Some(([fx, fy], shown));
+                // The words are asked in the inspector: a hidden one comes back for them.
+                if !self.panels.inspector {
+                    self.toggle_panel("inspector");
+                }
+            }
+            return;
+        }
+        if outside {
             film.session.select(None);
             return;
         }
-        let shown = film.shown();
         let ready = film
             .session
             .bounds
@@ -198,15 +230,137 @@ impl Shell {
             .is_some_and(|b| b.state == film.session.state && b.frame == shown);
         if ready {
             let layer = film.session.layer_at(fx, fy);
-            film.session.select(layer);
+            film.session.select(layer.clone());
+            if let Some(id) = layer {
+                self.drag = match film.session.hand(&id, [fx, fy], None, shown) {
+                    Ok(hand) => {
+                        let ink = film.session.ink(&id, shown).unwrap_or_default();
+                        Drag::Layer {
+                            hand: Box::new(hand),
+                            frame: shown,
+                            ink,
+                            pace: crate::direct::Pace::default(),
+                        }
+                    }
+                    Err(why) => Drag::Refused(why),
+                };
+            }
         } else {
             film.click = Some([fx, fy]);
             self.sync_engine();
         }
     }
 
+    /// A press on a handle of the selection: a drag resizes the layer about the opposite
+    /// corner (ADR 0093).
+    fn press_handle(&mut self, corner: Corner, p: Pointer) {
+        let Some(at) = self.film_point(&p) else {
+            return;
+        };
+        let Some(film) = &mut self.film else {
+            return;
+        };
+        let Some(id) = film.session.selected.clone() else {
+            return;
+        };
+        let shown = film.shown();
+        self.drag = match film.session.hand(&id, at, Some(corner), shown) {
+            Ok(hand) => Drag::Layer {
+                ink: film.session.ink(&id, shown).unwrap_or_default(),
+                hand: Box::new(hand),
+                frame: shown,
+                pace: crate::direct::Pace::default(),
+            },
+            Err(why) => Drag::Refused(why),
+        };
+    }
+
+    /// The curtain goes under the pointer: the earlier state left of it.
+    fn move_curtain(&mut self, p: Pointer) {
+        let (Some(sheet), Some(film)) = (self.sheet, &mut self.film) else {
+            return;
+        };
+        if let Some(c) = &mut film.session.compare {
+            let x = p.x * self.view.scale() - float(sheet.film.x);
+            c.split = (x / float(sheet.film.w.max(1))).clamp(0.0, 1.0);
+        }
+    }
+
+    /// One step of a drag on a layer: the outline goes where the hand put the ink and is
+    /// presented at once; then the step is a record (ADR 0093), whose frame the engine renders.
+    /// While the engine still draws the previous step's frame the step waits, the newest one
+    /// replacing it: the frame on the sheet stays one render behind the hand, and a drag writes
+    /// a record a frame, not an event.
+    fn drag_layer(&mut self, p: Pointer) {
+        let Some(at) = self.film_point(&p) else {
+            return;
+        };
+        let Drag::Layer {
+            hand,
+            frame,
+            ink,
+            pace,
+        } = &mut self.drag
+        else {
+            return;
+        };
+        let step = hand.step(at);
+        *ink = step.ink;
+        let now = pace.moved((at, p.timestamp));
+        let (hand, frame) = (hand.clone(), *frame);
+        self.note_input("drag", p.timestamp);
+        self.dirty = true;
+        self.at_event();
+        if let Some(place) = now {
+            self.write_step(&hand, place, frame);
+        }
+    }
+
+    /// Writes a drag step as a record; its state's frame is then awaited.
+    fn write_step(
+        &mut self,
+        hand: &crate::direct::Hand,
+        (at, input): crate::direct::Place,
+        frame: i64,
+    ) {
+        let before = self.film.as_ref().map(|f| f.session.state);
+        let hand = hand.clone();
+        self.edit(move |s, now| s.drag_layer(&hand, at, frame, now));
+        let after = self.film.as_ref().map(|f| f.session.state);
+        if let (Some(state), Drag::Layer { pace, .. }) = (after, &mut self.drag)
+            && after != before
+        {
+            pace.wrote(state, input);
+        }
+    }
+
+    /// The step that waited for the engine is written once its previous step's frame is on the
+    /// sheet.
+    pub(super) fn drag_on(&mut self) {
+        if let Drag::Layer {
+            hand, frame, pace, ..
+        } = &mut self.drag
+            && let Some(place) = pace.ready()
+        {
+            let (hand, frame) = (hand.clone(), *frame);
+            self.write_step(&hand, place, frame);
+        }
+    }
+
     fn pointer_drag(&mut self, p: Pointer) {
-        match self.drag {
+        match self.drag.clone() {
+            Drag::Layer { .. } => self.drag_layer(p),
+            Drag::Refused(why) => {
+                self.projection.error = Some(ProblemView::said(why));
+                self.drag = Drag::None;
+                self.dirty = true;
+            }
+            Drag::Curtain => {
+                self.move_curtain(p);
+                self.note_input("curtain", p.timestamp);
+                self.dirty = true;
+                self.at_event();
+            }
             Drag::Scrub => {
                 self.note_input("scrub", p.timestamp);
                 self.scrub_to(p.x, Self::now());
@@ -230,6 +384,17 @@ impl Shell {
     }
 
     fn pointer_up(&mut self, _p: Pointer) {
+        if let Drag::Layer {
+            hand, frame, pace, ..
+        } = &mut self.drag
+        {
+            // The hand's last place is the drag's end: written whether or not a frame waits.
+            if let Some(place) = pace.released() {
+                let (hand, frame) = (hand.clone(), *frame);
+                self.write_step(&hand, place, frame);
+            }
+            self.dirty = true;
+        }
         self.drag = Drag::None;
         self.interactive_until = Self::now() + INTERACTIVE_S;
         if let Some(film) = &mut self.film {
@@ -330,8 +495,15 @@ impl Shell {
                 }
             }
             Some(ESCAPE) => {
+                // The text point first, then the comparison, then the selection.
                 if let Some(film) = &mut self.film {
-                    film.session.select(None);
+                    if film.text_at.is_some() {
+                        film.text_at = None;
+                    } else if film.session.compare.is_some() {
+                        self.close_compare();
+                    } else {
+                        film.session.select(None);
+                    }
                 }
             }
             Some('o' | 'O') if key.command => self.handle(crate::bridge::Command::OpenDialog),
@@ -557,7 +729,56 @@ impl Shell {
                     "check",
                     &[],
                 ));
+                for v in film.session.versions.iter().rev() {
+                    out.push(c(
+                        format!("look:{}", v.name),
+                        format!("Önce/sonra: {}", v.name),
+                        "Sürümler",
+                        "scenes",
+                        &[],
+                    ));
+                }
             }
+            if film.session.last.is_some() {
+                out.push(c(
+                    "compare-last".into(),
+                    "Önce/sonra: son düzenleme".into(),
+                    "Düzenle",
+                    "scenes",
+                    &[],
+                ));
+            }
+            out.push(c(
+                "hash-report".into(),
+                "Hash raporu…".into(),
+                "Dosya",
+                "check",
+                &[],
+            ));
+            out.push(c(
+                "sidebar".into(),
+                if self.panels.sidebar {
+                    "Kenar çubuğunu gizle"
+                } else {
+                    "Kenar çubuğunu göster"
+                }
+                .into(),
+                "Görünüm",
+                "sidebar",
+                &["⌃", "⌘", "S"],
+            ));
+            out.push(c(
+                "inspector".into(),
+                if self.panels.inspector {
+                    "Özellikleri gizle"
+                } else {
+                    "Özellikleri göster"
+                }
+                .into(),
+                "Görünüm",
+                "sidebar",
+                &["⌥", "⌘", "I"],
+            ));
             out.push(c(
                 "save-as".into(),
                 "Paket olarak kaydet…".into(),
@@ -591,6 +812,10 @@ impl Shell {
             self.dirty = true;
             return;
         }
+        if let Some(name) = id.strip_prefix("look:") {
+            self.compare_version(name);
+            return;
+        }
         match id {
             "undo" => self.handle(C::Undo),
             "redo" => self.handle(C::Redo),
@@ -611,7 +836,12 @@ impl Shell {
             "open" => self.handle(C::OpenDialog),
             "save" => self.save(),
             "save-as" => self.handle(C::SaveAs),
-            "version" => self.handle(C::NameVersion),
+            "version" => self.handle(C::NameVersion { name: None }),
+            "compare-last" => self.compare_last(),
+            "hash-report" => self.prompt_report(),
+            "sidebar" | "inspector" => self.toggle_panel(id),
+            "quit" => self.leave(crate::leave::Leaving::Quit),
+            "close" => self.leave(crate::leave::Leaving::Close),
             _ => {}
         }
     }

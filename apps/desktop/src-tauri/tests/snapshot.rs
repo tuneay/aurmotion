@@ -25,9 +25,11 @@ mod macos {
     use std::sync::Arc;
 
     use atelier_desktop::bridge::DocumentView;
-    use atelier_desktop::draw::{CanvasView, Film, Ground, TimelineView, Tool, View, What};
+    use atelier_desktop::draw::{
+        CanvasView, Film, Ground, Selection, TimelineView, Tool, View, What,
+    };
     use atelier_desktop::engine::{Opened, layer_bounds};
-    use atelier_desktop::layout::{Scale, Size};
+    use atelier_desktop::layout::{Panels, Scale, Size};
     use atelier_desktop::present::to_8bit;
     use atelier_desktop::session::{Phase, Session};
     use atelier_desktop::snapshot::{self, Image, Window};
@@ -112,13 +114,23 @@ mod macos {
                 height: 720,
                 texture: Some(&texture),
             }),
+            compare: None,
+            panels: Panels::BOTH,
             canvas: CanvasView {
                 ground: Ground::Black,
                 tool: Tool::Select,
                 // Pixel for pixel: the film's codes are checked where nothing covers them.
                 zoom: Some(Scale::Up(1)),
                 pan: [0, 0],
-                selection: ink,
+                selection: ink.map(|ink| Selection {
+                    ink,
+                    handles: s
+                        .selected
+                        .as_deref()
+                        .and_then(|id| s.grip(id))
+                        .is_some_and(|g| g.size.is_some()),
+                }),
+                caret: None,
             },
             timeline: TimelineView {
                 playhead: atelier_desktop::time::float(n),

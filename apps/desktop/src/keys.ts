@@ -80,10 +80,13 @@ export function command(press: KeyPress, focused: Focused): Command | undefined 
   if (press.meta) {
     if (key === "o") return { kind: "open_dialog" };
     if (key === "z") return { kind: press.shift ? "redo" : "undo" };
+    // ⌘+ (⌘= on a US layout): the web view keeps it from the menu, which ⌘− and ⌘0 reach
+    // (measured, A7.3 report §5).
+    if (key === "=" || key === "+") return { kind: "zoom", by: 1 };
     return undefined;
   }
   if (press.key === "Escape") return { kind: "focus_surface" };
-  // ⇧1 fits the sheet; ⌘+, ⌘− and ⌘0 are the menu's.
+  // ⇧1 fits the sheet; ⌘− and ⌘0 are the menu's.
   if (press.code === "Digit1" && press.shift) return { kind: "zoom", by: 0 };
   if (focused === "arrows") return undefined;
   const step = press.shift ? 10 : 1;

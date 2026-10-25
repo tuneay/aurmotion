@@ -504,6 +504,13 @@
   color: var(--color-text-tertiary);
   font: var(--type-small);
 }
+.ui-row[data-kind="version"] {
+  padding: var(--space-2xs) var(--space-s);
+  color: var(--color-text);
+}
+.ui-row[data-kind="version"] .ui-row-text {
+  flex: 1;
+}
 .ui-row-trailing {
   display: inline-flex;
   gap: var(--space-xs);

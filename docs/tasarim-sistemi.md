@@ -306,7 +306,9 @@ Harf aralıkları Apple'ın boyuta göre izleme tablosundan gelir. 20 pikselin �
 | Durum çubuğu | Kanıt (değişen ve aynı kalan kareler, hash), kalite kapısı, kredi, kayıt durumu ("pakette · kayıt N" ya da kaydedilmemiş düzenleme sayısı ve "Paket olarak kaydet", A7.2) |
 | Komut paleti | Ortada; öneriler ve gezinme; altta ↑↓ gez · ↵ seç · esc kapat |
 
-**Küçük pencerede paneller kullanıcının elindedir** ([ADR 0091](adr/0091-masaustu-devreden-kararlar-esitleme-k3-k4-bosta-baglanti.md) §3): kenar çubuğu (⌃⌘S) ve özellikler (⌥⌘I) Görünüm menüsünden, başlık çubuğundaki düğmeden ve kısayolla gizlenir; gizlenen panelin yeri tuvale geçer, durum pencereyle hatırlanır. Pencere bir paneli kendiliğinden kapatmaz: yerleşim kullanıcının elinin altında değişmez. En küçük pencere 720 × 480.
+**Küçük pencerede paneller kullanıcının elindedir** ([ADR 0091](adr/0091-masaustu-devreden-kararlar-esitleme-k3-k4-bosta-baglanti.md) §3): kenar çubuğu (⌃⌘S) ve özellikler (⌥⌘I) Görünüm menüsünden, başlık çubuğundaki düğmeden ve kısayolla gizlenir; gizlenen panelin yeri tuvale geçer, durum pencereyle hatırlanır. Pencere bir paneli kendiliğinden kapatmaz: yerleşim kullanıcının elinin altında değişmez. Tek istisna kullanıcının eylemidir: gizli özelliklerdeyken metin aracıyla basmak, sözcükleri soran paneli geri açar (A7.3). En küçük pencere 720 × 480.
+
+**Kenar çubuğu iki sekmedir** (A7.3, [ADR 0094](adr/0094-surum-agaci-once-sonra-ve-hash-raporu.md)): sahneler ve paketin sürümleri. Sürümler: şimdiki duruma ad, adlı sürümler yeniden eskiye (günlükteki kaydı ve durum hash'i); birini seçmek onu yaprakta şimdiki durumun yanına koyar, "Bu sürüme dön" tek kayıttır. Hash raporu da buradan ve Dosya menüsünden.
 
 **P1'in dördüncü kuralı** ([ADR 0019](adr/0019-mac-kabugu-tauri-kalir.md)): Tuvalin ve zaman çizelgesinin üstüne yalnızca yerli öğe çıkar. Bu yüzden şu öğeler HTML değil, yerli ya da motorun çizdiği öğelerdir:
 
@@ -386,6 +388,8 @@ Karar: [ADR 0043](adr/0043-tuval-ustu-ogeler-motor-ve-alt-pencere.md). Bu öğel
 
 **A7.1 (2026-10-25):** Tablonun her öğesi yerli: motor çizer (sunum hattına gradyan, gölge, çizgi parçası, karo, dama ve halka türleri eklendi; Kutup gradyanı panellerin CSS'i gibi Oklab'da karışır), ipucu, öneri kartı, tuval üstü komut paleti ve zemin menüsü token'larla çizilen `NSPanel`'dir; ikonlar `icons.json`'dan CoreGraphics'le ([ADR 0072](adr/0072-yerli-zaman-cizelgesi-tuval-ve-alt-pencereler.md)). Araç hapı şimdilik seç ve el, yakınlaştırma ve zemin taşır; metin, şekil ve kalem doğrudan düzenlemeyle (A7.3) gelir. Öneri kartında "Dal olarak dene" öneri dallarıyla (A7.4) gelir. Motorun denetimleri NSAccessibility öğesidir. Yaprak sürekli ölçekte sığar: tam sayı büyütme filmin kodlarıdır, başka her ölçek doğrusal ışıkta alan ortalamasıdır; %100 bir film pikseli bir noktadır, "piksel piksel" ayrı bir komuttur (kullanım bulguları K1, K2). Ölçümler [`a7.1-zaman-cizelgesi-ve-tuval-raporu.md`](a7.1-zaman-cizelgesi-ve-tuval-raporu.md).
 
+**A7.3 (2026-10-25):** Tuvalde doğrudan düzenleme ([ADR 0093](adr/0093-masaustunde-dogrudan-duzenleme.md)): katmana basıp sürüklemek onu taşır, tutamak boyutlandırır; her adım bir kayıt, bir sürükleme tek geçmiş girdisi. Tutamaklar yalnızca boyutu bir parametre olan katmanda çizilir (`mark@1`'in `size`'ı); metnin boyutu yazı token'ıdır, tutamağı yoktur. Araç hapında metin aracı: basılan yere bir imleç çizgisi, sözcükler özellikler panelinde yazılır. Şekil ve kalem sonraki adımdadır. Önce/sonra yaprakta bir perdedir ([ADR 0094](adr/0094-surum-agaci-once-sonra-ve-hash-raporu.md)): solda önceki durumun karesi, sağda şimdiki; perde `selection-line` kılçizgisi, ortasında tutamak; üstte iki yanın adı, altta karenin hash notu ("kare 36 · hash eşit"). Ölçümler [`a7.3-dogrudan-duzenleme-raporu.md`](a7.3-dogrudan-duzenleme-raporu.md).
+
 **Çizim yolu:**
 
 - **Motor (wgpu, Vello):** içerikle kayan, yakınlaşan ya da zamana bağlı her şey. Metin CoreText'le sistem fontundan.
@@ -398,7 +402,9 @@ Karar: [ADR 0043](adr/0043-tuval-ustu-ogeler-motor-ve-alt-pencere.md). Bu öğel
 |---|---|---|
 | Tuval yaprağı | Motor | `radius.l`, kenar `line` (1 px); zemin `canvas.*` |
 | Seçim | Motor | Nesnenin sınırından `space.xs` dışarıda; içte 1 px `selection-line`, dışta 1 px `selection-halo`. Renk yok |
-| Tutamaklar | Motor | Dört köşede `size.handle` (8 px) kare; dolgu `selection-line`, kenar 1 px `selection-halo`; köşe yuvarlatması yok |
+| Tutamaklar | Motor | Dört köşede `size.handle` (8 px) kare; dolgu `selection-line`, kenar 1 px `selection-halo`; köşe yuvarlatması yok. Yalnızca boyutu bir parametre olan katmanda; basılan alan karenin `space.2xs` dışı (A7.3) |
+| Metin imleci | Motor | Metin aracının basıldığı yerde `size.row` boyunda dikey `selection-line` kılçizgisi, iki yanında `selection-halo`; sözcükler gelene kadar (A7.3) |
+| Perde | Motor | Önce/sonra: yaprağın üstünde dikey `selection-line` kılçizgisi `selection-halo` içinde, ortada `size.handle` tutamak; iki yanın adı ve karenin hash notu boyut etiketinin çipinde (A7.3) |
 | Boyut etiketi | Motor | Seçimin altında, `space.s` aşağıda, ortada. `playhead` yazısı, `selection-text`; zemin `selection-line`, kenar `selection-halo`, `radius.xs`, iç boşluk `space.2xs` / `space.xs`. Değer piksel cinsinden, "384 × 480" |
 | Araç hapı | Motor | Yaprağın altında, ortada, alttan `space.l`. Zemin `raised`, `radius.xl`, `shadow.popover`, iç boşluk `space.xs`, araç arası `space.2xs`. Araç düğmesi `size.tool` (32), `radius.m`; üstüne gelince `hover`, seçili araç `selected` ve `text`, diğerleri `text-secondary`. Ayraç 1 × 16 px `line`. Yakınlaştırma `label` yazısında ("%62"): %100 bir film pikseli bir noktadır, sığdır sürekli bir orandır. Zemin seçici 16 px, `radius.xs`, `edge` kenar |
 | Tuval üstü komut paleti | Alt pencere | §11'deki `CommandPalette`'in ölçüleri ve davranışı; ana pencerenin tamamını `scrim` örter. Sorgu `NSTextField`'dır: IME, dikte, yazım denetimi yerli |

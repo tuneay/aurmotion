@@ -35,6 +35,16 @@ p {
   grid-template-rows: var(--size-titlebar) 1fr var(--size-timeline) var(--size-statusbar);
   overflow: hidden;
 }
+/* A hidden panel's column is the canvas's (ADR 0091 §3); the shell's surface widens with it. */
+.d-window[data-sidebar="hidden"] {
+  grid-template-columns: 0 1fr var(--size-inspector);
+}
+.d-window[data-inspector="hidden"] {
+  grid-template-columns: var(--size-sidebar) 1fr 0;
+}
+.d-window[data-sidebar="hidden"][data-inspector="hidden"] {
+  grid-template-columns: 0 1fr 0;
+}
 
 /* ---------- title bar ---------- */
 .d-titlebar {
@@ -213,4 +223,28 @@ p {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ---------- versions and the text tool (ADR 0093, ADR 0094) ---------- */
+.d-version-name {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-xs);
+}
+.d-version-name > .ui-field {
+  flex: 1;
+}
+.d-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+/* The inspector's toggle is the sidebar's icon, mirrored: the panel on the other side. */
+.d-mirror .ui-icon {
+  transform: scaleX(-1);
+}
+/* Last, so it outranks each panel's own display. */
+.d-window[data-sidebar="hidden"] .d-scenes,
+.d-window[data-inspector="hidden"] .d-inspector {
+  display: none;
 }

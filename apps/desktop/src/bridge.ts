@@ -81,6 +81,8 @@ export function useLayout(): Layout {
     visible_height: window.innerHeight,
     scale: window.devicePixelRatio,
     lights_width: 0,
+    sidebar: true,
+    inspector: true,
   });
   useEffect(() => {
     let active = true;
@@ -117,8 +119,10 @@ const EMPTY: Projection = {
     seq: 0,
     proof: { state: "none" },
     save: { state: "none" },
+    versions: [],
   },
   canvas: { ground: "black", tool: "select", zoom: "%100", fit: true, role_tints: true },
   findings: [],
   account: { state: "unconfigured" },
+  report: { state: "none" },
 };

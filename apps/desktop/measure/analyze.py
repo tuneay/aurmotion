@@ -193,11 +193,54 @@ def main(path):
     for e in opens:
         print(f"open: {e.get('open_ms', 0):.1f} ms")
 
+    # A7.3 (ADR 0093, 0094): a drag step's record, the engine's frame of the dragged state,
+    # the proof of a change, a version's open and the hash report.
+    edits = [e["edit_ms"] for e in events if e["k"] == "edit" and e.get("edit_ms") is not None]
+    if edits:
+        print(f"\nedit: record and take, per edit {stats(edits)}")
+    frames = [e["ms"] for e in events if e["k"] == "drag_frame"]
+    if frames:
+        share = 100 * sum(1 for v in frames if v <= 16.0) / len(frames)
+        print(f"drag: input to the engine's frame of its state on the sheet {stats(frames)}; ≤16 ms: {share:.1f}%")
+    proofs = [e for e in events if e["k"] == "proof"]
+    for e in proofs:
+        print(f"proof: {e['ms']:.1f} ms for {e['frames']} frames, {e['changed']} changed ({e['label']})")
+    for e in events:
+        if e["k"] == "version_open":
+            print(f"version open: state from the log {e['state_at_ms']:.2f} ms ({e['name']})")
+        if e["k"] == "version_frame":
+            print(f"version open: its frame on the sheet {e['ms']:.1f} ms after asking")
+        if e["k"] == "hash_report":
+            print(f"hash report: {e['frames']} frames in {e['ms']:.1f} ms, {e['checked']} checked against the proofs")
+
     print("\ninput-to-photon (MTLDrawable.presentedTime − NSEvent.timestamp)")
+    # An input is on screen at the first composited present from the one that drew it on. A
+    # present the compositor passed over (a newer one came within its pass) shows nothing: its
+    # input carries to that newer present, if it came within two 120 Hz intervals. Otherwise
+    # the present was shown without a presentedTime (it happens with the refresh off) and the
+    # input is not measured. Counting only inputs whose own present has a presentedTime picks
+    # the fast ones (A7.3 report §4.3).
     lat = {}
-    for p in presents:
-        if p.get("input_ts") and p.get("presented", 0) > 0:
-            lat.setdefault(p["input_kind"], []).append((p["presented"] - p["input_ts"]) * 1e3)
+    carried = 0
+    unmeasured = 0
+    waiting = []
+    for p in sorted(presents, key=lambda p: p["frame"]):
+        if waiting and p.get("rendered", 0) - waiting[0][2] > 2 / 120:
+            unmeasured += len(waiting)
+            waiting = []
+        if p.get("input_ts"):
+            waiting.append((p["input_kind"], p["input_ts"], p.get("rendered", 0)))
+        if p.get("presented", 0) > 0 and waiting:
+            for kind, ts, _ in waiting:
+                lat.setdefault(kind, []).append((p["presented"] - ts) * 1e3)
+            carried += len(waiting) - (1 if p.get("input_ts") else 0)
+            waiting = []
+    unmeasured += len(waiting)
+    if carried or unmeasured:
+        print(
+            f"  inputs carried to the next present: {carried}; "
+            f"not measured (shown without a presentedTime): {unmeasured}"
+        )
     every = [v for vs in lat.values() for v in vs]
     for kind, values in sorted(lat.items()):
         within16 = 100 * sum(1 for v in values if v <= 16.0) / len(values)

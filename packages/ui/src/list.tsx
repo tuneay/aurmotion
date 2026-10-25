@@ -86,3 +86,34 @@ export function LayerRow({ id, name, type, trailing }: LayerRowProps) {
     </ListBoxItem>
   );
 }
+
+/** Props of {@link VersionRow}. */
+export interface VersionRowProps {
+  readonly id: Key;
+  readonly name: string;
+  /** Where it is in the log, e.g. "kayıt 12"; computed from the project, never typed. */
+  readonly meta: string;
+  /** It is the current state: a check after it, named for screen readers. */
+  readonly current?: boolean;
+}
+
+/** A named version of the project (ADR 0094): its name and its place in the log. */
+export function VersionRow({ id, name, meta, current }: VersionRowProps) {
+  return (
+    <ListBoxItem id={id} textValue={name} className="ui-row" data-kind="version">
+      <span className="ui-row-text">
+        <Text slot="label" className="ui-row-name">
+          {name}
+        </Text>
+        <Text slot="description" className="ui-row-meta">
+          {meta}
+        </Text>
+      </span>
+      {current ? (
+        <span className="ui-row-trailing">
+          <Icon name="check" label="şimdiki durum" />
+        </span>
+      ) : null}
+    </ListBoxItem>
+  );
+}

@@ -1,22 +1,29 @@
-//! Editing (ADR 0073): the open document is a branch of the operation log (`spec/04` §6). Every
-//! edit the panels or the canvas make is a typed `set` that runs through the accept pipeline
-//! the engine wires (`atelier_engine::apply::hooks`): validation, the primitive contracts and
-//! the solver. The log only grows: undo writes the inverse `set` (or `unset`) as a new record,
-//! redo writes the edit again, so every step is in the history. A run of edits to one path
-//! close together (a value scrubbed by dragging its label) is one history entry; its undo goes
-//! back to the value the run started from, which is the same state, byte for byte. The project
-//! package (ADR 0090) saves the records, the state after each and the history, and resumes an
-//! editor from them.
+//! Editing (ADR 0073, ADR 0093): the open document is a branch of the operation log (`spec/04`
+//! §6). Every edit the panels or the canvas make is a typed record that runs through the accept
+//! pipeline the engine wires (`atelier_engine::apply::hooks`): validation, the primitive
+//! contracts and the solver. A write at a writable path is a `set` or an `unset`; a write at
+//! `nodes/<id>` is the whole node: `insert_node`, `remove_node`, or both for a new value. The
+//! log only grows: undo writes the inverse as a new record, redo writes the edit again, so every
+//! step is in the history. A run of edits to the same paths close together (a value scrubbed by
+//! dragging its label) or held together (a layer dragged on the canvas, until the pointer lets
+//! go) is one history entry; its undo goes back to the values the run started from, which is
+//! the same state, byte for byte. Going back to another state (a named version) is one record
+//! too: the batch that turns this state into that one (ADR 0094). A document of an older schema
+//! is migrated when its branch opens: writing is only in the current schema (`spec/05` §3.5).
+//! The project package (ADR 0090) saves the records, the state after each and the history, and
+//! resumes an editor from them.
 
+use std::collections::BTreeSet;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use atelier_doc::{
-    Actor, ActorKind, Branch, Document, Hlc, Op, Outcome, Path, Proposal, Record, Rejection, Set,
-    Snapshot, Source, StateHash, Unset, Uuid, Value, replay,
+    Actor, ActorKind, Branch, Document, Hlc, Id, InsertNode, MigrateSchema, Op, Outcome, Path,
+    Proposal, Record, Rejection, RemoveNode, Set, Snapshot, Source, StateHash, Unset, Uuid, Value,
+    replay,
 };
 use atelier_engine::apply::hooks;
 
-/// Edits to the same path closer together than this are one run: one history entry.
+/// Edits to the same paths closer together than this are one run: one history entry.
 pub const RUN_GAP_S: f64 = 0.5;
 
 /// Why an edit did not land.
@@ -30,6 +37,8 @@ pub enum EditError {
     Nothing,
     /// The value is the one the path already has: nothing written.
     Unchanged,
+    /// Refused before the pipeline, said in a sentence: what is missing and what to do.
+    Said(String),
 }
 
 impl EditError {
@@ -48,17 +57,23 @@ impl EditError {
             }
             EditError::Nothing => "geri alınacak ya da yinelenecek düzenleme yok".into(),
             EditError::Unchanged => "değer zaten bu".into(),
+            EditError::Said(words) => words.clone(),
         }
     }
 }
+
+/// One write of a history entry: a path, its value before (`None`: absent) and after (`None`:
+/// the entry removed it).
+pub type Write = (Path, Option<Value>, Option<Value>);
 
 /// What a history entry did: its paths and their values before and after.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Entry {
     /// What the edit was, for the history and the proof: `mark: size`, `öneri: …`.
     pub label: String,
-    /// Each path with the value it had before the entry (`None`: absent) and after.
-    pub writes: Vec<(Path, Option<Value>, Value)>,
+    /// Each path with the value it had before the entry and after it. A path `nodes/<id>` is
+    /// the whole node.
+    pub writes: Vec<Write>,
     /// The state before the entry.
     pub before: StateHash,
     /// The state after it.
@@ -91,11 +106,23 @@ pub enum ChangeKind {
     Redo,
 }
 
-/// A run in progress: its path and when its last edit came.
+/// How a write may join the entry before it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Join {
+    /// Never: a new entry.
+    Never,
+    /// While the same paths come within [`RUN_GAP_S`] of each other: a scrubbed value.
+    Timed,
+    /// While the same paths come, until [`Editor::end_run`]: a drag on the canvas.
+    Held,
+}
+
+/// A run in progress: its paths, when its last edit came, and whether it is held.
 #[derive(Clone, Debug, PartialEq)]
 struct Run {
-    path: Path,
+    paths: Vec<Path>,
     at: f64,
+    held: bool,
 }
 
 /// The open document's branch, its history and the ids its records carry.
@@ -160,13 +187,89 @@ fn value_at<'a>(state: &'a Value, path: &Path) -> Option<&'a Value> {
     path.segments().try_fold(state, |v, segment| v.get(segment))
 }
 
+/// The node a path `nodes/<id>` names: the whole node, written by node operations.
+fn node_id(path: &Path) -> Option<&str> {
+    let mut segments = path.segments();
+    match (segments.next(), segments.next(), segments.next()) {
+        (Some("nodes"), Some(id), None) => Some(id),
+        _ => None,
+    }
+}
+
+fn path(text: &str) -> Path {
+    Path::new(text).unwrap_or_else(|_| unreachable!("a path made from a document's own ids"))
+}
+
+/// The writes that turn `from` into `to`, each with the value it had and the one it gets: the
+/// root's maps (constraints, tokens, assets, locks) whole where they differ; a node only in one
+/// of them inserted or removed; a node in both with the same kind, parent and order field by
+/// field, otherwise replaced whole. `schema` is not written: it is the migration's (ADR 0094).
+#[must_use]
+pub fn difference(from: &Value, to: &Value) -> Vec<Write> {
+    let mut out = Vec::new();
+    for key in ["constraints", "tokens", "assets", "locks"] {
+        let (was, will) = (from.get(key), to.get(key));
+        if was != will {
+            out.push((path(key), was.cloned(), will.cloned()));
+        }
+    }
+    let empty = std::collections::BTreeMap::new();
+    let nodes = |v: &Value| match v.get("nodes") {
+        Some(Value::Object(map)) => map.clone(),
+        _ => empty.clone(),
+    };
+    let (before, after) = (nodes(from), nodes(to));
+    let ids: BTreeSet<&String> = before.keys().chain(after.keys()).collect();
+    for id in ids {
+        let (old, new) = (before.get(id), after.get(id));
+        if old == new {
+            continue;
+        }
+        match (old, new) {
+            (Some(Value::Object(was)), Some(Value::Object(will)))
+                if ["kind", "parent", "order"]
+                    .iter()
+                    .all(|key| was.get(*key) == will.get(*key)) =>
+            {
+                let fields: BTreeSet<&String> = was.keys().chain(will.keys()).collect();
+                for field in fields {
+                    let (old_field, new_field) = (was.get(field), will.get(field));
+                    if old_field != new_field {
+                        out.push((
+                            path(&format!("nodes/{id}/{field}")),
+                            old_field.cloned(),
+                            new_field.cloned(),
+                        ));
+                    }
+                }
+            }
+            _ => out.push((path(&format!("nodes/{id}")), old.cloned(), new.cloned())),
+        }
+    }
+    out
+}
+
 impl Editor {
-    /// The branch of `doc`: its canonical bytes as the snapshot at `seq` 0.
+    /// The branch of `doc`: its canonical bytes as the snapshot at `seq` 0. A document of an
+    /// older schema is migrated at once: the branch's first record is the migration.
+    ///
+    /// # Errors
+    ///
+    /// The document's canonical bytes do not read back as a document, or its migration was
+    /// refused.
+    pub fn open(doc: &Document) -> Result<Editor, String> {
+        let mut editor = Editor::unmigrated(doc)?;
+        editor.migrate().map_err(|e| e.words())?;
+        Ok(editor)
+    }
+
+    /// The branch of `doc` at the schema it is in: what [`Editor::open`] migrates; a test
+    /// writes an older package with it.
     ///
     /// # Errors
     ///
     /// The document's canonical bytes do not read back as a document.
-    pub fn open(doc: &Document) -> Result<Editor, String> {
+    pub fn unmigrated(doc: &Document) -> Result<Editor, String> {
         let canonical = atelier_doc::canonical_bytes(doc).map_err(|e| format!("{e:?}"))?;
         let hash = StateHash::of(&canonical);
         let snapshot = Snapshot {
@@ -234,6 +337,12 @@ impl Editor {
         self.branch.snapshot()
     }
 
+    /// The current state's value.
+    #[must_use]
+    pub fn value(&self) -> Option<&Value> {
+        self.branch.state().map(atelier_doc::State::value)
+    }
+
     /// The document's id and the branch's id, as the records carry them.
     #[must_use]
     pub fn ids(&self) -> (&Uuid, &Uuid) {
@@ -298,6 +407,25 @@ impl Editor {
         self.branch.seq()
     }
 
+    /// How many of the records since the base the user wrote: the edits, not the system's
+    /// migration.
+    #[must_use]
+    pub fn edits(&self) -> usize {
+        self.records()
+            .iter()
+            .filter(|r| r.proposal.actor.kind == ActorKind::User)
+            .count()
+    }
+
+    /// The schema the current state is in.
+    #[must_use]
+    pub fn schema(&self) -> i64 {
+        self.value()
+            .and_then(|v| v.get("schema"))
+            .and_then(Value::as_int)
+            .unwrap_or(atelier_doc::SCHEMA)
+    }
+
     /// Whether there is an entry to undo.
     #[must_use]
     pub fn can_undo(&self) -> bool {
@@ -324,12 +452,12 @@ impl Editor {
         probe.set_all("probe", writes.to_vec(), 0.0).is_ok()
     }
 
-    /// Ends the current run: the next edit starts a new entry even on the same path.
+    /// Ends the current run: the next edit starts a new entry even on the same paths.
     pub fn end_run(&mut self) {
         self.run = None;
     }
 
-    fn proposal(&mut self, op: Op, schema: i64) -> Proposal {
+    fn proposal(&mut self, op: Op, schema: i64, actor: Actor) -> Proposal {
         // The id is the branch's, the `seq` the record would follow and how many proposals came
         // since the last accepted one. Every logged record followed an earlier `seq`, so no new
         // id is one the branch already holds, in this session or a resumed one; a branch
@@ -350,10 +478,7 @@ impl Editor {
             document_id: self.document_id.clone(),
             branch_id: self.branch_id.clone(),
             parent_seq: self.branch.seq(),
-            actor: Actor {
-                kind: ActorKind::User,
-                id: Source::new("local").unwrap_or_else(|_| unreachable!("a valid source")),
-            },
+            actor,
             hlc: Hlc {
                 ms: ms.clamp(0, (1 << 48) - 1),
                 counter: i64::try_from(self.attempts % 65_536).unwrap_or(0),
@@ -363,47 +488,93 @@ impl Editor {
         }
     }
 
-    /// Submits `writes` as one record: a `set` or `unset` each, a batch if more than one.
-    fn submit(
-        &mut self,
-        writes: &[(Path, Option<Value>)],
-    ) -> Result<(StateHash, StateHash, Document), EditError> {
+    fn actor(kind: ActorKind, id: &str) -> Actor {
+        Actor {
+            kind,
+            id: Source::new(id).unwrap_or_else(|_| unreachable!("a valid source")),
+        }
+    }
+
+    /// Submits `proposal`; the state after it is logged with it.
+    fn accept(&mut self, op: Op, actor: Actor) -> Result<(StateHash, StateHash), EditError> {
         let before = self.state_hash();
-        let schema = self
-            .branch
-            .state()
-            .and_then(|s| s.value().get("schema"))
-            .and_then(Value::as_int)
-            .unwrap_or(atelier_doc::SCHEMA);
-        let mut ops: Vec<Op> = writes
-            .iter()
-            .map(|(path, value)| match value {
-                Some(v) => Op::Set(Set {
-                    path: path.clone(),
-                    value: v.clone(),
-                }),
-                None => Op::Unset(Unset { path: path.clone() }),
-            })
-            .collect();
-        let op = if ops.len() == 1 {
-            ops.remove(0)
-        } else {
-            Op::Batch(atelier_doc::Batch { ops })
-        };
-        let proposal = self.proposal(op, schema);
+        let proposal = self.proposal(op, self.schema(), actor);
         match self.branch.submit(proposal, hooks()) {
             Outcome::Accepted(_) => self.attempts = 0,
             Outcome::Rejected(rejection) => return Err(EditError::Rejected(Box::new(rejection))),
         }
+        let after = self.state_hash();
+        self.states.push(after);
+        Ok((before, after))
+    }
+
+    /// Migrates the branch to the current schema (`spec/05` §3.4): a `migrate_schema` record by
+    /// the system per version, no history entry. `false` when it is current already.
+    ///
+    /// # Errors
+    ///
+    /// The pipeline refused the migration; nothing changed.
+    pub fn migrate(&mut self) -> Result<bool, EditError> {
+        let mut migrated = false;
+        while self.schema() < atelier_doc::SCHEMA {
+            let from = self.schema();
+            self.accept(
+                Op::MigrateSchema(MigrateSchema { from, to: from + 1 }),
+                Editor::actor(ActorKind::System, "migration"),
+            )?;
+            migrated = true;
+        }
+        Ok(migrated)
+    }
+
+    /// The operations of `writes` on the current state: a node path inserts, removes or
+    /// replaces the node; any other path is a `set` or an `unset`.
+    fn ops(&self, writes: &[(Path, Option<Value>)]) -> Result<Vec<Op>, EditError> {
         let state = self
-            .branch
-            .state()
+            .value()
             .ok_or_else(|| EditError::Path("the branch has no state".into()))?;
-        self.states.push(state.hash());
-        let document = state
+        let mut ops = Vec::new();
+        for (path, value) in writes {
+            if let Some(id) = node_id(path) {
+                let id = Id::new(id).map_err(|_| EditError::Path(path.to_string()))?;
+                if value_at(state, path).is_some() {
+                    ops.push(Op::RemoveNode(RemoveNode { id: id.clone() }));
+                }
+                if let Some(node) = value {
+                    ops.push(Op::InsertNode(InsertNode {
+                        id,
+                        node: node.clone(),
+                    }));
+                }
+            } else {
+                ops.push(match value {
+                    Some(v) => Op::Set(Set {
+                        path: path.clone(),
+                        value: v.clone(),
+                    }),
+                    None => Op::Unset(Unset { path: path.clone() }),
+                });
+            }
+        }
+        Ok(ops)
+    }
+
+    /// Submits `writes` as one record by the user: one operation, or a batch of them.
+    fn submit(
+        &mut self,
+        writes: &[(Path, Option<Value>)],
+    ) -> Result<(StateHash, StateHash, Document), EditError> {
+        let mut ops = self.ops(writes)?;
+        let op = match ops.len() {
+            0 => return Err(EditError::Unchanged),
+            1 => ops.remove(0),
+            _ => Op::Batch(atelier_doc::Batch { ops }),
+        };
+        let (before, after) = self.accept(op, Editor::actor(ActorKind::User, "local"))?;
+        let document = self
             .document()
             .map_err(|e| EditError::Path(format!("{e:?}")))?;
-        Ok((before, state.hash(), document))
+        Ok((before, after, document))
     }
 
     /// Writes `value` at `path` (`spec/04` §3) as the user, `now` seconds on any monotonic
@@ -421,7 +592,7 @@ impl Editor {
         now: f64,
     ) -> Result<Change, EditError> {
         let path = Path::new(path).map_err(|_| EditError::Path(path.to_owned()))?;
-        self.write(label, vec![(path, value)], now, true)
+        self.write(label, vec![(path, Some(value))], now, Join::Timed)
     }
 
     /// Several writes as one record and one entry, never part of a run: a suggestion's fix.
@@ -435,16 +606,67 @@ impl Editor {
         writes: Vec<(String, Value)>,
         now: f64,
     ) -> Result<Change, EditError> {
-        let writes = writes
-            .into_iter()
-            .map(|(p, v)| {
-                Path::new(&p)
-                    .map(|p| (p, v))
-                    .map_err(|_| EditError::Path(p))
-            })
-            .collect::<Result<Vec<_>, _>>()?;
+        let writes = parse_writes(writes)?;
         self.end_run();
-        let change = self.write(label, writes, now, false);
+        let change = self.write(label, writes, now, Join::Never);
+        self.end_run();
+        change
+    }
+
+    /// Several writes as one record of a held run (ADR 0093): a layer dragged on the canvas.
+    /// Each step is a record; every step of the run with the same paths is one entry until
+    /// [`Editor::end_run`], however long the pointer rests between them.
+    ///
+    /// # Errors
+    ///
+    /// A path does not parse, or the pipeline refused the step; nothing changed.
+    pub fn drag(
+        &mut self,
+        label: &str,
+        writes: Vec<(String, Value)>,
+        now: f64,
+    ) -> Result<Change, EditError> {
+        let writes = parse_writes(writes)?;
+        self.write(label, writes, now, Join::Held)
+    }
+
+    /// Inserts `node` as `id` (`insert_node`, `spec/04` §2): one record, one entry; its undo
+    /// removes it.
+    ///
+    /// # Errors
+    ///
+    /// The id is taken or not an id, or the pipeline refused the node; nothing changed.
+    pub fn insert(&mut self, label: &str, id: &str, node: Value) -> Result<Change, EditError> {
+        let path = Path::new(format!("nodes/{id}")).map_err(|_| EditError::Path(id.into()))?;
+        if self.value().and_then(|s| value_at(s, &path)).is_some() {
+            return Err(EditError::Path(format!("nodes/{id} exists")));
+        }
+        self.end_run();
+        let change = self.write(label, vec![(path, Some(node))], 0.0, Join::Never);
+        self.end_run();
+        change
+    }
+
+    /// Turns the current state into `target` (a named version's state) as one record and one
+    /// entry: the batch of [`difference`]. The schema stays the current one; the state reached
+    /// is `target` at that schema, byte for byte (ADR 0094).
+    ///
+    /// # Errors
+    ///
+    /// `target` is the current state already, or the pipeline refused the batch.
+    pub fn replace(&mut self, label: &str, target: &Value) -> Result<Change, EditError> {
+        let state = self
+            .value()
+            .ok_or_else(|| EditError::Path("the branch has no state".into()))?;
+        let writes: Vec<(Path, Option<Value>)> = difference(state, target)
+            .into_iter()
+            .map(|(p, _, new)| (p, new))
+            .collect();
+        if writes.is_empty() {
+            return Err(EditError::Unchanged);
+        }
+        self.end_run();
+        let change = self.write(label, writes, 0.0, Join::Never);
         self.end_run();
         change
     }
@@ -452,37 +674,33 @@ impl Editor {
     fn write(
         &mut self,
         label: &str,
-        writes: Vec<(Path, Value)>,
+        writes: Vec<(Path, Option<Value>)>,
         now: f64,
-        may_run: bool,
+        join: Join,
     ) -> Result<Change, EditError> {
         let state = self
-            .branch
-            .state()
+            .value()
             .ok_or_else(|| EditError::Path("the branch has no state".into()))?;
         let unchanged = writes
             .iter()
-            .all(|(path, value)| value_at(state.value(), path) == Some(value));
+            .all(|(path, value)| value_at(state, path) == value.as_ref());
         if unchanged {
             // A value scrubbed back onto itself writes nothing.
             return Err(EditError::Unchanged);
         }
         let olds: Vec<Option<Value>> = writes
             .iter()
-            .map(|(path, _)| value_at(state.value(), path).cloned())
+            .map(|(path, _)| value_at(state, path).cloned())
             .collect();
-        let continues = may_run
-            && writes.len() == 1
-            && self
-                .run
-                .as_ref()
-                .is_some_and(|r| r.path == writes[0].0 && now - r.at < RUN_GAP_S)
+        let paths: Vec<Path> = writes.iter().map(|(p, _)| p.clone()).collect();
+        let continues = join != Join::Never
+            && self.run.as_ref().is_some_and(|r| {
+                r.paths == paths
+                    && (r.held || now - r.at < RUN_GAP_S)
+                    && r.held == (join == Join::Held)
+            })
             && !self.undo.is_empty();
-        let submitted: Vec<(Path, Option<Value>)> = writes
-            .iter()
-            .map(|(p, v)| (p.clone(), Some(v.clone())))
-            .collect();
-        let (before, after, document) = self.submit(&submitted)?;
+        let (before, after, document) = self.submit(&writes)?;
         self.redo.clear();
         self.touch_redo(0);
         let entry = if continues {
@@ -491,7 +709,9 @@ impl Editor {
                 .undo
                 .last_mut()
                 .unwrap_or_else(|| unreachable!("a run has an entry"));
-            last.writes[0].2 = writes[0].1.clone();
+            for (w, (_, value)) in last.writes.iter_mut().zip(&writes) {
+                w.2.clone_from(value);
+            }
             last.after = after;
             last.clone()
         } else {
@@ -509,9 +729,10 @@ impl Editor {
             self.undo.push(entry.clone());
             entry
         };
-        self.run = (may_run && entry.writes.len() == 1).then(|| Run {
-            path: entry.writes[0].0.clone(),
+        self.run = (join != Join::Never).then(|| Run {
+            paths,
             at: now,
+            held: join == Join::Held,
         });
         Ok(Change {
             before: if continues { entry.before } else { before },
@@ -562,7 +783,7 @@ impl Editor {
         let writes: Vec<(Path, Option<Value>)> = entry
             .writes
             .iter()
-            .map(|(path, _, value)| (path.clone(), Some(value.clone())))
+            .map(|(path, _, value)| (path.clone(), value.clone()))
             .collect();
         let (before, after, document) = self.submit(&writes)?;
         self.redo.pop();
@@ -579,6 +800,17 @@ impl Editor {
     }
 }
 
+fn parse_writes(writes: Vec<(String, Value)>) -> Result<Vec<(Path, Option<Value>)>, EditError> {
+    writes
+        .into_iter()
+        .map(|(p, v)| {
+            Path::new(&p)
+                .map(|p| (p, Some(v)))
+                .map_err(|_| EditError::Path(p))
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -586,6 +818,8 @@ mod tests {
 
     const FIRST: &[u8] =
         include_bytes!("../../../../crates/atelier-engine/tests/frames/first-frame.json");
+    const TEXT: &[u8] =
+        include_bytes!("../../../../crates/atelier-engine/tests/frames/text-frame.json");
 
     fn size(doc: &Document) -> PropValue {
         match &doc.nodes["mark"] {
@@ -599,27 +833,51 @@ mod tests {
     }
 
     #[test]
+    fn an_older_schema_is_migrated_as_the_branch_opens() {
+        let doc = atelier_doc::parse_document(FIRST).unwrap();
+        let old = atelier_doc::canonical_bytes(&doc).unwrap();
+        let editor = Editor::open(&doc).unwrap();
+        // One record by the system; the state is the document with its version byte changed.
+        assert_eq!(editor.seq(), 1);
+        assert_eq!(editor.edits(), 0);
+        assert!(!editor.can_undo());
+        assert_eq!(editor.schema(), atelier_doc::SCHEMA);
+        let record = &editor.records()[0];
+        assert_eq!(record.proposal.actor.kind, ActorKind::System);
+        assert!(matches!(record.proposal.op, Op::MigrateSchema(_)));
+        let new = editor.snapshot().unwrap().canonical;
+        let text = String::from_utf8(old)
+            .unwrap()
+            .replace(r#""schema":1"#, r#""schema":2"#);
+        assert_eq!(String::from_utf8(new).unwrap(), text);
+        // A current document opens as it is.
+        let current = editor.document().unwrap();
+        assert_eq!(Editor::open(&current).unwrap().seq(), 0);
+    }
+
+    #[test]
     fn an_edit_is_a_record_and_its_undo_returns_to_the_same_state() {
         let doc = atelier_doc::parse_document(FIRST).unwrap();
         let mut editor = Editor::open(&doc).unwrap();
         let start = editor.state_hash();
-        assert_eq!(editor.seq(), 0);
+        assert_eq!(editor.seq(), 1);
         let change = editor
             .set("mark: size", "nodes/mark/props/size", px(300), 0.0)
             .unwrap();
         assert_eq!(change.before, start);
         assert_ne!(change.after, start);
         assert_eq!(size(&change.document), PropValue::Px(300));
-        assert_eq!(editor.seq(), 1);
+        assert_eq!(editor.seq(), 2);
+        assert_eq!(editor.edits(), 1);
         let undone = editor.undo().unwrap();
         assert_eq!(undone.kind, ChangeKind::Undo);
         // The log grew; the state is the first one again, byte for byte.
-        assert_eq!(editor.seq(), 2);
+        assert_eq!(editor.seq(), 3);
         assert_eq!(undone.after, start);
         assert_eq!(size(&undone.document), PropValue::Px(240));
         let redone = editor.redo().unwrap();
         assert_eq!(redone.after, change.after);
-        assert_eq!(editor.seq(), 3);
+        assert_eq!(editor.seq(), 4);
         assert!(!editor.can_redo());
         assert_eq!(editor.redo(), Err(EditError::Nothing));
     }
@@ -640,7 +898,7 @@ mod tests {
             );
         }
         assert_eq!(editor.history().len(), 1);
-        assert_eq!(editor.seq(), 4, "every step is a record");
+        assert_eq!(editor.seq(), 5, "every step is a record");
         // Half a second later the same path is a new entry.
         editor
             .set("mark: size", "nodes/mark/props/size", px(250), 1.0)
@@ -650,6 +908,44 @@ mod tests {
         let back = editor.undo().unwrap();
         assert_eq!(back.after, start);
         assert_eq!(size(&back.document), PropValue::Px(240));
+    }
+
+    #[test]
+    fn a_drag_is_one_entry_however_long_it_rests_until_the_pointer_lets_go() {
+        let doc = atelier_doc::parse_document(FIRST).unwrap();
+        let mut editor = Editor::open(&doc).unwrap();
+        let start = editor.state_hash();
+        let step = |e: &mut Editor, x: i64, y: i64, at: f64| {
+            e.drag(
+                "mark: konum",
+                vec![
+                    ("nodes/mark/props/x".into(), px(x)),
+                    ("nodes/mark/props/y".into(), px(y)),
+                ],
+                at,
+            )
+        };
+        step(&mut editor, 650, 360, 0.0).unwrap();
+        // Two seconds of rest in the middle of the drag: still the same entry.
+        let change = step(&mut editor, 700, 380, 2.0).unwrap();
+        assert_eq!(change.before, start);
+        assert_eq!(editor.history().len(), 1);
+        assert_eq!(editor.seq(), 3);
+        let entry = &editor.history()[0];
+        assert_eq!(entry.writes.len(), 2);
+        assert_eq!(entry.writes[0].2, Some(px(700)));
+        assert_eq!(entry.writes[1].2, Some(px(380)));
+        // A scrub of one of its paths does not join the drag.
+        editor
+            .set("mark: x", "nodes/mark/props/x", px(710), 2.1)
+            .unwrap();
+        assert_eq!(editor.history().len(), 2);
+        editor.end_run();
+        step(&mut editor, 720, 390, 2.2).unwrap();
+        assert_eq!(editor.history().len(), 3, "a new drag is a new entry");
+        editor.undo().unwrap();
+        editor.undo().unwrap();
+        assert_eq!(editor.undo().unwrap().after, start);
     }
 
     #[test]
@@ -664,7 +960,7 @@ mod tests {
         assert!(matches!(err, EditError::Rejected(_)), "{err:?}");
         assert!(err.words().contains("prop_schema"), "{}", err.words());
         assert_eq!(editor.state_hash(), start);
-        assert_eq!(editor.seq(), 0);
+        assert_eq!(editor.seq(), 1);
         assert!(!editor.can_undo());
         assert!(matches!(
             editor.set("x", "nodes/Mark", px(1), 0.0),
@@ -693,7 +989,119 @@ mod tests {
             )
             .unwrap();
         assert_eq!(change.entry.writes.len(), 2);
-        assert_eq!(editor.seq(), 1);
+        assert_eq!(editor.seq(), 2);
         assert_eq!(editor.undo().unwrap().after, start);
+    }
+
+    /// A text layer as the canvas's text tool makes it.
+    fn text_node(words: &str) -> Value {
+        atelier_doc::parse(
+            format!(
+                r#"{{"kind":"layer","parent":"film","order":"c","use":"text@1","text_role":"read",
+                "timing":{{"mode":"fill"}},
+                "props":{{"text":{{"text":"{words}"}},"style":{{"token":"type.line"}},
+                "color":{{"token":"color.ink"}},"align":{{"enum":"start"}},
+                "x":{{"px":100}},"y":{{"px":600}}}},"motions":{{}},"keyframes":{{}}}}"#
+            )
+            .as_bytes(),
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn an_inserted_node_is_one_record_and_its_undo_removes_it() {
+        let doc = atelier_doc::parse_document(TEXT).unwrap();
+        let mut editor = Editor::open(&doc).unwrap();
+        let start = editor.state_hash();
+        let seq = editor.seq();
+        let change = editor
+            .insert("metin", "note", text_node("Bir not"))
+            .unwrap();
+        assert!(change.document.nodes.contains_key("note"));
+        assert_eq!(editor.seq(), seq + 1, "one record: insert_node");
+        assert!(matches!(
+            editor.records().last().unwrap().proposal.op,
+            Op::InsertNode(_)
+        ));
+        assert_eq!(change.entry.writes[0].1, None);
+        // The id is taken now.
+        assert!(matches!(
+            editor.insert("metin", "note", text_node("İki")),
+            Err(EditError::Path(_))
+        ));
+        let undone = editor.undo().unwrap();
+        assert_eq!(undone.after, start);
+        assert!(!undone.document.nodes.contains_key("note"));
+        assert!(matches!(
+            editor.records().last().unwrap().proposal.op,
+            Op::RemoveNode(_)
+        ));
+        assert_eq!(editor.redo().unwrap().after, change.after);
+    }
+
+    #[test]
+    fn going_back_to_a_state_is_one_batch_and_reaches_it_byte_for_byte() {
+        let doc = atelier_doc::parse_document(TEXT).unwrap();
+        let mut editor = Editor::open(&doc).unwrap();
+        let version = editor.value().unwrap().clone();
+        let version_hash = editor.state_hash();
+        // Edits of every kind after the version: a prop, a token, a new node.
+        editor
+            .set("line: x", "nodes/line/props/y", px(300), 0.0)
+            .unwrap();
+        editor
+            .set(
+                "renk",
+                "tokens/color.ink/srgb",
+                Value::String("#202020".into()),
+                5.0,
+            )
+            .unwrap();
+        editor.insert("metin", "note", text_node("Not")).unwrap();
+        let head = editor.state_hash();
+        let seq = editor.seq();
+        let change = editor.replace("sürüme dön: sürüm 1", &version).unwrap();
+        assert_eq!(editor.seq(), seq + 1, "one record");
+        assert_eq!(
+            change.after, version_hash,
+            "the version's state, byte for byte"
+        );
+        assert_eq!(editor.history().len(), 4, "one entry");
+        assert!(
+            change
+                .entry
+                .writes
+                .iter()
+                .any(|(p, old, new)| p.as_str() == "nodes/note" && old.is_some() && new.is_none()),
+            "the node made after the version is removed: {:?}",
+            change.entry.writes
+        );
+        // Its undo comes back to where it left.
+        assert_eq!(editor.undo().unwrap().after, head);
+        assert_eq!(
+            editor.replace("x", &editor.value().unwrap().clone()),
+            Err(EditError::Unchanged)
+        );
+    }
+
+    #[test]
+    fn the_difference_writes_fields_of_a_node_in_place_and_replaces_a_moved_one() {
+        let doc = atelier_doc::parse_document(TEXT).unwrap();
+        let a = Editor::open(&doc).unwrap().value().unwrap().clone();
+        let mut b = a.clone();
+        if let Value::Object(root) = &mut b
+            && let Some(Value::Object(nodes)) = root.get_mut("nodes")
+        {
+            if let Some(Value::Object(line)) = nodes.get_mut("line") {
+                line.insert("text_role".into(), Value::String("texture".into()));
+            }
+            if let Some(Value::Object(caps)) = nodes.get_mut("caps") {
+                caps.insert("order".into(), Value::String("z".into()));
+            }
+        }
+        let writes = difference(&a, &b);
+        let paths: Vec<&str> = writes.iter().map(|(p, _, _)| p.as_str()).collect();
+        assert_eq!(paths, vec!["nodes/caps", "nodes/line/text_role"]);
+        assert_eq!(difference(&a, &a), Vec::new());
     }
 }

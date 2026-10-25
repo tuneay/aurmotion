@@ -90,6 +90,24 @@ fn ceil_div(a: i64, b: i64) -> i64 {
     (a + b - 1) / b
 }
 
+/// Which side panels are shown (ADR 0091 §3): the user's, never the window's. A hidden panel's
+/// column is the canvas's.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Panels {
+    /// The scene sidebar, on the left.
+    pub sidebar: bool,
+    /// The inspector, on the right.
+    pub inspector: bool,
+}
+
+impl Panels {
+    /// Both shown.
+    pub const BOTH: Panels = Panels {
+        sidebar: true,
+        inspector: true,
+    };
+}
+
 /// The window's regions (`tasarim-sistemi.md` §9): the title bar, the scene sidebar, the
 /// inspector and the status bar are HTML panels; the canvas and the full-width timeline are
 /// the engine's surface.
@@ -110,11 +128,23 @@ pub struct Regions {
 }
 
 impl Regions {
-    /// The regions of a window `window` points large.
+    /// The regions of a window `window` points large, both panels shown.
     #[must_use]
     pub fn of(window: Size) -> Regions {
+        Regions::with(window, Panels::BOTH)
+    }
+
+    /// The regions of a window `window` points large with `panels` shown: a hidden panel is
+    /// zero wide and the canvas takes its column (ADR 0091 §3). The timeline keeps the whole
+    /// width.
+    #[must_use]
+    pub fn with(window: Size, panels: Panels) -> Regions {
         let (titlebar, statusbar) = (pt(size::TITLEBAR), pt(size::STATUSBAR));
-        let (sidebar, inspector) = (pt(size::SIDEBAR), pt(size::INSPECTOR));
+        let shown = |on: bool, token: f32| if on { pt(token) } else { 0.0 };
+        let (sidebar, inspector) = (
+            shown(panels.sidebar, size::SIDEBAR),
+            shown(panels.inspector, size::INSPECTOR),
+        );
         let timeline_h = pt(size::TIMELINE);
         let timeline_y = (window.height - statusbar - timeline_h).max(titlebar);
         let middle_h = (timeline_y - titlebar).max(0.0);
@@ -525,6 +555,37 @@ mod tests {
         });
         assert_eq!(tiny.canvas.h, 0.0);
         assert!(tiny.timeline.h < 224.0);
+    }
+
+    #[test]
+    fn a_hidden_panel_gives_its_column_to_the_canvas() {
+        let window = Size {
+            width: 720.0,
+            height: 480.0,
+        };
+        let both = Regions::of(window);
+        assert_eq!(both.canvas.w, 720.0 - 232.0 - 268.0);
+        let no_sidebar = Regions::with(
+            window,
+            Panels {
+                sidebar: false,
+                inspector: true,
+            },
+        );
+        assert_eq!((no_sidebar.sidebar.w, no_sidebar.canvas.x), (0.0, 0.0));
+        assert_eq!(no_sidebar.canvas.w, 720.0 - 268.0);
+        let neither = Regions::with(
+            window,
+            Panels {
+                sidebar: false,
+                inspector: false,
+            },
+        );
+        assert_eq!(neither.canvas.w, 720.0);
+        assert_eq!(neither.inspector.x, 720.0);
+        // The timeline keeps the whole width and its name column either way.
+        assert_eq!(neither.timeline, both.timeline);
+        assert_eq!(neither.canvas.h, both.canvas.h);
     }
 
     #[test]

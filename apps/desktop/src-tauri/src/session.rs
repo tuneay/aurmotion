@@ -4,7 +4,9 @@
 //! findings and the director's suggestions) and the director moment (`tasarim-sistemi.md`
 //! §3.3). The shell drives it with the clock and the engine's replies; nothing here touches
 //! `AppKit` or the GPU. A document opened from a project package saves every record it accepts
-//! there (ADR 0090), and its frame hashes go to the package's cache.
+//! there (ADR 0090), and its frame hashes go to the package's cache. On the canvas the hand
+//! moves and resizes a layer and the text tool adds one (ADR 0093); the package's versions are
+//! named, looked at beside the current state and gone back to (ADR 0094).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
@@ -12,13 +14,14 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
 
-use atelier_doc::{Change as Remedy, Document, Fps, Node, PropValue, StateHash, Value};
+use atelier_doc::{Change as Remedy, Document, Fps, Node, PropValue, Snapshot, StateHash, Value};
 use atelier_perception::agent::Critique;
 use atelier_perception::{Finding, Level};
 use atelier_solver::Solution;
 use atelier_tokens::motion;
 
 use crate::bridge::DocumentView;
+use crate::direct::{Corner, Grip, Hand, grip};
 use crate::draw::{Band, Marker, MarkerKind, Think};
 use crate::edit::{Change, ChangeKind, EditError, Editor};
 use crate::engine::{Bounds, Opened};
@@ -159,6 +162,35 @@ pub struct MomentView {
     pub glow: Option<f64>,
 }
 
+/// Where the hand put a layer's ink in a state, at a frame: the outline until the engine's
+/// bounds of that state come.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Predicted {
+    /// The state the hand's last step reached.
+    pub state: StateHash,
+    /// The frame on the sheet.
+    pub frame: i64,
+    /// The layer.
+    pub layer: String,
+    /// Its ink, film pixels.
+    pub ink: [f64; 4],
+}
+
+/// Two states on the sheet at once (ADR 0094): an earlier one left of the curtain, the current
+/// one right of it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Compare {
+    /// The earlier state.
+    pub before: StateHash,
+    /// Its name: a version's, or the last change's before.
+    pub label: String,
+    /// A version's: it stays while the current state changes. The last change's before goes
+    /// with the next change.
+    pub version: bool,
+    /// Where the curtain is, 0 (all current) to 1 (all earlier) of the sheet's width.
+    pub split: f64,
+}
+
 /// The open film.
 pub struct Session {
     /// Which open.
@@ -210,8 +242,12 @@ pub struct Session {
     pub save_ms: Option<f64>,
     /// The key this build's and this renderer's frame hashes are kept under, once known.
     pub render_key: Option<String>,
-    /// How many named versions the package has.
-    pub versions: usize,
+    /// The package's named versions, by `seq`.
+    pub versions: Vec<Version>,
+    /// Where the hand put the dragged layer, until the engine's bounds come.
+    pub predicted: Option<Predicted>,
+    /// An earlier state beside the current one on the sheet.
+    pub compare: Option<Compare>,
 }
 
 /// The director's critiques of a document (A4.1's `Critique`, a list): the file given, or
@@ -275,19 +311,34 @@ impl Session {
             }
             None => (Editor::open(&opened.doc)?, None),
         };
-        let solution = atelier_solver::solve(&opened.doc)
-            .map_err(|e| format!("çözülemedi: {:?}", e.issues))?;
+        // A document of an older schema was migrated as its branch opened: the session works on
+        // the migrated state, whose frames are the same.
+        let migrated = editor.state_hash() != opened.state;
+        let doc = if migrated {
+            Arc::new(editor.document()?)
+        } else {
+            Arc::clone(&opened.doc)
+        };
+        let solution =
+            atelier_solver::solve(&doc).map_err(|e| format!("çözülemedi: {:?}", e.issues))?;
+        let view = if migrated {
+            let mut view = DocumentView::of(&doc, &solution, path, &opened.supplied)?;
+            view.name.clone_from(&opened.view.name);
+            view
+        } else {
+            opened.view.clone()
+        };
         let mut s = Session {
             generation: opened.generation,
             path: path.to_owned(),
+            state: editor.state_hash(),
             editor,
-            doc: Arc::clone(&opened.doc),
-            state: opened.state,
+            doc,
             solution,
             fps: opened.fps,
             frames: opened.frames.clone(),
             beats: opened.beats.clone(),
-            view: opened.view.clone(),
+            view,
             supplied: opened.supplied.clone(),
             tracks: Vec::new(),
             selected: None,
@@ -301,11 +352,13 @@ impl Session {
             versions: package
                 .as_ref()
                 .and_then(|p| p.versions().ok())
-                .map_or(0, |v| v.len()),
+                .unwrap_or_default(),
             package,
             save_error: None,
             save_ms: None,
             render_key: None,
+            predicted: None,
+            compare: None,
         };
         s.hashes.insert(s.state, Hashes::new(s.frames.clone()));
         s.docs.insert(s.state, Arc::clone(&s.doc));
@@ -410,6 +463,12 @@ impl Session {
     /// The changed document does not solve or its view cannot be made (it passed the pipeline,
     /// so this does not happen).
     pub fn take(&mut self, change: Change) -> Result<(), String> {
+        self.take_change(change, false)
+    }
+
+    /// [`Session::take`]; `whole`: the change may touch every frame (a version gone back to),
+    /// so its scope is the film.
+    fn take_change(&mut self, change: Change, whole: bool) -> Result<(), String> {
         // The record is saved before anything else is worked out from it.
         self.save();
         let before = (Arc::clone(&self.doc), self.solution.clone());
@@ -423,19 +482,24 @@ impl Session {
             .iter()
             .map(|(p, _, _)| p.clone())
             .collect();
-        let scope = scope(
-            &paths,
-            &Solved {
-                doc: &before.0,
-                solution: &before.1,
-                fps: self.fps,
-            },
-            &Solved {
-                doc: &doc,
-                solution: &solution,
-                fps: self.fps,
-            },
-        );
+        let scope = if whole {
+            std::iter::once(self.frames.start.min(frames.start)..self.frames.end.max(frames.end))
+                .collect()
+        } else {
+            scope(
+                &paths,
+                &Solved {
+                    doc: &before.0,
+                    solution: &before.1,
+                    fps: self.fps,
+                },
+                &Solved {
+                    doc: &doc,
+                    solution: &solution,
+                    fps: self.fps,
+                },
+            )
+        };
         let view = DocumentView::of(&doc, &solution, &self.path, &self.supplied)?;
         let Some(Node::Film(film)) = doc.nodes.get("film") else {
             return Err("belgede film düğümü yok".into());
@@ -462,8 +526,13 @@ impl Session {
             self.key = None;
         }
         self.bounds = None;
-        // Keep the two states the proof compares; the others' hashes and documents go.
-        let keep = [change.before, change.after];
+        // Keep the two states the proof compares and a version beside the current one; the
+        // others' hashes and documents go.
+        if self.compare.as_ref().is_some_and(|c| !c.version) {
+            self.compare = None;
+        }
+        let mut keep = vec![change.before, change.after];
+        keep.extend(self.compare.as_ref().map(|c| c.before));
         self.hashes.retain(|k, _| keep.contains(k));
         self.docs.retain(|k, _| keep.contains(k));
         self.hashes
@@ -570,12 +639,13 @@ impl Session {
         Ok(())
     }
 
-    /// Names the current state a version of the package: `sürüm N`, the next number.
+    /// Names the current state a version of the package: `name`, or `sürüm N`, the next
+    /// number. A name given again moves to the current state.
     ///
     /// # Errors
     ///
-    /// No package, or it could not be written.
-    pub fn name_version(&mut self) -> Result<Version, PackageError> {
+    /// No package, an empty name, or it could not be written.
+    pub fn name_version(&mut self, name: Option<&str>) -> Result<Version, PackageError> {
         self.save();
         let Some(package) = &mut self.package else {
             return Err(PackageError {
@@ -583,10 +653,133 @@ impl Session {
                 detail: "plain JSON document".into(),
             });
         };
-        let n = package.versions()?.len() + 1;
-        let version = package.name_version(&format!("sürüm {n}"), self.editor.seq())?;
-        self.versions = n;
+        let name = match name.map(str::trim) {
+            Some("") => {
+                return Err(PackageError {
+                    text: "Sürümün bir adı olmalı.".into(),
+                    detail: "empty name".into(),
+                });
+            }
+            Some(n) => n.to_owned(),
+            None => format!("sürüm {}", package.versions()?.len() + 1),
+        };
+        let version = package.name_version(&name, self.editor.seq())?;
+        self.versions = package.versions()?;
         Ok(version)
+    }
+
+    /// A named version's state from the package's log (`state_at`), and how long that took in
+    /// milliseconds.
+    fn version_state(&self, name: &str) -> Result<(Version, Snapshot, f64), PackageError> {
+        let Some(package) = &self.package else {
+            return Err(PackageError {
+                text: "Sürümler proje paketinde: önce paket olarak kaydet (⌘S).".into(),
+                detail: "plain JSON document".into(),
+            });
+        };
+        let version = self
+            .versions
+            .iter()
+            .find(|v| v.name == name)
+            .cloned()
+            .ok_or_else(|| PackageError {
+                text: format!("«{name}» adlı bir sürüm yok."),
+                detail: name.to_owned(),
+            })?;
+        let started = Instant::now();
+        let snapshot = package.state_at(version.seq)?;
+        Ok((version, snapshot, started.elapsed().as_secs_f64() * 1e3))
+    }
+
+    /// Puts a named version beside the current state on the sheet (ADR 0094): its state from
+    /// the log, its frames hashed as the proof's are. Returns how long the state took to come
+    /// back from the log, milliseconds.
+    ///
+    /// # Errors
+    ///
+    /// No package or no such version, or its state did not replay.
+    pub fn compare_version(&mut self, name: &str) -> Result<f64, PackageError> {
+        let (version, snapshot, ms) = self.version_state(name)?;
+        let bad = |e: String| PackageError {
+            text: format!("«{name}» sürümünün durumu okunamadı."),
+            detail: e,
+        };
+        let doc =
+            atelier_doc::parse_document(&snapshot.canonical).map_err(|e| bad(format!("{e:?}")))?;
+        let frames = atelier_engine::film_frames(&doc).map_err(|e| bad(e.to_string()))?;
+        self.docs.insert(snapshot.hash, Arc::new(doc));
+        self.hashes
+            .entry(snapshot.hash)
+            .or_insert_with(|| Hashes::new(frames));
+        self.preload(snapshot.hash);
+        self.compare = Some(Compare {
+            before: snapshot.hash,
+            label: version.name,
+            version: true,
+            split: 0.5,
+        });
+        Ok(ms)
+    }
+
+    /// Puts the last change's state before beside the current one; `false` without a change.
+    pub fn compare_last(&mut self) -> bool {
+        let Some(last) = &self.last else {
+            return false;
+        };
+        if last.after != self.state {
+            return false;
+        }
+        self.compare = Some(Compare {
+            before: last.before,
+            label: format!("önce: {}", last.label),
+            version: false,
+            split: 0.5,
+        });
+        true
+    }
+
+    /// Takes the earlier state off the sheet.
+    pub fn close_compare(&mut self) {
+        if let Some(c) = self.compare.take() {
+            let kept = self
+                .last
+                .as_ref()
+                .is_some_and(|l| l.before == c.before || l.after == c.before);
+            if !kept && c.before != self.state {
+                self.hashes.remove(&c.before);
+                self.docs.remove(&c.before);
+            }
+        }
+    }
+
+    /// The comparison's proof once both states are hashed: the frames that differ between the
+    /// earlier state and the current one, and those with the same hash. Its scope is the film:
+    /// nothing is outside it.
+    #[must_use]
+    pub fn compare_proof(&self) -> Option<Proof> {
+        let c = self.compare.as_ref()?;
+        let (a, b) = (self.hashes.get(&c.before)?, self.hashes.get(&self.state)?);
+        let all = a.frames.start.min(b.frames.start)..a.frames.end.max(b.frames.end);
+        crate::proof::proof(a, b, std::slice::from_ref(&all))
+    }
+
+    /// Goes back to a named version (ADR 0094): one record, the batch that turns the current
+    /// state into the version's, and one history entry; its proof covers the whole film.
+    ///
+    /// # Errors
+    ///
+    /// No such version, the current state is the version's already, or the pipeline refused
+    /// the batch.
+    pub fn restore(&mut self, name: &str) -> Result<(), EditError> {
+        let (version, snapshot, _) = self
+            .version_state(name)
+            .map_err(|e| EditError::Said(e.text))?;
+        let target = atelier_doc::parse(&snapshot.canonical)
+            .map_err(|e| EditError::Said(format!("sürümün durumu okunamadı: {e}")))?;
+        let change = self
+            .editor
+            .replace(&format!("sürüme dön: {}", version.name), &target)?;
+        self.take_change(change, true).map_err(EditError::Path)
     }
 
     /// Computes the last change's proof once both states are hashed.
@@ -602,18 +795,24 @@ impl Session {
         }
     }
 
-    /// The frames the proof still needs: every frame of both states not hashed yet, the current
-    /// state's first.
+    /// The frames the proofs still need: every frame of both states of the last change not
+    /// hashed yet, the current state's first; then those of the state on the sheet beside the
+    /// current one.
     #[must_use]
     pub fn proof_frames(&self) -> Vec<(StateHash, i64)> {
-        let Some(last) = &self.last else {
-            return Vec::new();
-        };
-        if last.proof.is_some() {
-            return Vec::new();
+        let mut states = Vec::new();
+        if let Some(last) = self.last.as_ref().filter(|l| l.proof.is_none()) {
+            states.extend([last.after, last.before]);
+        }
+        if let Some(c) = &self.compare {
+            states.extend([self.state, c.before]);
         }
         let mut out = Vec::new();
-        for state in [last.after, last.before] {
+        let mut seen = BTreeSet::new();
+        for state in states {
+            if !seen.insert(state) {
+                continue;
+            }
             if let Some(h) = self.hashes.get(&state) {
                 out.extend(h.missing().into_iter().map(|n| (state, n)));
             }
@@ -668,15 +867,194 @@ impl Session {
             .map(|l| l.id.clone())
     }
 
-    /// The selected layer's ink on the frame the bounds are of.
+    /// The selected layer's ink on `frame`.
     #[must_use]
     pub fn selection_ink(&self, frame: i64) -> Option<[f64; 4]> {
-        let id = self.selected.as_deref()?;
-        let bounds = self
+        self.ink(self.selected.as_deref()?, frame)
+    }
+
+    /// A layer's ink on `frame` of the current state: the engine's bounds of it, or where the
+    /// hand put it in this state until they come.
+    #[must_use]
+    pub fn ink(&self, id: &str, frame: i64) -> Option<[f64; 4]> {
+        if let Some(bounds) = self
             .bounds
             .as_ref()
-            .filter(|b| b.frame == frame && b.state == self.state)?;
-        bounds.layers.iter().find(|l| l.id == id).map(|l| l.rect)
+            .filter(|b| b.frame == frame && b.state == self.state)
+        {
+            return bounds.layers.iter().find(|l| l.id == id).map(|l| l.rect);
+        }
+        self.predicted
+            .as_ref()
+            .filter(|p| p.state == self.state && p.frame == frame && p.layer == id)
+            .map(|p| p.ink)
+    }
+
+    /// What the hand may do to layer `id`.
+    #[must_use]
+    pub fn grip(&self, id: &str) -> Option<Grip> {
+        grip(&self.doc, id)
+    }
+
+    /// The hand for a press on layer `id` at `at` (film pixels) on `frame`: with `corner` a
+    /// resize by that handle, otherwise a move (ADR 0093).
+    ///
+    /// # Errors
+    ///
+    /// The layer's ink on the frame is not known yet, or its parameters do not place or size
+    /// it: said in words.
+    pub fn hand(
+        &self,
+        id: &str,
+        at: [f64; 2],
+        corner: Option<Corner>,
+        frame: i64,
+    ) -> Result<Hand, String> {
+        let ink = self
+            .ink(id, frame)
+            .ok_or_else(|| format!("{id} katmanının bu karedeki sınırları henüz gelmedi."))?;
+        let grip = grip(&self.doc, id).ok_or_else(|| format!("{id} bir katman değil."))?;
+        match corner {
+            Some(corner) if grip.size.is_some() => Ok(Hand::Resize {
+                layer: id.to_owned(),
+                corner,
+                ink,
+                grip,
+            }),
+            Some(_) => Err(format!(
+                "{id} katmanının boyutu bir parametre değil; tutamakla boyutlanmaz."
+            )),
+            None if grip.moves() => Ok(Hand::Move {
+                layer: id.to_owned(),
+                from: at,
+                ink,
+                grip,
+            }),
+            None => Err(match grip.held {
+                Some(why) => format!("{id} taşınamıyor: {why}."),
+                None => format!("{id} katmanının konumu bir parametre değil; taşınamıyor."),
+            }),
+        }
+    }
+
+    /// One step of a drag with the pointer at `at` (film pixels) on `frame`: a record of the
+    /// held run, so the whole drag is one history entry (ADR 0093). The outline goes where the
+    /// hand put the ink until the engine's bounds of the new state come.
+    ///
+    /// # Errors
+    ///
+    /// The step writes what is there already (`Unchanged`), or the pipeline refused it.
+    pub fn drag_layer(
+        &mut self,
+        hand: &Hand,
+        at: [f64; 2],
+        frame: i64,
+        now: f64,
+    ) -> Result<(), EditError> {
+        let step = hand.step(at);
+        let change = self.editor.drag(&hand.label(), step.writes, now)?;
+        self.take(change).map_err(EditError::Path)?;
+        self.predicted = Some(Predicted {
+            state: self.state,
+            frame,
+            layer: hand.layer().to_owned(),
+            ink: step.ink,
+        });
+        Ok(())
+    }
+
+    /// Adds a text layer saying `words` at `at` (film pixels) on `frame` (ADR 0093): `text@1`,
+    /// read, filling the scene on that frame (the film without one), on top of its siblings, in
+    /// the type, color and alignment the document's text layers use most. One record
+    /// (`insert_node`); the new layer is selected. Returns its id.
+    ///
+    /// # Errors
+    ///
+    /// No words, the document has no type or color token, or the pipeline refused the layer
+    /// (a scene too short to read it in).
+    pub fn insert_text(
+        &mut self,
+        words: &str,
+        at: [f64; 2],
+        frame: i64,
+    ) -> Result<String, EditError> {
+        let words = words.trim();
+        if words.is_empty() {
+            return Err(EditError::Said("Metin boş; bir şey yaz.".into()));
+        }
+        let parent = self.scene_at(frame);
+        let style = most_used(&self.doc, "style", "type").ok_or_else(|| {
+            EditError::Said("Belgede yazı token'ı yok; metin katmanı eklenemiyor.".into())
+        })?;
+        let color = most_used(&self.doc, "color", "color").ok_or_else(|| {
+            EditError::Said("Belgede renk token'ı yok; metin katmanı eklenemiyor.".into())
+        })?;
+        let align = most_used_align(&self.doc);
+        let order = self
+            .editor
+            .value()
+            .and_then(|state| next_order(state, &parent))
+            .ok_or_else(|| EditError::Said("Kardeşlerin sırası dolu.".into()))?;
+        // One of n + 1 ids is free among n nodes.
+        let id = (1..=self.doc.nodes.len() + 1)
+            .map(|n| {
+                if n == 1 {
+                    "text".to_owned()
+                } else {
+                    format!("text_{n}")
+                }
+            })
+            .find(|id| !self.doc.nodes.contains_key(id.as_str()))
+            .unwrap_or_else(|| unreachable!("a free id"));
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "a film pixel on the sheet, far below i64's range"
+        )]
+        let (x, y) = (at[0].round() as i64, at[1].round() as i64);
+        let object = |pairs: Vec<(&str, Value)>| {
+            Value::Object(pairs.into_iter().map(|(k, v)| (k.to_owned(), v)).collect())
+        };
+        let tagged = |tag: &str, v: Value| object(vec![(tag, v)]);
+        let node = object(vec![
+            ("kind", Value::String("layer".into())),
+            ("parent", Value::String(parent.clone())),
+            ("order", Value::String(order)),
+            ("use", Value::String("text@1".into())),
+            ("text_role", Value::String("read".into())),
+            (
+                "timing",
+                object(vec![("mode", Value::String("fill".into()))]),
+            ),
+            (
+                "props",
+                object(vec![
+                    ("text", tagged("text", Value::String(words.to_owned()))),
+                    ("style", tagged("token", Value::String(style))),
+                    ("color", tagged("token", Value::String(color))),
+                    ("align", tagged("enum", Value::String(align))),
+                    ("x", tagged("px", Value::Int(x))),
+                    ("y", tagged("px", Value::Int(y))),
+                ]),
+            ),
+            ("motions", object(Vec::new())),
+            ("keyframes", object(Vec::new())),
+        ]);
+        let change = self.editor.insert(&format!("{id}: metin"), &id, node)?;
+        self.take(change).map_err(EditError::Path)?;
+        self.select(Some(id.clone()));
+        Ok(id)
+    }
+
+    /// The scene on `frame`: the shortest one whose span holds it; the film when none does.
+    fn scene_at(&self, frame: i64) -> String {
+        self.doc
+            .nodes
+            .iter()
+            .filter(|(_, n)| matches!(n, Node::Scene(_)))
+            .filter_map(|(id, _)| Some((id.to_string(), self.span(id.as_str())?)))
+            .filter(|(_, span)| span.contains(&frame))
+            .min_by_key(|(id, span)| (span.end - span.start, id.clone()))
+            .map_or_else(|| "film".to_owned(), |(id, _)| id)
     }
 
     /// Writes a parameter of a layer.
@@ -979,6 +1357,94 @@ fn duration_of(phase: Phase) -> atelier_tokens::Motion {
     }
 }
 
+/// Whether the frame's layer bounds are wanted: when `needed` (the selection's outline, a click
+/// that waits for them); and while the playhead rests, before any click, so the click's answer
+/// is drawn in its own present (ADR 0093 §6). Never while a layer is dragged (the outline is the
+/// hand's, the engine draws only its newest state) nor, without a selection, while the playhead
+/// moves: a scrub would ask the bounds of every frame it passes, ahead of the frame itself
+/// (measured: the synthetic scrub 40 → 47 ms).
+#[must_use]
+pub fn bounds_wanted(needed: bool, playhead_rests: bool, dragging: bool) -> bool {
+    !dragging && (needed || playhead_rests)
+}
+
+/// The token of `kind` the document's text layers set `prop` to most, ties to the first id;
+/// without one, the document's first token of that kind. The new text layer reads like the
+/// others: nothing here is a default of the app's.
+fn most_used(doc: &Document, prop: &str, kind: &str) -> Option<String> {
+    let of_kind = |id: &str| {
+        doc.tokens
+            .iter()
+            .find(|(k, _)| k.as_str() == id)
+            .and_then(|(_, t)| atelier_doc::to_value(t).ok())
+            .is_some_and(|v| v.get("kind").and_then(Value::as_str) == Some(kind))
+    };
+    let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+    for node in doc.nodes.values() {
+        if let Node::Layer(l) = node
+            && l.primitive.as_str() == "text@1"
+            && let Some(PropValue::Token(t)) = l.props.get(prop)
+            && of_kind(t.as_str())
+        {
+            *counts.entry(t.to_string()).or_default() += 1;
+        }
+    }
+    let used = counts
+        .iter()
+        .max_by(|a, b| a.1.cmp(b.1).then_with(|| b.0.cmp(a.0)))
+        .map(|(id, _)| id.clone());
+    used.or_else(|| {
+        doc.tokens
+            .keys()
+            .find(|k| of_kind(k.as_str()))
+            .map(ToString::to_string)
+    })
+}
+
+/// The alignment the document's text layers use most, ties to the first in byte order;
+/// `start` without one (`text@1`'s first).
+fn most_used_align(doc: &Document) -> String {
+    let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+    for node in doc.nodes.values() {
+        if let Node::Layer(l) = node
+            && l.primitive.as_str() == "text@1"
+            && let Some(PropValue::Enum(a)) = l.props.get("align")
+        {
+            *counts.entry(a.to_string()).or_default() += 1;
+        }
+    }
+    counts
+        .iter()
+        .max_by(|a, b| a.1.cmp(b.1).then_with(|| b.0.cmp(a.0)))
+        .map_or_else(|| "start".to_owned(), |(a, _)| a.clone())
+}
+
+/// The order key after every child of `parent` in `state` (`spec/01` §3.2: `[0-9a-z]`, byte
+/// order, never ending in `0`): the greatest sibling's last character stepped up, or a `1`
+/// after a `z`; `a` for the first child. `None` past 64 characters.
+fn next_order(state: &Value, parent: &str) -> Option<String> {
+    let greatest = match state.get("nodes") {
+        Some(Value::Object(nodes)) => nodes
+            .values()
+            .filter(|n| n.get("parent").and_then(Value::as_str) == Some(parent))
+            .filter_map(|n| n.get("order").and_then(Value::as_str))
+            .max()
+            .map(str::to_owned),
+        _ => None,
+    };
+    let Some(order) = greatest else {
+        return Some("a".into());
+    };
+    let mut bytes = order.into_bytes();
+    let last = bytes.last_mut()?;
+    match *last {
+        b'0'..=b'8' | b'a'..=b'y' => *last += 1,
+        b'9' => *last = b'a',
+        _ => bytes.push(b'1'),
+    }
+    (bytes.len() <= 64).then(|| String::from_utf8(bytes).ok())?
+}
+
 /// Whether `value` holds the string `needle` anywhere.
 fn mentions(value: &Value, needle: &str) -> bool {
     match value {
@@ -1012,6 +1478,8 @@ mod tests {
 
     const FIRST: &[u8] =
         include_bytes!("../../../../crates/atelier-engine/tests/frames/first-frame.json");
+    const TEXT: &[u8] =
+        include_bytes!("../../../../crates/atelier-engine/tests/frames/text-frame.json");
 
     fn opened(bytes: &[u8]) -> Opened {
         let doc = atelier_doc::parse_document(bytes).unwrap();
@@ -1207,20 +1675,21 @@ mod tests {
         );
         // Save as a package: the record made before it goes in too.
         s.save_as(&dir, &[]).unwrap();
-        assert_eq!(s.package.as_ref().unwrap().written(), 1);
+        // The migration and the edit.
+        assert_eq!(s.package.as_ref().unwrap().written(), 2);
         s.set_render_key("k".into());
         s.set_prop("mark", "size", &PropValue::Px(320), 2.0)
             .unwrap();
         assert_eq!(
             s.package.as_ref().unwrap().written(),
-            2,
+            3,
             "saved as it was accepted"
         );
         let (before, after) = (s.last.as_ref().unwrap().before, s.state);
         hash_all(&mut s, |state, n| u8::from(state == after && n < 5));
         assert!(s.last.as_ref().unwrap().proof.is_some());
         s.flush_frames();
-        assert_eq!(s.name_version().unwrap().name, "sürüm 1");
+        assert_eq!(s.name_version(None).unwrap().name, "sürüm 1");
         drop(s);
 
         let loaded = Package::open(&dir).unwrap();
@@ -1228,7 +1697,7 @@ mod tests {
         let canonical = atelier_doc::canonical_bytes(&loaded.document).unwrap();
         let o = opened(&canonical);
         let mut s = Session::open(&o, &dir, Vec::new(), Some(Box::new(loaded))).unwrap();
-        assert_eq!(s.versions, 1);
+        assert_eq!(s.versions.len(), 1);
         s.set_render_key("k".into());
         // Undo after the reopen: both states' hashes are in the cache, so the proof needs no
         // render; under another key nothing would have come in.
@@ -1237,6 +1706,222 @@ mod tests {
         assert_eq!(s.proof_frames(), Vec::new());
         let proof = s.last.as_ref().unwrap().proof.clone().unwrap();
         assert_eq!((proof.changed, proof.unchanged), (5, 55));
-        assert_eq!(s.package.as_ref().unwrap().written(), 3);
+        assert_eq!(s.package.as_ref().unwrap().written(), 4);
+    }
+
+    fn bounds(s: &Session, frame: i64, layers: &[(&str, [f64; 4])]) -> Bounds {
+        Bounds {
+            generation: s.generation,
+            state: s.state,
+            frame,
+            layers: layers
+                .iter()
+                .map(|(id, rect)| crate::engine::LayerBounds {
+                    id: (*id).to_owned(),
+                    rect: *rect,
+                })
+                .collect(),
+        }
+    }
+
+    fn mark_xy(s: &Session) -> (PropValue, PropValue) {
+        match &s.doc.nodes["mark"] {
+            Node::Layer(l) => (l.props["x"].clone(), l.props["y"].clone()),
+            _ => unreachable!(),
+        }
+    }
+
+    #[test]
+    fn a_drag_on_the_canvas_is_one_entry_and_the_outline_follows_the_hand() {
+        let o = opened(FIRST);
+        let mut s = Session::open(&o, Path::new("/x/doc.json"), Vec::new(), None).unwrap();
+        let start = s.state;
+        let (x0, y0) = mark_xy(&s);
+        let (PropValue::Px(x0), PropValue::Px(y0)) = (x0, y0) else {
+            unreachable!()
+        };
+        // Without the frame's bounds the hand cannot take the layer.
+        assert!(s.hand("mark", [0.0, 0.0], None, 20).is_err());
+        s.bounds = Some(bounds(&s, 20, &[("mark", [500.0, 200.0, 740.0, 440.0])]));
+        s.select(Some("mark".into()));
+        let hand = s.hand("mark", [600.0, 300.0], None, 20).unwrap();
+        let seq = s.editor.seq();
+        for (i, at) in [[610.0, 300.0], [630.0, 320.0], [640.0, 330.0]]
+            .into_iter()
+            .enumerate()
+        {
+            s.drag_layer(&hand, at, 20, 0.1 * f64::from(u8::try_from(i).unwrap()))
+                .unwrap();
+        }
+        assert_eq!(s.editor.seq(), seq + 3, "every step a record");
+        assert_eq!(s.editor.history().len(), 1, "one entry");
+        assert_eq!(
+            mark_xy(&s),
+            (PropValue::Px(x0 + 40), PropValue::Px(y0 + 30))
+        );
+        // The engine's bounds were of the first state: the outline is the hand's until the
+        // new state's come.
+        assert_eq!(s.selection_ink(20), Some([540.0, 230.0, 780.0, 470.0]));
+        assert_eq!(s.selection_ink(21), None, "another frame: no guess");
+        let last = s.last.clone().unwrap();
+        assert_eq!(
+            last.before, start,
+            "the proof compares with the drag's start"
+        );
+        assert_eq!(last.label, "mark: konum");
+        s.editor.end_run();
+        // The handles resize it: mark@1 has a size.
+        s.bounds = Some(bounds(&s, 20, &[("mark", [540.0, 230.0, 780.0, 470.0])]));
+        let resize = s
+            .hand("mark", [780.0, 470.0], Some(Corner::BottomRight), 20)
+            .unwrap();
+        s.drag_layer(&resize, [900.0, 590.0], 20, 1.0).unwrap();
+        assert_eq!(s.editor.history().len(), 2);
+        assert_eq!(s.last.as_ref().unwrap().label, "mark: boyut");
+        s.undo().unwrap();
+        s.undo().unwrap();
+        assert_eq!(s.state, start);
+    }
+
+    #[test]
+    fn the_text_tool_adds_a_read_layer_in_the_documents_own_type() {
+        let o = opened(TEXT);
+        let mut s = Session::open(&o, Path::new("/x/doc.json"), Vec::new(), None).unwrap();
+        let start = s.state;
+        assert!(matches!(
+            s.insert_text("   ", [10.0, 10.0], 0),
+            Err(EditError::Said(_))
+        ));
+        let id = s.insert_text("Bir not", [120.4, 610.6], 30).unwrap();
+        assert_eq!(id, "text");
+        assert_eq!(s.selected.as_deref(), Some("text"));
+        let Node::Layer(l) = &s.doc.nodes["text"] else {
+            unreachable!()
+        };
+        assert_eq!(l.parent.as_str(), "film", "the film has no scenes");
+        assert_eq!(l.order.as_str(), "c", "on top of `a` and `b`");
+        assert_eq!(l.props["x"], PropValue::Px(120));
+        assert_eq!(l.props["y"], PropValue::Px(611));
+        // Both text layers are ink on paper, centered; `type.caps` and `type.line` tie, the
+        // first id wins.
+        assert_eq!(
+            l.props["color"],
+            PropValue::Token(atelier_doc::TokenId::new("color.ink").unwrap())
+        );
+        assert_eq!(
+            l.props["style"],
+            PropValue::Token(atelier_doc::TokenId::new("type.caps").unwrap())
+        );
+        assert_eq!(
+            l.props["align"],
+            PropValue::Enum(atelier_doc::Id::new("center").unwrap())
+        );
+        assert!(matches!(
+            s.editor.records().last().unwrap().proposal.op,
+            atelier_doc::Op::InsertNode(_)
+        ));
+        assert_eq!(s.insert_text("İki", [0.0, 0.0], 0).unwrap(), "text_2");
+        s.undo().unwrap();
+        s.undo().unwrap();
+        assert_eq!(s.state, start);
+        assert!(s.selected.is_none(), "the layer is gone");
+    }
+
+    #[test]
+    fn a_version_is_named_looked_at_beside_the_current_state_and_gone_back_to() {
+        let root =
+            std::env::temp_dir().join(format!("atelier-session-versions-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        let dir = root.join("film.aurmotion");
+        let o = opened(FIRST);
+        let mut s = Session::open(&o, Path::new("/x/doc.json"), Vec::new(), None).unwrap();
+        assert!(s.name_version(Some("ilk")).is_err(), "no package yet");
+        s.save_as(&dir, &[]).unwrap();
+        let first = s.state;
+        assert_eq!(s.name_version(Some("  ilk  ")).unwrap().name, "ilk");
+        assert!(s.name_version(Some(" ")).is_err());
+        s.set_prop("mark", "size", &PropValue::Px(300), 0.0)
+            .unwrap();
+        s.set_prop("mark", "size", &PropValue::Px(320), 5.0)
+            .unwrap();
+        let head = s.state;
+        assert_eq!(s.versions.len(), 1);
+        // Look at it beside the current state: its frames are hashed like a proof's.
+        let ms = s.compare_version("ilk").unwrap();
+        assert!(ms >= 0.0);
+        assert_eq!(s.compare.as_ref().unwrap().before, first);
+        assert!(s.proof_frames().iter().any(|(st, _)| *st == first));
+        hash_all(&mut s, |state, n| u8::from(state == head && n >= 50));
+        let proof = s.compare_proof().unwrap();
+        assert_eq!(
+            (proof.changed, proof.unchanged, proof.mismatched),
+            (10, 50, 0)
+        );
+        assert!(s.compare_version("yok").is_err());
+        // Go back to it: one record, one entry, the version's state byte for byte.
+        let seq = s.editor.seq();
+        s.restore("ilk").unwrap();
+        assert_eq!(s.state, first);
+        assert_eq!(s.editor.seq(), seq + 1);
+        assert_eq!(s.last.as_ref().unwrap().label, "sürüme dön: ilk");
+        assert_eq!(
+            s.last.as_ref().unwrap().scope,
+            vec![0..60],
+            "the whole film"
+        );
+        assert!(s.compare.is_some(), "a version stays beside");
+        assert!(matches!(s.restore("ilk"), Err(EditError::Unchanged)));
+        s.undo().unwrap();
+        assert_eq!(s.state, head);
+        s.close_compare();
+        assert!(s.compare.is_none());
+        // The last change's before beside it.
+        assert!(s.compare_last());
+        s.set_prop("mark", "size", &PropValue::Px(330), 20.0)
+            .unwrap();
+        assert!(s.compare.is_none(), "it goes with the next change");
+    }
+
+    #[test]
+    fn the_bounds_come_before_a_click_but_not_during_a_scrub_or_a_drag() {
+        // At rest, nothing selected: wanted, so a click's selection is in its own present.
+        assert!(bounds_wanted(false, true, false));
+        // A scrub or playback moves the playhead: not for every frame it passes.
+        assert!(!bounds_wanted(false, false, false));
+        // A selection's outline or a waiting click needs them anyway.
+        assert!(bounds_wanted(true, false, false));
+        // A layer dragged: the outline is the hand's.
+        assert!(!bounds_wanted(true, true, true));
+    }
+
+    #[test]
+    fn a_new_order_key_comes_after_every_sibling() {
+        let state = |orders: &[&str]| {
+            let nodes = orders
+                .iter()
+                .enumerate()
+                .map(|(i, o)| {
+                    (
+                        format!("n{i}"),
+                        atelier_doc::parse(
+                            format!(r#"{{"parent":"film","order":"{o}"}}"#).as_bytes(),
+                        )
+                        .unwrap(),
+                    )
+                })
+                .collect();
+            Value::Object(BTreeMap::from([("nodes".to_owned(), Value::Object(nodes))]))
+        };
+        assert_eq!(next_order(&state(&[]), "film").as_deref(), Some("a"));
+        assert_eq!(
+            next_order(&state(&["a", "b"]), "film").as_deref(),
+            Some("c")
+        );
+        assert_eq!(next_order(&state(&["9"]), "film").as_deref(), Some("a"));
+        assert_eq!(next_order(&state(&["az"]), "film").as_deref(), Some("az1"));
+        assert_eq!(next_order(&state(&["a8"]), "film").as_deref(), Some("a9"));
+        assert_eq!(next_order(&state(&["a"]), "other").as_deref(), Some("a"));
+        assert_eq!(next_order(&state(&[&"z".repeat(64)]), "film"), None);
     }
 }

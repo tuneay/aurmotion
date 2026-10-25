@@ -176,7 +176,7 @@
           "type": "boolean"
         },
         "tool": {
-          "description": "`select` or `hand`.",
+          "description": "`select`, `hand` or `text`.",
           "type": "string"
         },
         "zoom": {
@@ -510,7 +510,7 @@
         },
         {
           "additionalProperties": false,
-          "description": "The canvas tool: `select` or `hand`.",
+          "description": "The canvas tool: `select`, `hand` or `text`.",
           "properties": {
             "kind": {
               "const": "set_tool",
@@ -640,10 +640,126 @@
         },
         {
           "additionalProperties": false,
-          "description": "Name the current state as a version of the package (ADR 0090).",
+          "description": "Name the current state as a version of the package (ADR 0090): `name`, or the next\n`sürüm N`. A name given again moves.",
           "properties": {
             "kind": {
               "const": "name_version",
+              "type": "string"
+            },
+            "name": {
+              "description": "The name.",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Put a named version beside the current state on the sheet (ADR 0094).",
+          "properties": {
+            "kind": {
+              "const": "compare_version",
+              "type": "string"
+            },
+            "name": {
+              "description": "The version's name.",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "name"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Put the last change's state before beside the current one.",
+          "properties": {
+            "kind": {
+              "const": "compare_last",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Take the earlier state off the sheet.",
+          "properties": {
+            "kind": {
+              "const": "close_compare",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Go back to a named version: one record, one history entry (ADR 0094).",
+          "properties": {
+            "kind": {
+              "const": "restore_version",
+              "type": "string"
+            },
+            "name": {
+              "description": "The version's name.",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "name"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Write the current state's hash report to a file: the native save panel (ADR 0050).",
+          "properties": {
+            "kind": {
+              "const": "hash_report",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Show or hide a panel (ADR 0091 §3): `sidebar` or `inspector`.",
+          "properties": {
+            "kind": {
+              "const": "toggle_panel",
+              "type": "string"
+            },
+            "panel": {
+              "description": "Which.",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "panel"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Add a text layer saying `text` where the text tool was pressed (ADR 0093).",
+          "properties": {
+            "kind": {
+              "const": "insert_text",
+              "type": "string"
+            },
+            "text": {
+              "description": "The words.",
+              "type": "string"
+            }
+          },
+          "required": ["kind", "text"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Forget where the text tool was pressed.",
+          "properties": {
+            "kind": {
+              "const": "cancel_text",
               "type": "string"
             }
           },
@@ -677,6 +793,59 @@
           "type": "object"
         }
       ]
+    },
+    "CompareView": {
+      "additionalProperties": false,
+      "description": "Two states on the sheet: an earlier one left of the curtain, the current one right of it.",
+      "properties": {
+        "changed": {
+          "description": "Once both are hashed: frames whose hash differs.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "done": {
+          "description": "The frames hashed of both states, and how many there are.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "frame_equal": {
+          "description": "The frame on the sheet: whether its hash is the same in both, once both are known.",
+          "type": "boolean"
+        },
+        "label": {
+          "description": "The earlier state's name: a version's, or the last change's before.",
+          "type": "string"
+        },
+        "split": {
+          "description": "Where the curtain is, 0 (all current) to 1 (all earlier).",
+          "format": "double",
+          "type": "number"
+        },
+        "state": {
+          "description": "The earlier state's hash, hex.",
+          "type": "string"
+        },
+        "total": {
+          "description": "Frames needed: every frame of both.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "unchanged": {
+          "description": "Once both are hashed: frames with the same hash in both.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "version": {
+          "description": "A named version's: going back to it is offered.",
+          "type": "boolean"
+        }
+      },
+      "required": ["label", "state", "version", "split", "done", "total"],
+      "type": "object"
     },
     "DocumentView": {
       "additionalProperties": false,
@@ -776,9 +945,16 @@
           "description": "Records in the branch's log.",
           "format": "int64",
           "type": "integer"
+        },
+        "versions": {
+          "description": "The package's named versions, newest first (ADR 0094); none for a plain JSON document.",
+          "items": {
+            "$ref": "#/$defs/VersionView"
+          },
+          "type": "array"
         }
       },
-      "required": ["can_undo", "can_redo", "entries", "seq", "proof", "save"],
+      "required": ["can_undo", "can_redo", "entries", "seq", "proof", "save", "versions"],
       "type": "object"
     },
     "FilmView": {
@@ -1014,6 +1190,10 @@
       "additionalProperties": false,
       "description": "What the shell tells the panel about the window (ADR 0019, rule 2): the web view is as\ntall as the screen and the window clips it, so the panel lays its status bar out at the\nvisible height itself.",
       "properties": {
+        "inspector": {
+          "description": "The inspector is shown; hidden, its column is the canvas's.",
+          "type": "boolean"
+        },
         "lights_width": {
           "description": "The right edge of the window's standard buttons (close, minimize, zoom) in points, as the\nwindow reports it; the title bar's leading content starts after it.",
           "format": "double",
@@ -1023,6 +1203,10 @@
           "description": "The display's scale.",
           "format": "double",
           "type": "number"
+        },
+        "sidebar": {
+          "description": "The scene sidebar is shown (ADR 0091 §3); hidden, its column is the canvas's.",
+          "type": "boolean"
         },
         "visible_height": {
           "description": "The window's height in points: where the status bar's bottom edge is.",
@@ -1035,7 +1219,7 @@
           "type": "number"
         }
       },
-      "required": ["width", "visible_height", "scale", "lights_width"],
+      "required": ["width", "visible_height", "scale", "lights_width", "sidebar", "inspector"],
       "type": "object"
     },
     "MotionView": {
@@ -1204,6 +1388,14 @@
           ],
           "description": "The canvas's view state: ground, tool, zoom, role tints."
         },
+        "compare": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CompareView"
+            }
+          ],
+          "description": "An earlier state beside the current one on the sheet, if any (ADR 0094)."
+        },
         "document": {
           "allOf": [
             {
@@ -1243,6 +1435,14 @@
           ],
           "description": "The playhead and whether the film plays."
         },
+        "report": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ReportView"
+            }
+          ],
+          "description": "The hash report being written or last written (ADR 0094)."
+        },
         "shown": {
           "allOf": [
             {
@@ -1250,9 +1450,17 @@
             }
           ],
           "description": "The frame on the canvas, with its proof."
+        },
+        "text": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/TextPoint"
+            }
+          ],
+          "description": "Where the text tool was pressed: the inspector asks for the words (ADR 0093)."
         }
       },
-      "required": ["playback", "cached", "edit", "canvas", "findings", "account"],
+      "required": ["playback", "cached", "edit", "canvas", "findings", "account", "report"],
       "type": "object"
     },
     "ProofView": {
@@ -1554,6 +1762,75 @@
       ],
       "type": "object"
     },
+    "ReportView": {
+      "description": "Where a hash report stands.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "None asked for.",
+          "properties": {
+            "state": {
+              "const": "none",
+              "type": "string"
+            }
+          },
+          "required": ["state"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Every frame of the state is being rendered again for it.",
+          "properties": {
+            "done": {
+              "description": "Frames rendered.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "state": {
+              "const": "writing",
+              "type": "string"
+            },
+            "total": {
+              "description": "Frames in all.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": ["state", "done", "total"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Written.",
+          "properties": {
+            "checked": {
+              "description": "Frames whose hash the proofs had measured before, all equal.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "frames": {
+              "description": "Frames it holds.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "path": {
+              "description": "The file.",
+              "type": "string"
+            },
+            "state": {
+              "const": "written",
+              "type": "string"
+            }
+          },
+          "required": ["state", "path", "frames", "checked"],
+          "type": "object"
+        }
+      ]
+    },
     "SaveView": {
       "description": "Where the open document's log is kept.",
       "oneOf": [
@@ -1574,7 +1851,7 @@
           "description": "A plain JSON document: its records are in memory until it is saved as a package; the\nJSON file itself never changes.",
           "properties": {
             "records": {
-              "description": "Records not in any package.",
+              "description": "Edits not in any package: the user's records, not a migration.",
               "format": "int64",
               "type": "integer"
             },
@@ -1709,6 +1986,24 @@
       "pattern": "^[^\\u0000-\\u0009\\u000b-\\u001f]*$",
       "type": "string"
     },
+    "TextPoint": {
+      "additionalProperties": false,
+      "description": "A point on the sheet the text tool was pressed at, film pixels.",
+      "properties": {
+        "x": {
+          "description": "From the left edge.",
+          "format": "double",
+          "type": "number"
+        },
+        "y": {
+          "description": "From the top edge.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": ["x", "y"],
+      "type": "object"
+    },
     "Time": {
       "anyOf": [
         {
@@ -1766,6 +2061,31 @@
         }
       },
       "required": ["id", "kind"],
+      "type": "object"
+    },
+    "VersionView": {
+      "additionalProperties": false,
+      "description": "A named version of the package (ADR 0090): a point of the log.",
+      "properties": {
+        "current": {
+          "description": "Whether it is the current state.",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "The name the user gave it.",
+          "type": "string"
+        },
+        "seq": {
+          "description": "The last record it includes.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "state": {
+          "description": "The state hash there, hex.",
+          "type": "string"
+        }
+      },
+      "required": ["name", "seq", "state", "current"],
       "type": "object"
     }
   },
