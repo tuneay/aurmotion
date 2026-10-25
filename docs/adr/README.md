@@ -90,4 +90,4 @@ Her mimari karar burada, kısa [MADR](https://adr.github.io/madr/) biçiminde bi
 | [0074](0074-wasm-koprusu-ve-beyin-ici-kabul-hatti.md) | WASM köprüsü ve beyin içi kabul hattı: `atelier-core` tek kablolama, ham JSON ABI; film betiği QuickJS sürecinde, konumları V8'inki; `atelier-eval`'in beyne girişi A3.2'ye açık konu | Kabul edildi |
 | [0075](0075-arac-yuzeyi-ve-onbellek-duzeni.md) | Beynin araç yüzeyi ve önbellek düzeni: her rolde Opus 5.5 (kurucu kararı), rol başına effort, dönüşler araç, katmanlar önbellekte (anahtar rol ve şema başına), her çıktı iki kez tutulur, ürün takası kapısı | Kabul edildi |
 | [0076](0076-duzeltme-dongusu-deneyi-ve-0051in-akibeti.md) | Düzeltme döngüsü deneyi: ilk ölçümde SDK denemeyi düşürmedi (44'e 38); araç düzeltilince 22'ye 23, doğruluk 20/20'ye 18/20; 0051 kalır, SDK birincil arayüz; 0062'nin koşulu kapandı | Kabul edildi |
-| 0077–0078 | Paralel oturuma ayrıldı: A3.1b. Oturum kendi satırlarını `main`'e birleşirken ekler | Ayrıldı |
+| 0077–0080 | Paralel oturumlara ayrıldı: A3.1b (0077–0078), A8.2 (0079–0080). Her oturum kendi satırlarını `main`'e birleşirken ekler | Ayrıldı |

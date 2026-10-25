@@ -58,6 +58,8 @@ Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar A
 - **Beyin varlık hash'lerini boş bırakıyor.** Görünüş font dosyasını adlandırıyor ama `assets/<id>/hash` hiç yazılmıyor; görüntüleyici fontu bağlayamıyor. Testte hash kullanıcı operasyonuyla verildi (`spec/04` §3). Ürün tarafında varlık akışının (P10 ya da A7) işi, ya da beyin marka kitinin lisans kaydından yazar: A4.3 ve P10 promptlarında karar.
 - Demo brief'i 0,96 USD'de (8 çağrı) durduruldu; commit yok.
 
+**A8.2 · Kimlik** (kurucu isteği, 2026-10-25 sabahı): prompt `docs/oturumlar/a8.2-kimlik.md`, ADR 0079–0080; WorkOS AuthKit, yerel Postgres'e karşı geliştirme, A8.1'i beklemez; web kaydı AuthKit'in sayfalarıyla, `apps/web` A9'da. Üyelik satışı A8.5 (Stripe).
+
 **Paralel yürüyebilecekler:** **A4.2** beyin servisi (prompt hazır, `a4.2-beyin-servisi.md`; başlamadan kurucu kararları: A3.2 telemetrinin sırası, Claude API erişimi ve `@anthropic-ai/sdk`, wasm32 hedefi; ajanların modeli kurucu tercihiyle Opus 5.5); P9 (prompt hazır); P7 (P6 bitti, A3.1 bekliyor); P10. Çalışan: A3.1b (Opus), kararlarını kendisi alıp bitiriyor (kurucu devri, 2026-10-25 sabahı).
 
 **Oturumlar (2026-10-24):** A2.5 `local_c5b0aa23-f917-4998-a691-e94024ca589f`, A4.0 `local_249984b2-aca2-468a-ab04-617d5632eaf4`, A6.5 `local_99d39a9d-7981-4910-829b-6664035ca94b`. A6.5'in galeri sunucusu (3200) açık kalmış olabilir.
@@ -68,7 +70,7 @@ Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar A
 
 - **`main`'de:** 0001–0043 ve 0045–0076. **0044 kullanılmadı** (dizinde notu var).
 - **Dalda bekleyen:** yok.
-- **Ayrılmış** (dizinde satırı var): A3.1b 0077–0078. **Sıradaki boş numara:** 0079. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
+- **Ayrılmış** (dizinde satırı var): A3.1b 0077–0078, A8.2 0079–0080. **Sıradaki boş numara:** 0081. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
 
 ## 5. Temizlik
 
