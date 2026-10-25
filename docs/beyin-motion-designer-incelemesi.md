@@ -290,6 +290,12 @@ brief
  7. Şampiyon/rakip, cırcır · A4.4 → kullanıcı
 ```
 
+**Masaüstünün tıkla-söyle yolu.** A7.4, beyne ince bir giriş ekliyor (`src/suggest.ts`, koordinatörün notu, 2026-10-25). Bu giriş var olan editör rolünü ve araç döngüsünü kullanıyor, belgenin üstüne ham operasyon yazıyor. Bu yol da bugün değişikliğin karesini görmüyor. v2'nin iki parçası ona da uygulanır:
+- **Kareler:** düzenlemenin kapsamındaki karelerin önce/sonra föyü.
+- **Fizibilite notu:** istenen değişikliği motor çizemiyorsa yerine başka bir şey konmaz, söylenir.
+
+Yolun kendisi A7.4'ün kararıdır; boru hattı önerileri A4.3'e gider.
+
 **Maliyet** [tahmin]:
 - v1'in filmi 13 çağrı, 2,07 USD (A4.2 §6).
 - v2 bunun üstüne panoyu (1–2 çağrı), en çok iki kare turunu (görsel girdi) ve yeniden yazımları ekler. Film başına 4–6 USD [tahmin].
