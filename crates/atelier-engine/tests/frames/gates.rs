@@ -147,3 +147,105 @@ fn a_gradient_keeps_no_band_in_either_codec() {
     assert!(found.visible > 0, "rounded: {found:?}");
     std::fs::write(tmp().join("banding.txt"), &report).unwrap();
 }
+
+/// A dark, gray or blue ramp across the frame crossed by two light bars, a horizontal one 40 px
+/// tall at `by` and a vertical one 30 px wide at `bx`: a gradient behind a lower third.
+fn barred(
+    from: [u32; 3],
+    to: [u32; 3],
+    (width, height): (u32, u32),
+    (bar_x, bar_y): (u32, u32),
+) -> Vec<u16> {
+    let mut rgb = Vec::new();
+    for y in 0..height {
+        for x in 0..width {
+            let bar = (bar_y..bar_y + 40).contains(&y) || (bar_x..bar_x + 30).contains(&x);
+            for c in 0..3 {
+                let (a, b) = (from[c] * 257, to[c] * 257);
+                let v = if bar {
+                    0xe000
+                } else {
+                    a + (b - a) * x / (width - 1)
+                };
+                rgb.push(u16::try_from(v).unwrap());
+            }
+        }
+    }
+    rgb
+}
+
+/// Banding where a hard edge crosses a gradient (ADR 0078). x264's AQ raised the QP of the
+/// macroblocks a bar's edge crosses (10 where the ramp's own blocks get 3) and wiped the dither
+/// there: the dark ramp kept 621 visible bands over three frames, all in the eight ramp rows of
+/// the block row the bar's edge cuts. With no block above QP 13 and psy-trellis 0.25, every
+/// barred ramp keeps none; the control, the encoder's old QP ceiling and psy-trellis, still
+/// bands. The frames are converted once with the product's dither, as `Encoder::push` would
+/// convert each still frame. The measurement is `target/tmp/barred-banding.txt`.
+#[test]
+fn a_gradient_crossed_by_bars_keeps_no_band_in_h264() {
+    use atelier_engine::gate::{Bands, bands, gradient_runs};
+    use atelier_media::dither::Dither;
+    use atelier_media::{Encoder, Layout, Rate, VideoFormat, ycbcr_with};
+    use std::fmt::Write as _;
+
+    let (w, h) = (1280, 720);
+    let dark = ([0x10, 0x14, 0x18], [0x2a, 0x34, 0x40]);
+    let cases = [
+        ("dark", dark, (426, 360), 3, ""),
+        ("dark", dark, (426, 360), 60, ""),
+        ("dark, bars moved", dark, (437, 365), 3, ""),
+        ("gray", ([0x70; 3], [0x80; 3]), (426, 360), 3, ""),
+        (
+            "blue",
+            ([0x1d, 0x2b, 0x7a], [0x2f, 0x4b, 0xd8]),
+            (426, 360),
+            3,
+            "",
+        ),
+        (
+            "dark, the old encoder",
+            dark,
+            (426, 360),
+            3,
+            "qpmax=69:psy-rd=1.0,0.0",
+        ),
+    ];
+    let ffmpeg = Ffmpeg::system().unwrap();
+    let format = VideoFormat {
+        width: w,
+        height: h,
+        rate: Rate { num: 30, den: 1 },
+        codec: Codec::H264,
+    };
+    let mut report = String::new();
+    for (name, (from, to), bars, frames, x264) in cases {
+        let source = barred(from, to, (w, h), bars);
+        let runs = gradient_runs(&source, w, h);
+        assert!(!runs.is_empty(), "{name}: the ramp has runs");
+        let planes =
+            ycbcr_with(&source, w, h, Layout::Yuv420p8, &Dither::of(&source, w, h)).unwrap();
+        let out = tmp().join("barred.mp4");
+        let mut encoder = if x264.is_empty() {
+            Encoder::start(&ffmpeg, format, &out).unwrap()
+        } else {
+            Encoder::start_tuned(&ffmpeg, format, &out, x264).unwrap()
+        };
+        for _ in 0..frames {
+            encoder.push_planes(&planes).unwrap();
+        }
+        encoder.finish().unwrap();
+        let mut decoder = ffmpeg.decoder(&out, Layout::Yuv420p8).unwrap().sized(w, h);
+        let mut found = Bands::default();
+        while let Some(p) = decoder.next_frame().unwrap() {
+            found.add(bands(&p, &runs));
+        }
+        let bytes = std::fs::metadata(&out).unwrap().len();
+        let _ = writeln!(report, "{name}, {frames} frames: {found:?}; {bytes} bytes");
+        if x264.is_empty() {
+            assert_eq!(found.visible, 0, "{name}: {found:?}");
+        } else {
+            assert!(found.visible > 0, "the control bands: {found:?}");
+        }
+    }
+    std::fs::write(tmp().join("barred-banding.txt"), &report).unwrap();
+}

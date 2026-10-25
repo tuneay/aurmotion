@@ -1,6 +1,6 @@
 # 0064. CRF 10 kalır: nöbet ölçümle yeniden tanımlandı; H.264'ün kenar hatası bir 8 bit kodun altında ve dirseğin plato tarafında kalır; ProRes 4444 ölçüldü, teslim formatı kurucu kararı
 
-- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı); teslim formatı 422 HQ kalır, 4444 kararı açık
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı onayı); teslim formatı 422 HQ kalır, 4444 kararı açık · nöbet [0078](0078-kenarli-gradyan-x264-qpmax.md)'in ayarıyla 0,42 / 3
 - **Tarih:** 2026-10-24
 - **Kaynak:** [`render-mimarisi.md`](../render-mimarisi.md) §10.1, §12; [0040](0040-video-kodlama-ffmpeg-sureci.md) (CRF 10, öneri), [0055](0055-cpu-referansi-ve-kenar-dogrulugu.md) (nöbet), [0060](0060-vello-kalir-egriler-cpu-da-duzlesir.md), [0063](0063-her-yol-birlesmis-gider.md); `crates/atelier-engine/examples/crf_sweep.rs`, `crates/atelier-engine/tests/frames/golden.rs` (`encoded_edges_are_measured_against_the_reference`)
 

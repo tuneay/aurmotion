@@ -1048,7 +1048,17 @@ fn fill_path(fill: CmdFill, xy: vec2<f32>, result: ptr<function, array<f32, PIXE
                 let xr = xmax0 - i_f;
                 let w = xr - xl;
                 var a: f32;
-                if w == 0.0 {
+                // atelier patch (docs/adr/0077-vello-sizintisi-fine-alani-solda-tam-bir.md): a
+                // segment wholly left of the pixel gives exactly 1, wholly right exactly 0.
+                // Below, `left` equals `w` for such a segment as written, but Metal compiles
+                // with fast math and reassociates `w` to xmax0 − xmin0 while `xl` keeps the
+                // rounding of xmin0 − i: a sliver path_tiling clamps 1e-3 px off a tile's left
+                // edge then gave 1 ± 0.006 and leaked 1/255 into pixels it misses.
+                if xr <= 0.0 {
+                    a = 1.0;
+                } else if xl >= 1.0 {
+                    a = 0.0;
+                } else if w == 0.0 {
                     a = clamp(1.0 - xl, 0.0, 1.0);
                 } else {
                     let left = max(min(xr, 0.0) - xl, 0.0);

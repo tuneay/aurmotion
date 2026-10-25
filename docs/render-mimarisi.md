@@ -78,17 +78,17 @@ Her kare, düğümlerden oluşan bir grafik olarak render edilir. Grafik niyet b
 
 ## 4. Kenar yumuşatma ve süper örnekleme
 
-- **Geometri:** Vello'nun analitik alan kapsaması, keskin ve doğru kenarlar verir. Eğriler Vello'ya varmadan CPU'da, f64'te ve 0,001 px içinde kirişlere düzleşir; Vello yalnızca çizgi görür. Vello'nun kendi düzleştirmesi (sabit çeyrek piksel) ve `fine` gölgelendiricisinin dikey kenar hesabı kenar kapısını geçmiyordu; ikisi de ölçülüp kapatıldı ([ADR 0060](adr/0060-vello-kalir-egriler-cpu-da-duzlesir.md)). Vello aynı yolun örtüşen alt yollarını çift sayar ve değişken fontların konturları örtüşür ([ADR 0061](adr/0061-ortusen-konturlar-cpu-da-birlesir.md)); bu yüzden her yolun kirişleri Vello'ya varmadan CPU'da birleştirilir: örtüşmesiz alt yollar, delikler ters sarımlı. Metinde birleşim ayrı glif başına yapılır ve ötelemeyle taşınır; bir katmanın glifleri tek yoldur ([ADR 0063](adr/0063-her-yol-birlesmis-gider.md)). Yedi altın kare kenar kapısını geçer.
+- **Geometri:** Vello'nun analitik alan kapsaması, keskin ve doğru kenarlar verir. Eğriler Vello'ya varmadan CPU'da, f64'te ve 0,001 px içinde kirişlere düzleşir; Vello yalnızca çizgi görür. Vello'nun kendi düzleştirmesi (sabit çeyrek piksel) ve `fine` gölgelendiricisinin dikey kenar hesabı kenar kapısını geçmiyordu; ikisi de ölçülüp kapatıldı ([ADR 0060](adr/0060-vello-kalir-egriler-cpu-da-duzlesir.md)). Vello aynı yolun örtüşen alt yollarını çift sayar ve değişken fontların konturları örtüşür ([ADR 0061](adr/0061-ortusen-konturlar-cpu-da-birlesir.md)); bu yüzden her yolun kirişleri Vello'ya varmadan CPU'da birleştirilir: örtüşmesiz alt yollar, delikler ters sarımlı. Metinde birleşim ayrı glif başına yapılır ve ötelemeyle taşınır; bir katmanın glifleri tek yoldur ([ADR 0063](adr/0063-her-yol-birlesmis-gider.md)). Vello'nun `path_tiling`'i karo kenarındaki dikey kirişi 0,001 px eğik ince bir parçaya çeviriyor, Metal'in hızlı matematiği `fine`'da o parçanın sağındaki pikselin alanını 1 ± 0,006 yapıyordu; üçüncü yama bilinen değeri yazar ([ADR 0077](adr/0077-vello-sizintisi-fine-alani-solda-tam-bir.md)). Yedi altın kare 4×4'te de kenar kapısını geçer.
 - **Süper örnekleme gereken yerler:** İnce kılcal çizgiler (yüksek kontrastlı serifler), alt piksel hızlarda hareket eden metin, shader'lardaki yüksek frekanslı desenler, perspektif düzlemlerdeki ince ayrıntı.
 - **Yöntem:** Final kalitede uzamsal N× süper örnekleme (§9'daki profillere göre). İndirgeme doğrusal ışıkta, kaliteli bir filtreyle (Lanczos-3 ya da Mitchell-Netravali) yapılır. Kutu filtresi kullanılmaz.
 - **Uyarlamalı süper örnekleme:** Motor, hangi katmanların ince ayrıntı ya da hızlı hareket taşıdığını bilir. Süper örnekleme yalnızca onlara uygulanır, statik düz alanlara uygulanmaz.
-- **Bugün (A3.1, [ADR 0069](adr/0069-dither-ve-super-ornekleme.md)):**
+- **Bugün (A3.1 ve A3.1b, [ADR 0069](adr/0069-dither-ve-super-ornekleme.md), [ADR 0077](adr/0077-vello-sizintisi-fine-alani-solda-tam-bir.md)):**
   - **Kime:** metin katmanları ve hareket eden katmanlar. Hareketi motor saptar: yerleşimi ya da çizimi yarım kare önce ya da sonra farklı olan katman.
-  - **Nasıl:** final'de 2×2 örnekle, doğrusal ışıkta ve ayrılabilir Mitchell–Netravali (B = C = 1/3) ile indirgenir.
+  - **Nasıl:** final'de 4×4 örnekle ([ADR 0077](adr/0077-vello-sizintisi-fine-alani-solda-tam-bir.md)), doğrusal ışıkta ve ayrılabilir Mitchell–Netravali (B = C = 1/3) ile indirgenir.
   - **Ağırlıklar:** gölgelendiricinin sırasında tam 1'e toplanır. Bütünüyle örtülen piksel tek örnekteki bitini korur.
-  - **Ölçüldü:** kılcal titreme 0,0774'ten 0,0262'ye, metnin kenar hatası 0,00089'dan 0,00012'ye indi.
-  - **4×4:** titremeyi 0,0077'ye indiriyor, ama Vello'nun bir sızıntısı yüzünden föyde kenar kapısını geçmiyor; kurucu kararı. Lanczos-3 ölçüldü: halkası %7,5, seçilmedi.
-  - **Karo sınırı:** Vello tek render'da 2¹⁶ karodan fazlasını taşıyamıyor; süper örnekler şeritlerle çizilir.
+  - **Ölçüldü:** kılcal titreme tek örnekte 0,0774, 2×2'de 0,0262, 4×4'te 0,0077 (kusursuz 8 bit örneklerle 0,0073); metnin ortalama kenar hatası 0,00089'dan 0,00010'a, föyün en büyüğü 0,00345'ten 0,0017'ye indi.
+  - **Bedel:** metin karesi 2×2'ye göre 2–2,6 kat yavaş (föy 28 → 63 ms, 4K föy 93 → 244 ms); 4K hareketli metin filmi ProRes'te %39 uzun. Lanczos-3 ölçüldü: halkası %7,5, seçilmedi.
+  - **Karo sınırı:** Vello tek render'da 2¹⁶ karodan fazlasını taşıyamıyor; süper örnekler şeritlerle çizilir (1080p 4×4'te 2, 4K'da 8 şerit). Metal'in doku sınırı 16 384 örnek: 4K'nın ötesinde final adıyla reddedilir.
   - **Referans:** CPU referansı aynı örnekleri aynı süzgeçle indirger.
 
 ---
@@ -177,7 +177,7 @@ Kararlar ilgili adımlarda ADR ile verilir. Şartnameye ışık ve malzeme eklem
 | `final` | Teslim | Hedef (≤4K) | Seçici 4× | Uyarlamalı, ≤32 örnek | f32 |
 | `master` | Arşiv, broadcast, sonradan işleme | 4K–8K, HDR (S2) | Seçici 4–8× | Uyarlamalı, ≤64 örnek | f32 |
 
-Profiller aynı belgeden aynı görüntüyü üretir; aralarındaki fark yalnızca kalite ve maliyettir. `review` ile `final` arasında kompozisyon ya da zamanlama farkı olmaz. **Bugün** `final`'in süper örneklemesi 2×2'dir. 4×4, Vello'nun ölçülen bir sızıntısı kapanınca kurucu kararıyla gelir ([ADR 0069](adr/0069-dither-ve-super-ornekleme.md)). Obtüratör belge onu taşıyana kadar kapalıdır ([ADR 0070](adr/0070-hareket-bulanikligi.md)).
+Profiller aynı belgeden aynı görüntüyü üretir; aralarındaki fark yalnızca kalite ve maliyettir. `review` ile `final` arasında kompozisyon ya da zamanlama farkı olmaz. **Bugün** `final`'in süper örneklemesi seçici 4×4'tür ([ADR 0069](adr/0069-dither-ve-super-ornekleme.md), [ADR 0077](adr/0077-vello-sizintisi-fine-alani-solda-tam-bir.md)). Obtüratör belge onu taşıyana kadar kapalıdır ([ADR 0070](adr/0070-hareket-bulanikligi.md)).
 
 ---
 
@@ -226,7 +226,7 @@ Her final render bu kapılardan geçer. Geçemeyen çıktı teslim edilmez; sist
 |---|---|---|
 | **Kenar doğruluğu** | Altın karelerde, yüksek örneklemli CPU referans render'ına karşı ortalama ve en büyük hata, doğrusal ışıkta ([ADR 0055](adr/0055-cpu-referansi-ve-kenar-dogrulugu.md)) | En büyük ≤ 1/255, ortalama ≤ 0,5/255: 8 bit kapsamanın sınırı (öneri) |
 | **Kılcal titreme** | Hareket halindeki metinde kareler arası parlaklık varyansı: yatay kayan metinde bir satırın toplam ışığının değişimi ([ADR 0057](adr/0057-kalite-kapilari-ilk-set.md)) | ≤ 0,1 parlaklık × px (öneri) |
-| **Bantlaşma** | Kodlama **sonrası** gradyan bölgelerinde basamak tespiti ([ADR 0057](adr/0057-kalite-kapilari-ilk-set.md)) | Sıfır görünür bant: en az 8 px'lik iki plato arasında bir 8 bit kodluk basamak, kaynak orada her pikselde değişirken (ev kuralı) |
+| **Bantlaşma** | Kodlama **sonrası** gradyan bölgelerinde basamak tespiti ([ADR 0057](adr/0057-kalite-kapilari-ilk-set.md)); test düz rampayı ve iki açık çubuğun kestiği rampayı ister ([ADR 0078](adr/0078-kenarli-gradyan-x264-qpmax.md)) | Sıfır görünür bant: en az 8 px'lik iki plato arasında bir 8 bit kodluk basamak, kaynak orada her pikselde değişirken (ev kuralı) |
 | **Marka rengi** | Marka renk kartı, SDR çıktıda | ΔE2000 < 0,5 (öneri) |
 | **Renk etiketleri** | Çıktı dosyasında birincil renkler, aktarım, matris, aralık | Eksiksiz ve doğru |
 | **Flaş** | Herhangi bir saniyedeki flaş sayısı | ≤ 3 (WCAG 2.3.1) |

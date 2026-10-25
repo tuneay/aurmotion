@@ -19,7 +19,7 @@
 //! and with the shipped dither.
 //!
 //! ```text
-//! cargo run --release -p atelier-engine --example dither_sweep -- [out=<dir>] [ramps]
+//! cargo run --release -p atelier-engine --example dither_sweep -- [out=<dir>] [ramps] [x264=<options>…]
 //! ```
 
 #![expect(
@@ -44,6 +44,7 @@ use atelier_render::{Assets, Renderer, compile};
 const FIRST: &[u8] = include_bytes!("../tests/frames/first-frame.json");
 const SPARKLE: &[u8] = include_bytes!("../tests/frames/sparkle.svg");
 const TEXT: &[u8] = include_bytes!("../tests/frames/text-frame.json");
+const GRAIN: &[u8] = include_bytes!("../tests/frames/grain-frame.json");
 const FONT: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../fonts/fraunces/Fraunces[SOFT,WONK,opsz,wght].ttf"
@@ -180,9 +181,21 @@ fn planes(rgb16: &[u16], w: u32, h: u32, layout: Layout, method: Method, frame: 
 fn encode(
     ffmpeg: &Ffmpeg,
     out: &Path,
-    (w, h, codec): (u32, u32, Codec),
+    shape: (u32, u32, Codec),
     count: i64,
     method: Method,
+    frame: impl Fn(i64) -> Vec<u16>,
+) -> u64 {
+    encode_tuned(ffmpeg, out, shape, count, (method, ""), frame)
+}
+
+/// As [`encode`], with x264 options on top of the product's (`""`: none).
+fn encode_tuned(
+    ffmpeg: &Ffmpeg,
+    out: &Path,
+    (w, h, codec): (u32, u32, Codec),
+    count: i64,
+    (method, x264): (Method, &str),
     frame: impl Fn(i64) -> Vec<u16>,
 ) -> u64 {
     let format = VideoFormat {
@@ -191,7 +204,11 @@ fn encode(
         rate: RATE,
         codec,
     };
-    let mut encoder = Encoder::start(ffmpeg, format, out).unwrap();
+    let mut encoder = if x264.is_empty() {
+        Encoder::start(ffmpeg, format, out).unwrap()
+    } else {
+        Encoder::start_tuned(ffmpeg, format, out, x264).unwrap()
+    };
     // A still source is converted once: the still methods give the same planes every frame.
     let still = matches!(
         method,
@@ -227,11 +244,16 @@ fn kbps(bytes: u64, frames: i64) -> f64 {
 /// A horizontal ramp from `from` to `to` (8-bit codes) in 16-bit codes; with `bars`, crossed
 /// by a horizontal bar 40 px tall and a vertical one 30 px wide, both light.
 fn ramp(from: [u32; 3], to: [u32; 3], w: u32, h: u32, bars: bool) -> Vec<u16> {
+    ramp_at(from, to, w, h, bars.then_some((w / 3, h / 2)))
+}
+
+/// As [`ramp`], the bars' top left at `bars` (x of the vertical one, y of the horizontal one).
+fn ramp_at(from: [u32; 3], to: [u32; 3], w: u32, h: u32, bars: Option<(u32, u32)>) -> Vec<u16> {
     let mut rgb = Vec::new();
     for y in 0..h {
         for x in 0..w {
-            let bar =
-                bars && ((h / 2..h / 2 + 40).contains(&y) || (w / 3..w / 3 + 30).contains(&x));
+            let bar = bars
+                .is_some_and(|(bx, by)| (by..by + 40).contains(&y) || (bx..bx + 30).contains(&x));
             for c in 0..3 {
                 let (a, b) = (from[c] * 257, to[c] * 257);
                 let v = if bar {
@@ -296,6 +318,15 @@ fn main() {
     let ffmpeg = Ffmpeg::system().unwrap();
     let mut report = String::new();
     let _ = writeln!(report, "{} ({})", ffmpeg.version, ffmpeg.libavcodec);
+    let variants: Vec<&str> = args
+        .iter()
+        .filter_map(|a| a.strip_prefix("x264="))
+        .collect();
+    if !variants.is_empty() {
+        print!("{report}");
+        settings(&ffmpeg, &out_dir, &variants);
+        return;
+    }
 
     // Ramps, the source still; bands summed over every frame.
     let dark = ([0x10, 0x14, 0x18], [0x2a, 0x34, 0x40]);
@@ -485,5 +516,265 @@ fn main() {
         }
         print!("{report}");
         report.clear();
+    }
+}
+
+fn args_where() -> bool {
+    std::env::args().any(|a| a == "where")
+}
+
+/// The encoder's settings under the shipped dither (A3.1b): for each `x264=<options>`
+/// (`x264=` alone: the product's own), the ramps (the barred one first: AQ raised the QP of the
+/// blocks a long edge crosses and wiped the dither there), the brand lattice after the codec
+/// (ADR 0041's bound 1.56), and the films' bit rates with the CRF watch on the text film's first
+/// frame (ADR 0064: mean < 1, worst ≤ 12 luma codes).
+#[expect(clippy::too_many_lines, reason = "one measurement, read top to bottom")]
+fn settings(ffmpeg: &Ffmpeg, out_dir: &Path, variants: &[&str]) {
+    let dark = ([0x10, 0x14, 0x18], [0x2a, 0x34, 0x40]);
+    let (gray, blue) = (
+        ([0x70; 3], [0x80; 3]),
+        ([0x1d, 0x2b, 0x7a], [0x2f, 0x4b, 0xd8]),
+    );
+    let cases = [
+        (
+            "dark with bars 1280×720×3",
+            dark,
+            (1280, 720, 3),
+            Some((426, 360)),
+        ),
+        (
+            "dark with bars 1280×720×60",
+            dark,
+            (1280, 720, 60),
+            Some((426, 360)),
+        ),
+        (
+            "dark with bars moved 1280×720×3",
+            dark,
+            (1280, 720, 3),
+            Some((437, 365)),
+        ),
+        (
+            "gray with bars 1280×720×3",
+            gray,
+            (1280, 720, 3),
+            Some((426, 360)),
+        ),
+        (
+            "blue with bars 1280×720×3",
+            blue,
+            (1280, 720, 3),
+            Some((426, 360)),
+        ),
+        ("dark 1280×720×60", dark, (1280, 720, 60), None),
+        ("gray 1280×720×60", gray, (1280, 720, 60), None),
+        ("blue 1280×720×60", blue, (1280, 720, 60), None),
+        ("dark 640×64×3", dark, (640, 64, 3), None),
+        ("dark 640×720×3", dark, (640, 720, 3), None),
+    ];
+    let sources: Vec<(Vec<u16>, Vec<atelier_engine::gate::Run>)> = cases
+        .iter()
+        .map(|&(_, (from, to), (w, h, _), bars)| {
+            let s = ramp_at(from, to, w, h, bars);
+            let runs = gradient_runs(&s, w, h);
+            (s, runs)
+        })
+        .collect();
+    let lattice: Vec<u32> = (0..16u32)
+        .flat_map(|r| {
+            (0..16u32).flat_map(move |g| (0..16u32).map(move |b| (r << 16) | (g << 8) | b))
+        })
+        .map(|c| c * 17)
+        .collect();
+    let card = |color: u32| -> Vec<u16> {
+        let px = [color >> 16, (color >> 8) & 0xff, color & 0xff]
+            .map(|v| u16::try_from(v * 257).unwrap());
+        (0..64 * 64).flat_map(|_| px).collect()
+    };
+    // The films, rendered once.
+    let mut renderer = Renderer::new().unwrap();
+    let mut first_assets = Assets::new();
+    first_assets.insert(SPARKLE.to_vec());
+    let mut text_assets = Assets::new();
+    text_assets.insert(std::fs::read(FONT).unwrap_or_else(|e| panic!("{FONT}: {e}")));
+    let mut films = Vec::new();
+    for (name, json, assets, count) in [
+        ("first-frame", FIRST, &first_assets, 60),
+        ("text-frame", TEXT, &text_assets, 30),
+    ] {
+        let doc = parse_document(json).unwrap();
+        let solution = atelier_solver::solve(&doc).unwrap();
+        let mut frames = Vec::new();
+        let mut edge = Vec::new();
+        for n in 0..count {
+            let scene = atelier_eval::evaluate(&doc, &solution, n).unwrap();
+            let graph = compile(&scene, assets).unwrap();
+            if n == 0 {
+                edge = reference(&graph).edge;
+            }
+            frames.push(renderer.render(&graph).unwrap().rgb16());
+        }
+        films.push((name, count, frames, edge));
+    }
+    // The grain film (ADR 0071): the dark palette under grain σ 0.77 code, new every frame, one
+    // second; the content qpmax costs most.
+    let grain = parse_document(
+        String::from_utf8(GRAIN.to_vec())
+            .unwrap()
+            .replace(
+                "\"milli\": 0\n        },\n        \"flow\"",
+                "\"milli\": 770\n        },\n        \"flow\"",
+            )
+            .as_bytes(),
+    )
+    .unwrap();
+    let grain_frames: Vec<Vec<u16>> = (0..30)
+        .map(|n| {
+            atelier_engine::render_frame(&grain, n, &Assets::new(), &mut renderer)
+                .unwrap()
+                .frame
+                .rgb16()
+        })
+        .collect();
+    assert_ne!(grain_frames[0], grain_frames[1], "the grain moves");
+    films.push(("grain-frame", 30, grain_frames, vec![false; 1280 * 720]));
+    for &x264 in variants {
+        let mut report = String::new();
+        let label = if x264.is_empty() {
+            "(the product's)"
+        } else {
+            x264
+        };
+        let _ = writeln!(report, "\nx264 {label}");
+        let quick = std::env::args().any(|a| a == "bars");
+        for ((name, _, (w, h, n), bars), (source, runs)) in cases.iter().zip(&sources) {
+            if quick && bars.is_none() {
+                continue;
+            }
+            let out = out_dir.join("settings-ramp.mp4");
+            let bytes = encode_tuned(
+                ffmpeg,
+                &out,
+                (*w, *h, Codec::H264),
+                *n,
+                (Method::Shipped, x264),
+                |_| source.clone(),
+            );
+            let found = decoded_bands(ffmpeg, &out, Layout::Yuv420p8, (*w, *h), runs);
+            let _ = writeln!(
+                report,
+                "  ramp {name}: {} visible bands, widest plateau {} px; {:.0} kbit/s",
+                found.visible,
+                found.widest,
+                kbps(bytes, *n)
+            );
+            if found.visible > 0 && *n <= 3 {
+                // Where: per frame, and the runs' distance from the nearer bar (rows from the
+                // horizontal one for row runs, columns from the vertical one for column runs).
+                let mut decoder = ffmpeg
+                    .decoder(&out, Layout::Yuv420p8)
+                    .unwrap()
+                    .sized(*w, *h);
+                let mut k = 0;
+                while let Some(p) = decoder.next_frame().unwrap() {
+                    let mut near = [0u64; 5];
+                    for run in runs {
+                        let b = bands(&p, std::slice::from_ref(run)).visible;
+                        if b == 0 {
+                            continue;
+                        }
+                        if k == 0 && args_where() {
+                            let _ = writeln!(
+                                report,
+                                "      {} {} from {} len {}: {b}",
+                                if run.vertical { "column" } else { "row" },
+                                run.line,
+                                run.start,
+                                run.len
+                            );
+                        }
+                        let (bx, by) = bars.unwrap_or((w / 3, h / 2));
+                        let d = if run.vertical {
+                            run.line.abs_diff(bx).min(run.line.abs_diff(bx + 29))
+                        } else {
+                            run.line.abs_diff(by).min(run.line.abs_diff(by + 39))
+                        };
+                        near[match d {
+                            0..=8 => 0,
+                            9..=16 => 1,
+                            17..=32 => 2,
+                            33..=64 => 3,
+                            _ => 4,
+                        }] += b;
+                    }
+                    let _ = writeln!(
+                        report,
+                        "    frame {k}: {} bands; by distance from the bar ≤8 {} ≤16 {} ≤32 {} ≤64 {} farther {}",
+                        near.iter().sum::<u64>(),
+                        near[0],
+                        near[1],
+                        near[2],
+                        near[3],
+                        near[4]
+                    );
+                    k += 1;
+                }
+            }
+        }
+        if quick {
+            print!("{report}");
+            continue;
+        }
+        let n = i64::try_from(lattice.len()).unwrap();
+        let out = out_dir.join("settings-cards.mp4");
+        encode_tuned(
+            ffmpeg,
+            &out,
+            (64, 64, Codec::H264),
+            n,
+            (Method::Shipped, x264),
+            |i| card(lattice[usize::try_from(i).unwrap()]),
+        );
+        let mut cards = ffmpeg
+            .decoder(&out, Layout::Yuv420p8)
+            .unwrap()
+            .sized(64, 64);
+        let mut worst = 0.0f64;
+        for &color in &lattice {
+            let got = cards.next_frame().unwrap().unwrap();
+            worst = worst.max(delta_e2000(hex(color), decoded_center(&got)));
+        }
+        let _ = writeln!(
+            report,
+            "  brand lattice after the codec: worst ΔE2000 {worst:.4}"
+        );
+        for (name, count, frames, edge) in &films {
+            let out = out_dir.join(format!("settings-{name}.mp4"));
+            let bytes = encode_tuned(
+                ffmpeg,
+                &out,
+                (1280, 720, Codec::H264),
+                *count,
+                (Method::Shipped, x264),
+                |k| frames[usize::try_from(k).unwrap()].clone(),
+            );
+            let decoded = ffmpeg
+                .decoder(&out, Layout::Yuv420p8)
+                .unwrap()
+                .sized(1280, 720)
+                .next_frame()
+                .unwrap()
+                .unwrap();
+            let sent = planes(&frames[0], 1280, 720, Layout::Yuv420p8, Method::Shipped, 0);
+            let codec = luma_error(&decoded, &sent, edge);
+            let _ = writeln!(
+                report,
+                "  film {name}: {:.0} kbit/s; frame 0 edge luma against the sent planes {:.2} / {:.0}",
+                kbps(bytes, *count),
+                codec.0,
+                codec.1
+            );
+        }
+        print!("{report}");
     }
 }

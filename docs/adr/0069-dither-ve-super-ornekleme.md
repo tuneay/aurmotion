@@ -1,6 +1,6 @@
 # 0069. Dither ve süper örnekleme: 8 bit H.264'te durağan mavi gürültü, değişen yerde, üç kod geniş; metin ve hareket eden katmanlar 2×2 örnekle çizilir, doğrusal ışıkta Mitchell–Netravali ile indirgenir; Vello'nun karo sınırı şeritlerle aşılır
 
-- **Durum:** Kabul edildi (2026-10-25, kullanıcı onayı). Kurucu final için 4×4'ü seçti ("En iyisi 4x4 ise eğer onu yapalım sorun değil"); 3.1b sızıntıyı kapatıp 4×4'e çıkar, o güne kadar 2×2
+- **Durum:** Kabul edildi (2026-10-25, kullanıcı onayı). Kurucu final için 4×4'ü seçti ("En iyisi 4x4 ise eğer onu yapalım sorun değil"); 3.1b sızıntıyı kapattı ve final 4×4'e çıktı: [0077](0077-vello-sizintisi-fine-alani-solda-tam-bir.md); kenarlı gradyan: [0078](0078-kenarli-gradyan-x264-qpmax.md)
 - **Tarih:** 2026-10-25
 - **Kaynak:** [`render-mimarisi.md`](../render-mimarisi.md) §0 (kural 2, 3, 6), §4, §8, §9, §12; [0041](0041-video-renk-hatti.md), [0055](0055-cpu-referansi-ve-kenar-dogrulugu.md), [0056](0056-altin-kareler.md), [0057](0057-kalite-kapilari-ilk-set.md), [0060](0060-vello-kalir-egriler-cpu-da-duzlesir.md), [0063](0063-her-yol-birlesmis-gider.md), [0064](0064-crf-10-kalir-nobet-dirsege-bagli.md); `crates/atelier-media/src/{dither,ycbcr,encode}.rs`, `crates/atelier-render/src/{resolve.rs,resolve.wgsl,compositor.rs,vello_backend.rs}`, `crates/atelier-engine/src/{exposure,reference}.rs`, `crates/atelier-engine/examples/{dither_sweep,supersample_sweep}.rs`
 
