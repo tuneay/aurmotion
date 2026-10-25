@@ -219,3 +219,18 @@ fn what_the_engine_cannot_evaluate_is_named() {
     );
     assert_eq!(named.measured.value.num, 0);
 }
+
+#[test]
+fn a_fonts_family_is_read_for_its_licence_record() {
+    let path = format!(
+        "{}/../../fonts/{}",
+        env!("CARGO_MANIFEST_DIR"),
+        crate::common::FONT
+    );
+    let bytes = std::fs::read(&path).unwrap();
+    assert_eq!(
+        atelier_perception::sample::family(&bytes).as_deref(),
+        Some("Fraunces")
+    );
+    assert_eq!(atelier_perception::sample::family(b"not a font"), None);
+}

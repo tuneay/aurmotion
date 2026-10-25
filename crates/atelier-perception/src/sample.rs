@@ -48,6 +48,19 @@ impl Assets {
     }
 }
 
+/// A font file's family name for its licence record (`TYP-10`): the typographic family if the
+/// `name` table has one, the family otherwise; `None` for bytes that are not a font.
+#[must_use]
+pub fn family(font: &[u8]) -> Option<String> {
+    use skrifa::MetadataProvider;
+    use skrifa::string::StringId;
+    let font = skrifa::FontRef::new(font).ok()?;
+    [StringId::TYPOGRAPHIC_FAMILY_NAME, StringId::FAMILY_NAME]
+        .into_iter()
+        .find_map(|id| font.localized_strings(id).english_or_first())
+        .map(|name| name.chars().collect())
+}
+
 /// The film's telemetry: every layer on every frame of its span.
 ///
 /// # Errors

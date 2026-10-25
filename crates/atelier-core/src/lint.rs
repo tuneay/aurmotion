@@ -5,10 +5,11 @@
 use std::collections::BTreeMap;
 
 use atelier_doc::{Document, Value};
+use atelier_perception::agent::Evidence;
 use atelier_perception::{Level, lint as rules};
 
-/// `{"findings": [{"rule", "level", "path", "detail"}…]}`, in the linters' order; `level` is
-/// `warning` or `error`.
+/// `{"findings": [{"rule", "level", "evidence", "path", "detail"}…]}`, in the linters' order;
+/// `level` is `warning` or `error`, `evidence` `standard`, `recommendation` or `house_rule`.
 #[must_use]
 pub fn lint(doc: &Document) -> Value {
     let findings = rules(doc)
@@ -18,9 +19,15 @@ pub fn lint(doc: &Document) -> Value {
                 Level::Warning => "warning",
                 Level::Error => "error",
             };
+            let evidence = match f.evidence {
+                Evidence::Standard => "standard",
+                Evidence::Recommendation => "recommendation",
+                Evidence::HouseRule => "house_rule",
+            };
             Value::Object(BTreeMap::from([
                 ("rule".to_owned(), Value::String(f.rule.to_owned())),
                 ("level".to_owned(), Value::String(level.to_owned())),
+                ("evidence".to_owned(), Value::String(evidence.to_owned())),
                 ("path".to_owned(), Value::String(f.path)),
                 ("detail".to_owned(), Value::String(f.detail)),
             ]))
