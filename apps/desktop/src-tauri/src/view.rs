@@ -97,6 +97,9 @@ pub(crate) struct Ivars {
     target: Cell<f64>,
     /// Frames presented.
     frames: Cell<u64>,
+    /// When the paused display link was let run again (0: it was not paused), for the first
+    /// tick's delay.
+    resumed: Cell<f64>,
 }
 
 define_class!(
@@ -318,6 +321,11 @@ define_class!(
         #[unsafe(method(step:))]
         fn step(&self, link: &CADisplayLink) {
             self.ivars().target.set(link.targetTimestamp());
+            let resumed = self.ivars().resumed.replace(0.0);
+            if resumed > 0.0 {
+                let ms = (telemetry::now() - resumed) * 1e3;
+                telemetry::event("link", serde_json::json!({ "first_tick_ms": ms }));
+            }
             shell::tick(link.targetTimestamp());
         }
     }
@@ -332,6 +340,7 @@ impl SurfaceView {
             sync_resize: Cell::new(true),
             target: Cell::new(0.0),
             frames: Cell::new(0),
+            resumed: Cell::new(0.0),
         });
         // SAFETY: NSView's designated initializer on a freshly allocated instance.
         let this: Retained<Self> = unsafe { msg_send![super(this), initWithFrame: frame] };
@@ -528,6 +537,20 @@ impl SurfaceView {
         }
         if let Some(layer) = self.ivars().layer.get() {
             layer.setDisplaySyncEnabled(!on);
+        }
+    }
+
+    /// Pauses the display link (`true`) while nothing moves and nothing waits for a tick, or
+    /// lets it run again (findings G5): an idle app does not wake at the screen's rate.
+    pub(crate) fn set_paused(&self, paused: bool) {
+        if let Some(link) = self.ivars().link.get()
+            && link.isPaused() != paused
+        {
+            link.setPaused(paused);
+            if !paused {
+                self.ivars().resumed.set(telemetry::now());
+            }
+            telemetry::event("link", serde_json::json!({ "paused": paused }));
         }
     }
 

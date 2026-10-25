@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # The viewer's measurement runs (docs/a2.6-goruntuleyici-raporu.md §3), on the release binary.
-# Usage: apps/desktop/measure/run.sh <play|scrub|seam|exit> <out dir> <document.json> [asset…]
+# Usage: apps/desktop/measure/run.sh <play|scrub|seam|exit|idle> <out dir> <document> [asset…]
 #   play   8 s of playback after a 2 s hold; the resident size is sampled every half second.
 #   scrub  4 s of synthetic scrubs: a virtual pointer event a tick, uniformly in the last frame.
 #   seam   8 s of programmatic resizing with a magenta window ground and a black backdrop,
 #          recorded with screencapture over the window's largest extent; seam.py counts magenta.
 #   exit   the two ways out: the script's quit, and closing the window as a person does.
+#   idle   12 s idle, one edit, 5 s for its proof, 10 s idle (findings G5): the link pauses, the engine's
+#          replies wake it; the analyzer reports the CPU of each idle stage. A package as the
+#          document times its saves too.
 # Each run writes <out dir>/<mode>-<document>.jsonl and the analyzer's summary beside it.
 # Every launch must end with status 0, no new crash report, and a teardown event: the shell,
 # the child windows and the backdrop released on the main thread while AppKit still runs, so
@@ -14,6 +17,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 mode=$1; out=$2; doc=$3; shift 3
 name=$(basename "$doc" .json)
+name=${name%.aurmotion}
 bin=target/release/atelier-desktop
 [[ -n "${CARGO_TARGET_DIR:-}" ]] && bin="$CARGO_TARGET_DIR/release/atelier-desktop"
 mkdir -p "$out"
@@ -23,7 +27,8 @@ case "$mode" in
   scrub) run="wait:2,scrub:4,quit" ;;
   seam) run="wait:3,stress:8,wait:1,quit" ;;
   exit) run="wait:1,quit" ;;
-  *) echo "usage: $0 <play|scrub|seam|exit> <out dir> <document.json> [asset…]" >&2; exit 2 ;;
+  idle) run="wait:3,idle:12,edit,idle:5,idle:10,quit" ;;
+  *) echo "usage: $0 <play|scrub|seam|exit|idle> <out dir> <document> [asset…]" >&2; exit 2 ;;
 esac
 reports="$HOME/Library/Logs/DiagnosticReports"
 # Checks how a launch ended: its status, a crash report newer than the marker, the teardown.

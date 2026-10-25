@@ -134,6 +134,14 @@ enum Stage {
     Quit,
     /// Closes the window as a person does; the app exits with its last window.
     Close,
+    /// Lets the app go idle for this long: the display link may pause; a thread wakes it at
+    /// the end (findings G5).
+    Idle(f64),
+    /// One edit as the inspector makes it: the first pixel parameter of the first layer, one
+    /// pixel more (the package's write path, the engine's wake).
+    Edit,
+    /// Saves the document as a new package at this path, as the save panel would.
+    SaveAs(PathBuf),
 }
 
 struct Script {
@@ -145,6 +153,16 @@ struct Script {
 }
 
 impl Script {
+    /// Whether the display link may pause: no scripted run, or its current stage is an idle
+    /// one that has started (its thread wakes the link at its end).
+    fn lets_idle(&self) -> bool {
+        match self.stages.get(self.index) {
+            None => true,
+            Some(Stage::Idle(_)) => self.started.is_some(),
+            Some(_) => false,
+        }
+    }
+
     fn from_env() -> Script {
         let stages = std::env::var("ATELIER_DESKTOP_RUN")
             .ok()
@@ -161,6 +179,9 @@ impl Script {
                             "fullscreen" => Some(Stage::FullScreen),
                             "quit" => Some(Stage::Quit),
                             "close" => Some(Stage::Close),
+                            "idle" => Some(Stage::Idle(seconds.unwrap_or(10.0))),
+                            "edit" => Some(Stage::Edit),
+                            "save" => Some(Stage::SaveAs(PathBuf::from(arg))),
                             _ => None,
                         }
                     })
@@ -290,19 +311,58 @@ struct Shell {
     interactive_until: f64,
 }
 
+/// The process's processor time so far, every thread, seconds: the scripted idle stage's CPU
+/// (findings G5).
+fn cpu_seconds() -> f64 {
+    unsafe extern "C" {
+        fn clock() -> std::ffi::c_ulong;
+    }
+    // SAFETY: the C library's `clock` takes nothing and only reads the process's times.
+    let ticks = unsafe { clock() };
+    // CLOCKS_PER_SEC is 1 000 000 on macOS.
+    #[expect(clippy::cast_precision_loss, reason = "microseconds of processor time")]
+    let seconds = ticks as f64 / 1e6;
+    seconds
+}
+
 /// How often the frame hashes noted for a package's cache are written, seconds: a write is one
 /// transaction for every hash since the last.
 const FLUSH_S: f64 = 0.5;
 
-/// Runs `f` on the shell unless the shell is busy (a re-entrant `AppKit` call) or not installed.
+/// Runs `f` on the shell unless the shell is busy (a re-entrant `AppKit` call) or not installed;
+/// afterwards the display link runs for at least one tick, which pauses it again if nothing
+/// waits (findings G5). Whatever came in, an input, a command or a menu item, is answered on
+/// that tick at the latest.
 fn with<R>(f: impl FnOnce(&mut Shell) -> R) -> Option<R> {
+    with_shell(f, true)
+}
+
+fn with_shell<R>(f: impl FnOnce(&mut Shell) -> R, wake: bool) -> Option<R> {
     SHELL
         .try_with(|cell| {
             let mut slot = cell.try_borrow_mut().ok()?;
-            slot.as_mut().map(f)
+            let shell = slot.as_mut()?;
+            let out = f(shell);
+            if wake {
+                shell.view.set_paused(false);
+            }
+            Some(out)
         })
         .ok()
         .flatten()
+}
+
+/// Lets the display link run again: a child window's input or an engine reply may want the
+/// next tick. Does nothing while the shell is busy (it is ticking, or an `AppKit` call re-entered
+/// it): the tick or the outer call decides.
+pub(crate) fn wake() {
+    let _ = SHELL.try_with(|cell| {
+        if let Ok(slot) = cell.try_borrow()
+            && let Some(shell) = slot.as_ref()
+        {
+            shell.view.set_paused(false);
+        }
+    });
 }
 
 /// The drag spring for the playhead: `motion.drag`.
@@ -413,7 +473,19 @@ unsafe fn install(
     let seam = std::env::var("ATELIER_DESKTOP_SEAM").ok();
     let view = place(mtm, &webview, &ns_window, palette, seam.as_deref());
     let seam = seam.is_some();
-    let engine = match Engine::start() {
+    // An engine reply wakes an idle shell: at most one wake waits on the main thread at once.
+    let waiting = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let waker = handle.clone();
+    let engine = match Engine::start(move || {
+        use std::sync::atomic::Ordering;
+        if !waiting.swap(true, Ordering::AcqRel) {
+            let waiting = Arc::clone(&waiting);
+            let _ = waker.run_on_main_thread(move || {
+                waiting.store(false, Ordering::Release);
+                wake();
+            });
+        }
+    }) {
         Ok(engine) => engine,
         Err(e) => {
             telemetry::event("fatal", json!({ "error": e }));
@@ -786,13 +858,16 @@ pub(crate) fn appearance_changed() {
 
 /// A display link tick. A scripted quit or close happens here, outside the shell's borrow.
 pub(crate) fn tick(target: f64) {
-    let outcome = with(|s| {
-        s.tick(target);
-        (
-            s.leave.take().map(|l| (l, s.window.clone())),
-            s.pending_frame.take().map(|f| (s.ns_window.clone(), f)),
-        )
-    });
+    let outcome = with_shell(
+        |s| {
+            s.tick(target);
+            (
+                s.leave.take().map(|l| (l, s.window.clone())),
+                s.pending_frame.take().map(|f| (s.ns_window.clone(), f)),
+            )
+        },
+        false,
+    );
     let Some((leave, resize)) = outcome else {
         return;
     };
@@ -1457,6 +1532,13 @@ impl Shell {
                 "size": [opened.width, opened.height],
                 "open_ms": opened.open_ms,
                 "found": opened.found.iter().map(|p| p.display().to_string()).collect::<Vec<_>>(),
+                "package": loaded.as_ref().map(|l| json!({
+                    "seq": l.editor.seq(),
+                    "snapshot": l.stats.snapshot,
+                    "replayed": l.stats.replayed,
+                    "replay_ms": l.stats.ms,
+                    "damaged": l.stats.damaged.len(),
+                })),
             }),
         );
         let critiques_path = self.critiques.take();
@@ -1805,6 +1887,31 @@ impl Shell {
             self.present(Cause::Tick);
         }
         self.script(now);
+        if self.idle() {
+            self.view.set_paused(true);
+        }
+    }
+
+    /// Whether nothing moves and nothing waits for a tick: no playback, no settling playhead,
+    /// no drag, no motion in the child windows or the director moment, nothing left to draw,
+    /// the window shown and no scripted run. Inputs, commands and engine replies wake the link
+    /// (`with`, `wake`).
+    fn idle(&self) -> bool {
+        let film_still = self.film.as_ref().is_none_or(|f| {
+            !f.playback.playing() && !f.follower.moving() && f.session.moment.is_none()
+        });
+        film_still
+            && !self.dirty
+            && !self.animating
+            && self.drag == Drag::None
+            && self.pending_input.is_none()
+            && self.interactive_until == 0.0
+            && self.pending_frame.is_none()
+            && self.leave.is_none()
+            && self.shown
+            && self.panel_ready
+            && self.script.lets_idle()
+            && !std::env::var("ATELIER_DESKTOP_IDLE").is_ok_and(|v| v == "0")
     }
 
     /// Steps the director moment: the card's close, the line, the move, the glow.
@@ -1918,6 +2025,22 @@ impl Shell {
     }
 
     /// Drives the scripted run, one stage after another.
+    /// The script's edit: the first pixel parameter of the first layer, one pixel more, as the
+    /// inspector writes it.
+    fn script_edit(&mut self) {
+        let param = self.film.as_ref().and_then(|f| {
+            f.session.view.layers.iter().find_map(|l| {
+                l.props.iter().find_map(|(name, value)| match value {
+                    atelier_doc::PropValue::Px(v) => Some((l.id.clone(), name.clone(), v + 1)),
+                    _ => None,
+                })
+            })
+        });
+        if let Some((layer, prop, v)) = param {
+            self.edit(|s, now| s.set_prop(&layer, &prop, &atelier_doc::PropValue::Px(v), now));
+        }
+    }
+
     fn script(&mut self, now: f64) {
         let Some(stage) = self.script.stages.get(self.script.index).cloned() else {
             return;
@@ -1925,13 +2048,36 @@ impl Shell {
         let started = *self.script.started.get_or_insert_with(|| {
             telemetry::event(
                 "script",
-                json!({ "phase": "start", "stage": format!("{stage:?}") }),
+                json!({ "phase": "start", "stage": format!("{stage:?}"), "cpu_s": cpu_seconds() }),
             );
             now
         });
         let elapsed = now - started;
         let done = match stage {
             Stage::Wait(s) => elapsed >= s,
+            Stage::Idle(s) => {
+                if elapsed == 0.0 {
+                    let app = self.window.app_handle().clone();
+                    std::thread::spawn(move || {
+                        std::thread::sleep(std::time::Duration::from_secs_f64(s));
+                        let _ = app.run_on_main_thread(wake);
+                    });
+                }
+                elapsed >= s
+            }
+            Stage::Edit => {
+                self.script_edit();
+                true
+            }
+            Stage::SaveAs(ref path) => {
+                let started = telemetry::now();
+                self.save_as(path);
+                telemetry::event(
+                    "save_as_ms",
+                    json!({ "ms": (telemetry::now() - started) * 1e3 }),
+                );
+                true
+            }
             Stage::FullScreen => {
                 self.ns_window.toggleFullScreen(None);
                 true
@@ -1993,7 +2139,7 @@ impl Shell {
         if done {
             telemetry::event(
                 "script",
-                json!({ "phase": "end", "stage": format!("{stage:?}") }),
+                json!({ "phase": "end", "stage": format!("{stage:?}"), "cpu_s": cpu_seconds() }),
             );
             self.script.index += 1;
             self.script.started = None;

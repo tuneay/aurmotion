@@ -186,12 +186,13 @@ fn start_build_identity() {
 }
 
 impl Engine {
-    /// Starts the engine thread and waits for its renderer.
+    /// Starts the engine thread and waits for its renderer; `wake` is called on the engine
+    /// thread after every reply, so an idle main thread comes back to read it (findings G5).
     ///
     /// # Errors
     ///
     /// The renderer could not start: no adapter, no device, or Vello could not start.
-    pub fn start() -> Result<Engine, String> {
+    pub fn start(wake: impl Fn() + Send + 'static) -> Result<Engine, String> {
         start_build_identity();
         let shared = Arc::new((Mutex::new(Queue::default()), Condvar::new()));
         let (reply_tx, replies) = mpsc::channel();
@@ -213,7 +214,7 @@ impl Engine {
                     gpu.queue.clone(),
                     gpu.info.clone(),
                 )));
-                run(&worker, &reply_tx, &mut renderer);
+                run(&worker, &reply_tx, &mut renderer, &wake);
             })
             .map_err(|e| format!("engine thread: {e}"))?;
         let (device, queue, info) = ready_rx
@@ -379,7 +380,12 @@ fn next_job(shared: &(Mutex<Queue>, Condvar)) -> Option<Job> {
     }
 }
 
-fn run(shared: &(Mutex<Queue>, Condvar), replies: &mpsc::Sender<Reply>, renderer: &mut Renderer) {
+fn run(
+    shared: &(Mutex<Queue>, Condvar),
+    replies: &mpsc::Sender<Reply>,
+    renderer: &mut Renderer,
+    wake: &dyn Fn(),
+) {
     let mut open: Option<Open> = None;
     while let Some(job) = next_job(shared) {
         let reply = match job {
@@ -439,6 +445,8 @@ fn run(shared: &(Mutex<Queue>, Condvar), replies: &mpsc::Sender<Reply>, renderer
         if replies.send(reply).is_err() {
             return;
         }
+        // The shell reads replies on its tick; an idle shell has no tick until it is woken.
+        wake();
     }
 }
 
