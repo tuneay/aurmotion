@@ -323,6 +323,9 @@ pub struct Session {
     pub asked: Option<Asked>,
     /// Requests made in this session: each request's id tells it apart.
     pub requests: u64,
+    /// The state changed since the suggestions were last worked out over it: done by
+    /// [`Session::settle`] when no drag is on, not on every step of one.
+    pub unsettled: bool,
 }
 
 /// The director's critiques of a document (A4.1's `Critique`, a list): the file given, or
@@ -474,6 +477,7 @@ impl Session {
             trying: None,
             asked: None,
             requests: 0,
+            unsettled: true,
         };
         s.hashes.insert(s.state, Hashes::new(s.frames.clone()));
         s.docs.insert(s.state, Arc::clone(&s.doc));
@@ -488,6 +492,7 @@ impl Session {
         s.take_critiques(critiques);
         s.provide(&opened.provided)?;
         s.refresh_suggestions();
+        s.settle();
         Ok(s)
     }
 
@@ -581,11 +586,7 @@ impl Session {
     fn refresh_suggestions(&mut self) {
         self.suggestions
             .retain(|s| matches!(s.source, Source::Director { .. }));
-        for b in &mut self.branches {
-            if b.decision == Decision::Open {
-                b.work_out(&self.editor);
-            }
-        }
+        self.unsettled = true;
         for finding in atelier_perception::lint(&self.doc) {
             let id = finding.path.trim_start_matches("tokens/").to_owned();
             let frame =
@@ -763,9 +764,25 @@ impl Session {
             proof: None,
         });
         self.refresh_suggestions();
-        self.follow_trying();
         self.update_proof();
         Ok(())
+    }
+
+    /// Works the open suggestions out over the current state and lets the one being tried
+    /// follow it, once after the state changed: the shell calls this on a tick with no drag on
+    /// (a drag's every step is a record, ADR 0093). Returns whether there was anything to do.
+    pub fn settle(&mut self) -> bool {
+        if !self.unsettled {
+            return false;
+        }
+        self.unsettled = false;
+        for b in &mut self.branches {
+            if b.decision == Decision::Open {
+                b.work_out(&self.editor);
+            }
+        }
+        self.follow_trying();
+        true
     }
 
     /// A frame's hash of a state, from any render of it; kept in the package's cache.
@@ -1381,7 +1398,10 @@ impl Session {
         };
         match s.branch() {
             Some(b) => self.branches.get(b).is_some_and(|b| {
-                b.decision == Decision::Open && b.over.as_ref().is_some_and(|o| o.head.is_ok())
+                b.decision == Decision::Open
+                    && b.over
+                        .as_ref()
+                        .is_some_and(|o| o.main == self.state && o.head.is_ok())
             }),
             None => s.writes.is_some(),
         }
@@ -1563,9 +1583,11 @@ impl Session {
         if let Some(i) = self.suggestion_of(b) {
             self.suggestions[i].status = Status::Applied;
         }
-        self.close_trying();
+        // The change first: the head's frames, hashed while it was tried, are the new state's
+        // (the proof comes from them); then the curtain closes without dropping them.
         self.take_change(change, Reach::Paths(paths))
             .map_err(EditError::Path)?;
+        self.close_trying();
         self.keep_branch(b);
         Ok(())
     }
@@ -1752,6 +1774,7 @@ impl Session {
         reduced: bool,
         now: f64,
     ) -> bool {
+        self.settle();
         let Some(s) = self.suggestions.get(i) else {
             return false;
         };
@@ -2496,6 +2519,36 @@ mod tests {
         assert_eq!(y, Some(atelier_doc::to_value(&PropValue::Px(300)).unwrap()));
         // An answer nobody waits for is not taken.
         assert!(s.answer("nobody", vec![proposal("x")], &cost()).is_err());
+    }
+
+    #[test]
+    fn suggestions_follow_the_state_once_it_settles_not_on_every_step() {
+        let o = opened(FIRST);
+        let mut s =
+            Session::open(&o, Path::new("/x/doc.json"), vec![critique(EARLIER)], None).unwrap();
+        assert_eq!(s.branches[0].over.as_ref().unwrap().main, s.state);
+        // A drag's steps: each a record, none works the suggestions out again.
+        for (i, x) in [650, 660, 670].into_iter().enumerate() {
+            let change = s
+                .editor
+                .drag(
+                    "mark: konum",
+                    vec![(
+                        "nodes/mark/props/x".into(),
+                        atelier_doc::to_value(&PropValue::Px(x)).unwrap(),
+                    )],
+                    f64::from(u32::try_from(i).unwrap()),
+                )
+                .unwrap();
+            s.take(change).unwrap();
+            assert_ne!(s.branches[0].over.as_ref().unwrap().main, s.state);
+            assert!(!s.applicable(0), "unknown until worked out over this state");
+        }
+        s.editor.end_run();
+        assert!(s.settle());
+        assert_eq!(s.branches[0].over.as_ref().unwrap().main, s.state);
+        assert!(s.applicable(0));
+        assert!(!s.settle(), "once");
     }
 
     #[test]

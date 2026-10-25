@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The viewer's measurement runs (docs/a2.6-goruntuleyici-raporu.md §3), on the release binary.
-# Usage: apps/desktop/measure/run.sh <play|scrub|seam|exit|idle|drag|click|keys|versions|tour|reopen|director> <out dir> <document> [asset…]
+# Usage: apps/desktop/measure/run.sh <play|scrub|seam|exit|idle|drag|click|keys|clickfull|keysfull|versions|tour|reopen|director> <out dir> <document> [asset…]
 #   play   8 s of playback after a 2 s hold; the resident size is sampled every half second.
 #   scrub  4 s of synthetic scrubs: a virtual pointer event a tick, uniformly in the last frame.
 #   seam   8 s of programmatic resizing with a magenta window ground and a black backdrop,
@@ -13,6 +13,10 @@
 #          the outline, the record per step, the engine's frame of the dragged state, the proof.
 #   click  6 s of lone clicks on the canvas through the event queue, a layer then the ground.
 #   keys   6 s of lone → and ← keys through the event queue.
+#   clickfull, keysfull  the same in full screen (the window's only layer on the display).
+#          With ATELIER_DESKTOP_OPAQUE=1 the surface is opaque everywhere, as a canvas on its own
+#          opaque layer would be (A7.4, ADR 0099 §7): the panels go black, the first present
+#          after rest is what is measured.
 #   versions  the document saved as a package, a version named, an edit, the version beside it
 #          (its open), the hash report of the current state, going back to the version.
 #   tour   a plain JSON document through the menu and the question: an edit, the text tool,
@@ -49,6 +53,8 @@ case "$mode" in
   drag) run="wait:3,drag:6,wait:4,quit" ;;
   click) run="wait:3,click:6,wait:1,quit" ;;
   keys) run="wait:3,keys:6,wait:1,quit" ;;
+  clickfull) run="wait:2,fullscreen,wait:3,click:6,wait:1,quit" ;;
+  keysfull) run="wait:2,fullscreen,wait:3,keys:6,wait:1,quit" ;;
   tour) run="wait:3,edit,wait:1,text:Merhaba,wait:1,key:cmd-plus,wait:0.5,key:cmd-minus,wait:0.5,key:cmd-0,wait:0.5,key:cmd-z,wait:1,key:cmd-q,wait:1,key:esc,wait:1,close,wait:1.5,answer:Paket olarak kaydet…,wait:1.5,key:esc,wait:1,key:cmd-q,wait:1,answer:Kaydetme,wait:3,quit" ;;
   reopen)
     rm -rf "$abs/reopen-$name.aurmotion"
@@ -62,7 +68,7 @@ case "$mode" in
     # A JSON document is saved as a package first: versions are the package's.
     rm -rf "$abs/versions-$name.aurmotion"
     run="wait:3,save:$abs/versions-$name.aurmotion,name:ölçüm,edit,wait:4,look:ölçüm,report:$abs/versions-$name.hash-report.json,restore:ölçüm,wait:4,quit" ;;
-  *) echo "usage: $0 <play|scrub|seam|exit|idle|drag|click|keys|versions|tour|reopen|director> <out dir> <document> [asset…]" >&2; exit 2 ;;
+  *) echo "usage: $0 <play|scrub|seam|exit|idle|drag|click|keys|clickfull|keysfull|versions|tour|reopen|director> <out dir> <document> [asset…]" >&2; exit 2 ;;
 esac
 reports="$HOME/Library/Logs/DiagnosticReports"
 # Checks how a launch ended: its status, a crash report newer than the marker, the teardown.

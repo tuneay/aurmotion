@@ -1928,6 +1928,10 @@ impl Shell {
         let Some(film) = &mut self.film else {
             return;
         };
+        // The suggestions follow the state once it rests from a drag (ADR 0098).
+        if !matches!(self.drag, Drag::Layer { .. }) && film.session.settle() {
+            self.dirty = true;
+        }
         let (current, others) = film.session.states();
         let keys: Vec<StateHash> = std::iter::once(current.0)
             .chain(others.iter().map(|o| o.0))
