@@ -35,37 +35,38 @@
 - **Çalışma kopyalarında font dosyası ve referans videosu yok.** Fontlar ana klasörden kopyalanır; videolar ana klasördeki mutlak yoldan okunur.
 - **Yeni referans videosu** `references/_inbox/`'a konur. `.gitignore`, `references/` altındaki her `.mp4` ve `.mov` dosyasını dışarıda tutar.
 
-## 3. Durum (2026-10-25 öğle, üçüncü devir)
+## 3. Durum (2026-10-25 öğleden sonra, üçüncü devir)
 
-**`main`:** `scripts/check.sh all` yeşil (2026-10-25 öğle, `coord/merge-a82` deneme dalında; ardından `main`'in site commit'i alınıp `check.sh ts` yeniden koşuldu); 486 Rust testi (56 test ikilisi); TypeScript: `packages/ui` 56, `packages/sdk` 25, `packages/types` 8, `directives` 29, `services/api-brain` 28 (+ `test:engine` 17, `test:api` 15), `apps/desktop` 16, `apps/site` 12 test.
+**`main`:** `scripts/check.sh all` yeşil (2026-10-25 öğleden sonra, `coord/merge-a33` deneme dalında, A3.3 dahil); 510 Rust testi (56 test ikilisi); TypeScript: `packages/ui` 56, `packages/sdk` 25, `packages/types` 8, `directives` 29, `services/api-brain` 28 (+ `test:engine` 17, `test:api` 15), `apps/desktop` 16, `apps/site` 22 test.
 
 **Bitenler:**
-- A0; A1.1–A1.5 (**A1 ✅**; şema 2: veri tablosu, uzamsal fark kısıtları, `film.shutter` ve `film.grain`, göç; ADR 0087–0089); A2.1–A2.6 (🏁 **M1 kapandı** 2026-10-24; görüntüleyici ADR 0067–0068); A3.1, A3.1b, A3.2 (dither, 4×4, hareket bulanıklığı, gren, shader düğümü, final 4×4, x264 ayarı, telemetri, analizör, L1 linter, görünüm metrikleri; ADR 0069–0071, 0077–0078, 0081–0083).
+- A0; A1.1–A1.5 (**A1 ✅**; şema 2: veri tablosu, uzamsal fark kısıtları, `film.shutter` ve `film.grain`, göç; ADR 0087–0089); A2.1–A2.6 (🏁 **M1 kapandı** 2026-10-24; görüntüleyici ADR 0067–0068); A3.1, A3.1b, A3.2, A3.3 (dither, 4×4, hareket bulanıklığı, gren, shader düğümü, final 4×4, x264 ayarı, telemetri, analizör, L1 linter, görünüm metrikleri; ilk primitifler: kanallar, metin hareket modeli, `text@2`, `cursor@1`, `focus@1`, `iris@1`, `word_swap@1`, on iki teknik emsalle yan yana; ADR 0069–0071, 0077–0078, 0081–0086). 3.3'ün tasarımcı imzası (şeritlerin göz onayı) kurucuda.
 - A4.0 SDK (ADR 0058–0059, 0062), A4.1 direktifler (0065–0066), A4.2 beyin servisi v1 (0074–0076; ajan modeli kurucu tercihiyle Opus 5.5).
 - A6.5 his prototipleri; A7.1 masaüstü v1 (0072–0073), A7.2 proje paketi (0090–0091); A8.2 kimlik (0079–0080; canlı WorkOS denemesi kurucunun hesabını ve yerel Postgres'i bekliyor).
 - P1, P2, P3, P4 (0008), P5 (0045–0047), P6 (0048–0049), P11 site (0038; 0092 kurucunun kendi site oturumu).
 - Mimari sıçrama ADR 0051–0054.
 
-**Onay bekleyen, birleşmemiş:** yok. 2026-10-25'te kurucu devriyle oturum kararı olarak kabul edilip birleşenler: ADR 0079–0083 ve 0087–0091; koordinatör birleştirmede inceledi, kurucuya toplu raporlandı.
+**Onay bekleyen, birleşmemiş:** yok. 2026-10-25'te kurucu devriyle oturum kararı olarak kabul edilip birleşenler: ADR 0079–0091; koordinatör birleştirmede inceledi, kurucuya toplu raporlandı.
 
 Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar ADR 0064'te; karar gelene kadar 422 HQ); iki Vello gölgelendirici yamasının yukarı bildirimi (dış hizmete veri gönderir, yapılmadı); A8.2'nin canlı denemesi için WorkOS hesabı ve yerel Postgres (dış hesap ve kurulum); P10 için model bütçesi ve Figma hesabı; A8.1 için AWS hesabı.
 
 **Çalışanlar:**
-1. **A3.3** · İlk primitifler (`atelier-eval`, `atelier-motion`, `atelier-render`, `atelier-text`), `local_e4f73361-b673-4164-a4b8-96a33d8f7d06`, dal `claude/a3-3-primitives-0db624`, ADR 0084–0086. Tabanı `4ca6359`: birleştirmede A3.2'nin `atelier-eval` dokunuşları (`evaluate_layers`), A1.5'in şema 2'si ve A3.1b'nin altın kareleriyle anlam çakışması beklenir; deneme kontrolü şart. A3.4 ve A3.5 promptlarını yazar. Koordinatör 2026-10-25'te bildirdi: şema 2'nin motor okuyucuları 3.3b'ye ayrıldı, A3.3 x/y parametreleri ve ADR 0049 gren token'larıyla devam eder.
+1. **A7.3** · Doğrudan düzenleme, sürüm ağacı, önce/sonra, hash raporu (`apps/desktop`), `local_425b0e1f-07e5-4fa3-bfb8-a8cc29118b60`, dal `a7.3-direct-editing` (çalışma kopyası `.claude/worktrees/agitated-khorana-a49c0d`, tabanı fb71f0a), prompt `docs/oturumlar/a7.3-dogrudan-duzenleme.md`, ADR 0093–0094. Ürün hattının tek yazarı. Not: otomatik olayla başlayan turda `start_session` reddedilir, kart önerilir.
+2. **3.3b** · Motor şema 2'yi okur (`atelier-eval`, `atelier-engine`, `atelier-render`), prompt `docs/oturumlar/a3.3b-motor-sema-2yi-okur.md`, ADR 0095; A3.3 birleşince başlatıldı (kimliği aşağıda "Oturumlar"da).
 
-2. **A7.3** · Doğrudan düzenleme, sürüm ağacı, önce/sonra, hash raporu (`apps/desktop`), prompt `docs/oturumlar/a7.3-dogrudan-duzenleme.md` (A7.2 yazdı, koordinatör notu eklendi), ADR 0093–0094. 2026-10-25 öğle: koordinatör kart olarak önerdi, kurucu başlattı: `local_425b0e1f-07e5-4fa3-bfb8-a8cc29118b60`, dal `a7.3-direct-editing` (çalışma kopyası `.claude/worktrees/agitated-khorana-a49c0d`, tabanı fb71f0a, yani güncel `main`). Ürün hattının tek yazarı. Not: otomatik olayla başlayan turda `start_session` reddedilir, kart önerilir.
-
-**Sırada (motor hattı tek sıra):** A3.3 → **3.3b** (şema 2'nin motor okuyucuları; prompt `docs/oturumlar/a3.3b-motor-sema-2yi-okur.md`, ADR 0095) → **3.3c** (film kamerası; kurucu A3.3 oturumunda istedi, 2026-10-25; prompt `docs/oturumlar/a3.3c-film-kamerasi.md`, ADR 0096–0097; 3.3b ile aynı dosyalar) → A3.4 (M2 denemesi; promptu A3.3 yazdı, `a3.4-m2-denemesi.md`) → P9 ve P7 → A3.5 → A4.3 (P7, P9 ve P10'dan sonra). Her biri öncekinin birleşmesini bekler. Ürün hattı (tek yazar): A7.3 (paket manifestinin şema göçü notu 7.3'e yazıldı), A8.1 (AWS hesabı kurucudan), A8.5 (Stripe; A8.2'den sonra). P10 kurucunun model bütçesini ve Figma hesabını ister.
+**Sırada (motor hattı tek sıra):** 3.3b (çalışıyor) → **3.3c** (film kamerası; kurucu A3.3 oturumunda istedi, 2026-10-25; prompt `docs/oturumlar/a3.3c-film-kamerasi.md`, ADR 0096–0097; 3.3b ile aynı dosyalar) → A3.4 (M2 denemesi; promptu A3.3 yazdı, `a3.4-m2-denemesi.md`) → P9 ve P7 → A3.5 → A4.3 (P7, P9 ve P10'dan sonra). Her biri öncekinin birleşmesini bekler. Ürün hattı (tek yazar): A7.3 (paket manifestinin şema göçü notu 7.3'e yazıldı), A8.1 (AWS hesabı kurucudan), A8.5 (Stripe; A8.2'den sonra). P10 kurucunun model bütçesini ve Figma hesabını ister.
 
 **Birleştirme notu (2026-10-25):** A8.2 + A7.2 + A3.2 + A1.5 tek deneme dalında (`coord/merge-a82`) üst üste birleşti; kurucunun site oturumu `main`'de çalıştığı için ff onun commit'ini bekledi. Yakalanan anlam çakışmaları: `shell.rs` `handle()` too_many_lines (iki tuval komutu ayrı fonksiyona), `bridge.rs` `Command` birleşimi ve `packages/types`'ın yeniden üretimi, `package.rs`'teki manifest testi A1.5 şemayı 2 yapınca sabite bağlandı. Tablolar `scripts/coord/merge_table_rows.py` ile; iki taraf da ⏳ ise betik `main`'i seçer, dalın satırı elle alınır.
 
-**Oturumlar (2026-10-25):** A3.3 `local_e4f73361-b673-4164-a4b8-96a33d8f7d06`, A7.3 `local_425b0e1f-07e5-4fa3-bfb8-a8cc29118b60`; bitenler: A3.2 `local_64d26215-3899-4287-b07a-4833c44299c0`, A1.5 `local_b7dad215-0c0e-4cb4-8c0a-54e7ba6187ce`, A7.2 `local_b4ded26d-c0ba-409c-ba91-28db24a7627a`, A8.2 `local_64f848ec-9d84-4fa1-8098-60ba7fefc10f`, A3.1b `local_b9bff688-aba9-4ace-a7fa-3f134f5eaab0`, A4.2 `local_4e2ccae5-3573-4888-b795-733f1570fe22`. Biten oturumların worktree'leri §5'e göre temizlenir.
+**A3.3 birleştirme notu (2026-10-25 öğleden sonra):** dal `claude/a3-3-primitives-0db624`, altı commit; A3.2 ve A1.5'i görmemişti. Anlam çakışmaları: `atelier-eval/src/lib.rs` (A3.2'nin `evaluate_layers`'ı A3.3'ün dört adımı üstüne yeniden kuruldu: bağlar, her katman, ayar katmanları; adımı başarısız katman hatasını taşır ve sonraki adımlardan düşer, `Layers` artık `clips` taşır); `errors.rs`'te A3.3'ün anlam verdiği `cover` testi düştü, katman katman testler görüntü markasını başarısız katman olarak kullanır; `atelier-perception/src/sample.rs` `Content::Drawing`'i (cursor@1) okur (parçaların sınır birleşimi, tek mürekkep yok, `Drawn::Drawing`); `crates/atelier-engine/CLAUDE.md` iki tarafın birleşimi; `docs/README.md` A3.3 raporu 6g; algı telemetri testlerinde "motorun değerlendiremediği katman" örneği `reveal` metniydi (A3.3 anlam verdi), görüntü markası oldu (`photo` varlığı föye eklendi, kod `unsupported_primitive`). Deneme kontrolünde üç tur: clippy `type_complexity` ve `too_many_lines`, sonra bu iki test. A3.3'ün notu: `grain_gradient@1` greni @2 birimine çevrildi (× 3,8 / 0,9084, ADR 0086 §8), main'deki @1 filmleri (A4.2'nin film-1'i dahil) yaklaşık %10 daha grenli; `Op::Vector` `blur`, `Op::Composite` `mask` ve `layering` aldı.
+
+**Oturumlar (2026-10-25):** A7.3 `local_425b0e1f-07e5-4fa3-bfb8-a8cc29118b60`, 3.3b (A3.3 birleşince başlatıldı; kimliği bir sonraki commit'te); bitenler: A3.3 `local_e4f73361-b673-4164-a4b8-96a33d8f7d06`, A3.2 `local_64d26215-3899-4287-b07a-4833c44299c0`, A1.5 `local_b7dad215-0c0e-4cb4-8c0a-54e7ba6187ce`, A7.2 `local_b4ded26d-c0ba-409c-ba91-28db24a7627a`, A8.2 `local_64f848ec-9d84-4fa1-8098-60ba7fefc10f`, A3.1b `local_b9bff688-aba9-4ace-a7fa-3f134f5eaab0`, A4.2 `local_4e2ccae5-3573-4888-b795-733f1570fe22`. Biten oturumların worktree'leri §5'e göre temizlenir.
 
 ## 4. ADR numaraları
 
-- **`main`'de:** 0001–0043, 0045–0083 ve 0087–0092 (0092: P11 dördüncü tur, kurucunun site oturumu). **0044 kullanılmadı** (dizinde notu var).
+- **`main`'de:** 0001–0043 ve 0045–0092 (0092: P11 dördüncü tur, kurucunun site oturumu). **0044 kullanılmadı** (dizinde notu var).
 - **Dalda bekleyen:** yok.
-- **Ayrılmış** (dizinde satırı var): A3.3 0084–0086, A7.3 0093–0094, 3.3b 0095, 3.3c 0096–0097. **Sıradaki boş numara:** 0098. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
+- **Ayrılmış** (dizinde satırı var): A7.3 0093–0094, 3.3b 0095, 3.3c 0096–0097. **Sıradaki boş numara:** 0098. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
 
 ## 5. Temizlik
 
@@ -82,7 +83,7 @@ Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar A
 
 ```
 Sen aurmotion'ın yeni koordinatör oturumusun. Önce CLAUDE.md'yi, sonra docs/oturumlar/koordinator-devir.md'yi oku; belgeleri baştan sona okuma. Kurucu devri geçerli (§2): oturumlar kendi adımlarının kararlarını alır ve ADR'lerini kendileri kabul eder, sen birleştirmede inceler ve kurucuya toplu rapor verirsin; kurucuya yalnızca push, para ve dış hizmet sorulur. Sırayla:
-1. A3.3'ün (`claude/a3-3-primitives-0db624`) biten dalını §2'deki yöntemle deneme dalında doğrula (fontları önce rsync'le; anlam çakışması bekle), main'e birleştir; push etme.
-2. A3.3 birleşince 3.3b'yi (`a3.3b-motor-sema-2yi-okur.md`), o birleşince 3.3c'yi (`a3.3c-film-kamerasi.md`) Opus'la kendi çalışma kopyasında başlat; ardından §3'teki sıra: A3.4, P9 ve P7, A3.5. Ürün hattında A7.3 çalışıyor; bitince birleştir, 7.4'ü başlat.
+1. Çalışanların (3.3b, A7.3) biten dallarını §2'deki yöntemle deneme dalında doğrula (fontları önce rsync'le; anlam çakışması bekle), main'e birleştir; push etme.
+2. 3.3b birleşince 3.3c'yi (`a3.3c-film-kamerasi.md`) Opus'la kendi çalışma kopyasında başlat; ardından §3'teki sıra: A3.4, P9 ve P7, A3.5. A7.3 bitince birleştir, 7.4'ü başlat.
 3. Her yeni oturuma ADR aralığını §4'ten ver ve dizine "Ayrıldı" satırı yaz; birleşince satırı düşür, §4'ü güncelle.
 ```
