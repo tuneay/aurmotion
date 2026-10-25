@@ -1,7 +1,7 @@
 //! The coded errors: never a partial frame.
 
 use atelier_doc::parse_document;
-use atelier_eval::{EvalCode, evaluate};
+use atelier_eval::{EvalCode, Offset, evaluate, evaluate_layers};
 use atelier_solver::solve;
 
 use crate::common::{at, film, mark, motion, solid, text};
@@ -96,4 +96,59 @@ fn a_channel_without_a_meaning_yet_is_coded() {
         (err.code, err.path.as_str()),
         (EvalCode::UnsupportedChannel, "nodes/logo/motions/cover")
     );
+}
+
+#[test]
+fn layer_by_layer_an_error_stays_its_layers() {
+    // Telemetry (A3.2) reads every layer it can: the iris has no meaning yet, the solid does.
+    let iris = r#""iris": {
+      "kind": "layer", "parent": "film", "order": "i", "use": "iris@1",
+      "text_role": "none", "timing": { "mode": "fixed", "duration": { "ms": 1000 } },
+      "props": { "x": { "px": 10 }, "y": { "px": 10 }, "end_size": { "px": 10 } },
+      "motions": {}, "keyframes": {}
+    }"#;
+    let doc = film(&format!("{},{iris}", solid("s", "a", 1000, "")), "");
+    let solution = solve(&doc).unwrap();
+    let whole = evaluate(&doc, &solution, 0).unwrap_err();
+    let each = evaluate_layers(&doc, &solution, 0, Offset::ZERO).unwrap();
+    let ids: Vec<&str> = each.layers.iter().map(|(id, _)| id.as_str()).collect();
+    assert_eq!(ids, ["s", "iris"]);
+    assert!(each.layers[0].1.is_ok());
+    assert_eq!(each.layers[1].1.as_ref().unwrap_err(), &whole);
+    // A frame's own error stops the frame.
+    assert_eq!(
+        evaluate_layers(&doc, &solution, 30, Offset::ZERO)
+            .unwrap_err()
+            .code,
+        EvalCode::FrameRange
+    );
+}
+
+#[test]
+fn layer_by_layer_is_the_scene_where_every_layer_evaluates() {
+    let fade = motion("enter", "enter", "ease.glide", Some(400), "");
+    let doc = film(
+        &format!(
+            "{},{}",
+            solid("s", "a", 1000, &fade),
+            mark("m", "shape", 1000, "", "")
+        ),
+        "",
+    );
+    let solution = solve(&doc).unwrap();
+    for frame in [0, 5, 12, 29] {
+        let scene = evaluate(&doc, &solution, frame).unwrap();
+        let each = evaluate_layers(&doc, &solution, frame, Offset::ZERO).unwrap();
+        let layers: Vec<_> = each.layers.into_iter().map(|(_, l)| l.unwrap()).collect();
+        assert_eq!(layers, scene.layers, "frame {frame}");
+        assert_eq!(
+            (each.width_px, each.height_px, each.frame, each.background),
+            (
+                scene.width_px,
+                scene.height_px,
+                scene.frame,
+                scene.background
+            )
+        );
+    }
 }

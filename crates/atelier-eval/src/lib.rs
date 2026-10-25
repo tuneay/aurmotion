@@ -189,6 +189,24 @@ pub struct MotionState {
     pub progress: f64,
 }
 
+/// A frame with every layer evaluated on its own, for motion telemetry (A3.2): one layer the
+/// engine cannot evaluate yet does not hide the others. A renderer never reads this; it reads
+/// [`Scene`], which has no partial frame.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Layers {
+    /// Canvas width in design pixels.
+    pub width_px: u32,
+    /// Canvas height in design pixels.
+    pub height_px: u32,
+    /// The frame, at the film's frame rate.
+    pub frame: i64,
+    /// The canvas's ground: the film's `background` token.
+    pub background: Srgb,
+    /// The layers in their span at this frame, in paint order, bottom first: each one
+    /// resolved, or the coded error that stops it.
+    pub layers: Vec<(Id, Result<Layer, EvalError>)>,
+}
+
 /// Evaluates `doc` at `frame` of its film, with `solution` its solution.
 ///
 /// # Errors
@@ -212,6 +230,35 @@ pub fn evaluate_at(
     frame: i64,
     offset: Offset,
 ) -> Result<Scene, EvalError> {
+    let each = evaluate_layers(doc, solution, frame, offset)?;
+    // The first layer in paint order that does not evaluate stops the frame.
+    let layers = each
+        .layers
+        .into_iter()
+        .map(|(_, layer)| layer)
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(Scene {
+        width_px: each.width_px,
+        height_px: each.height_px,
+        frame: each.frame,
+        background: each.background,
+        layers,
+    })
+}
+
+/// [`evaluate_at`] layer by layer: the frame's own errors (a frame outside the film, an
+/// invalid offset, a missing film or background) stop it, a layer's error stays that layer's.
+///
+/// # Errors
+///
+/// A frame outside the film, an offset past half a frame, or a document without a film or
+/// a color background.
+pub fn evaluate_layers(
+    doc: &Document,
+    solution: &Solution,
+    frame: i64,
+    offset: Offset,
+) -> Result<Layers, EvalError> {
     if !offset.is_valid() {
         return Err(EvalError::inconsistent(
             "",
@@ -247,24 +294,32 @@ pub fn evaluate_at(
         let Some(Node::Layer(layer)) = doc.nodes.get(id) else {
             continue;
         };
-        let (start, end) = (at(&format!("{id}.start"))?, at(&format!("{id}.end"))?);
+        let span = at(&format!("{id}.start")).and_then(|s| Ok((s, at(&format!("{id}.end"))?)));
+        let (start, end) = match span {
+            Ok(span) => span,
+            Err(e) => {
+                layers.push((id.clone(), Err(e)));
+                continue;
+            }
+        };
         if frame < start || frame >= end {
             continue;
         }
-        layers.push(primitive::resolve(
+        let resolved = primitive::resolve(
             doc,
             &film.language,
             film.canvas,
             &Clock::new(solution, fps, frame, offset),
             id,
             layer,
-        )?);
+        );
+        layers.push((id.clone(), resolved));
     }
     let side = |px: i64| {
         u32::try_from(px)
             .map_err(|_| EvalError::inconsistent("nodes/film/canvas", "a negative side"))
     };
-    Ok(Scene {
+    Ok(Layers {
         width_px: side(film.canvas.width_px)?,
         height_px: side(film.canvas.height_px)?,
         frame,
