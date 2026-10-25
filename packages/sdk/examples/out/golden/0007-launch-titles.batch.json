@@ -1,0 +1,657 @@
+{
+  "type": "batch",
+  "payload": {
+    "ops": [
+      {
+        "type": "insert_node",
+        "payload": {
+          "id": "film",
+          "node": {
+            "kind": "film",
+            "genre": "brand",
+            "narrative_contract": "The user describes a film and aurmotion writes it; when the user changes one word, every other pixel stays the same.",
+            "language": "en",
+            "canvas": {
+              "width_px": 1920,
+              "height_px": 1080
+            },
+            "fps": {
+              "num": 30,
+              "den": 1
+            },
+            "tempo": {
+              "bpm_milli": 94040,
+              "origin_ms": 0,
+              "beats_per_bar": 4
+            },
+            "timing": {
+              "mode": "hug"
+            },
+            "arrange": "sequence",
+            "background": "color.ground"
+          }
+        }
+      },
+      {
+        "type": "insert_node",
+        "payload": {
+          "id": "s1",
+          "node": {
+            "kind": "scene",
+            "parent": "film",
+            "order": "a",
+            "intent": "Name the product in one breath",
+            "product_truth": "aurmotion is a motion design studio whose films are written by an AI",
+            "timing": {
+              "mode": "hug"
+            },
+            "arrange": "parallel"
+          }
+        }
+      },
+      {
+        "type": "insert_node",
+        "payload": {
+          "id": "s1_name",
+          "node": {
+            "kind": "layer",
+            "parent": "s1",
+            "order": "a",
+            "use": "text@1",
+            "text_role": "read",
+            "timing": {
+              "mode": "fill"
+            },
+            "props": {
+              "text": {
+                "text": "Meet aurmotion"
+              },
+              "style": {
+                "token": "type.title"
+              },
+              "color": {
+                "token": "color.ink"
+              },
+              "align": {
+                "enum": "center"
+              },
+              "x": {
+                "px": 960
+              },
+              "y": {
+                "px": 540
+              }
+            },
+            "motions": {
+              "enter": {
+                "role": "enter",
+                "curve": "ease.glide",
+                "cause": "The name is typed after its chunk while the line glides to centre: the product introduces itself the way an answer arrives",
+                "props": {
+                  "style": {
+                    "enum": "reveal"
+                  }
+                },
+                "duration": {
+                  "ms": 767
+                }
+              },
+              "exit": {
+                "role": "exit",
+                "curve": "ease.exit",
+                "cause": "The line speeds up to the left and the cut takes its fastest frame, so the next card inherits the motion",
+                "props": {
+                  "style": {
+                    "enum": "accelerate_out"
+                  }
+                },
+                "duration": {
+                  "ms": 300
+                }
+              }
+            },
+            "keyframes": {
+              "name_from": {
+                "property": "x",
+                "at": {
+                  "anchor": "s1_name.start",
+                  "offset": {
+                    "ms": 0
+                  }
+                },
+                "value": {
+                  "px": 979
+                }
+              },
+              "name_settled": {
+                "property": "x",
+                "at": {
+                  "anchor": "s1_name.start",
+                  "offset": {
+                    "ms": 543
+                  }
+                },
+                "value": {
+                  "px": 960
+                },
+                "from": "name_from",
+                "curve": "ease.glide"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "insert_node",
+        "payload": {
+          "id": "s2",
+          "node": {
+            "kind": "scene",
+            "parent": "film",
+            "order": "b",
+            "intent": "Say what the user does: describe, then edit by the word",
+            "product_truth": "The user describes the film in words and edits it the same way; the engine applies each change as an operation on one document",
+            "timing": {
+              "mode": "hug"
+            },
+            "arrange": "parallel",
+            "transition_in": {
+              "bond": "match_cut",
+              "overlap": {
+                "ms": 0
+              },
+              "cause": "Momentum swap: the block enters from the right while the name leaves to the left, so the eye follows one speed across the cut",
+              "via": "s2_first"
+            }
+          }
+        }
+      },
+      {
+        "type": "insert_node",
+        "payload": {
+          "id": "s2_first",
+          "node": {
+            "kind": "layer",
+            "parent": "s2",
+            "order": "a",
+            "use": "text@1",
+            "text_role": "read",
+            "timing": {
+              "mode": "fill"
+            },
+            "props": {
+              "text": {
+                "text": "Describe it,"
+              },
+              "style": {
+                "token": "type.title"
+              },
+              "color": {
+                "token": "color.ink"
+              },
+              "align": {
+                "enum": "center"
+              },
+              "x": {
+                "px": 960
+              },
+              "y": {
+                "px": 540
+              }
+            },
+            "motions": {
+              "exit": {
+                "role": "exit",
+                "curve": "ease.exit",
+                "cause": "The block leaves to the left as one, the cut on its fastest frame",
+                "props": {
+                  "style": {
+                    "enum": "accelerate_out"
+                  }
+                },
+                "duration": {
+                  "ms": 600
+                }
+              }
+            },
+            "keyframes": {
+              "first_from": {
+                "property": "x",
+                "at": {
+                  "anchor": "s2_first.start",
+                  "offset": {
+                    "ms": 0
+                  }
+                },
+                "value": {
+                  "px": 984
+                }
+              },
+              "first_settled": {
+                "property": "x",
+                "at": {
+                  "anchor": "s2_first.start",
+                  "offset": {
+                    "ms": 499
+                  }
+                },
+                "value": {
+                  "px": 960
+                },
+                "from": "first_from",
+                "curve": "ease.glide"
+              },
+              "rise_from": {
+                "property": "y",
+                "at": {
+                  "anchor": "s2_first.start",
+                  "offset": {
+                    "ms": 473
+                  }
+                },
+                "value": {
+                  "px": 540
+                }
+              },
+              "rise_to": {
+                "property": "y",
+                "at": {
+                  "anchor": "s2_first.start",
+                  "offset": {
+                    "ms": 1102
+                  }
+                },
+                "value": {
+                  "px": 486
+                },
+                "from": "rise_from",
+                "curve": "ease.layout"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "insert_node",
+        "payload": {
+          "id": "s2_second",
+          "node": {
+            "kind": "layer",
+            "parent": "s2",
+            "order": "b",
+            "use": "text@1",
+            "text_role": "read",
+            "timing": {
+              "mode": "fill"
+            },
+            "props": {
+              "text": {
+                "text": "change one word"
+              },
+              "style": {
+                "token": "type.title"
+              },
+              "color": {
+                "token": "color.ink"
+              },
+              "align": {
+                "enum": "start"
+              },
+              "x": {
+                "px": 535
+              },
+              "y": {
+                "px": 594
+              }
+            },
+            "motions": {
+              "enter": {
+                "role": "enter",
+                "curve": "ease.glide",
+                "cause": "The edit is typed in place under the claim, its last word last",
+                "props": {
+                  "style": {
+                    "enum": "reveal"
+                  }
+                },
+                "duration": {
+                  "ms": 534
+                }
+              },
+              "exit": {
+                "role": "exit",
+                "curve": "ease.exit",
+                "cause": "The second line leaves with the first: one block, one motion",
+                "props": {
+                  "style": {
+                    "enum": "accelerate_out"
+                  }
+                },
+                "duration": {
+                  "ms": 600
+                }
+              }
+            },
+            "keyframes": {
+              "join_from": {
+                "property": "y",
+                "at": {
+                  "anchor": "s2_second.start",
+                  "offset": {
+                    "ms": 0
+                  }
+                },
+                "value": {
+                  "px": 603
+                }
+              },
+              "join_to": {
+                "property": "y",
+                "at": {
+                  "anchor": "s2_first.start",
+                  "offset": {
+                    "ms": 1102
+                  }
+                },
+                "value": {
+                  "px": 594
+                },
+                "from": "join_from",
+                "curve": "ease.system_enter"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "insert_node",
+        "payload": {
+          "id": "s3",
+          "node": {
+            "kind": "scene",
+            "parent": "film",
+            "order": "c",
+            "intent": "Promise what an edit leaves alone",
+            "product_truth": "After an edit the engine reports the frames that changed and the hash equality of every frame outside them",
+            "timing": {
+              "mode": "hug"
+            },
+            "arrange": "parallel",
+            "transition_in": {
+              "bond": "match_cut",
+              "overlap": {
+                "ms": 0
+              },
+              "cause": "Momentum swap again: the leftward exit carries into the rightward entry",
+              "via": "s3_promise"
+            }
+          }
+        }
+      },
+      {
+        "type": "insert_node",
+        "payload": {
+          "id": "s3_promise",
+          "node": {
+            "kind": "layer",
+            "parent": "s3",
+            "order": "a",
+            "use": "text@1",
+            "text_role": "read",
+            "timing": {
+              "mode": "fill"
+            },
+            "props": {
+              "text": {
+                "text": "Every other pixel stays"
+              },
+              "style": {
+                "token": "type.title"
+              },
+              "color": {
+                "token": "color.ink"
+              },
+              "align": {
+                "enum": "center"
+              },
+              "x": {
+                "px": 960
+              },
+              "y": {
+                "px": 540
+              }
+            },
+            "motions": {
+              "enter": {
+                "role": "enter",
+                "curve": "ease.glide",
+                "cause": "The chunk states the subject and the ending is typed as the line centres",
+                "props": {
+                  "style": {
+                    "enum": "reveal"
+                  }
+                },
+                "duration": {
+                  "ms": 780
+                }
+              },
+              "exit": {
+                "role": "exit",
+                "curve": "ease.exit",
+                "cause": "The promise steps back and the cut takes its fastest frame",
+                "props": {
+                  "style": {
+                    "enum": "accelerate_out"
+                  }
+                },
+                "duration": {
+                  "ms": 400
+                }
+              }
+            },
+            "keyframes": {
+              "promise_from": {
+                "property": "x",
+                "at": {
+                  "anchor": "s3_promise.start",
+                  "offset": {
+                    "ms": 0
+                  }
+                },
+                "value": {
+                  "px": 972
+                }
+              },
+              "promise_settled": {
+                "property": "x",
+                "at": {
+                  "anchor": "s3_promise.start",
+                  "offset": {
+                    "ms": 360
+                  }
+                },
+                "value": {
+                  "px": 960
+                },
+                "from": "promise_from",
+                "curve": "ease.glide"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "constraints/s1_three_beats",
+          "value": {
+            "kind": "offset",
+            "from": "s1.start",
+            "to": "s1.end",
+            "delta": {
+              "beats": 3,
+              "div": 1
+            },
+            "cause": "The first cut falls three beats in, on the grid"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "constraints/s2_seven_beats",
+          "value": {
+            "kind": "offset",
+            "from": "s2.start",
+            "to": "s2.end",
+            "delta": {
+              "beats": 7,
+              "div": 1
+            },
+            "cause": "The two-line card holds seven beats, its cut on the grid"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "constraints/s3_six_beats",
+          "value": {
+            "kind": "offset",
+            "from": "s3.start",
+            "to": "s3.end",
+            "delta": {
+              "beats": 6,
+              "div": 1
+            },
+            "cause": "The promise holds six beats and leaves on the grid"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "constraints/second_joins_mid_rise",
+          "value": {
+            "kind": "offset",
+            "from": "s2_first.start",
+            "to": "s2_second.start",
+            "delta": {
+              "ms": 834
+            },
+            "cause": "The second line appears at the rise's fastest frames, 50 ms past its midpoint"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "tokens/color.ground",
+          "value": {
+            "kind": "color",
+            "srgb": "#000000",
+            "source": "document"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "tokens/color.ink",
+          "value": {
+            "kind": "color",
+            "srgb": "#ffffff",
+            "source": "document"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "tokens/ease.glide",
+          "value": {
+            "kind": "bezier",
+            "x1_milli": 0,
+            "y1_milli": 250,
+            "x2_milli": 0,
+            "y2_milli": 950,
+            "min_ms": 360,
+            "max_ms": 780,
+            "source": "atelier.motion@1"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "tokens/ease.exit",
+          "value": {
+            "kind": "exp_in",
+            "tau_ms": 125,
+            "min_ms": 270,
+            "max_ms": 700,
+            "source": "atelier.motion@1"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "tokens/ease.layout",
+          "value": {
+            "kind": "bezier",
+            "x1_milli": 920,
+            "y1_milli": 30,
+            "x2_milli": 60,
+            "y2_milli": 980,
+            "min_ms": 586,
+            "max_ms": 700,
+            "source": "atelier.motion@1"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "tokens/ease.system_enter",
+          "value": {
+            "kind": "bezier",
+            "x1_milli": 0,
+            "y1_milli": 0,
+            "x2_milli": 580,
+            "y2_milli": 1000,
+            "min_ms": 100,
+            "max_ms": 500,
+            "source": "atelier.motion@1"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "tokens/type.title",
+          "value": {
+            "kind": "type",
+            "size_px": 113,
+            "weight": 560,
+            "tracking_milli_em": -10,
+            "line_height_milli": 956,
+            "font": "font_display",
+            "source": "document"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "assets/font_display",
+          "value": {
+            "kind": "font",
+            "hash": "cd9f2c1750ab4ce6ec421198723606eab73756a193766bffd7dfd9fb5b5faad8",
+            "note": "Hanken Grotesk (variable: wght), SIL OFL 1.1; fonts/manifest.json, family hanken-grotesk. The face of the brand's wordmark (docs/tasarim-sistemi.md §1.3)"
+          }
+        }
+      }
+    ]
+  }
+}
