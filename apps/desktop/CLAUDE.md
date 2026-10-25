@@ -1,6 +1,6 @@
 # apps/desktop
 
-Masaüstü uygulaması (A2.6 görüntüleyicisi, A7.1'in zaman çizelgesi ve tuvali): Tauri 2 kabuğu, motorun tek Metal yüzeyde çizdiği tuval ve zaman çizelgesi, token'larla çizilen yerli alt pencereler, `packages/ui` bileşenleriyle React paneller; düzenleme operasyon günlüğünden. Kararlar: [ADR 0067](../../docs/adr/0067-apps-desktop-iskeleti-ve-kabuk-motor-koprusu.md) (iskelet, köprü, CI), [ADR 0068](../../docs/adr/0068-sunum-yolu-ve-bit-esitligi-sozlesmesi.md) (sunum yolu, bit eşitliği), [ADR 0072](../../docs/adr/0072-yerli-zaman-cizelgesi-tuval-ve-alt-pencereler.md) (yerli çizim, alt pencereler, girdiden görüntüye), [ADR 0073](../../docs/adr/0073-masaustunde-duzenleme-gunluk-ve-kanit.md) (düzenleme, kanıt, öneriler); kurallar [ADR 0019](../../docs/adr/0019-mac-kabugu-tauri-kalir.md). Ölçümler [`docs/a2.6-goruntuleyici-raporu.md`](../../docs/a2.6-goruntuleyici-raporu.md), [`docs/a7.1-zaman-cizelgesi-ve-tuval-raporu.md`](../../docs/a7.1-zaman-cizelgesi-ve-tuval-raporu.md).
+Masaüstü uygulaması (A2.6 görüntüleyicisi, A7.1'in zaman çizelgesi ve tuvali): Tauri 2 kabuğu, motorun tek Metal yüzeyde çizdiği tuval ve zaman çizelgesi, token'larla çizilen yerli alt pencereler, `packages/ui` bileşenleriyle React paneller; düzenleme operasyon günlüğünden; hesap (A8.2) AuthKit ile. Kararlar: [ADR 0067](../../docs/adr/0067-apps-desktop-iskeleti-ve-kabuk-motor-koprusu.md) (iskelet, köprü, CI), [ADR 0068](../../docs/adr/0068-sunum-yolu-ve-bit-esitligi-sozlesmesi.md) (sunum yolu, bit eşitliği), [ADR 0072](../../docs/adr/0072-yerli-zaman-cizelgesi-tuval-ve-alt-pencereler.md) (yerli çizim, alt pencereler, girdiden görüntüye), [ADR 0073](../../docs/adr/0073-masaustunde-duzenleme-gunluk-ve-kanit.md) (düzenleme, kanıt, öneriler), [ADR 0079](../../docs/adr/0079-kimlik-akisi-ve-belirtec-saklama.md) (giriş, belirteçler, anahtar zinciri); kurallar [ADR 0019](../../docs/adr/0019-mac-kabugu-tauri-kalir.md). Ölçümler [`docs/a2.6-goruntuleyici-raporu.md`](../../docs/a2.6-goruntuleyici-raporu.md), [`docs/a7.1-zaman-cizelgesi-ve-tuval-raporu.md`](../../docs/a7.1-zaman-cizelgesi-ve-tuval-raporu.md).
 
 ## Yapı
 
@@ -27,7 +27,8 @@ Masaüstü uygulaması (A2.6 görüntüleyicisi, A7.1'in zaman çizelgesi ve tuv
 | `src-tauri/src/snapshot.rs` | Ekran dışı anlık görüntüler: yüzey ve alt pencereler, pencere açmadan (macOS) |
 | `src-tauri/src/dialog.rs` | `NSOpenPanel` (macOS) |
 | `src-tauri/src/telemetry.rs` | JSONL ölçüm günlüğü (`ATELIER_DESKTOP_LOG`) |
-| `src/` | Panel: `app.tsx` (başlık çubuğu, sahneler, düzenlenebilir özellikler, durum çubuğunda kanıt ve hata), `bridge.ts` (olaylar ve komutlar, sınırlı hata bildirimi), `keys.ts` (odağa göre tuşlar, Tab sırası, sürükleme bölgesi; saf, testli), `latency.ts` (§14.4'ün "ui" sondası), `app.css` (yerleşim, yalnızca token) |
+| `src-tauri/src/account.rs`, `account/` | Hesap (ADR 0079): PKCE, yetki adresi, WorkOS'la takas ve yenileme, `/me`, çıkış, çevrimdışı (saf, Linux'ta da testli); `callback.rs` loopback dinleyicisi; `http.rs` `NSURLSession`, `keychain.rs` Security.framework, `worker.rs` hesabın iş parçacığı (macOS); `fake.rs` testlerin WorkOS'u ve API'si |
+| `src/` | Panel: `app.tsx` (başlık çubuğu ve hesap denetimi, sahneler, düzenlenebilir özellikler, durum çubuğunda kanıt, hata ve çevrimdışı), `account.ts` (rol adları, kişi rengi; saf, testli), `bridge.ts` (olaylar ve komutlar, sınırlı hata bildirimi), `keys.ts` (odağa göre tuşlar, Tab sırası, sürükleme bölgesi; saf, testli), `latency.ts` (§14.4'ün "ui" sondası), `app.css` (yerleşim, yalnızca token) |
 | `examples/first-frame.critiques.json` | Örnek eleştiri (A4.1 şeması): ilk-kare belgesi için, kartı ve yönetmen anını sınar |
 | `measure/analyze.py` | Bir koşu günlüğünü özetler |
 | `src-tauri/tests/presented.rs` | Bit eşitliği: üç belgenin her karesi |
@@ -42,6 +43,8 @@ cargo test -p atelier-desktop                            # saf parçalar ve bit 
 apps/desktop/measure/run.sh play|scrub|seam|exit <çıktı dizini> <belge.json> [varlık…]   # ölçüm koşuları ve çıkış nöbeti, --release ikilisiyle
 python3 -I apps/desktop/measure/analyze.py run.jsonl     # bir günlüğü özetler
 ```
+
+Hesap (ortam değişkenleri): `WORKOS_CLIENT_ID` ve `ATELIER_API_URL` verilirse başlık çubuğunda giriş görünür; `ATELIER_AUTH_URL` WorkOS API'sini (testlerde sahtesi), `ATELIER_AUTH_PORT` loopback portunu (varsayılan boş port; WorkOS ortamı yalnızca sabit portu kabul ederse) değiştirir. Uygulama hiçbir zaman WorkOS API anahtarı okumaz.
 
 Ölçüm düğmeleri (ortam değişkenleri): `ATELIER_DESKTOP_LOG=<dosya>` JSONL günlüğü; `ATELIER_DESKTOP_RUN=wait:2,play:8,scrub:4,stress:8,fullscreen,quit` betikli koşu (`close` pencereyi kişi gibi kapatır); `ATELIER_DESKTOP_EVENT_RENDER=0` girdiyi tick'te çizer (karşılaştırma için), `ATELIER_DESKTOP_SYNC=0` drawable'ı hep eşitlemesiz sunar; `ATELIER_DESKTOP_SEAM=1` pencere zemini ve web görünümünün sayfa altı eflatun, arkada siyah zemin penceresi (ekran kaydında dikiş sayımı, P1'in `seam.py`'si; `=window` yalnızca pencere zemini); `ATELIER_DESKTOP_DRAWABLES=2` drawable sayısı. Kabuktan başlatılan uygulama kendini öne alır: örtülü bir pencerenin katmanı bileştirilmez ve `presentedTime` vermez; `env` olayı pencerenin görünürlüğünü yazar, `analyze.py` sayar.
 
@@ -69,6 +72,7 @@ python3 -I apps/desktop/measure/analyze.py run.jsonl     # bir günlüğü özet
 - **Klavye tuvale Tab'la girer, esc'le döner** (ADR 0072 §8): panelin tuş kuralı `keys.ts`'tedir ve testlidir; yüzey Tab'ı `focus` olayıyla panele geri verir. Menü öğelerinin kimlikleri paletin komutlarıdır (`shell/input.rs::run`); yazan bir tuş menü kısayolu olmaz.
 - **Hata bir cümledir, ayrıntı arkasında** (`ProblemView`): ne olduğu ve ne yapılacağı Türkçe; yolu, kodu ve motorun sözü `detail`'de, ipucunda ve kopyada. Durum çubuğuna çıkan HTML açılır pencere zaman çizelgesinin altında kalır (kural 4): ayrıntı ipucunda ya da yerli bir alt penceredir.
 - **Girdi geldiği anda çizilir; sürüklerken drawable tazelemeyi beklemez, oynatmada bekler** (ADR 0072). Bu politikayı değiştiren, oynatmanın sunum aralığını ve gerçek girdiyle gecikmeyi yeniden ölçer.
+- **Belirteç yalnızca anahtar zincirinde ve bellekte** (ADR 0079): yenileme belirteci `com.aurmotion.desktop` / `workos-refresh-token` öğesinde, erişim belirteci bellekte; projeksiyona, günlüğe, hata ayrıntısına girmez (test). Giriş zorunlu değil; giriş yokken ya da çevrimdışıyken uygulama açılır ve çalışır.
 - **Kurucunun ekranında ölçüm önce sorulur:** betikli koşular pencereyi öne alır ve odağı çeker; ekran kaydı ya da görüntü yalnızca uygulamanın penceresi önde ve perde açıkken alınır.
 
 ## Bilinçli sınırlar
@@ -76,5 +80,6 @@ python3 -I apps/desktop/measure/analyze.py run.jsonl     # bir günlüğü özet
 - A7.2: günlük, anlık görüntüler ve kare hash tabloları bellekte; proje paketi (SQLite) yok.
 - A7.3: tuvalde sürükleyerek taşıma ve tutamaklarla boyutlandırma; araç hapında metin, şekil, kalem; sürüm ağacı, önce/sonra, hash raporu.
 - A7.4: yönetmenin önerisi eleştiri dosyasından gelir (`<belge>.critiques.json` ya da komut satırında); "Dal olarak dene" ve "Yönetmene sor" yok.
+- Hesap (A8.2): organizasyon değiştirme yok (ilk organizasyona kapsanır); çevrimdışıyken ad gösterilmez (profil önbelleklenmez); operasyon günlüğünün `actor`'u hâlâ `local` (`edit.rs`; giriş yapan kişinin `users.id`'si A7.2'nin kalıcı günlüğüyle bağlanır).
 - Ses katmanı belge modelinde yok (A5): dalga formunun çizimi testli, gösterilecek analiz yok.
 - Tek tık ve tuşun girdiden görüntüye gecikmesi 16 ms'yi geçmiyor (rapor §4.4); doğrudan drawable'a render ve 10 bit drawable R2'nin.

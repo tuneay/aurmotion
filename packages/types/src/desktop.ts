@@ -160,6 +160,18 @@ export type Command =
       what: string;
     }
   | {
+      kind: "sign_in";
+    }
+  | {
+      kind: "sign_up";
+    }
+  | {
+      kind: "cancel_sign_in";
+    }
+  | {
+      kind: "sign_out";
+    }
+  | {
       /**
        * The panel's height in CSS pixels.
        */
@@ -245,6 +257,48 @@ export type Time = Ms | Beats;
  * via the `definition` "TokenId".
  */
 export type TokenId = string;
+/**
+ * Who is signed in (ADR 0079): the title bar's account control and the status bar read it.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "AccountView".
+ */
+export type AccountView =
+  | {
+      state: "unconfigured";
+    }
+  | {
+      /**
+       * Why the last sign in or sign out did not finish, if it did not.
+       */
+      problem?: ProblemView;
+      state: "signed_out";
+    }
+  | {
+      /**
+       * `sign_in` or `sign_up`.
+       */
+      screen: string;
+      state: "signing_in";
+    }
+  | {
+      state: "offline";
+    }
+  | {
+      /**
+       * Their email.
+       */
+      email: string;
+      /**
+       * The person's name, or their email if they gave none.
+       */
+      name: string;
+      /**
+       * The organization the session acts for.
+       */
+      organization?: OrganizationView;
+      state: "signed_in";
+    };
 /**
  * The proof of the last change (FELSEFE, ilke 7): computed from the engine's frame hashes.
  *
@@ -379,6 +433,10 @@ export interface Layout {
  */
 export interface Projection {
   /**
+   * Who is signed in, if anyone (ADR 0079). The app works without it; the cloud does not.
+   */
+  account: AccountView;
+  /**
    * Scenes whose frames are being rendered: how many are cached of how many.
    */
   cached: CacheView;
@@ -410,6 +468,40 @@ export interface Projection {
    * The frame on the canvas, with its proof.
    */
   shown?: ShownFrame;
+}
+/**
+ * A problem as the status bar says it (findings G2): a sentence of what happened and what to
+ * do, without the engine's types; the full text behind it for the tooltip, the copy and the
+ * log.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "ProblemView".
+ */
+export interface ProblemView {
+  /**
+   * The full text: paths, codes, the engine's own words.
+   */
+  detail: string;
+  /**
+   * What happened and what to do, in Turkish.
+   */
+  text: string;
+}
+/**
+ * An organization the person is a member of, and their role in it.
+ *
+ * This interface was referenced by `DesktopBridge`'s JSON-Schema
+ * via the `definition` "OrganizationView".
+ */
+export interface OrganizationView {
+  /**
+   * Its name.
+   */
+  name: string;
+  /**
+   * `owner`, `editor` or `commenter` (urun-akisi.md §7).
+   */
+  role: string;
 }
 /**
  * The frame cache, for the status bar.
@@ -820,24 +912,6 @@ export interface EditView {
    * Records in the branch's log.
    */
   seq: number;
-}
-/**
- * A problem as the status bar says it (findings G2): a sentence of what happened and what to
- * do, without the engine's types; the full text behind it for the tooltip, the copy and the
- * log.
- *
- * This interface was referenced by `DesktopBridge`'s JSON-Schema
- * via the `definition` "ProblemView".
- */
-export interface ProblemView {
-  /**
-   * The full text: paths, codes, the engine's own words.
-   */
-  detail: string;
-  /**
-   * What happened and what to do, in Turkish.
-   */
-  text: string;
 }
 /**
  * A finding or an open suggestion.

@@ -29,10 +29,12 @@ use objc2_foundation::{
 use serde_json::json;
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 
+use crate::account::Screen;
+use crate::account::worker::AccountWorker;
 use crate::bridge::{
-    CacheView, CanvasState, Command, EditView, FOCUS_EVENT, FindingView, Focus, LAYOUT_EVENT,
-    Layout, PROJECTION_EVENT, PlaybackView, ProblemView, Projection, ProofView, RecordView,
-    ShownFrame,
+    AccountView, CacheView, CanvasState, Command, EditView, FOCUS_EVENT, FindingView, Focus,
+    LAYOUT_EVENT, Layout, PROJECTION_EVENT, PlaybackView, ProblemView, Projection, ProofView,
+    RecordView, ShownFrame,
 };
 use crate::cache::{Cached, FrameCache};
 use crate::compose::Composer;
@@ -285,6 +287,8 @@ struct Shell {
     animating: bool,
     /// Until when the drawables skip the display's refresh after an input (0: they do not).
     interactive_until: f64,
+    /// Signing in (ADR 0079); absent when the build has no WorkOS client id.
+    account: Option<AccountWorker>,
 }
 
 /// Runs `f` on the shell unless the shell is busy (a re-entrant `AppKit` call) or not installed.
@@ -443,6 +447,20 @@ unsafe fn install(
         crate::draw::popover(palette),
         reduced,
     );
+    // The account's thread pushes each new view to the main thread itself: the window may be
+    // behind the browser, where the display link does not tick.
+    let account = crate::account::Config::from_env().map(|config| {
+        let app = handle.clone();
+        AccountWorker::start(config, move || {
+            let _ = app.run_on_main_thread(|| {
+                with(Shell::account_changed);
+            });
+        })
+    });
+    let mut projection = Projection::default();
+    if account.is_some() {
+        projection.account = AccountView::SignedOut { problem: None };
+    }
     let mut shell = Shell {
         window: tauri_window,
         ns_window,
@@ -457,7 +475,7 @@ unsafe fn install(
         pending: None,
         critiques: None,
         picked: false,
-        projection: Projection::default(),
+        projection,
         emitted: None,
         palette,
         reduced_motion: reduced,
@@ -491,6 +509,7 @@ unsafe fn install(
         moment: MomentView::default(),
         animating: false,
         interactive_until: 0.0,
+        account,
     };
     let held = match args.split_first() {
         Some((doc, assets)) => {
@@ -1057,6 +1076,10 @@ impl Shell {
                 self.dirty = true;
             }
             Command::Zoom { by } => self.zoom(by),
+            Command::SignIn => self.with_account(|a| a.sign_in(Screen::SignIn)),
+            Command::SignUp => self.with_account(|a| a.sign_in(Screen::SignUp)),
+            Command::CancelSignIn => self.with_account(AccountWorker::cancel),
+            Command::SignOut => self.with_account(AccountWorker::sign_out),
             Command::Latency { what, ms } => {
                 telemetry::event(
                     "panel_latency",
@@ -1068,6 +1091,40 @@ impl Shell {
                 width,
                 height,
             } => telemetry::event("web_raf", json!({ "what": what, "w": width, "h": height })),
+        }
+    }
+
+    /// Hands a job to the account's thread; without one (no client id) nothing happens.
+    fn with_account(&self, f: impl FnOnce(&AccountWorker)) {
+        if let Some(account) = &self.account {
+            f(account);
+        }
+    }
+
+    /// The account's thread asked: its new views go out now, even while the window is behind
+    /// the browser and the display link does not tick.
+    fn account_changed(&mut self) {
+        self.take_account();
+        self.update_projection();
+    }
+
+    /// Takes in the account's new views (also on every tick, so a view sent while the shell was
+    /// busy is not lost); a finished sign in brings the app back to the front from the browser.
+    fn take_account(&mut self) {
+        let Some(account) = &self.account else {
+            return;
+        };
+        let mut front = false;
+        for update in account.poll() {
+            front |= update.signed_in;
+            self.projection.account = update.view;
+        }
+        if front && let Some(mtm) = MainThreadMarker::new() {
+            #[expect(
+                deprecated,
+                reason = "the browser holds the focus; cooperative activate() does not take it back"
+            )]
+            NSApplication::sharedApplication(mtm).activateIgnoringOtherApps(true);
         }
     }
 
@@ -1621,6 +1678,7 @@ impl Shell {
         let now = Self::now();
         self.log_environment();
         self.drain();
+        self.take_account();
         self.act(now);
         self.settle_input(now);
         self.send_layout();
