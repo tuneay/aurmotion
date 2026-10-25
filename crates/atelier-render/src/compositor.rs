@@ -3,7 +3,8 @@
 //! encodes to sRGB in a last dispatch. A supersampled vector node is drawn at its factor and
 //! resolved to one f32 coverage per pixel first (ADR 0069); so is a blurred one, then blurred
 //! along rows and down columns, and one a mask reads (ADR 0084). A group draws onto a fresh
-//! frame and merges onto the one below it under its mask. Every pixel is computed
+//! frame and merges onto the one below it under its mask. The film's grain, if it has one, is
+//! one dispatch over the frame before the output transform (ADR 0095). Every pixel is computed
 //! independently, without atomics, so the result depends only on the inputs and the backend.
 
 use std::cell::RefCell;
@@ -25,6 +26,8 @@ const WORKGROUP: u32 = 8;
 pub(crate) struct Compositor {
     over: wgpu::ComputePipeline,
     encode: wgpu::ComputePipeline,
+    /// The film's grain (ADR 0095).
+    grain: wgpu::ComputePipeline,
     resolver: Resolver,
     /// A blur's passes (ADR 0084).
     blur: wgpu::ComputePipeline,
@@ -89,6 +92,7 @@ impl Compositor {
         Compositor {
             over: pipeline(include_str!("composite.wgsl"), "over"),
             encode: pipeline(include_str!("encode.wgsl"), "encode"),
+            grain: pipeline(include_str!("grain.wgsl"), "film_grain"),
             resolver: Resolver::new(gpu),
             blur: pipeline(include_str!("layers.wgsl"), "blur"),
             over_masked: pipeline(include_str!("layers.wgsl"), "over_masked"),
@@ -99,7 +103,7 @@ impl Compositor {
     }
 
     /// Runs the graph: every vector node through `backend`, then the composites in order, the
-    /// output transform, and a readback of both buffers.
+    /// film's grain, the output transform, and a readback of both buffers.
     pub(crate) fn run(
         &self,
         gpu: &Gpu,
@@ -172,6 +176,9 @@ impl Compositor {
                 label: Some("frame"),
             });
         self.composites(gpu, graph, &coverage, &frame, &mut commands, groups)?;
+        if let Some(grain) = &graph.grain {
+            self.grained(gpu, grain, &frame, &mut commands, (w, h), groups);
+        }
         let mut dims = Vec::with_capacity(16);
         for v in [w, h, 0, 0] {
             dims.extend_from_slice(&v.to_le_bytes());
@@ -289,6 +296,38 @@ impl Compositor {
             );
         }
         Ok(resolved)
+    }
+
+    /// The film's grain over the whole frame, in place (ADR 0095).
+    fn grained(
+        &self,
+        gpu: &Gpu,
+        grain: &atelier_eval::Grain,
+        frame: &wgpu::Buffer,
+        commands: &mut wgpu::CommandEncoder,
+        (w, h): (u32, u32),
+        groups: (u32, u32),
+    ) {
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "f32 is the working precision"
+        )]
+        let sigma = grain.codes as f32;
+        let mut input = Vec::with_capacity(16);
+        for v in [w, h, grain.frame_seed] {
+            input.extend_from_slice(&v.to_le_bytes());
+        }
+        input.extend_from_slice(&sigma.to_le_bytes());
+        let input = uniform(gpu, "grain", &input);
+        let bind = gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("grain"),
+            layout: &self.grain.get_bind_group_layout(0),
+            entries: &[
+                entry(0, input.as_entire_binding()),
+                entry(1, frame.as_entire_binding()),
+            ],
+        });
+        dispatch(commands, &self.grain, &bind, groups);
     }
 
     /// A shader node (ADR 0071): its program, compiled once, run over the frame with the ABI's

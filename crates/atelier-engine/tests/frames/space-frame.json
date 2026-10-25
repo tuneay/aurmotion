@@ -1,0 +1,297 @@
+{
+  "schema": 2,
+  "nodes": {
+    "film": {
+      "kind": "film",
+      "genre": "brand",
+      "narrative_contract": "Kullanıcı yerleşimi niyetle yazar, motor konumları çözümden okur, alt başlık yerinden çıkıp gider.",
+      "language": "tr",
+      "canvas": {
+        "width_px": 1280,
+        "height_px": 720
+      },
+      "fps": {
+        "num": 30,
+        "den": 1
+      },
+      "background": "color.paper",
+      "timing": {
+        "mode": "hug"
+      },
+      "arrange": "sequence"
+    },
+    "s1": {
+      "kind": "scene",
+      "parent": "film",
+      "order": "a",
+      "intent": "Başlık ortada, alt başlık onun altında, etiket ve işaret güvenli alanın içinde durur",
+      "product_truth": "Konum bir literal değil, bir ilişkidir",
+      "timing": {
+        "mode": "fixed",
+        "duration": {
+          "ms": 2000
+        }
+      },
+      "arrange": "parallel"
+    },
+    "title": {
+      "kind": "layer",
+      "parent": "s1",
+      "order": "a",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "Konum niyetten gelir"
+        },
+        "style": {
+          "token": "type.title"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "align": {
+          "enum": "center"
+        },
+        "x": {
+          "px": 0
+        },
+        "y": {
+          "px": 0
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "subtitle": {
+      "kind": "layer",
+      "parent": "s1",
+      "order": "b",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "Çözücü yerleştirir"
+        },
+        "style": {
+          "token": "type.body"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "align": {
+          "enum": "center"
+        },
+        "x": {
+          "px": 0
+        },
+        "y": {
+          "px": 0
+        }
+      },
+      "motions": {
+        "exit": {
+          "role": "exit",
+          "curve": "ease.exit",
+          "duration": {
+            "ms": 400
+          },
+          "cause": "Alt başlık okuma yönünün tersine hızlanarak çıkar (T69)",
+          "props": {
+            "style": {
+              "enum": "accelerate_out"
+            }
+          }
+        }
+      },
+      "keyframes": {}
+    },
+    "label": {
+      "kind": "layer",
+      "parent": "s1",
+      "order": "c",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "text": {
+          "text": "Şema 2"
+        },
+        "style": {
+          "token": "type.label"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "align": {
+          "enum": "start"
+        },
+        "x": {
+          "px": 20
+        },
+        "y": {
+          "px": 0
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "mark": {
+      "kind": "layer",
+      "parent": "s1",
+      "order": "d",
+      "use": "mark@1",
+      "text_role": "none",
+      "timing": {
+        "mode": "fill"
+      },
+      "props": {
+        "shape": {
+          "asset": "sparkle"
+        },
+        "color": {
+          "token": "color.ink"
+        },
+        "size": {
+          "px": 96
+        },
+        "scale": {
+          "milli": 1000
+        },
+        "x": {
+          "px": 0
+        },
+        "y": {
+          "px": 0
+        }
+      },
+      "motions": {},
+      "keyframes": {}
+    }
+  },
+  "constraints": {
+    "label_safe_left": {
+      "kind": "gap",
+      "from": "film.safe_left",
+      "to": "label.x",
+      "min_px": 0,
+      "cause": "Etiket başlık güvenli alanının solundan taşmaz (GRS-12)"
+    },
+    "label_safe_top": {
+      "kind": "gap",
+      "from": "film.safe_top",
+      "to": "label.y",
+      "min_px": 32,
+      "cause": "Etiketin taban çizgisi güvenli alanın üstünden bir satır aşağıda"
+    },
+    "mark_safe_bottom": {
+      "kind": "align",
+      "from": "film.safe_bottom",
+      "to": "mark.y",
+      "delta_px": -60,
+      "cause": "İşaret güvenli alanın alt çizgisine yaslanır; 96 px'lik şeklin merkezi çizginin 60 px üstünde"
+    },
+    "mark_safe_right": {
+      "kind": "align",
+      "from": "film.safe_right",
+      "to": "mark.x",
+      "delta_px": -60,
+      "cause": "İşaret güvenli alanın sağ çizgisine yaslanır"
+    },
+    "subtitle_below": {
+      "kind": "gap",
+      "from": "title.y",
+      "to": "subtitle.y",
+      "min_px": 90,
+      "cause": "Alt başlık başlığın en az 90 px altında: 64 px'lik başlığın satır adımı ve bir nefes"
+    },
+    "subtitle_under_title": {
+      "kind": "align",
+      "from": "title.x",
+      "to": "subtitle.x",
+      "delta_px": 0,
+      "cause": "Alt başlık başlıkla aynı eksende ortalanır"
+    },
+    "title_above_center": {
+      "kind": "align",
+      "from": "film.center_y",
+      "to": "title.y",
+      "delta_px": -40,
+      "cause": "Başlık ve alt başlık dikeyde ortalanmış bir blok kurar"
+    },
+    "title_centered": {
+      "kind": "align",
+      "from": "film.center_x",
+      "to": "title.x",
+      "delta_px": 0,
+      "cause": "Başlık kanvasın yatay ortasında durur"
+    }
+  },
+  "tokens": {
+    "color.ink": {
+      "kind": "color",
+      "srgb": "#141311",
+      "source": "document"
+    },
+    "color.paper": {
+      "kind": "color",
+      "srgb": "#f2efe8",
+      "source": "document"
+    },
+    "ease.exit": {
+      "kind": "exp_in",
+      "tau_ms": 125,
+      "min_ms": 270,
+      "max_ms": 700,
+      "source": "atelier.motion@1"
+    },
+    "type.body": {
+      "kind": "type",
+      "font": "serif",
+      "size_px": 40,
+      "weight": 500,
+      "tracking_milli_em": 0,
+      "line_height_milli": 1200,
+      "source": "document"
+    },
+    "type.label": {
+      "kind": "type",
+      "font": "serif",
+      "size_px": 28,
+      "weight": 500,
+      "tracking_milli_em": 0,
+      "line_height_milli": 1200,
+      "source": "document"
+    },
+    "type.title": {
+      "kind": "type",
+      "font": "serif",
+      "size_px": 64,
+      "weight": 600,
+      "tracking_milli_em": -15,
+      "line_height_milli": 1050,
+      "source": "document"
+    }
+  },
+  "assets": {
+    "serif": {
+      "kind": "font",
+      "hash": "20a7176f5b5732683073e8b2d54adcbcc845659ce4104b5133552fe6cf73d20c",
+      "note": "Fraunces 1.003, fonts/fraunces; dosya depo dışında (ADR 0020)"
+    },
+    "sparkle": {
+      "kind": "vector",
+      "hash": "22343787815f66ea30982aea9587cfc304486c450cd3c4dda95f00b2a6cb7dec",
+      "note": "Test işareti, sparkle.svg"
+    }
+  },
+  "locks": {}
+}

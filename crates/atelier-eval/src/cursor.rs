@@ -12,7 +12,7 @@ use atelier_doc::{Id, Layer, PropValue, Role};
 use crate::channel::Writer;
 use crate::clock::Clock;
 use crate::motion::Timed;
-use crate::primitive::{Cx, Props, color, fade, real, type_spec};
+use crate::primitive::{Cx, Props, color, fade, placed, real, type_spec};
 use crate::{
     Align, Backing, Content, EvalError, FillRule, Paint, Part, Path, Seg, Transform, keyframe,
 };
@@ -56,7 +56,9 @@ pub(crate) fn rest(
     let size = real(props.px("size")?);
     let animated = |name: &str| -> Result<f64, EvalError> {
         let fixed = real(props.px(name)?);
-        Ok(keyframe::value(doc, clock, id, layer, name)?.unwrap_or(fixed))
+        Ok(keyframe::value(doc, clock, id, layer, name)?
+            .or_else(|| placed(clock, id, name))
+            .unwrap_or(fixed))
     };
     let tip = [animated("x")?, animated("y")?];
     let named = matches!(props.get("label")?, PropValue::Enum(l) if l.as_str() == "name");

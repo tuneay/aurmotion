@@ -20,7 +20,7 @@ use std::process::{Command, ExitCode};
 use std::time::Instant;
 
 use atelier_doc::{Document, parse_document};
-use atelier_engine::exposure::{Shutter, frame_graph};
+use atelier_engine::exposure::frame_graph;
 use atelier_render::{Assets, Renderer};
 
 const DOC: &str = include_str!("../tests/frames/primitives-film.json");
@@ -231,8 +231,7 @@ fn strips(refs: &Path, out: &Path, font: &[u8], renderer: &mut Renderer) -> Resu
             cells.push(cell);
         }
         for (i, &n) in s.ours.iter().enumerate() {
-            let graph = frame_graph(&doc, &solution, n, &assets, Shutter::CLOSED)
-                .map_err(|e| e.to_string())?;
+            let graph = frame_graph(&doc, &solution, n, &assets).map_err(|e| e.to_string())?;
             let frame = renderer.render(&graph).map_err(|e| e.to_string())?;
             let full = work.join(format!("{}-ours-{i}-full.png", s.code));
             std::fs::write(&full, frame.png().map_err(|e| e.to_string())?)
@@ -289,8 +288,7 @@ fn times(out: &Path, font: &[u8], renderer: &mut Renderer) -> Result<(), String>
             let mut render_ms = Vec::new();
             for _ in 0..5 {
                 let t = Instant::now();
-                let graph = frame_graph(doc, &solution, n, &assets, Shutter::CLOSED)
-                    .map_err(|e| e.to_string())?;
+                let graph = frame_graph(doc, &solution, n, &assets).map_err(|e| e.to_string())?;
                 graph_ms.push(t.elapsed().as_secs_f64() * 1000.0);
                 let t = Instant::now();
                 renderer.render(&graph).map_err(|e| e.to_string())?;

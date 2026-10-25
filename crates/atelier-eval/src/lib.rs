@@ -18,6 +18,9 @@
 //! - Text (`text@1`, ADR 0036) resolves to its words, the film's language, the `type` token's
 //!   font and values, and the anchor (`x`, `y`); shaping happens where the font's bytes are,
 //!   in the renderer (`atelier-text`).
+//! - A layer's position at rest is the spatial solution's where a constraint places it
+//!   (ADR 0088), read in one place for every reader; its motions add to it (ADR 0095).
+//! - The film's grain (`film.grain`) is the scene's, for the renderer's last stage (ADR 0095).
 //!
 //! Architecture: `docs/cekirdek-mimari.md` §4, `docs/render-mimarisi.md` §1.
 
@@ -61,6 +64,25 @@ pub struct Scene {
     /// Masks over runs of layers (`iris@1`), in the order their runs end; a later clip's run is
     /// either inside an earlier one's or apart from it.
     pub clips: Vec<Clip>,
+    /// The film's grain over the whole frame (`film.grain`); `None` without one.
+    pub grain: Option<Grain>,
+}
+
+/// The film's grain at one frame (`film.grain`, ADR 0049, 0095): drawn over the whole frame
+/// after every layer, before the output transform. The document chooses its strength and seed;
+/// the model (per output pixel, new every frame, `L^0.58`, chroma 0.46) is the renderer's.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Grain {
+    /// The document's σ on a mid-gray ground, in thousandths of a delivered 8-bit luma code,
+    /// limited range (ADR 0048's unit, as `grain_gradient@1`'s `grain`).
+    pub sigma_milli: i64,
+    /// The document's seed.
+    pub seed: i64,
+    /// The same σ on each channel in full-range 8-bit codes, luma grain plus 0.46 of independent
+    /// chroma grain: `grain_gradient@2`'s `grain` unit (ADR 0071, 0086 §8), what the stage draws.
+    pub codes: f64,
+    /// This frame's draw: the seed mixed with the frame's number (ADR 0071's frame seed).
+    pub frame_seed: u32,
 }
 
 /// One visible layer.
@@ -400,6 +422,12 @@ pub fn evaluate_at(
     offset: Offset,
 ) -> Result<Scene, EvalError> {
     let each = evaluate_layers(doc, solution, frame, offset)?;
+    let grain = primitive::film(doc)?.grain.map(|g| Grain {
+        sigma_milli: g.sigma_milli,
+        seed: g.seed,
+        codes: primitive::real(g.sigma_milli) / 1000.0 / code::luma_per_grain_code(),
+        frame_seed: atelier_code::shader::frame_seed(g.seed, frame),
+    });
     // The first layer in paint order that does not evaluate stops the frame. With every layer
     // resolved, the clips' runs index the scene's layers as they index `each.layers`.
     let layers = each
@@ -414,6 +442,7 @@ pub fn evaluate_at(
         background: each.background,
         layers,
         clips: each.clips,
+        grain,
     })
 }
 

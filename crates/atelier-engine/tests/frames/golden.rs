@@ -14,7 +14,7 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use atelier_doc::{Document, parse_document};
-use atelier_engine::exposure::{Shutter, frame_graph};
+use atelier_engine::exposure::frame_graph;
 use atelier_engine::gate::{
     EDGE_MAX, EDGE_MEAN, FLICKER_MAX, RowLight, edge_error, edge_line, flicker_line,
 };
@@ -45,10 +45,10 @@ impl Golden {
 }
 
 /// Frame `frame` of `doc` as the engine renders it: its text and moving layers supersampled
-/// (ADR 0069), the shutter closed.
+/// (ADR 0069), under the document's shutter (closed without one).
 pub(crate) fn exposed(doc: &Document, assets: &Assets, frame: i64) -> RenderGraph {
     let solution = atelier_solver::solve(doc).unwrap();
-    frame_graph(doc, &solution, frame, assets, Shutter::CLOSED).unwrap()
+    frame_graph(doc, &solution, frame, assets).unwrap()
 }
 
 /// The golden set (ADR 0056):
@@ -57,6 +57,9 @@ pub(crate) fn exposed(doc: &Document, assets: &Assets, frame: i64) -> RenderGrap
 /// - `text-frame`: two lines of Fraunces, at rest and a quarter pixel on.
 /// - `text-sheet`: a full sheet, some 700 glyphs.
 /// - `primitives`: A3.3's techniques, one frame each (ADR 0084–0086, `crate::primitives`).
+/// - `space`, `shutter`, `grain`: schema 2's fields read (3.3b, ADR 0095, `crate::schema2`): a
+///   layout of `align` and `gap` at rest and in its subtitle's exit, the squares under a 172.8°
+///   shutter, the text frame under the film's grain.
 fn golden_set() -> Vec<Golden> {
     let first = || crate::document();
     let polygon = || {
@@ -100,6 +103,13 @@ fn golden_set() -> Vec<Golden> {
             frame,
         ));
     }
+    let (doc, assets) = crate::schema2::space();
+    for frame in [0, crate::schema2::SPACE_EXIT] {
+        set.push(("space", doc.clone(), assets.clone(), frame));
+    }
+    let (doc, assets) = crate::schema2::shuttered(172_800);
+    set.push(("shutter", doc, assets, crate::schema2::SHUTTERED));
+    set.push(("grain", crate::schema2::grained_text(), fraunces(), 0));
     set.into_iter()
         .map(|(name, doc, assets, frame)| Golden {
             name: format!("{name} {frame}"),
@@ -208,11 +218,13 @@ fn edge_accuracy_is_measured_against_the_cpu_reference() {
     let mut renderer = Renderer::new().unwrap();
     let mut report = String::new();
     for g in golden_set() {
-        // WGSL has no CPU twin: a frame's shader ground is left out of both (ADR 0071).
+        // WGSL has no CPU twin: a frame's shader ground and the film's grain are left out of
+        // both (ADR 0071, 0095).
         let mut graph = g.graph();
         graph
             .nodes
             .retain(|n| !matches!(n.op, atelier_render::Op::Shader { .. }));
+        graph.grain = None;
         let frame = renderer.render(&graph).unwrap();
         let exact = reference(&graph);
         let gpu = edge_error(&frame, &exact);

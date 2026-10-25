@@ -169,6 +169,8 @@ mod tests {
             shaders: String::new(),
             text: String::new(),
             code: String::new(),
+            shutter: String::new(),
+            grain: String::new(),
             fonts: Vec::new(),
             backend: String::new(),
             adapter: String::new(),

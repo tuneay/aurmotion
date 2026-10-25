@@ -65,9 +65,11 @@ pub(crate) fn resolve(
         return crate::code::superseded_grain(cx, clock, id, layer);
     }
     let props = Props { doc, id, layer };
-    // A keyframed property is the keyframes'; otherwise the static prop.
+    // A keyframed property is the keyframes'; otherwise its value at rest.
     let animated = |name: &str, fixed: i64| -> Result<f64, EvalError> {
-        Ok(keyframe::value(doc, clock, id, layer, name)?.unwrap_or(real(fixed)))
+        Ok(keyframe::value(doc, clock, id, layer, name)?
+            .or_else(|| placed(clock, id, name))
+            .unwrap_or(real(fixed)))
     };
     let anchored = || -> Result<Transform, EvalError> {
         Ok(Transform {
@@ -489,4 +491,17 @@ pub(crate) fn color(doc: &Document, token: &TokenId, path: &str) -> Result<Srgb,
 )]
 pub(crate) fn real(n: i64) -> f64 {
     n as f64
+}
+
+/// A layer's position at rest where the spatial solution has it (ADR 0088): `x` or `y` that a
+/// spatial constraint names, in exact design pixels. `None` for every other parameter and for
+/// a position no constraint names; its written value is then the rest. A position is placed
+/// by constraints or keyframed, never both (`space_keyframed`), and a motion's `translate`
+/// adds to it.
+pub(crate) fn placed(clock: &Clock<'_>, id: &Id, name: &str) -> Option<f64> {
+    if !matches!(name, "x" | "y") {
+        return None;
+    }
+    let px = clock.solution.px(&format!("{id}.{name}"))?;
+    Some(real(px.num) / real(px.den))
 }

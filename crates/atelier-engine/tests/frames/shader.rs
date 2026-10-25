@@ -15,7 +15,7 @@ use crate::gates::tmp;
 const GRAIN: &[u8] = include_bytes!("grain-frame.json");
 
 /// The film with `grain` (σ in thousandths of an 8-bit code), `flow` and a palette.
-fn film(grain: u32, flow: u32, palette: &str) -> Document {
+pub(crate) fn film(grain: u32, flow: u32, palette: &str) -> Document {
     let json = String::from_utf8(GRAIN.to_vec())
         .unwrap()
         .replace(
