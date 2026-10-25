@@ -12,6 +12,7 @@
 
 ## 2. Kurallar (yaşanarak öğrenildi)
 
+- **Kurucu devri, genişletme (2026-10-25 akşam):** kurucu «geri kalan işlemler için oturum görevlendirmene de izin veriyorum; A3'ün işlerini bitirmesi için vesaire, beynin vesaire, ayarlarsın sen» dedi: koordinatör sıradaki oturumları kendi başlatır (Opus, kendi çalışma kopyası); kurucuya para, push, dış hizmet ve ekranını ya da zamanını alan işler sorulur.
 - **Kurucu devri (2026-10-25 sabahı):** kurucu, "onlar bana bir şey sormasa sen birleştirsen her şeyi en son" dedi. Adım içi kararları ve ADR'leri oturumlar kendileri verir ("Kabul edildi (tarih; kurucu devri: oturum kararı)"), koordinatör birleştirmede gözden geçirir ve kurucuya sonunda toplu rapor verir. Kurucuya yine sorulur: GitHub'a push; para harcayan iş (model çağrısı bütçesi, bulut hesabı, ücretli hizmet); dış hizmete veri gönderme. Bağımlılık ve araç kurulumu koordinatörün onayıyla (tam sürüm, lisans); indirme yok.
 - **Push yok.** GitHub'a yalnızca kullanıcı isteyince gönderilir. Yerel `main` origin'in çok önünde; CI'daki lavapipe koşusu ve altın kare kayıtları ilk push'ta görülecek (ADR 0056: ilk koşu kırmızı olacak).
 - **Paralel oturumlar kendi çalışma kopyasında** (`use_worktree: true`), `main`'den dalla; birleştirmeyi koordinatör yapar.
@@ -57,7 +58,7 @@ Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar A
 3. **Emsalden elle film: beyin için altın örnekler** (`docs/`, `packages/sdk/examples`), `local_647b2048-85fe-458c-9aa6-8d8267102f5b`; kurucu kartı başlattı (2026-10-25 akşam). 0007 ve 0008'den bölümler SDK ile elle, telemetriyle ölçülü, emsalle yan yana şerit; A3.4'ün 0001 bölümüne girmez; ADR beklenmez. Beyin incelemesiyle aynı dosyalara dokunabilir (`packages/sdk/examples`, yol haritası A4 satırı): birleştirmede dikkat.
 4. **A7.4** · Yapay zekâ paneli (`apps/desktop`), `local_061152c8-cd10-4147-bd99-2a5365b2cf24`, prompt `docs/oturumlar/a7.4-yapay-zeka-paneli.md`, ADR 0098–0099; kurucu kartı başlattı. Ürün hattının tek yazarı; ücretli model çağrısı kurucuya sorulur; ilk işi kurucuyla canlı turun kalanı (pencere açmadan koordinatöre yazar).
 
-**Sırada (motor hattı tek sıra):** 3.3c (çalışıyor) → A3.4 (M2 denemesi; promptu A3.3 yazdı, `a3.4-m2-denemesi.md`) → P9 ve P7 → A3.5 → A4.3 (P7, P9 ve P10'dan sonra). Her biri öncekinin birleşmesini bekler. Ürün hattı (tek yazar): **A7.4** yapay zekâ paneli (🏁 M4; promptu A7.3 yazdı, `docs/oturumlar/a7.4-yapay-zeka-paneli.md`, ADR 0098–0099; ilk işi canlı turun kalanı; ücretli model çağrısı kurucuya sorulur), sonra yeni 7.7 şekil ve kalem araçları; A8.1 (AWS hesabı kurucudan), A8.5 (Stripe; A8.2'den sonra). P10 kurucunun model bütçesini ve Figma hesabını ister.
+**Sırada (motor hattı tek sıra):** 3.3c (çalışıyor) → A3.4 → 3.2b (kompozisyon linter'ları; prompt `a3.2b-kompozisyon-linterlari.md`, ADR 0105) → A3.5; A3.4 (M2 denemesi; promptu A3.3 yazdı, `a3.4-m2-denemesi.md`) → P9 ve P7 → A3.5 → A4.3 (P7, P9 ve P10'dan sonra). Her biri öncekinin birleşmesini bekler. Beyin hattı: **A4.4** (altın set ve hakem düzeneği; `evals/`; prompt `a4.4-elestirmenler-ve-altin-set.md`, ADR 0103–0104) şimdi; **A4.2b** beyin v2 (prompt `a4.2b-beyin-v2.md`; ADR 0100 kabul + 0101–0102) A7.4 ve 3.3c birleşince; A4.3 ikisinden sonra. Ürün hattı (tek yazar): **A7.4** yapay zekâ paneli (🏁 M4; promptu A7.3 yazdı, `docs/oturumlar/a7.4-yapay-zeka-paneli.md`, ADR 0098–0099; ilk işi canlı turun kalanı; ücretli model çağrısı kurucuya sorulur), sonra yeni 7.7 şekil ve kalem araçları; A8.1 (AWS hesabı kurucudan), A8.5 (Stripe; A8.2'den sonra). P10 kurucunun model bütçesini ve Figma hesabını ister.
 
 **Birleştirme notu (2026-10-25):** A8.2 + A7.2 + A3.2 + A1.5 tek deneme dalında (`coord/merge-a82`) üst üste birleşti; kurucunun site oturumu `main`'de çalıştığı için ff onun commit'ini bekledi. Yakalanan anlam çakışmaları: `shell.rs` `handle()` too_many_lines (iki tuval komutu ayrı fonksiyona), `bridge.rs` `Command` birleşimi ve `packages/types`'ın yeniden üretimi, `package.rs`'teki manifest testi A1.5 şemayı 2 yapınca sabite bağlandı. Tablolar `scripts/coord/merge_table_rows.py` ile; iki taraf da ⏳ ise betik `main`'i seçer, dalın satırı elle alınır.
 
@@ -71,9 +72,9 @@ Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar A
 
 ## 4. ADR numaraları
 
-- **`main`'de:** 0001–0043 ve 0045–0095 (0092: P11 dördüncü tur, kurucunun site oturumu). **0044 kullanılmadı** (dizinde notu var).
+- **`main`'de:** 0001–0043, 0045–0095 ve 0100 (Önerildi) (0092: P11 dördüncü tur, kurucunun site oturumu). **0044 kullanılmadı** (dizinde notu var).
 - **Dalda bekleyen:** yok.
-- **Ayrılmış** (dizinde satırı var): 3.3c 0096–0097, A7.4 0098–0099, beyin incelemesi 0100–0101. **Sıradaki boş numara:** 0102. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
+- **Ayrılmış** (dizinde satırı var): 3.3c 0096–0097, A7.4 0098–0099, A4.2b 0101–0102 (0100 beyin incelemesinin önerisi, A4.2b kabul eder), A4.4 0103–0104, 3.2b 0105. **Sıradaki boş numara:** 0106. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
 
 ## 5. Temizlik
 
