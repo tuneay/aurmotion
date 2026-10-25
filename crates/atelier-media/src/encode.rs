@@ -469,7 +469,9 @@ fn arguments(format: VideoFormat) -> Vec<String> {
         Codec::H264 => {
             // CRF 10 is where serif text's worst edge pixel stops losing tens of codes (measured,
             // ADR 0040; öneri until the edge gate calibrates it). A key frame every two seconds
-            // (Apple's HLS authoring specification).
+            // (Apple's HLS authoring specification). No macroblock above QP 13, and psy-trellis
+            // 0.25: AQ raised the QP of the blocks a hard edge crosses past where the 8-bit
+            // dither survives, and a gradient beside a bar banded (ADR 0078).
             let keyint = (2 * u64::from(rate.num)).div_ceil(u64::from(rate.den));
             out.extend(
                 [
@@ -485,6 +487,10 @@ fn arguments(format: VideoFormat) -> Vec<String> {
                     &X264_THREADS.to_string(),
                     "-g",
                     &keyint.to_string(),
+                    "-qmax",
+                    "13",
+                    "-psy-rd",
+                    "1.0:0.25",
                 ]
                 .map(str::to_owned),
             );
@@ -569,7 +575,8 @@ mod tests {
     fn every_setting_is_spelled_out() {
         let a = arguments(format(Codec::H264)).join(" ");
         for s in [
-            "-c:v libx264 -profile:v high -preset slow -crf 10 -threads 8 -g 60",
+            "-c:v libx264 -profile:v high -preset slow -crf 10 -threads 8 -g 60 -qmax 13 \
+             -psy-rd 1.0:0.25",
             "-color_trc iec61966-2-1",
             "-chroma_sample_location left",
             "+bitexact",
