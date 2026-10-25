@@ -1,6 +1,6 @@
-# 0078. Kenarlı gradyan: x264'ün AQ'su kenar bloklarında dither'ı siliyor; `qpmax=13` ve psy-trellis 0,25 her çubuklu rampada 0 bant veriyor, bedeli bit hızı; seçim kurucunun
+# 0078. Kenarlı gradyan: x264'ün AQ'su kenar bloklarında dither'ı siliyor; H.264'te hiçbir blok QP 13'ün üstüne çıkmaz, psy-trellis 0,25; her çubuklu rampada 0 bant, bedeli bit hızı; bantlaşma kapısının testi çubuklu rampayı ister
 
-- **Durum:** Önerildi (kurucu kararı bekleniyor: bit hızı bedeli ve bantlaşma kapısına çubuklu rampa)
+- **Durum:** Kabul edildi (2026-10-25, kurucu onayı; kurucu kararı önce oturuma devretmişti: "kararları kendileri alsınlar")
 - **Tarih:** 2026-10-25
 - **Kaynak:** [`render-mimarisi.md`](../render-mimarisi.md) §8, §10.1, §12; [0040](0040-video-kodlama-ffmpeg-sureci.md) (ayarlar), [0041](0041-video-renk-hatti.md) (marka rengi), [0057](0057-kalite-kapilari-ilk-set.md) (bantlaşma), [0064](0064-crf-10-kalir-nobet-dirsege-bagli.md) (CRF nöbeti), [0069](0069-dither-ve-super-ornekleme.md) (dither); `crates/atelier-engine/examples/dither_sweep.rs` (`x264=` kipi), `crates/atelier-media/src/encode.rs` (`Encoder::start_tuned`)
 
@@ -46,24 +46,22 @@ Görünür bant (3 karelik koyu çubuklu / 60 karelik / kaydırılmış / gri / 
 - Sıfır bant, kenar bloklarının QP'sini 12–13'te tutmayı istiyor: `qpmax` bunu yapan tek ayar. AQ'yu zayıflatmak düz rampanın korumasını da azaltıyor (ADR 0057'nin rampasında bant açıyor); psy-trellis kenar bloğunda dither'ın enerjisini koruyor, gren filminde bedeli o.
 - Düz rampaları da 0'da tutan bütün sıfır bantlı ayarların bedeli aynı mertebede: metin +%53–72, ilk film +%36–47, gren ×2,2–2,5, düz rampalar +%37–45 (3 kare), 60 karelik rampalar ±%1. CRF nöbeti hepsinde iyileşiyor (kenar blokları da düşük QP alıyor).
 
-## Karar (önerilen; kurucunun)
+## Karar
 
-**Öneri: `psy-rd=1.0,0.25:qpmax=13` ürünün H.264 ayarına eklenir** ([0040](0040-video-kodlama-ffmpeg-sureci.md)'a ek), bantlaşma kapısının testi çubuklu rampanın beş türevini de ister (cırcır).
-- Ölçülen her durumda 0 bant; marka rengi aynı; CRF nöbeti 0,63 / 5'ten 0,42 / 3'e.
-- Bedel bit hızı: metin filmi 570'ten 871 kbit/sn'ye (+%53), ilk film 106'dan 144'e (+%36), gren filmi 23,2'den 54,7 Mbit/sn'ye (+%136). 60 karelik çubuklu ve düz rampalar ±%1.
-- Gerekçe: gradyan zeminin üstünde açık bir bant hareketli grafiğin en olağan düzeni; bant görünür bir kusur (FELSEFE, kalite merdiveni). H.264 CRF 10 zaten kaliteyi bit hızına tercih eden bir teslim ayarı ([0064](0064-crf-10-kalir-nobet-dirsege-bagli.md)); platform ön ayarları (bit hızı tavanı) geldiğinde iki geçişli hedef bit hızı ayrı bir karar olacak.
+Kurucuya iki seçenek sunuldu: önerilen ayar, ya da ayarların değişmemesi (çubuklu rampa bantlı kalır, 3 karede 621, 60 karede 4 889; kapıya eklenmez, kayıt ölçümü sabitler). Kurucu önce kararı oturuma devretti, sonra önerilen seçeneği onayladı: ayar ve bantlaşma testinde çubuklu rampa.
 
-**Seçenek: ayarlar değişmez** (ölçülmüş karar): çubuklu rampa bantlı kalır (3 karede 621, 60 karede 4 889); kapıya eklenmez, bu kayıt ölçümü sabitler.
-
-Kurucuya sorulanlar:
-1. Bit hızı bedeliyle `psy-rd=1.0,0.25:qpmax=13` mi, ayarlar değişmez mi?
-2. Ayar alınırsa bantlaşma kapısının testi çubuklu rampayı da istesin mi (öneri: evet)?
+1. **H.264'e iki ayar** ([0040](0040-video-kodlama-ffmpeg-sureci.md)'a ek): `-qmax 13 -psy-rd 1.0:0.25`. FFmpeg'in adlı seçenekleri, ölçülen `-x264-params psy-rd=1.0,0.25:qpmax=13` ile bayt bayt aynı dosyayı veriyor (aynı kare, aynı ayarlar, md5 aynı); adlı seçenek `-x264-params`'ı ölçümün kendi ayarlarına bırakır. Kayıt bütün argümanları yazar.
+   - Ölçülen her durumda 0 bant; marka rengi aynı; CRF nöbeti 0,63 / 5'ten 0,42 / 3'e (ürünün altın metin karesinde, 4×4'le).
+   - Bedel bit hızı: metin filmi 570'ten 871 kbit/sn'ye (+%53), ilk film 106'dan 144'e (+%36), gren filmi 23,2'den 54,7 Mbit/sn'ye (+%136). 60 karelik çubuklu ve düz rampalar ±%1; 3 karelik düz rampalar +%37–42.
+   - Gerekçe: gradyan zeminin üstünde açık bir bant hareketli grafiğin en olağan düzeni; bant görünür bir kusur (FELSEFE, kalite merdiveni). H.264 CRF 10 zaten kaliteyi bit hızına tercih eden bir teslim ayarı ([0064](0064-crf-10-kalir-nobet-dirsege-bagli.md)).
+2. **Bantlaşma kapısının testi çubuklu rampayı ister** (cırcır; `a_gradient_crossed_by_bars_keeps_no_band_in_h264`): koyu 3 ve 60 kare, çubuklar kaydırılmış, gri, mavi; beşi de 0 bant. Kontrol, kodlayıcının eski ayarı (`start_tuned` ile `qpmax=69:psy-rd=1.0,0.0`): 621 bant, ölçümle aynı. Kapının kendisi ve eşikleri ([0057](0057-kalite-kapilari-ilk-set.md)) değişmedi.
+3. **CRF 10 kalır**; `-x264-params` içinden `crf` FFmpeg'in `-crf`'ine yenik düşüyor, bu tarama CRF'ye dokunmadı.
 
 ## Sonuçlar
 
-- **Kazanç (öneri alınırsa):** kenarlı gradyanda da 8 bit H.264 bantsız; kodlayıcının kenar hatası küçülür.
-- **Bedel:** bit hızı; en çok yüksek varyanslı içerikte (gren). `qpmax`, CRF'nin karmaşık bloklarda QP'yi yükseltme özgürlüğünü 13'te keser.
+- **Kazanç:** kenarlı gradyanda da 8 bit H.264 bantsız; kodlayıcının kenar hatası küçülür (nöbet 0,63 / 5 → 0,42 / 3).
+- **Bedel:** bit hızı; en çok yüksek varyanslı içerikte (gren ×2,4). `qpmax`, CRF'nin karmaşık bloklarda QP'yi yükseltme özgürlüğünü 13'te keser. ProRes'e dokunmaz.
 - **Yeniden açma koşulu:**
-  - x264 sürümü değişirse ya da dither'ın genişliği değişirse: `dither_sweep x264=` yeniden koşar.
-  - Platform ön ayarları (bit hızı tavanı) gelince: sıfır bant hedef bit hızıyla yeniden ölçülür.
+  - **Platform bit hızı tavanı gelince** ([`render-mimarisi.md`](../render-mimarisi.md) §10.1'in platform ön ayarları): bit hızı artışı o gün bir sınıra çarpar; sıfır bant, hedef bit hızlı (iki geçişli) kodlamayla yeniden ölçülür ve bu ayar orada yeniden tartılır.
+  - x264 sürümü ya da dither'ın genişliği değişirse: `dither_sweep x264=` yeniden koşar.
   - Gerçek bir filmde bant kapısı kenar bloklarında bant bulursa ya da gren filmlerinin bit hızı teslimi zorlarsa.

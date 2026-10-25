@@ -1,6 +1,6 @@
 # 0077. Vello'nun sızıntısı: `fine`'da parçanın tamamen solundaki pikselin alanı tam 1, sağındakinin tam 0; üçüncü gölgelendirici yaması; final 4×4
 
-- **Durum:** Önerildi (kurucu onayı bekleniyor: üçüncü gölgelendirici yaması)
+- **Durum:** Kabul edildi (2026-10-25, kurucu onayı; kurucu kararı önce oturuma devretmişti: "kararları kendileri alsınlar")
 - **Tarih:** 2026-10-25
 - **Kaynak:** [`render-mimarisi.md`](../render-mimarisi.md) §4, §9, §12; [0039](0039-vello-kapsama-toplami-sabit-noktada.md), [0055](0055-cpu-referansi-ve-kenar-dogrulugu.md), [0060](0060-vello-kalir-egriler-cpu-da-duzlesir.md), [0063](0063-her-yol-birlesmis-gider.md), [0069](0069-dither-ve-super-ornekleme.md); `vendor/vello_shaders/shader/{fine,path_tiling}.wgsl`, `crates/atelier-engine/examples/leak_probe.rs`, `crates/atelier-engine/tests/frames/leak.rs`
 
@@ -53,7 +53,7 @@
 
 ## Karar
 
-1. **(A): `fine.wgsl`'in `fill_path`'ine iki dal** (üçüncü yama, kurucu onayıyla):
+1. **(A): `fine.wgsl`'in `fill_path`'ine iki dal** (üçüncü yama; kurucu onayıyla):
 
    ```wgsl
    if xr <= 0.0 {
@@ -68,7 +68,8 @@
 2. **Final 4×4** (`atelier_render::FINAL_SUPERSAMPLE`, Mitchell–Netravali): yedi altın kare kenar kapısını geçiyor ve test bunu istiyor. render-mimarisi §9'un "seçici 4×"ü ve [0069](0069-dither-ve-super-ornekleme.md) §4'ün açık bıraktığı seçim kapanır. Render kaydı `4×4 samples per pixel` der; bir test kaydı sabite bağlar.
 3. **Testler** (`tests/frames/leak.rs`): iki küçük şekil tek başına, referansa karşı: hiçbir piksel şeklin vermediği mürekkebi almaz, verdiğini kaybetmez, fark 0,75/255'i geçmez. Yamasız ikisi de kırılıyor (21 piksel 1/255; 32 piksel 2/255), yamayla geçiyor. Vello yükseltmesinde yama düşerse bu testler yakalar.
 4. **Kapı eşikleri, düzleştirme toleransı ve ilk iki yama değişmedi.**
-5. **Altın kareler yenilendi** (`ATELIER_BLESS=1`): üç metin karesi değişti (4×4); yama tek başına (2×2'de) yalnızca `text-sheet 0`'ı değiştiriyor, öbür altısı bit bit aynı.
+5. **Altın kareler iki adımda yenilendi** (`ATELIER_BLESS=1`): yama tek başına (2×2'de) yalnızca `text-sheet 0`'ı değiştirdi, öbür altısı bit bit aynı; 4×4 üç metin karesini değiştirdi, işaret ve çokgen bit bit aynı.
+6. **Masaüstünün bit eşitliği** (A2.6'nın `presented` testi, `apps/desktop`) 4×4'te de geçiyor: 150 karelik metin filmi dahil her doku karesinin hash'ini taşıyor.
 
 ## Sonuçlar
 
