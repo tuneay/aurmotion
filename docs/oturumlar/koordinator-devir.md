@@ -39,7 +39,7 @@
 **`main`:** `scripts/check.sh all` yeşil; 320 Rust testi, `packages/ui` 55, `packages/sdk` 22, `directives` 28, `apps/desktop` 3 test.
 
 **Bitenler:**
-- A0; A1.1–A1.4; A2.1–A2.5b (render, metin, H.264 ve ProRes, kalite kapıları, Vello kapı kararı ADR 0060–0061, örtüşen konturlar ve CRF nöbeti ADR 0063–0064); 🏁 **M1 kapandı** (2026-10-24: `first-frame` ve `text-sheet` 4K ProRes, deterministik, dokuz kapı, hash raporu); **A2.6** uygulama görüntüleyicisi (`apps/desktop`: Tauri 2 kabuğu, tek yüzey, köprü Rust'ta, sunum yolu ve bit eşitliği; ADR 0067–0068; ⏸ demo kurucu onaylı); **A3.1** dither, 2×2 süper örnekleme, hareket bulanıklığı, gren ve shader düğümü (ADR 0069–0071; final 4×4 kurucu kararı, 3.1b); **A7.1** masaüstü v1: yerli zaman çizelgesi, tuval etkileşimi, alt pencereler, düzenleme ve kanıt, sürekli ölçek, kullanım bulgularının 18'i (ADR 0072–0073); A6.1–A6.5 (tasarım sistemi, bileşenler, yedi onaylı ekran ve his prototipleri).
+- A0; A1.1–A1.4; A2.1–A2.5b (render, metin, H.264 ve ProRes, kalite kapıları, Vello kapı kararı ADR 0060–0061, örtüşen konturlar ve CRF nöbeti ADR 0063–0064); 🏁 **M1 kapandı** (2026-10-24: `first-frame` ve `text-sheet` 4K ProRes, deterministik, dokuz kapı, hash raporu); **A2.6** uygulama görüntüleyicisi (`apps/desktop`: Tauri 2 kabuğu, tek yüzey, köprü Rust'ta, sunum yolu ve bit eşitliği; ADR 0067–0068; ⏸ demo kurucu onaylı); **A3.1** dither, 2×2 süper örnekleme, hareket bulanıklığı, gren ve shader düğümü (ADR 0069–0071; final 4×4 kurucu kararı, 3.1b); **A7.1** masaüstü v1: yerli zaman çizelgesi, tuval etkileşimi, alt pencereler, düzenleme ve kanıt, sürekli ölçek, kullanım bulgularının 18'i (ADR 0072–0073); **A4.2** beyin servisi v1: WASM çekirdek, dört dönüş araç, direktif CI'ı model yazarla, düzeltme döngüsü deneyi (ADR 0074–0076); A6.1–A6.5 (tasarım sistemi, bileşenler, yedi onaylı ekran ve his prototipleri).
 - P1, P2 (19 font ailesi), P3, P4 (0008 Claude Cowork), P5 (kodlu primitif çalışma zamanı), P6 (görünüm ölçümü, ADR 0048–0049).
 - Mimari sıçrama: ADR 0051–0054. **A4.0** film yazım SDK'sı: ADR 0058–0059 ve 0062 (0051'in 3× eşiği ölçüme göre düzeltildi; kullanıcı A yolunu seçti). **A4.1** direktifler v1: `directives/` paketi, İngilizce direktifler, ajan şemaları `atelier-perception`'dan üretilir, direktif CI'ı ve kalibrasyon düzeneği (ADR 0065–0066).
 
@@ -48,7 +48,7 @@
 Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar ADR 0064'te; karar gelene kadar 422 HQ); iki Vello gölgelendirici yamasının yukarı bildirimi (dış hizmete veri gönderir, yapılmadı).
 
 **Sıradaki işler, sırayla:**
-1. **A4.2** · Beyin servisi: bitti ve durdu, dal `claude/a4-2-brain-8acb41` (34 commit, kontrol yeşil), **birleşmedi**. ADR 0074–0075 kabul (kurucu, 2026-10-25). İkinci ölçüm (kurucunun 4. seçimi; düzenek değişikliği 45170b3 koşudan önce commit'li): önceden yazılmış ölçüt bir denemeyle tutuyor (SDK 22, ham 23; e06 çıkarılınca 21'e 21), ilk denemede kabul 18'e 17, doğruluk SDK 20/20, ham 18/20; kapsam SDK 17, ham 16 (kapsam dışılar doğru düzenlemeler, nedenleri raporda); doğuş ham kolda 1,31–1,49× uzun. Fark gürültü düzeyinde; A4.2'nin önerisi 0051 kalır. **Kurucu kararı bekliyor** (ADR 0076). 0051 kalırsa iddia aracının ürüne alınması yeni ADR ister (0075 kabul edildi). Maliyet: ikinci ölçüm 12,05 USD (tahmin 11) + prova 0,78; oturum toplamı 452 çağrı, 42,36 USD. Birleştirmede anlam çakışması beklenir (A3.1 ve A7.1 sonrası API'ler).
+1. **A4.2** · Beyin servisi: **`main`'de** (2026-10-25; ADR 0074–0076 kabul, 0076'nın kararı kurucunun devriyle oturumun: 0051 kalır, SDK birincil). Beyin servisi `services/api-brain`, WASM çekirdek `crates/atelier-core`, `check.sh brain` ve CI işi, wasm32 hedefi `rust-toolchain.toml`'da. İkinci ölçüm: SDK 22, ham 23 deneme; doğruluk 20/20'ye 18/20. Oturum toplamı 452 çağrı, 42,36 USD. Sıradaki karar (A4.3 promptunda): ayrı iddia aracının ürüne alınması, 0075'i değiştirir, yeni ADR ister. Motor beynin filmlerini A3.3'e kadar çizemez (yukarıdaki bulgular).
 2. **A3.1b** · Final 4×4 ve kenarlı gradyan: çalışıyor (`local_b9bff688-aba9-4ace-a7fa-3f134f5eaab0`, Opus), ADR 0077–0078.
 3. **A7.2** · Proje paketi: prompt `docs/oturumlar/a7.2-proje-paketi.md` (A7.1 yazdı). Başlamadan kurucu kararları: sürüklerken eşitlemesiz sunum varsayılan kalsın mı; tek tık ve tuştaki 16 ms açığı (p50 28–34 ms) kabul mü, deney mi; küçük pencerede paneller (K3) ve yüksek kontrast ile arayüz ölçeği (K4); SQLite bağımlılığı (sürüm, lisans). A7.1'in canlı turu yapılmadı ("Sonra"): A7.2'nin ilk işi kurucuyla sürükleme, menü, Tab, boyutlandırma ve sarma denemesi.
 4. **A3.2** · Algı modülü: prompt hazır (`docs/oturumlar/a3.2-algi-modulu.md`); A4.2'nin notları (telemetrisiz dönüşler, `atelier-eval`'in WASM'a girişi: ADR 0074 "Açık konu") birleştirmede eklenir; kurucuya önerilecek.
@@ -58,7 +58,7 @@ Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar A
 - **Beyin varlık hash'lerini boş bırakıyor.** Görünüş font dosyasını adlandırıyor ama `assets/<id>/hash` hiç yazılmıyor; görüntüleyici fontu bağlayamıyor. Testte hash kullanıcı operasyonuyla verildi (`spec/04` §3). Ürün tarafında varlık akışının (P10 ya da A7) işi, ya da beyin marka kitinin lisans kaydından yazar: A4.3 ve P10 promptlarında karar.
 - Demo brief'i 0,96 USD'de (8 çağrı) durduruldu; commit yok.
 
-**Paralel yürüyebilecekler:** **A4.2** beyin servisi (prompt hazır, `a4.2-beyin-servisi.md`; başlamadan kurucu kararları: A3.2 telemetrinin sırası, Claude API erişimi ve `@anthropic-ai/sdk`, wasm32 hedefi; ajanların modeli kurucu tercihiyle Opus 5.5); P9 (prompt hazır); P7 (P6 bitti, A3.1 bekliyor); P10. Çalışan: A3.1b (Opus). A4.2 bitti, karar bekliyor.
+**Paralel yürüyebilecekler:** **A4.2** beyin servisi (prompt hazır, `a4.2-beyin-servisi.md`; başlamadan kurucu kararları: A3.2 telemetrinin sırası, Claude API erişimi ve `@anthropic-ai/sdk`, wasm32 hedefi; ajanların modeli kurucu tercihiyle Opus 5.5); P9 (prompt hazır); P7 (P6 bitti, A3.1 bekliyor); P10. Çalışan: A3.1b (Opus), kararlarını kendisi alıp bitiriyor (kurucu devri, 2026-10-25 sabahı).
 
 **Oturumlar (2026-10-24):** A2.5 `local_c5b0aa23-f917-4998-a691-e94024ca589f`, A4.0 `local_249984b2-aca2-468a-ab04-617d5632eaf4`, A6.5 `local_99d39a9d-7981-4910-829b-6664035ca94b`. A6.5'in galeri sunucusu (3200) açık kalmış olabilir.
 
@@ -66,9 +66,9 @@ Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar A
 
 ## 4. ADR numaraları
 
-- **`main`'de:** 0001–0043 ve 0045–0073. **0044 kullanılmadı** (dizinde notu var).
+- **`main`'de:** 0001–0043 ve 0045–0076. **0044 kullanılmadı** (dizinde notu var).
 - **Dalda bekleyen:** yok.
-- **Ayrılmış** (dizinde satırı var): A4.2 0074–0076, A3.1b 0077–0078. **Sıradaki boş numara:** 0079. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
+- **Ayrılmış** (dizinde satırı var): A3.1b 0077–0078. **Sıradaki boş numara:** 0079. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
 
 ## 5. Temizlik
 
