@@ -15,7 +15,8 @@ Film yazım SDK'sı (A4.0): Claude filmi bu paketle TypeScript olarak yazar; bet
 | `src/host.ts` | `Host.locate`: konumu ev sahibi verir |
 | `src/node.ts` | Node ev sahibi: `runScript`, `v8Host`, `proposal` |
 | `examples/` | Beş örnek belgenin betikleri; `out/` commit'li batch'ler ve 04'ün reddi |
-| `scripts/` | `build` (batch'leri yazar), `apply` (ikiliden geçirir ve açıklar), `engine` (cargo köprüsü) |
+| `examples/golden/` | Altın örnekler: emsal bölümlerinin elle yazımı (0007'nin başlıkları, 0008'in kilidi); batch'leri `out/golden/`'da ([rapor](../../docs/altin-ornekler-raporu.md)) |
+| `scripts/` | `build` (batch'leri yazar), `apply` (ikiliden geçirir ve açıklar), `golden` (kabul edilen belgeyi yazar), `engine` (cargo köprüsü) |
 | `experiment/` | İlk deney: elle yazılmış ham batch'ler (`raw/`), `check` (bir deneme), `density` (ölçüm kitaplığı), `measure` (tablo) |
 
 ## Kurallar
@@ -31,7 +32,7 @@ Film yazım SDK'sı (A4.0): Claude filmi bu paketle TypeScript olarak yazar; bet
 ```bash
 pnpm --filter @atelier/sdk typecheck            # tsc; types.test.ts'in tip testleri dahil
 pnpm --filter @atelier/sdk test                 # node --test: compile, contracts, examples, types
-pnpm --filter @atelier/sdk build                # examples/out/*.batch.json'ı yeniler
+pnpm --filter @atelier/sdk build                # examples/out/*.batch.json ve out/golden/'ı yeniler
 node packages/sdk/scripts/apply.ts <betik.ts>   # ikiliden geçirir, reddi satırlarla açıklar (cargo gerekir)
 node packages/sdk/scripts/apply.ts packages/sdk/examples/04-celiski.ts --out packages/sdk/examples/out/04-celiski.rejection.json
 node packages/sdk/experiment/measure.ts         # deney tablosu
@@ -42,6 +43,7 @@ node packages/sdk/experiment/measure.ts         # deney tablosu
 - `compile`: birimler, çapa aritmetiği, sıra anahtarları, batch'in biçimi, kaynak haritası, `labelPath`, `explain`, SDK hataları.
 - `contracts`: tür tabloları sözleşme dosyalarıyla birebir.
 - `examples`: her betik commit'li batch'ini verir (bayatsa `pnpm --filter @atelier/sdk build`); 04'ün commit'li reddi betik satırlarına düşer.
+- `golden`: her altın örnek commit'li batch'ini verir, her yolu betikte bir satıra düşer. Render ve ölçüm `docs/altin-ornekler/_tools/render.sh`'ta (cargo ve GPU ister).
 - `types`: `tsc`'nin reddettiği on altı durum.
 - `density`: ADR 0062'nin cırcırı; beş örnekte SDK betikleri ham batch'lere karşı ilk ölçüm kadar yoğun kalır (tabanlar okunur 2,2× bayt / 1,9× token, sıkışık 1,2× / 1,5×). Oran yükselirse taban yükseltilir.
 - Rust yarısı `crates/atelier-engine/tests/sdk`: commit'li batch'ler altın baytları verir; 04'ün reddi commit'li olanla bayt bayt aynı.

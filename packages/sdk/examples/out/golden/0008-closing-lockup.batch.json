@@ -1,0 +1,542 @@
+{
+  "type": "batch",
+  "payload": {
+    "ops": [
+      {
+        "type": "insert_node",
+        "payload": {
+          "id": "film",
+          "node": {
+            "kind": "film",
+            "genre": "brand",
+            "narrative_contract": "The user directs the film and aurmotion measures every frame; the film closes on the brand.",
+            "language": "en",
+            "canvas": {
+              "width_px": 1920,
+              "height_px": 1080
+            },
+            "fps": {
+              "num": 30,
+              "den": 1
+            },
+            "timing": {
+              "mode": "hug"
+            },
+            "arrange": "sequence",
+            "background": "color.ground"
+          }
+        }
+      },
+      {
+        "type": "insert_node",
+        "payload": {
+          "id": "close",
+          "node": {
+            "kind": "scene",
+            "parent": "film",
+            "order": "a",
+            "intent": "Say who does what, then sign the film",
+            "product_truth": "The user writes the brief; aurmotion measures each render with motion telemetry and linters",
+            "timing": {
+              "mode": "fixed",
+              "duration": {
+                "ms": 6667
+              }
+            },
+            "arrange": "parallel"
+          }
+        }
+      },
+      {
+        "type": "insert_node",
+        "payload": {
+          "id": "close_first",
+          "node": {
+            "kind": "layer",
+            "parent": "close",
+            "order": "a",
+            "use": "text@1",
+            "text_role": "read",
+            "timing": {
+              "mode": "fixed",
+              "duration": {
+                "ms": 2708
+              }
+            },
+            "props": {
+              "text": {
+                "text": "You direct."
+              },
+              "style": {
+                "token": "type.slogan"
+              },
+              "color": {
+                "token": "color.ink"
+              },
+              "align": {
+                "enum": "center"
+              },
+              "x": {
+                "px": 960
+              },
+              "y": {
+                "px": 492
+              }
+            },
+            "motions": {
+              "exit": {
+                "role": "exit",
+                "curve": "ease.exit",
+                "cause": "The first line closes from its edges toward the point the mark will grow from",
+                "props": {
+                  "style": {
+                    "enum": "collapse_edges"
+                  },
+                  "into": {
+                    "node": "close_mark"
+                  }
+                },
+                "duration": {
+                  "ms": 500
+                }
+              }
+            },
+            "keyframes": {
+              "close_first_low": {
+                "property": "y",
+                "at": {
+                  "anchor": "close_first.start",
+                  "offset": {
+                    "ms": 0
+                  }
+                },
+                "value": {
+                  "px": 514
+                }
+              },
+              "close_first_set": {
+                "property": "y",
+                "at": {
+                  "anchor": "close_first.start",
+                  "offset": {
+                    "ms": 540
+                  }
+                },
+                "value": {
+                  "px": 492
+                },
+                "from": "close_first_low",
+                "curve": "ease.glide"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "insert_node",
+        "payload": {
+          "id": "close_second",
+          "node": {
+            "kind": "layer",
+            "parent": "close",
+            "order": "b",
+            "use": "text@1",
+            "text_role": "read",
+            "timing": {
+              "mode": "fixed",
+              "duration": {
+                "ms": 2917
+              }
+            },
+            "props": {
+              "text": {
+                "text": "Every frame, measured."
+              },
+              "style": {
+                "token": "type.slogan"
+              },
+              "color": {
+                "token": "color.ink"
+              },
+              "align": {
+                "enum": "center"
+              },
+              "x": {
+                "px": 960
+              },
+              "y": {
+                "px": 588
+              }
+            },
+            "motions": {
+              "exit": {
+                "role": "exit",
+                "curve": "ease.exit",
+                "cause": "The second line follows and shuts at the point: the slogan becomes the mark",
+                "props": {
+                  "style": {
+                    "enum": "collapse_edges"
+                  },
+                  "into": {
+                    "node": "close_mark"
+                  }
+                },
+                "duration": {
+                  "ms": 700
+                }
+              }
+            },
+            "keyframes": {
+              "close_second_low": {
+                "property": "y",
+                "at": {
+                  "anchor": "close_second.start",
+                  "offset": {
+                    "ms": 0
+                  }
+                },
+                "value": {
+                  "px": 610
+                }
+              },
+              "close_second_set": {
+                "property": "y",
+                "at": {
+                  "anchor": "close_second.start",
+                  "offset": {
+                    "ms": 540
+                  }
+                },
+                "value": {
+                  "px": 588
+                },
+                "from": "close_second_low",
+                "curve": "ease.glide"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "insert_node",
+        "payload": {
+          "id": "close_mark",
+          "node": {
+            "kind": "layer",
+            "parent": "close",
+            "order": "c",
+            "use": "mark@1",
+            "text_role": "none",
+            "timing": {
+              "mode": "fill"
+            },
+            "props": {
+              "shape": {
+                "asset": "mark"
+              },
+              "color": {
+                "token": "color.ink"
+              },
+              "size": {
+                "px": 99
+              },
+              "scale": {
+                "milli": 1000
+              },
+              "x": {
+                "px": 960
+              },
+              "y": {
+                "px": 540
+              }
+            },
+            "motions": {},
+            "keyframes": {
+              "mark_seed": {
+                "property": "scale",
+                "at": {
+                  "anchor": "close_mark.start",
+                  "offset": {
+                    "ms": 0
+                  }
+                },
+                "value": {
+                  "milli": 1
+                }
+              },
+              "mark_grown": {
+                "property": "scale",
+                "at": {
+                  "anchor": "close_mark.start",
+                  "offset": {
+                    "ms": 360
+                  }
+                },
+                "value": {
+                  "milli": 1000
+                },
+                "from": "mark_seed",
+                "curve": "ease.glide"
+              },
+              "mark_centre": {
+                "property": "x",
+                "at": {
+                  "anchor": "close_mark.start",
+                  "offset": {
+                    "ms": 500
+                  }
+                },
+                "value": {
+                  "px": 960
+                }
+              },
+              "mark_locked": {
+                "property": "x",
+                "at": {
+                  "anchor": "close_mark.start",
+                  "offset": {
+                    "ms": 875
+                  }
+                },
+                "value": {
+                  "px": 688
+                },
+                "from": "mark_centre",
+                "curve": "ease.system_standard"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "insert_node",
+        "payload": {
+          "id": "close_wordmark",
+          "node": {
+            "kind": "layer",
+            "parent": "close",
+            "order": "d",
+            "use": "text@1",
+            "text_role": "read",
+            "timing": {
+              "mode": "fill"
+            },
+            "props": {
+              "text": {
+                "text": "aurmotion"
+              },
+              "style": {
+                "token": "type.wordmark"
+              },
+              "color": {
+                "token": "color.ink"
+              },
+              "align": {
+                "enum": "start"
+              },
+              "x": {
+                "px": 761
+              },
+              "y": {
+                "px": 544
+              }
+            },
+            "motions": {
+              "enter": {
+                "role": "enter",
+                "curve": "ease.glide",
+                "cause": "The name opens out of the mark as the mark makes room: one lock-up",
+                "props": {
+                  "style": {
+                    "enum": "bridge_from"
+                  },
+                  "source": {
+                    "node": "close_mark"
+                  }
+                },
+                "duration": {
+                  "ms": 360
+                }
+              }
+            },
+            "keyframes": {}
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "constraints/second_line_follows",
+          "value": {
+            "kind": "offset",
+            "from": "close_first.start",
+            "to": "close_second.start",
+            "delta": {
+              "ms": 250
+            },
+            "cause": "The second line arrives 250 ms after the first, as in 0008"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "constraints/mark_from_the_point",
+          "value": {
+            "kind": "offset",
+            "from": "close_second.end",
+            "to": "close_mark.start",
+            "delta": {
+              "ms": 0
+            },
+            "cause": "The mark grows from the point the slogan closed into, on the same frame"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "constraints/name_after_the_mark",
+          "value": {
+            "kind": "offset",
+            "from": "close_mark.start",
+            "to": "close_wordmark.start",
+            "delta": {
+              "ms": 708
+            },
+            "cause": "The name opens as the mark's slide is at its fastest"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "tokens/color.ground",
+          "value": {
+            "kind": "color",
+            "srgb": "#000000",
+            "source": "document"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "tokens/color.ink",
+          "value": {
+            "kind": "color",
+            "srgb": "#ffffff",
+            "source": "document"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "tokens/ease.glide",
+          "value": {
+            "kind": "bezier",
+            "x1_milli": 0,
+            "y1_milli": 250,
+            "x2_milli": 0,
+            "y2_milli": 950,
+            "min_ms": 360,
+            "max_ms": 780,
+            "source": "atelier.motion@1"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "tokens/ease.exit",
+          "value": {
+            "kind": "exp_in",
+            "tau_ms": 125,
+            "min_ms": 270,
+            "max_ms": 700,
+            "source": "atelier.motion@1"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "tokens/ease.system_standard",
+          "value": {
+            "kind": "bezier",
+            "x1_milli": 420,
+            "y1_milli": 0,
+            "x2_milli": 580,
+            "y2_milli": 1000,
+            "min_ms": 100,
+            "max_ms": 500,
+            "source": "atelier.motion@1"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "tokens/type.slogan",
+          "value": {
+            "kind": "type",
+            "size_px": 88,
+            "weight": 560,
+            "tracking_milli_em": -10,
+            "line_height_milli": 1091,
+            "font": "font_display",
+            "source": "document"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "tokens/type.wordmark",
+          "value": {
+            "kind": "type",
+            "size_px": 120,
+            "weight": 700,
+            "tracking_milli_em": -35,
+            "line_height_milli": 1000,
+            "font": "font_display",
+            "source": "document"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "assets/font_display",
+          "value": {
+            "kind": "font",
+            "hash": "cd9f2c1750ab4ce6ec421198723606eab73756a193766bffd7dfd9fb5b5faad8",
+            "note": "Hanken Grotesk (variable: wght), SIL OFL 1.1; fonts/manifest.json, family hanken-grotesk. The face of the brand's wordmark (docs/tasarim-sistemi.md §1.3)"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "assets/mark",
+          "value": {
+            "kind": "vector",
+            "hash": "b87178c5ac1fef413e8e24be4a44dfe151589129de75c2252676db390e3ebeb7",
+            "note": "aurmotion's mark, main drawing (48 px and up): docs/marka/simge.svg, ADR 0023"
+          }
+        }
+      },
+      {
+        "type": "set",
+        "payload": {
+          "path": "locks/wordmark_text",
+          "value": {
+            "path": "nodes/close_wordmark/props/text",
+            "cause": "The product's name; agents cannot change it"
+          }
+        }
+      }
+    ]
+  }
+}
