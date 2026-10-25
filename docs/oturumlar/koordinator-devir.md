@@ -36,7 +36,15 @@
 - **Çalışma kopyalarında font dosyası ve referans videosu yok.** Fontlar ana klasörden kopyalanır; videolar ana klasördeki mutlak yoldan okunur.
 - **Yeni referans videosu** `references/_inbox/`'a konur. `.gitignore`, `references/` altındaki her `.mp4` ve `.mov` dosyasını dışarıda tutar.
 
-## 3. Durum (2026-10-25 akşam, üçüncü devir)
+## 3. Durum (2026-10-25 gece, üçüncü devir)
+
+**⏸ DURAKLAMA (2026-10-25 gece, kurucu):** «Sakın 200–300 dolar harcatma, o fiyatlar inanılmaz fazla; bir şey başlatma, bitti burada işimiz; diğer oturumlar bitirsin, iletmesin bir şey; şimdilik devam etmeyeceğiz.» Bu yüzden: hiçbir ücretli koşu yok (A4.4'ün v1 ↔ v2 kör A/B planı yazılır ama koşulmaz; bir daha önerilirse çok daha ucuz bir düzenekle); yeni oturum açılmaz (A3.4, A4.2b, 3.2b promptları hazır, bekler); biten dallar birleştirilmeden bekler. Kurucu devam deyince ilk iş §5a'daki dalları §2'deki yöntemle birleştirmek.
+
+**5a. Birleşmeyi bekleyen dallar (2026-10-25 gece):**
+- **3.3c** · Film kamerası: `claude/a3-3c-film-camera-ff1011`, 5 commit (236ba24…ac1b166), `check.sh all` yeşil; şema 3 kamera, derinlik, kesmeler, 0001'in T18'i 0,18–0,34 px içinde; ADR 0096–0097 kabul. Birleştirmede: `crates/` ve `spec/` ile şema 3; A4.2b'nin panosu çerçeve alanını buradan alır.
+- **A7.4** · Yapay zekâ paneli: `claude/determined-babbage-4ea4c9` (fbfab22; son `check.sh all` oturumda koşuyordu, sonucu oturum bildirir); kod, ADR 0098–0099, rapor, yol haritası satırı ve 7.4b promptu commit'li. **M4 kapanmadı:** beynin 1080p filmi editörde gerçek zamanlı oynamıyor (7.4b). `services/api-brain/scripts/suggest.ts` eklendi; paket biçimi 3; kurucunun onaylı bütçesinden (≤ 5 USD) harcanan tutar raporunda.
+- **A4.4** · Hakem düzeneği ve altın set: `local_79954bb7-b6b0-40ae-9a32-7ec1f55fb9f8`, çalışıyordu; "sessizce bitir, harcama yok, kurucuya yazma" dendi. Dalını raporunda bildirir.
+
 
 **`main`:** `scripts/check.sh all` yeşil (2026-10-25 gece, `coord/merge-brain` deneme dalında; beyin incelemesi ve altın örnekler dahil); 546 Rust testi (56 test ikilisi); TypeScript: `packages/ui` 57, `packages/sdk` 27, `packages/types` 8, `directives` 29, `services/api-brain` 28 (+ `test:engine` 17, `test:api` 15), `apps/desktop` 17, `apps/site` 22 test.
 
@@ -91,7 +99,7 @@ Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar A
 ## 7. Yeni koordinatör için prompt
 
 ```
-Sen aurmotion'ın yeni koordinatör oturumusun. Önce CLAUDE.md'yi, sonra docs/oturumlar/koordinator-devir.md'yi oku; belgeleri baştan sona okuma. Kurucu devri geçerli (§2): oturumlar kendi adımlarının kararlarını alır ve ADR'lerini kendileri kabul eder, sen birleştirmede inceler ve kurucuya toplu rapor verirsin; kurucuya yalnızca push, para ve dış hizmet sorulur. Sırayla:
+Sen aurmotion'ın yeni koordinatör oturumusun. Önce CLAUDE.md'yi, sonra docs/oturumlar/koordinator-devir.md'yi oku; belgeleri baştan sona okuma. §3'ün başındaki DURAKLAMA notunu oku: kurucu devam demeden oturum açma, para harcatma; önce §5a'daki dalları birleştir. Kurucu devri geçerli (§2): oturumlar kendi adımlarının kararlarını alır ve ADR'lerini kendileri kabul eder, sen birleştirmede inceler ve kurucuya toplu rapor verirsin; kurucuya yalnızca push, para ve dış hizmet sorulur. Sırayla:
 1. Çalışanların (3.3c, beyin incelemesi, altın filmler, A7.4) biten dallarını §2'deki yöntemle deneme dalında doğrula (fontları önce rsync'le; anlam çakışması bekle), main'e birleştir; push etme.
 2. 3.3c birleşince A3.4'ü (`a3.4-m2-denemesi.md`, A3.3 yazdı) Opus'la kendi çalışma kopyasında başlat; ardından §3'teki sıra: P9 ve P7, A3.5. Ürün hattında A7.4 (kart önerildi; başlamadıysa başlat).
 3. Her yeni oturuma ADR aralığını §4'ten ver ve dizine "Ayrıldı" satırı yaz; birleşince satırı düşür, §4'ü güncelle.
