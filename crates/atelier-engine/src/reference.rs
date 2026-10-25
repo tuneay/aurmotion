@@ -18,14 +18,19 @@
 //! frame along each axis with `SUBROWS / factor` lines per sample row, and resolved with the
 //! node's filter in f64, its weights summing to exactly 1, the frame's edges repeated: what the
 //! GPU's resolve computes, without its 8-bit samples. A node under an open shutter (ADR 0070)
-//! is each instant's coverage at its share, summed.
+//! is each instant's coverage at its share, summed. A blurred node (ADR 0084) is blurred with
+//! the same Gaussian taps in f64, along rows then down columns, the frame's edges repeated; a
+//! mask multiplies a composite's coverage; a group composites onto its own frame and merges
+//! under its mask, as the compositor does.
 //!
 //! The output transform is the IEC 61966-2-1 curve in f64 with `powf`. The reference's bits may
 //! therefore differ from platform to platform by an ulp; it never decides a pixel of a frame.
 
 use std::collections::BTreeMap;
 
-use atelier_render::{Fill, FillRule, Frame, NodeId, Op, PathEl, RenderGraph, Supersample};
+use atelier_render::{
+    Fill, FillRule, Frame, Layering, NodeId, Op, PathEl, RenderGraph, Supersample, Taps,
+};
 
 /// The flattening tolerance, px: a flattened curve stays this close to the curve.
 pub const TOLERANCE: f64 = 1e-4;
@@ -114,82 +119,59 @@ pub fn reference_at(graph: &RenderGraph, subrows: u32, levels: Option<u32>) -> R
     let mut linear = vec![0.0f64; pixels * 4];
     let mut edge = vec![false; pixels];
     let mut coverage: BTreeMap<&NodeId, Vec<f64>> = BTreeMap::new();
+    // The frames under open groups, innermost last (ADR 0084).
+    let mut open: Vec<Vec<f64>> = Vec::new();
     for node in &graph.nodes {
         match &node.op {
-            Op::Vector {
-                fills,
-                supersample,
-                moments,
-                ..
-            } => {
-                let cover = |fills: &[Fill]| -> Vec<f64> {
-                    let mut c = match supersample {
-                        None => rasterize(fills, w, h, subrows.max(1)),
-                        Some(s) => {
-                            let k = f64::from(s.factor);
-                            let scaled: Vec<Fill> = fills
-                                .iter()
-                                .map(|f| Fill {
-                                    path: f
-                                        .path
-                                        .iter()
-                                        .map(|el| el.map(|p| [k * p[0], k * p[1]]))
-                                        .collect(),
-                                    rule: f.rule,
-                                })
-                                .collect();
-                            rasterize(
-                                &scaled,
-                                w * s.factor,
-                                h * s.factor,
-                                (subrows / s.factor).max(1),
-                            )
-                        }
-                    };
-                    if let Some(levels) = levels {
-                        let n = f64::from(levels.max(1));
-                        for v in &mut c {
-                            *v = (*v * n).round() / n;
-                        }
-                    }
-                    match supersample {
-                        None => c,
-                        Some(s) => resolve(&c, (w, h), *s),
-                    }
-                };
-                // Under the shutter, each instant at its share (ADR 0070).
-                let c = if moments.is_empty() {
-                    cover(fills)
-                } else {
-                    let mut sum = vec![0.0; (w * h) as usize];
-                    for m in moments {
-                        let weight = f64::from(m.weight);
-                        for (s, v) in sum.iter_mut().zip(cover(&m.fills)) {
-                            *s += weight * v;
-                        }
-                    }
-                    sum
-                };
-                coverage.insert(&node.id, c);
+            op @ Op::Vector { .. } => {
+                coverage.insert(&node.id, covered(op, (w, h), subrows, levels));
             }
             // WGSL has no CPU twin: a shader node is left out, and frames with one are not
             // measured against the reference (ADR 0071).
             Op::Shader { .. } => {}
             Op::Composite {
                 color,
-                coverage: mask,
+                coverage: cover,
+                mask,
+                layering,
             } => {
-                let color = color.map(f64::from);
                 let mask = mask.as_ref().and_then(|id| coverage.get(id));
-                for (i, dst) in linear.as_chunks_mut::<4>().0.iter_mut().enumerate() {
-                    let c = mask.map_or(1.0, |m| m[i]);
-                    #[expect(
-                        clippy::float_cmp,
-                        reason = "a whole pixel resolves to exactly 0 or 1"
-                    )]
-                    if c != 0.0 && c != 1.0 {
-                        edge[i] = true;
+                match layering {
+                    Layering::Open => {
+                        open.push(std::mem::replace(&mut linear, vec![0.0f64; pixels * 4]));
+                        continue;
                     }
+                    Layering::Merge => {
+                        let grouped =
+                            std::mem::replace(&mut linear, open.pop().unwrap_or_default());
+                        for (i, (dst, src)) in linear
+                            .as_chunks_mut::<4>()
+                            .0
+                            .iter_mut()
+                            .zip(grouped.as_chunks::<4>().0)
+                            .enumerate()
+                        {
+                            let m = mask.map_or(1.0, |m| m[i]);
+                            mark(&mut edge[i], m);
+                            let keep = 1.0 - src[3] * m;
+                            for (d, s) in dst.iter_mut().zip(src) {
+                                *d = s * m + *d * keep;
+                            }
+                        }
+                        continue;
+                    }
+                    Layering::Over => {}
+                }
+                let color = color.map(f64::from);
+                let cover = cover.as_ref().and_then(|id| coverage.get(id));
+                for (i, dst) in linear.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+                    let c = match (cover, mask) {
+                        (Some(c), Some(m)) => c[i] * m[i],
+                        (Some(c), None) => c[i],
+                        (None, Some(m)) => m[i],
+                        (None, None) => 1.0,
+                    };
+                    mark(&mut edge[i], c);
                     let keep = 1.0 - color[3] * c;
                     for (d, s) in dst.iter_mut().zip(color) {
                         *d = s * c + *d * keep;
@@ -204,6 +186,117 @@ pub fn reference_at(graph: &RenderGraph, subrows: u32, levels: Option<u32>) -> R
         linear,
         edge,
     }
+}
+
+/// A vector node's coverage on the CPU: its curves rasterized (supersampled and resolved as the
+/// GPU's are), each shutter instant at its share, then its blur (ADR 0084).
+fn covered(op: &Op, (w, h): (u32, u32), subrows: u32, levels: Option<u32>) -> Vec<f64> {
+    let Op::Vector {
+        fills,
+        supersample,
+        moments,
+        blur,
+        ..
+    } = op
+    else {
+        return Vec::new();
+    };
+    let cover = |fills: &[Fill]| -> Vec<f64> {
+        let mut c = match supersample {
+            None => rasterize(fills, w, h, subrows.max(1)),
+            Some(s) => {
+                let k = f64::from(s.factor);
+                let scaled: Vec<Fill> = fills
+                    .iter()
+                    .map(|f| Fill {
+                        path: f
+                            .path
+                            .iter()
+                            .map(|el| el.map(|p| [k * p[0], k * p[1]]))
+                            .collect(),
+                        rule: f.rule,
+                    })
+                    .collect();
+                rasterize(
+                    &scaled,
+                    w * s.factor,
+                    h * s.factor,
+                    (subrows / s.factor).max(1),
+                )
+            }
+        };
+        if let Some(levels) = levels {
+            let n = f64::from(levels.max(1));
+            for v in &mut c {
+                *v = (*v * n).round() / n;
+            }
+        }
+        match supersample {
+            None => c,
+            Some(s) => resolve(&c, (w, h), *s),
+        }
+    };
+    // Under the shutter, each instant at its share (ADR 0070).
+    let c = if moments.is_empty() {
+        cover(fills)
+    } else {
+        let mut sum = vec![0.0; (w * h) as usize];
+        for m in moments {
+            let weight = f64::from(m.weight);
+            for (s, v) in sum.iter_mut().zip(cover(&m.fills)) {
+                *s += weight * v;
+            }
+        }
+        sum
+    };
+    if *blur > 0.0 {
+        blurred(&c, (w, h), &atelier_render::exact::gaussian(*blur))
+    } else {
+        c
+    }
+}
+
+/// Marks a pixel an edge pixel when a composite's coverage there is neither 0 nor 1.
+fn mark(edge: &mut bool, c: f64) {
+    #[expect(clippy::float_cmp, reason = "a whole pixel resolves to exactly 0 or 1")]
+    if c != 0.0 && c != 1.0 {
+        *edge = true;
+    }
+}
+
+/// A coverage blurred with `taps` along rows, then down columns, the frame's edges repeated: the
+/// compositor's blur in f64 (ADR 0084).
+fn blurred(coverage: &[f64], (width, height): (u32, u32), taps: &Taps<f64>) -> Vec<f64> {
+    let (w, h) = (width as usize, height as usize);
+    let at = |base: usize, t: usize, last: usize| {
+        let j = i64::try_from(base).unwrap_or(i64::MAX)
+            + i64::from(taps.first)
+            + i64::try_from(t).unwrap_or(i64::MAX);
+        usize::try_from(j.max(0)).unwrap_or(0).min(last)
+    };
+    let mut across = vec![0.0; w * h];
+    for y in 0..h {
+        for x in 0..w {
+            across[y * w + x] = taps
+                .weights
+                .iter()
+                .enumerate()
+                .map(|(t, wt)| wt * coverage[y * w + at(x, t, w - 1)])
+                .fold(0.0, |a, v| a + v);
+        }
+    }
+    let mut out = vec![0.0; w * h];
+    for y in 0..h {
+        for x in 0..w {
+            out[y * w + x] = taps
+                .weights
+                .iter()
+                .enumerate()
+                .map(|(t, wt)| wt * across[at(y, t, h - 1) * w + x])
+                .fold(0.0, |a, v| a + v);
+        }
+    }
+    out
 }
 
 /// Sample coverage, `factor` times the frame along each axis, resolved to one value per pixel

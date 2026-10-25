@@ -1,27 +1,36 @@
 # atelier-eval
 
-Değerlendirici (A2.1): belge + çözüm + kare → çözülmüş sahne. Bağlayıcı tanım [`spec/01`](../../spec/01-kanonik-kodlama.md) §6.4–§6.5 ve [`spec/02`](../../spec/02-belge-modeli.md) §1, §5, §6; kod ile şartname ayrışırsa hata koddadır. Kararlar: [ADR 0030](../../docs/adr/0030-degerlendirici-ve-cozulmus-sahne.md); `text@1`'in anlamı [ADR 0036](../../docs/adr/0036-metin-sekillendirme-ve-text-1.md); kareler arası anlar [ADR 0070](../../docs/adr/0070-hareket-bulanikligi.md); shader katmanı [ADR 0071](../../docs/adr/0071-shader-dugumu-abi.md).
+Değerlendirici (A2.1): belge + çözüm + kare → çözülmüş sahne. Bağlayıcı tanım [`spec/01`](../../spec/01-kanonik-kodlama.md) §6.4–§6.5 ve [`spec/02`](../../spec/02-belge-modeli.md) §1, §5, §6; kod ile şartname ayrışırsa hata koddadır. Kararlar: [ADR 0030](../../docs/adr/0030-degerlendirici-ve-cozulmus-sahne.md); `text@1`'in anlamı [ADR 0036](../../docs/adr/0036-metin-sekillendirme-ve-text-1.md); kareler arası anlar [ADR 0070](../../docs/adr/0070-hareket-bulanikligi.md); shader katmanı [ADR 0071](../../docs/adr/0071-shader-dugumu-abi.md); kanallar [ADR 0084](../../docs/adr/0084-kanallar-ve-render-dugumleri.md), metin hareket modeli [ADR 0085](../../docs/adr/0085-metin-hareket-modeli.md), primitiflerin anlamı [ADR 0086](../../docs/adr/0086-yeni-ve-kesinlesen-primitifler-ve-surumleme.md).
 
 ## Yapı
 
 | Modül | İş |
 |---|---|
-| `lib` | `evaluate`, `evaluate_at` (kareden `Offset` kadar uzakta bir an), `Scene`, `Layer`, `Transform`, `Content` (`Shader` dahil), `ShaderValue`, `TypeSpec`, `Align`; çizim sırası |
-| `clock` | `Clock`: çözümün bir anda okunuşu; `Offset { num, den }` anı `den` kat ince ızgarada okur (çapalar, anahtar kareler ve hız ölçeklenir) |
-| `primitive` | Veri primitiflerinin anlamı (`solid@1`, `mark@1`, `text@1`) |
-| `code` | Kodlu primitifler: girdiyi kurar, `atelier-code`'da çalıştırır; `Content::Vector` ya da `Content::Nothing` (ADR 0046); yalnızca shader'dan oluşan primitif `Content::Shader` (değerler ad sırasıyla, kare tohumu, saniye; ADR 0071) |
-| `motion` | Hareket ilerlemesi, yay kuyruğu, `opacity` kanalı |
+| `lib` | `evaluate`, `evaluate_at` (kareden `Offset` kadar uzakta bir an), `Scene` (`clips` dahil), `Layer` (`blur`, `mask`), `Transform` (`rotate` dahil), `Mask`, `Clip`, `Content` (`Shader`, `Drawing` dahil), `Run`, `Glide`, `Parting`, `Paint`, `Part`, `ShaderValue`, `TypeSpec`, `Align`; çizim sırası; sırayla: bağlar, katmanlar, ayar katmanları |
+| `clock` | `Clock`: çözümün bir anda okunuşu; `Offset { num, den }` anı `den` kat ince ızgarada okur (çapalar, anahtar kareler ve hız ölçeklenir); tekrarlanan yuvanın anları (`frame_of_ticks`) |
+| `channel` | Kanalların bileşimi (`Effects`) ve yazıcısı (`Writer`): bir anlam yalnızca yuvasının bildirdiği özelliğe, bildirilen kanalda yazar (ADR 0084) |
+| `motion` | Hareket ilerlemesi (`Timed`), tekrarlanan yuvanın tekrarları (`occurrence`), yay kuyruğu |
+| `primitive` | Veri primitiflerinin anlamı: dinlenme hali, sonra her hareket kanallarından (`solid@1`, `mark@1`, `text@1`, `text@2`, `word_swap@1`, `iris@1`, `focus@1`, `cursor@1`; `grain_gradient@1` `code`'da) |
+| `text` | Metin hareketleri (ADR 0085): T70'in takvimi (`schedule`, `Reveal`), T05'in oturması (`settle`), T69 (`momentum_out`, `momentum_in`), T17 ve T01'in kenar maskesi, `word_swap@1`'in kelimesi ve kesmesi (`swap`, `peak`) |
+| `links` | Başka katmanı değiştiren katmanlar (katmanlar çözülmeden önce): kelime takasının zemin paleti, işaretin itişiyle cümlenin aralığı |
+| `adjust` | Önceki katmanlara etki eden katmanlar (katmanlar çözüldükten sonra): `iris@1`'in kırpması, `focus@1`'in kamerası |
+| `cursor` | `cursor@1`: okun çizimi, etiketi, hareketi ve basışı |
+| `code` | Kodlu primitifler: girdiyi kurar, `atelier-code`'da çalıştırır; `Content::Vector` ya da `Content::Nothing` (ADR 0046); yalnızca shader'dan oluşan primitif `Content::Shader` (değerler ad sırasıyla, kare tohumu, saniye; ADR 0071); `grain_gradient@1`'i `@2`'nin shader'ıyla çizer, greni P6'nın biriminden (8 bit luma, sınırlı aralık) @2'ninkine çevirerek (× 3,8 / 0,9084; ADR 0086) |
 | `keyframe` | Elle anahtar kareler |
 | `error` | Kodlu hatalar |
 
-Kim okur: `atelier-render` (render grafiği), ileride `atelier-perception` (render'sız telemetri, A3.2).
+Kim okur: `atelier-render` (render grafiği), `atelier-perception` (render'sız telemetri, A3.2).
 
 ## Kurallar
 
 - **Eğri yeniden yazılmaz.** İlerleme `atelier_solver::Curve::at`'ten, kareler çözümden gelir.
 - **Kısmi kare yok.** Anlamı yazılmamış primitif, kanal ya da sağlanmamış varlık kodlu hatadır, sessizce atlanmaz.
 - **Kodlu primitifin anlamı kendi kodudur.** Yuva ilerlemesi burada hesaplanır ama kanal anlamı uygulanmaz; değerleri mantık verir. Ret `code_rejected`'tır, mesajı `atelier-code`'un kodunu taşır.
-- **Primitif anlamı bu crate'te Rust kodudur** (`"behavior": "data"`). Yeni bir veri primitifinin anlamı `primitive`'e, kanalın anlamı `motion`'a yazılır ve ADR'ye bağlanır. Taslak primitiflerin anlamı A3.3'te kesinleşir.
+- **Primitif anlamı bu crate'te Rust kodudur** (`"behavior": "data"`). Yeni bir veri primitifinin anlamı `primitive`'e (metin hareketleri `text`'e) yazılır ve ADR'ye bağlanır. Taslakların anlamı A3.3'te kesinleşti (ADR 0086).
+- **Her hareket kanaldan geçer** (ADR 0084). Bir anlam değerini `Writer` ile, yuvasının (ya da enum sembolünün) bildirdiği özelliğe yazar; özellik bildirilmemişse ya da kanalı başkaysa kodlu hata. Glif başına yazan anlam (metnin koşuları) önce `declares` ile sorar. Azaltılmış hareket (A3.5) bu kanalları okur: kanalı atlayan bir yazım onu kör eder.
+- **Yerleşim render'ındır.** Konumu dizilmiş satıra bağlı bir hareket (T70'in süzülmesi `Glide`, T15'in aralığı `Parting`, T17 ve T01'in kenar maskesi `Mask::Edges`) sahneye niyetini yazar; mesafeyi renderer çıkarır.
+- **Başka katmana etki iki yerden olur:** katmanlar çözülmeden önce `links` (bir katmanın değerini değiştirir), çözüldükten sonra `adjust` (ebeveynindeki önceki katmanlara etki eden ayar katmanları). Yeni bir bağ bu ikisinden birine yazılır.
+- **Ölçülmüş sabitler kaynağıyla yazılır.** T70 ve T69'un sayıları 0007'nin, T05, T06, T14, T17 ve T01'inkiler 0001'in ölçümünden; her sabitin yorumunda kaynağı ve medyan/aralığı.
 - **Çizim sırası** derinlik önceliklidir, kardeşler `order`'ın bayt sırasıyla, sonraki kardeş üstte (ADR 0030). Şartnamede değildir.
 - **Anlar ince ızgaradadır** (ADR 0070). `evaluate_at` eğriyi yeniden yazmaz: çapaların karesini, kareyi ve hızı `den` ile çarpar; eğriler aynı oranları görür. `Offset::ZERO`'da sahne `evaluate`'inkidir, bit bit (test). Görünürlük karenin kendisinindir. Değerlendiriciye yeni bir zaman okuması eklersen `Clock`'tan geçir.
 - **Değerler `f64`; sıra ve kareler tam sayı.** Sırasız koleksiyon kullanma.
@@ -30,3 +39,5 @@ Kim okur: `atelier-render` (render grafiği), ileride `atelier-perception` (rend
 ## Testler
 
 - `tests/eval/`: görünürlük, çizim sırası, hareketler (doğrusal, bezier, çıkış, yay kuyruğu), anahtar kareler, kareler arası anlar (`instants`), shader katmanı (`shader`), her kodlu hata. Belgeler `common`'daki küçük filmle kurulur.
+- `tests/eval/primitives.rs`: A3.3'ün anlamları 1920 × 1080, 60 fps bir filmde: T70'in yazımı ve süzülmesi, T05'in oturması, T69'un çıkışı, T17 ve T01'in maskesi, kelime takası ve zemini, irisin kırpması ve kapalı kalışı, işaretin örtmesi ve itişi, `grain_gradient@1`'in halefiyle çizilişi.
+- `text`'in birim testleri: takvimin ölçülmüş ritmi, tek kelime, sıkıştırma.

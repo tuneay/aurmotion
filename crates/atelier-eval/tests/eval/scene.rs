@@ -96,13 +96,23 @@ fn a_text_layer_resolves_to_its_words_style_and_anchor() {
             },
             align: Align::Center,
             color: atelier_doc::Srgb::new("#141311").unwrap(),
+            // At rest every character draws in the ink.
+            runs: vec![atelier_eval::Run {
+                bytes: 0.."Dokunulmayan\npiksel değişmez".len(),
+                paint: atelier_eval::Paint::solid(atelier_doc::Srgb::new("#141311").unwrap()),
+                opacity: 1.0,
+                offset: [0.0, 0.0],
+            }],
+            glide: None,
+            parting: None,
         }
     );
     assert_eq!(
         layer.transform,
         Transform {
             translate: [320.0, 180.0],
-            scale: 1.0
+            scale: 1.0,
+            rotate: 0.0,
         }
     );
     assert_eq!(layer.opacity, 1.0);

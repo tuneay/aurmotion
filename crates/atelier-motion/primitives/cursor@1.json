@@ -1,0 +1,68 @@
+{
+  "id": "cursor@1",
+  "stage": "defined",
+  "about": "A pointer that acts in the interface like a hand (T06, ADR 0086, measured on 0001 and 0002): it arrives in a straight line slowing down and jabs when it presses; named, it is a collaborator's, a tag with their name beside it that the arrow swings round. The arrow is our drawing of the pointer convention, never an operating system's asset.",
+  "when": "A feature film's action in the real interface: the click that changes the product's state, the collaborator who joins the document.",
+  "not_when": "Decoration, or a click with no consequence on screen: a cursor that moves without a reason is slop (HRK-20). A brand film's metaphor: there is no interface to point at.",
+  "techniques": ["T06"],
+  "text_roles": ["none"],
+  "props": {
+    "x": { "px": {} },
+    "y": { "px": {} },
+    "size": { "px": { "min": 8, "max": 200 } },
+    "color": { "token": { "kinds": ["color"] } },
+    "rim": { "token": { "kinds": ["color"] } },
+    "label": {
+      "enum": {
+        "none": { "props": {}, "animates": {} },
+        "name": {
+          "props": {
+            "name": { "text": {} },
+            "style": { "token": { "kinds": ["type"] } },
+            "tag": { "token": { "kinds": ["color"] } },
+            "tag_ink": { "token": { "kinds": ["color"] } }
+          },
+          "animates": {}
+        }
+      }
+    }
+  },
+  "animatable": ["x", "y"],
+  "ambient": {},
+  "slots": {
+    "enter": {
+      "roles": ["enter"],
+      "does": "Fades the cursor in at the node's start.",
+      "props": {},
+      "animates": { "opacity": "opacity" }
+    },
+    "exit": {
+      "roles": ["exit"],
+      "does": "Fades the cursor out by the node's end.",
+      "props": {},
+      "animates": { "opacity": "opacity" }
+    },
+    "move": {
+      "roles": ["standard"],
+      "does": "The tip travels from (from_x, from_y) to its rest at (x, y) on the motion's curve, slowing as it arrives.",
+      "props": { "from_x": { "px": {} }, "from_y": { "px": {} } },
+      "animates": { "tip": "translate" }
+    },
+    "press": {
+      "roles": ["standard"],
+      "does": "The cursor jabs toward where it points, up and left by a third of its height, and comes back: out by 3/11 of the motion, held to 4/11, back by its end; it neither scales nor turns (0001). The pressed control's own press is its layer's.",
+      "props": {},
+      "animates": { "jab": "translate" }
+    },
+    "turn": {
+      "roles": ["standard"],
+      "does": "The arrow swings by `by` degrees round its tag (named) or its tip, along the motion's curve; the tag and the name stay level (0002's multiplayer cursors: about 90 degrees in half a second).",
+      "props": { "by": { "mdeg": { "min": -360000, "max": 360000 } } },
+      "animates": { "heading": "rotate" }
+    }
+  },
+  "reading": "none",
+  "rules": {},
+  "randomness": "none",
+  "behavior": "data"
+}

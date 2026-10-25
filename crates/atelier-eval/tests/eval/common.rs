@@ -43,6 +43,7 @@ pub(crate) fn film(nodes: &str, constraints: &str) -> Document {
   "assets": {{
     "shape": {{ "kind": "vector", "hash": "{SHAPE_HASH}", "note": "Test şekli" }},
     "asked": {{ "kind": "vector", "note": "İstendi, henüz sağlanmadı" }},
+    "photo": {{ "kind": "image", "hash": "{SHAPE_HASH}", "note": "Bir fotoğraf" }},
     "serif": {{ "kind": "font", "hash": "{FONT_HASH}", "note": "Test fontu" }},
     "font_asked": {{ "kind": "font", "note": "İstendi, henüz sağlanmadı" }}
   }},

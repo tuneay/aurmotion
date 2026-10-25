@@ -56,6 +56,7 @@ fn alone(polygons: &[Vec<[f64; 2]>], width: u32, height: u32) -> RenderGraph {
                 drawn,
                 supersample,
                 moments,
+                ..
             } => {
                 f.clone_from(&fills);
                 drawn.clone_from(&fills);

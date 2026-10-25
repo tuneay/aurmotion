@@ -1,0 +1,53 @@
+{
+  "id": "focus@1",
+  "stage": "defined",
+  "about": "A camera push that says: look here (T18, ADR 0086). The layers painted before it in its parent scale about (x, y) while that point moves toward the frame's center; with depth, they also go soft by the background blur token's sigma. With handles, a design tool's selection frame, w by h around (x, y), marks the point and moves with the camera (0001: 12 px squares, a hairline frame, dashed guides across the frame). Shader grounds stay, as a far background does under a push.",
+  "when": "One element of the shot is the point: the button the cursor is about to press, the line that changed. The element that stays sharp sits above the focus layer.",
+  "not_when": "Every shot, or a push with nothing to look at: camera movement without a reason is slop (HRK-20). A schema 2 film camera replaces it when it comes (A1.5).",
+  "techniques": ["T18"],
+  "text_roles": ["none"],
+  "props": {
+    "x": { "px": {} },
+    "y": { "px": {} },
+    "depth": {
+      "enum": {
+        "none": { "props": {}, "animates": {} },
+        "blur": { "props": {}, "animates": {} }
+      }
+    },
+    "handles": {
+      "enum": {
+        "none": { "props": {}, "animates": {} },
+        "frame": {
+          "props": {
+            "w": { "px": { "min": 1 } },
+            "h": { "px": { "min": 1 } },
+            "ink": { "token": { "kinds": ["color"] } },
+            "guide": { "token": { "kinds": ["color"] } }
+          },
+          "animates": {}
+        }
+      }
+    }
+  },
+  "animatable": [],
+  "ambient": {},
+  "slots": {
+    "push": {
+      "roles": ["standard"],
+      "does": "On the motion's curve the layers below scale from 1 to to_scale about (x, y), the point moves to the frame's center, and with depth they blur to the background token's sigma.",
+      "props": { "to_scale": { "milli": { "min": 1001, "max": 8000 } } },
+      "animates": { "zoom": "scale", "pan": "translate", "soft": "blur" }
+    },
+    "release": {
+      "roles": ["standard"],
+      "does": "On the motion's curve the push goes back to rest.",
+      "props": {},
+      "animates": { "zoom": "scale", "pan": "translate", "soft": "blur" }
+    }
+  },
+  "reading": "none",
+  "rules": {},
+  "randomness": "none",
+  "behavior": "data"
+}

@@ -1,6 +1,6 @@
 {
   "id": "solid@1",
-  "stage": "draft",
+  "stage": "defined",
   "about": "The whole frame in one color: a blackout, a hold, a field to cut on.",
   "when": "A deliberate pause or a fade to the brand's color at the end of a film.",
   "not_when": "As a background behind content: use grain_gradient@1 or the film's background.",

@@ -56,6 +56,7 @@ pub(crate) fn exposed(doc: &Document, assets: &Assets, frame: i64) -> RenderGrap
 /// - `polygon-frame`: the same film with a star of straight edges: nothing to flatten.
 /// - `text-frame`: two lines of Fraunces, at rest and a quarter pixel on.
 /// - `text-sheet`: a full sheet, some 700 glyphs.
+/// - `primitives`: A3.3's techniques, one frame each (ADR 0084–0086, `crate::primitives`).
 fn golden_set() -> Vec<Golden> {
     let first = || crate::document();
     let polygon = || {
@@ -91,6 +92,14 @@ fn golden_set() -> Vec<Golden> {
         fraunces(),
         0,
     ));
+    for (name, frame) in crate::primitives::FRAMES {
+        set.push((
+            name,
+            crate::primitives::document(),
+            crate::primitives::assets(),
+            frame,
+        ));
+    }
     set.into_iter()
         .map(|(name, doc, assets, frame)| Golden {
             name: format!("{name} {frame}"),
@@ -199,7 +208,11 @@ fn edge_accuracy_is_measured_against_the_cpu_reference() {
     let mut renderer = Renderer::new().unwrap();
     let mut report = String::new();
     for g in golden_set() {
-        let graph = g.graph();
+        // WGSL has no CPU twin: a frame's shader ground is left out of both (ADR 0071).
+        let mut graph = g.graph();
+        graph
+            .nodes
+            .retain(|n| !matches!(n.op, atelier_render::Op::Shader { .. }));
         let frame = renderer.render(&graph).unwrap();
         let exact = reference(&graph);
         let gpu = edge_error(&frame, &exact);
@@ -279,6 +292,68 @@ fn hairline_flicker_is_measured_on_moving_text() {
     assert!(exact.worst().worst < 1e-4, "{report}");
     assert!(ideal.worst().worst <= FLICKER_MAX, "{report}");
     assert!(gpu.worst().worst <= FLICKER_MAX, "{report}");
+}
+
+/// A reveal whose typing ends before its glide (T70): "Ölç her" is the chunk, "kare" is typed
+/// by 534 ms, and the line glides on to 780 ms. Between the two, the whole line only moves, at
+/// `ease.glide`'s slowing tail: sub-pixel steps, what the flicker gate is for.
+const GLIDE: &str = r##"{
+  "schema": 1,
+  "nodes": {
+    "film": { "kind": "film", "genre": "brand", "narrative_contract": "Bir satır yerine süzülür.",
+      "language": "tr", "canvas": { "width_px": 1280, "height_px": 720 }, "fps": { "num": 60, "den": 1 },
+      "background": "color.paper", "timing": { "mode": "hug" }, "arrange": "parallel" },
+    "line": { "kind": "layer", "parent": "film", "order": "a", "use": "text@1", "text_role": "read",
+      "timing": { "mode": "fixed", "duration": { "ms": 2000 } },
+      "props": { "text": { "text": "Ölç her kare" }, "style": { "token": "type.card" },
+        "color": { "token": "color.ink" }, "align": { "enum": "center" }, "x": { "px": 640 }, "y": { "px": 360 } },
+      "motions": { "enter": { "role": "enter", "curve": "ease.glide", "duration": { "ms": 780 },
+        "cause": "Test", "props": { "style": { "enum": "reveal" } } } },
+      "keyframes": {} }
+  },
+  "constraints": {},
+  "tokens": {
+    "color.paper": { "kind": "color", "srgb": "#f1ece2", "source": "document" },
+    "color.ink": { "kind": "color", "srgb": "#17150f", "source": "document" },
+    "ease.glide": { "kind": "bezier", "x1_milli": 0, "y1_milli": 250, "x2_milli": 0, "y2_milli": 950, "min_ms": 360, "max_ms": 780, "source": "atelier.motion@1" },
+    "type.card": { "kind": "type", "font": "fraunces", "size_px": 84, "weight": 600, "tracking_milli_em": -12, "line_height_milli": 1040, "source": "document" }
+  },
+  "assets": { "fraunces": { "kind": "font", "hash": "20a7176f5b5732683073e8b2d54adcbcc845659ce4104b5133552fe6cf73d20c", "note": "Fraunces, SIL OFL 1.1" } },
+  "locks": {}
+}"##;
+
+/// The glide's flicker (ADR 0085): frames 33–47 at 60 fps, the line whole and gliding home on
+/// ever smaller sub-pixel steps, then at rest. Each row's light should hold; the measurement
+/// is in `target/tmp/glide-flicker.txt`.
+#[test]
+fn a_gliding_line_keeps_its_light() {
+    let doc = parse_document(GLIDE.as_bytes()).unwrap();
+    let mut assets = Assets::new();
+    assets.insert(text::font());
+    let mut renderer = Renderer::new().unwrap();
+    let (mut gpu, mut ideal) = (RowLight::new(), RowLight::new());
+    let mut moved = Vec::new();
+    for n in 33..=52 {
+        let graph = exposed(&doc, &assets, n);
+        let frame = renderer.render(&graph).unwrap();
+        let exact = reference(&graph);
+        let e = edge_error(&frame, &exact);
+        assert!(e.linear_max <= EDGE_MAX, "frame {n}: {e:?}");
+        moved.push(frame.hash().to_string());
+        gpu.push(&frame);
+        ideal.push_reference(&reference_at(&graph, 256, Some(255)));
+    }
+    // The line moves until the glide's end at frame 47 (780 ms), then holds.
+    assert!(moved[..15].windows(2).all(|w| w[0] != w[1]));
+    assert!(moved[14..].windows(2).all(|w| w[0] == w[1]));
+    let (v, i) = (gpu.worst(), ideal.worst());
+    let report = format!(
+        "{}\n  {}\n",
+        flicker_line("glide 33..=52, Vello", &v).measured,
+        flicker_line("glide 33..=52, exact 8-bit coverage", &i).measured
+    );
+    std::fs::write(tmp().join("glide-flicker.txt"), &report).unwrap();
+    assert!(v.worst <= FLICKER_MAX, "{report}");
 }
 
 const SLIDE: &[u8] = include_bytes!("slide-frame.json");

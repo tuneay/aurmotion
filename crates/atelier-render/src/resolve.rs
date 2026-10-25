@@ -163,7 +163,7 @@ impl Supersample {
 /// Sets the last weight to one minus the in-order sum of the others. That sum lies in
 /// `[½, 2]`, so the subtraction is exact (Sterbenz) and the in-order sum of them all is exactly
 /// 1; the last weight moves by less than an ulp of 1.
-fn exact_one<T>(weights: &mut [T])
+pub(crate) fn exact_one<T>(weights: &mut [T])
 where
     T: Copy + Default + std::ops::Add<Output = T> + std::ops::Sub<Output = T> + From<u8>,
 {

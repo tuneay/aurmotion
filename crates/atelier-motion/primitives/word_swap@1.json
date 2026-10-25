@@ -16,7 +16,7 @@
         "same_len_as": "words"
       }
     },
-    "bg_sync": { "node": { "uses": ["grain_gradient@1"] } },
+    "bg_sync": { "node": { "uses": ["grain_gradient@1", "grain_gradient@2"] } },
     "style": { "token": { "kinds": ["type"] } },
     "color": { "token": { "kinds": ["color"] } },
     "align": {
@@ -34,7 +34,7 @@
   "slots": {
     "swap_out": {
       "roles": ["standard"],
-      "does": "The outgoing word accelerates out and never slows (T69); word k + 1 replaces word k on the single fastest frame of this motion (T71). bg_sync takes palette k + 1 on the same frame.",
+      "does": "The outgoing word accelerates out on the motion's curve and never slows, against the reading direction by 0.83 % of the canvas's height, scale 1 to 0.99 (T69, ADR 0085); word k + 1 replaces word k on the single fastest frame of this motion (T71). bg_sync takes palette k + 1 on the same frame.",
       "props": {},
       "animates": { "offset": "translate", "scale": "scale", "word": "content" },
       "repeat": { "times": { "len_of": "words", "minus": 1 }, "anchors": "first" },
@@ -42,7 +42,7 @@
     },
     "swap_in": {
       "roles": ["standard"],
-      "does": "The incoming word settles from the swap's direction on the motion's curve, scale 0.963 to 1 (T69).",
+      "does": "The incoming word settles from the swap's direction on the motion's curve, from 2.13 % of the canvas's height away, scale 0.963 to 1 (T69, ADR 0085).",
       "props": {},
       "animates": { "offset": "translate", "scale": "scale" },
       "repeat": { "times": { "len_of": "words", "minus": 1 }, "anchors": "first" }

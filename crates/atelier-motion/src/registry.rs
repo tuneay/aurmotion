@@ -11,6 +11,8 @@ use crate::contract::{Contract, Param, Point, Reading, Slot};
 /// Every published primitive. A published file never changes; a change is a new version.
 const PRIMITIVES: &[(&str, &str)] = &[
     ("burst@1", include_str!("../primitives/burst@1.json")),
+    ("cursor@1", include_str!("../primitives/cursor@1.json")),
+    ("focus@1", include_str!("../primitives/focus@1.json")),
     (
         "grain_gradient@1",
         include_str!("../primitives/grain_gradient@1.json"),
@@ -23,6 +25,7 @@ const PRIMITIVES: &[(&str, &str)] = &[
     ("mark@1", include_str!("../primitives/mark@1.json")),
     ("solid@1", include_str!("../primitives/solid@1.json")),
     ("text@1", include_str!("../primitives/text@1.json")),
+    ("text@2", include_str!("../primitives/text@2.json")),
     (
         "word_swap@1",
         include_str!("../primitives/word_swap@1.json"),
@@ -386,9 +389,22 @@ mod tests {
                 panic!("{id}: {issue:?}");
             }
         }
+        // A successor is published, of the same primitive, a later version.
+        for (id, c) in contracts() {
+            if let Some(next) = &c.superseded_by {
+                let (name, version) = id.split_once('@').unwrap();
+                let (next_name, next_version) = next.as_str().split_once('@').unwrap();
+                assert!(contract(next.as_str()).is_some(), "{id} → {next}");
+                assert_eq!(name, next_name, "{id} → {next}");
+                assert!(
+                    next_version.parse::<u32>().unwrap() > version.parse::<u32>().unwrap(),
+                    "{id} → {next}"
+                );
+            }
+        }
         assert_eq!(contracts().count(), PRIMITIVES.len());
         assert!(contract("text@1").is_some());
-        assert!(contract("text@2").is_none());
+        assert!(contract("text@3").is_none());
     }
 
     fn code_behavior(kind: &str, language: &str, path: &str, compiled: &str) -> String {
@@ -428,7 +444,7 @@ mod tests {
         let text = PRIMITIVES.iter().find(|p| p.0 == "text@1").unwrap().1;
         let cases = [
             // The file names another primitive.
-            ("text@2", text.to_owned()),
+            ("text@3", text.to_owned()),
             // A window over a parameter that does not exist.
             (
                 "text@1",

@@ -1,4 +1,5 @@
-//! Motion progress and the opacity channel (`spec/02` §5, `spec/01` §6.4).
+//! Motion progress (`spec/02` §5, `spec/01` §6.4): each motion's frames, curve and properties,
+//! a slot's later occurrences (`repeat`, ADR 0028 §3), the spring's tail.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -7,16 +8,21 @@ use atelier_motion::{Channel, Contract, Param};
 use atelier_solver::{Curve, ms};
 
 use crate::clock::Clock;
-use crate::{EvalCode, EvalError, MotionState};
+use crate::{EvalError, MotionState};
 
 /// One motion with its frames and curve.
-struct Timed<'a> {
-    slot: &'a Id,
-    role: Role,
-    start: i64,
-    end: i64,
-    curve: Curve,
-    animates: BTreeMap<&'a Id, Channel>,
+pub(crate) struct Timed<'a> {
+    pub(crate) slot: &'a Id,
+    pub(crate) role: Role,
+    pub(crate) start: i64,
+    pub(crate) end: i64,
+    pub(crate) curve: Curve,
+    /// What it animates: the slot's declarations and its enum symbols'.
+    pub(crate) animates: BTreeMap<&'a Id, Channel>,
+    /// The symbol of each enum parameter of the motion.
+    pub(crate) symbols: BTreeMap<&'a Id, &'a Id>,
+    /// Its exact start and end, in ticks: a repeated slot's later occurrences shift them.
+    pub(crate) ticks: (i128, i128),
 }
 
 /// One motion of a layer at a frame, as a code-backed primitive's logic reads it.
@@ -25,6 +31,32 @@ pub(crate) struct Progress<'a> {
     pub(crate) state: MotionState,
     pub(crate) start: i64,
     pub(crate) end: i64,
+}
+
+impl Timed<'_> {
+    /// The motion's progress at the clock's instant, its spring's tail held at `hold`.
+    pub(crate) fn at(&self, clock: &Clock<'_>, hold: i64) -> f64 {
+        self.curve
+            .at(self.start, self.end, clock.now().min(hold), clock.fps())
+    }
+
+    /// Its occurrence `k` (0 the anchored one), `every` ticks apart, on the clock's grid.
+    pub(crate) fn occurrence(
+        &self,
+        clock: &Clock<'_>,
+        k: i64,
+        every: i128,
+        path: &str,
+    ) -> Result<(i64, i64), EvalError> {
+        let shift = every.checked_mul(i128::from(k));
+        let frame = |t: i128| {
+            shift
+                .and_then(|s| t.checked_add(s))
+                .and_then(|t| clock.frame_of_ticks(t))
+                .ok_or_else(|| EvalError::inconsistent(path, "an occurrence leaves the range"))
+        };
+        Ok((frame(self.ticks.0)?, frame(self.ticks.1)?))
+    }
 }
 
 /// The motions of a layer at `frame`, without channel meanings: a code-backed primitive gives
@@ -43,12 +75,7 @@ pub(crate) fn progress<'a>(
             slot: m.slot,
             state: MotionState {
                 role: m.role,
-                progress: m.curve.at(
-                    m.start,
-                    m.end,
-                    clock.now().min(hold(m, &timed)),
-                    clock.fps(),
-                ),
+                progress: m.at(clock, hold(m, &timed)),
             },
             start: m.start,
             end: m.end,
@@ -56,54 +83,24 @@ pub(crate) fn progress<'a>(
         .collect())
 }
 
-/// The motions of a layer at `frame` and the opacity they give it.
-pub(crate) fn evaluate(
-    doc: &Document,
-    clock: &Clock<'_>,
-    id: &Id,
-    layer: &Layer,
-    contract: &Contract,
-) -> Result<(BTreeMap<Id, MotionState>, f64), EvalError> {
-    let timed = timed(doc, clock, id, layer, contract)?;
-    let mut states = BTreeMap::new();
-    let mut opacity = 1.0;
-    for m in &timed {
-        let progress = m.curve.at(
-            m.start,
-            m.end,
-            clock.now().min(hold(m, &timed)),
-            clock.fps(),
-        );
-        for (property, &channel) in &m.animates {
-            let path = format!("nodes/{id}/motions/{}", m.slot);
-            match (channel, m.role) {
-                (Channel::Opacity, Role::Enter) => opacity *= progress,
-                (Channel::Opacity, Role::Exit) => opacity *= 1.0 - progress,
-                _ => {
-                    return Err(EvalError::new(
-                        EvalCode::UnsupportedChannel,
-                        path,
-                        format!(
-                            "{property} ({channel:?}, {:?}) has no evaluation meaning yet",
-                            m.role
-                        ),
-                    ));
-                }
-            }
-        }
-        states.insert(
-            m.slot.clone(),
-            MotionState {
-                role: m.role,
-                progress,
-            },
-        );
-    }
-    Ok((states, opacity.clamp(0.0, 1.0)))
+/// The states of a layer's motions at the instant, by slot.
+pub(crate) fn states(timed: &[Timed<'_>], clock: &Clock<'_>) -> BTreeMap<Id, MotionState> {
+    timed
+        .iter()
+        .map(|m| {
+            (
+                m.slot.clone(),
+                MotionState {
+                    role: m.role,
+                    progress: m.at(clock, hold(m, timed)),
+                },
+            )
+        })
+        .collect()
 }
 
 /// Each motion with its frames, curve and animated properties.
-fn timed<'a>(
+pub(crate) fn timed<'a>(
     doc: &Document,
     clock: &Clock<'_>,
     id: &Id,
@@ -142,12 +139,14 @@ fn timed<'a>(
             .iter()
             .map(|(p, &c)| (p, c))
             .collect();
+        let mut symbols = BTreeMap::new();
         for (param, value) in &motion.props {
             if let (Some(Param::Enum(variants)), PropValue::Enum(symbol)) =
                 (slot_contract.props.get(param), value)
                 && let Some(variant) = variants.get(symbol)
             {
                 animates.extend(variant.animates.iter().map(|(p, &c)| (p, c)));
+                symbols.insert(param, symbol);
             }
         }
         timed.push(Timed {
@@ -157,6 +156,8 @@ fn timed<'a>(
             end: frame_of(&anchor("end"))?,
             curve,
             animates,
+            symbols,
+            ticks: (t0, t1),
         });
     }
 
@@ -166,7 +167,7 @@ fn timed<'a>(
 /// The frame from which a spring's tail holds: the start of the next motion on one of its
 /// properties (`spec/02` §5). Other curves end on their own; for them, and for a spring with
 /// no later motion on its properties, `i64::MAX`.
-fn hold(m: &Timed<'_>, all: &[Timed<'_>]) -> i64 {
+pub(crate) fn hold(m: &Timed<'_>, all: &[Timed<'_>]) -> i64 {
     if !matches!(m.curve, Curve::Spring { .. }) {
         return i64::MAX;
     }

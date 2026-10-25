@@ -70,12 +70,28 @@ pub fn frame_graph(
     ];
     let mut exposure = Exposure::default();
     for (i, layer) in center.layers.iter().enumerate() {
+        #[expect(clippy::float_cmp, reason = "any change of blur at all is a move")]
         let moved = neighbors.iter().any(|s| {
             let other = &s.layers[i];
-            other.transform != layer.transform || other.content != layer.content
+            other.transform != layer.transform
+                || other.content != layer.content
+                || other.mask != layer.mask
+                || other.blur != layer.blur
         });
         if moved {
             exposure.moving.insert(layer.id.as_str().to_owned());
+        }
+    }
+    // A clip whose mask moves has its mask supersampled (ADR 0084).
+    for clip in &center.clips {
+        let moved = neighbors.iter().any(|s| {
+            s.clips
+                .iter()
+                .find(|c| c.by == clip.by)
+                .is_none_or(|c| c.mask != clip.mask)
+        });
+        if moved {
+            exposure.moving.insert(clip.by.as_str().to_owned());
         }
     }
     if shutter.angle > 0 {
@@ -158,17 +174,29 @@ pub fn instants(travel: f64) -> u32 {
 type Geometry = (Vec<Fill>, Vec<Fill>);
 
 /// Layer `i` of `scene` alone through the graph: its vector node's fills and drawn geometry, if
-/// it draws any.
+/// it draws exactly one (a layer drawn in several runs or with a mask takes no instants: its
+/// moving parts are not one coverage).
 fn drawn(scene: &Scene, i: usize, assets: &Assets) -> Result<Option<Geometry>, EngineError> {
+    let layer = &scene.layers[i];
+    if layer.mask.is_some() {
+        return Ok(None);
+    }
     let alone = Scene {
-        layers: vec![scene.layers[i].clone()],
+        layers: vec![layer.clone()],
+        clips: Vec::new(),
         ..scene.clone()
     };
     let graph = compile(&alone, assets).map_err(EngineError::Render)?;
-    Ok(graph.nodes.into_iter().find_map(|node| match node.op {
+    let mut vectors = graph.nodes.into_iter().filter_map(|node| match node.op {
         Op::Vector { fills, drawn, .. } => Some((fills, drawn)),
         Op::Composite { .. } | Op::Shader { .. } => None,
-    }))
+    });
+    let first = vectors.next();
+    Ok(if vectors.next().is_some() {
+        None
+    } else {
+        first
+    })
 }
 
 /// The fills' bounds, `[x0, y0, x1, y1]`, over every point of their paths.

@@ -1,7 +1,7 @@
 {
   "id": "grain_gradient@1",
-  "stage": "draft",
-  "about": "A palette gradient field with film grain that slowly flows: a background with texture, never a flat default gradient (GRS-02).",
+  "stage": "defined",
+  "about": "A palette gradient field with film grain that slowly flows: a background with texture, never a flat default gradient (GRS-02). Superseded by grain_gradient@2 and drawn by its shader (ADR 0086): grain 1000 is ADR 0049's 3.8 codes in the look measurements' unit (the 8-bit luma code, limited range), 4.18 of @2's grain; every layer's grain the same seed's.",
   "when": "A scene's ground; the palette comes from the brand, the flow is slow enough to stay behind the content.",
   "not_when": "As the subject of a shot, or with a palette that is not the brand's.",
   "techniques": ["T13"],
@@ -17,5 +17,6 @@
   "reading": "none",
   "rules": {},
   "randomness": "none",
-  "behavior": "data"
+  "behavior": "data",
+  "superseded_by": "grain_gradient@2"
 }

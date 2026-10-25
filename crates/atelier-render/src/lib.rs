@@ -10,6 +10,7 @@
 
 mod color;
 mod compositor;
+pub mod exact;
 mod flatten;
 mod frame_hash;
 mod gpu;
@@ -28,8 +29,8 @@ pub use flatten::{TOLERANCE as FLATTEN_TOLERANCE, flatten, line_count};
 pub use frame_hash::{FRAME_HASH_CONTEXT, FrameHash, os_build};
 pub use gpu::Gpu;
 pub use graph::{
-    Assets, CacheKey, Exposure, FontUse, Moment, NODE_KEY_CONTEXT, Node, NodeId, Op, RenderGraph,
-    SHADER_SLOTS, compile, compile_exposed,
+    Assets, CacheKey, Exposure, FontUse, Layering, Moment, NODE_KEY_CONTEXT, Node, NodeId, Op,
+    RenderGraph, SHADER_SLOTS, compile, compile_exposed,
 };
 pub use overlap::{GRID_BITS, I_OVERLAY_VERSION, UNION, united};
 pub use resolve::{FINAL as FINAL_SUPERSAMPLE, Filter, Supersample, Taps, resolution};
