@@ -672,6 +672,14 @@ impl Session {
     fn take_change(&mut self, change: Change, reach: Reach) -> Result<(), String> {
         // The record is saved before anything else is worked out from it.
         self.save();
+        // Another change ends a moment waiting for its proof: its glow would be another's.
+        if self
+            .moment
+            .as_ref()
+            .is_some_and(|m| matches!(m.phase, Phase::Proving | Phase::Glow | Phase::Fade))
+        {
+            self.moment = None;
+        }
         let before = (Arc::clone(&self.doc), self.solution.clone());
         let doc = Arc::new(change.document);
         let solution =
@@ -1655,7 +1663,17 @@ impl Session {
         .unwrap_or(0);
         self.requests += 1;
         let request = BrainRequest {
-            id: format!("{}-{}", &self.state.to_hex()[..12], self.requests),
+            // The state, the session's count and the clock: two sessions on the same state ask
+            // with different ids, so the brain's run records (`runs/suggest/<id>`) stay apart.
+            // The clock names the request only; no state or frame reads it.
+            id: format!(
+                "{}-{}-{}",
+                &self.state.to_hex()[..12],
+                self.requests,
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map_or(0, |d| d.as_millis())
+            ),
             document,
             state: self.state.to_hex(),
             ask,
@@ -1777,7 +1795,13 @@ impl Session {
         let Some(s) = self.suggestions.get(i) else {
             return false;
         };
-        if !self.applicable(i) || s.status != Status::Open || self.moment.is_some() {
+        // A moment past its move only waits for its proof (a long film's takes tens of seconds):
+        // it does not hold the next one back; its band comes with the proof.
+        let busy = self
+            .moment
+            .as_ref()
+            .is_some_and(|m| matches!(m.phase, Phase::Closing | Phase::Think | Phase::Move));
+        if !self.applicable(i) || s.status != Status::Open || busy {
             return false;
         }
         let from = self
@@ -2245,6 +2269,43 @@ mod tests {
         // The undo of a suggestion is one entry.
         s.undo().unwrap();
         assert_eq!(s.state, before);
+    }
+
+    #[test]
+    fn a_moment_waiting_for_its_proof_does_not_hold_the_next_back() {
+        let o = opened(FIRST);
+        let mut s =
+            Session::open(&o, Path::new("/x/doc.json"), vec![critique(EARLIER)], None).unwrap();
+        let request = s
+            .ask(
+                Ask::Say {
+                    words: "sağa".into(),
+                },
+                "sağa",
+                0,
+            )
+            .unwrap();
+        let b = s
+            .answer(&request.id, vec![proposal("sağa")], &cost())
+            .unwrap()[0];
+        assert!(s.apply(0, false, 10.0));
+        let next = s.suggestion_of(b).unwrap();
+        assert!(!s.apply(next, false, 10.1), "the card is still closing");
+        for t in [10.2, 11.0, 12.0] {
+            s.tick_moment(t).unwrap();
+        }
+        assert_eq!(s.moment.as_ref().unwrap().phase, Phase::Proving);
+        assert!(
+            s.apply(next, false, 12.1),
+            "a moment only waiting for its proof gives way"
+        );
+        // An undo while a moment waits for its proof ends it: its glow would be the undo's.
+        for t in [12.2, 13.0, 14.0] {
+            s.tick_moment(t).unwrap();
+        }
+        assert_eq!(s.moment.as_ref().unwrap().phase, Phase::Proving);
+        s.undo().unwrap();
+        assert!(s.moment.is_none());
     }
 
     #[test]

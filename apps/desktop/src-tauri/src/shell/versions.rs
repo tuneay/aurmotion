@@ -251,6 +251,7 @@ impl Shell {
             }
             Report::Failed(state, why) => {
                 if self.reporting.as_ref().is_some_and(|r| r.state == state) {
+                    telemetry::event("hash_report_failed", json!({ "why": why }));
                     self.reporting = None;
                     self.projection.report = ReportView::None;
                     self.projection.error = Some(ProblemView::new(
@@ -288,6 +289,10 @@ impl Shell {
                 self.projection.error = None;
             }
             Err(problem) => {
+                telemetry::event(
+                    "hash_report_failed",
+                    json!({ "why": problem.text, "detail": problem.detail }),
+                );
                 self.projection.report = ReportView::None;
                 self.projection.error = Some(problem);
             }
