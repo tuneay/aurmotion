@@ -4,7 +4,8 @@
 //!
 //! - [`lint`]: the frameworks' default spring (`HRK-10`), a token that claims the library but
 //!   differs from it (`library_token`), the frame rate (`HRK-22`), a motion's cause without a
-//!   word (`HRK-20`), the smallest read type (`TYP-06`), impossible times and dates (`GRS-16`).
+//!   word (`HRK-20`), the smallest read type (`TYP-06`), impossible times and dates (`GRS-16`),
+//!   an unbonded transition between shots (`SRK-01`).
 //! - [`h264`]: the colour tokens that move more than ΔE2000 0.5 in 8-bit H.264 (ADR 0041 §5),
 //!   for a film delivered so; the document does not say its delivery.
 //! - [`licenses`]: a font without a licence record, or one of Apple's (`TYP-10`); the records
@@ -51,6 +52,10 @@ pub const MIN_FPS: i64 = 30;
 /// `TYP-06`: a read text's em under this share of the frame's height warns, and under the
 /// second is an error, in thousandths: 4 % (≈ 43 px at 1080p) and 2.5 % (≈ 27 px).
 pub const TYPE_PERMILLE: (i64, i64) = (40, 25);
+
+/// `SRK-01`: a film whose unbonded transitions are more than this share of its transitions, in
+/// thousandths, reads as a slide show (an error); each unbonded one warns.
+pub const UNBONDED_PERMILLE: i64 = 300;
 
 /// ADR 0041 §5 (`render-mimarisi.md` §3's recommendation): a brand colour that moves more than
 /// this ΔE2000 in 8-bit H.264 is a warning, never a rejection; the 8-bit bound itself is 1.5532.
@@ -132,8 +137,66 @@ pub fn lint(doc: &Document) -> Vec<Finding> {
             Node::Film(_) | Node::Group(_) => {}
         }
     }
+    bonds(&mut out, doc);
     out.sort_by(|a, b| a.path.cmp(&b.path).then(a.rule.cmp(b.rule)));
     out
+}
+
+/// `SRK-01`: every scene after the first of a sequence comes in bonded, by a persistent element,
+/// a match cut or a camera move; a hard cut is free, an unbonded one is not. The schema allows
+/// `none` and an absent transition; the linter names them.
+fn bonds(out: &mut Vec<Finding>, doc: &Document) {
+    let mut transitions = 0i64;
+    let mut unbonded = Vec::new();
+    for (parent, node) in &doc.nodes {
+        if node.arrange() != Some(atelier_doc::Arrange::Sequence) {
+            continue;
+        }
+        let mut children: Vec<(&str, &atelier_doc::Id, &Node)> = doc
+            .nodes
+            .iter()
+            .filter(|(_, n)| n.parent() == Some(parent))
+            .filter_map(|(id, n)| n.order().map(|o| (o.as_str(), id, n)))
+            .collect();
+        children.sort_unstable_by_key(|(order, id, _)| (*order, *id));
+        for (_, id, child) in children.iter().skip(1) {
+            let Node::Scene(scene) = child else { continue };
+            transitions += 1;
+            let bonded = scene
+                .transition_in
+                .as_ref()
+                .is_some_and(|t| t.bond != atelier_doc::Bond::NoBond);
+            if !bonded {
+                unbonded.push(format!("nodes/{id}/transition_in"));
+            }
+        }
+    }
+    let n = i64::try_from(unbonded.len()).unwrap_or(i64::MAX);
+    for path in &unbonded {
+        out.push(Finding {
+            rule: "SRK-01",
+            level: Level::Warning,
+            evidence: Evidence::Recommendation,
+            path: path.clone(),
+            detail:
+                "the shot comes in unbonded: bond it by a persistent element, a match cut or a \
+                     camera move (a hard cut is free, a jump with no bond is a slide show)"
+                    .to_owned(),
+        });
+    }
+    if transitions > 0 && n * 1000 > UNBONDED_PERMILLE * transitions {
+        out.push(Finding {
+            rule: "SRK-01",
+            level: Level::Error,
+            evidence: Evidence::Recommendation,
+            path: "nodes/film".to_owned(),
+            detail: format!(
+                "{n} of {transitions} transitions are unbonded, more than {} %: the film reads as \
+                 a slide show",
+                UNBONDED_PERMILLE / 10
+            ),
+        });
+    }
 }
 
 /// A token that claims the motion library must be the library's, value for value

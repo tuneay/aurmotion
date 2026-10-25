@@ -232,3 +232,42 @@ fn a_font_needs_a_licence_record() {
     let asked = parse_document(example("01-tek-baslik").as_bytes()).unwrap();
     assert_eq!(licenses(&asked, &[]), []);
 }
+
+/// SRK-01: a shot after the first comes in bonded; unbonded more than 30 % of the time is a
+/// slide show (A4.2's finding 9: three films were born with no transition at all).
+#[test]
+fn shots_come_in_bonded() {
+    let two = example("02-kart-basliktan-sonra");
+    assert_eq!(rules(&parse_document(two.as_bytes()).unwrap()), []);
+    // The match cut taken away: one transition of one, unbonded (`none` carries no `via`).
+    let cut = two
+        .replacen(r#""bond": "match_cut","#, r#""bond": "none","#, 1)
+        .replacen(r#""via": "closing","#, "", 1);
+    let doc = parse_document(cut.as_bytes()).unwrap_or_else(|e| panic!("{e:?}"));
+    let found = lint(&doc);
+    assert_eq!(
+        found
+            .iter()
+            .map(|f| (f.rule, f.level, f.path.as_str()))
+            .collect::<Vec<_>>(),
+        [
+            ("SRK-01", Level::Error, "nodes/film"),
+            ("SRK-01", Level::Warning, "nodes/s2/transition_in"),
+        ]
+    );
+    // No transition written at all, as the brain's three films were born: the same.
+    let mut value = atelier_doc::parse(two.as_bytes()).unwrap();
+    if let atelier_doc::Value::Object(root) = &mut value
+        && let Some(atelier_doc::Value::Object(nodes)) = root.get_mut("nodes")
+        && let Some(atelier_doc::Value::Object(s2)) = nodes.get_mut("s2")
+    {
+        s2.remove("transition_in");
+    }
+    let bare = parse_document(&atelier_doc::encode(&value)).unwrap();
+    assert_eq!(lint(&bare).len(), 2);
+    // Example 03 bonds every one of its three transitions.
+    assert_eq!(
+        rules(&parse_document(example("03-m2-0001-54-67").as_bytes()).unwrap()),
+        []
+    );
+}
