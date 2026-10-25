@@ -202,9 +202,16 @@ name = "atelier-perception"
 version = "0.0.0"
 dependencies = [
  "atelier-doc",
+ "atelier-eval",
+ "atelier-media",
  "atelier-motion",
+ "atelier-solver",
+ "atelier-text",
+ "blake3",
  "schemars 1.2.3",
  "serde",
+ "skrifa",
+ "usvg",
 ]
 
 [[package]]

@@ -19,7 +19,10 @@ atelier-engine = { path = "crates/atelier-engine" }
 atelier-eval = { path = "crates/atelier-eval" }
 atelier-media = { path = "crates/atelier-media" }
 atelier-motion = { path = "crates/atelier-motion" }
-atelier-perception = { path = "crates/atelier-perception" }
+# Without the evaluator by default: the brain's WebAssembly core takes the linters and the agent
+# schemas, and QuickJS does not build for wasm32 (ADR 0082). Members that sample telemetry ask
+# for `eval`.
+atelier-perception = { path = "crates/atelier-perception", default-features = false }
 atelier-render = { path = "crates/atelier-render" }
 atelier-solver = { path = "crates/atelier-solver" }
 atelier-text = { path = "crates/atelier-text" }

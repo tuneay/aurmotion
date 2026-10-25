@@ -25,6 +25,7 @@ mod leak;
 mod render;
 mod report;
 mod shader;
+mod telemetry;
 mod text;
 mod video;
 

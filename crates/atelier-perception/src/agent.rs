@@ -427,6 +427,11 @@ impl Claim {
 /// The rule code of a critique [`diff`] writes.
 pub const SPEC_DIFF: &str = "spec_diff";
 
+/// The rule code of a measurement's critique naming an element telemetry could not measure
+/// (`crate::rules`): [`diff`] reads it so a plan's event on that element is called unmeasured,
+/// not missing.
+pub const UNMEASURED: &str = "unmeasured";
+
 /// Compares a plan with a measurement of the same shot: every planned relation that the
 /// measurement breaks or lacks, and every planned event that the measurement lacks or moves,
 /// as critiques (`docs/mimari.md` §3.5, "şartname farkı"). The order is the plan's; a plan
@@ -470,56 +475,79 @@ pub fn diff(plan: &MotionSpec, measured: &MotionSpec) -> Vec<Critique> {
         }
     }
     for event in &plan.events {
-        let found = measured
-            .events
-            .iter()
-            .find(|e| e.element == event.element && e.property == event.property);
-        match found {
-            None => out.push(event_critique(
-                event,
-                "present",
-                Rational { num: 0, den: 1 },
-                MeasureUnit::Count,
-                format!(
-                    "{}.{} has no measured motion; the plan moves it",
-                    event.element.as_str(),
-                    event.property.as_str()
-                ),
-            )),
-            Some(actual) if actual.start_ms != event.start_ms || actual.end_ms != event.end_ms => {
-                out.push(event_critique(
-                    event,
-                    "start",
-                    actual.start_ms,
-                    MeasureUnit::Ms,
-                    format!(
-                        "{}.{} runs {}–{} ms; the plan wants {}–{} ms",
-                        event.element.as_str(),
-                        event.property.as_str(),
-                        ms(actual.start_ms),
-                        ms(actual.end_ms),
-                        ms(event.start_ms),
-                        ms(event.end_ms)
-                    ),
-                ));
-            }
-            Some(actual) if actual.curve != event.curve => out.push(event_critique(
-                event,
-                "curve",
-                Rational { num: 0, den: 1 },
-                MeasureUnit::Count,
-                format!(
-                    "{}.{} runs on {:?}; the plan wants {:?}",
-                    event.element.as_str(),
-                    event.property.as_str(),
-                    actual.curve,
-                    event.curve
-                ),
-            )),
-            Some(_) => {}
-        }
+        event_diff(event, measured, &mut out);
     }
     out
+}
+
+/// The critique of one planned event against a measurement, if it has one: missing (or not
+/// measurable), moved, or on another curve.
+fn event_diff(event: &MotionEvent, measured: &MotionSpec, out: &mut Vec<Critique>) {
+    let found = measured
+        .events
+        .iter()
+        .find(|e| e.element == event.element && e.property == event.property);
+    // An element telemetry could not measure is named so, not called still.
+    let unmeasured = measured
+        .critiques
+        .iter()
+        .find(|c| c.rule == UNMEASURED && c.elements.first() == Some(&event.element));
+    match (found, unmeasured) {
+        (None, Some(why)) => out.push(event_critique(
+            event,
+            "unmeasured",
+            Rational { num: 0, den: 1 },
+            MeasureUnit::Count,
+            format!(
+                "{}.{} cannot be measured yet: {}",
+                event.element.as_str(),
+                event.property.as_str(),
+                why.suggestion.text.as_str()
+            ),
+        )),
+        (None, None) => out.push(event_critique(
+            event,
+            "present",
+            Rational { num: 0, den: 1 },
+            MeasureUnit::Count,
+            format!(
+                "{}.{} has no measured motion; the plan moves it",
+                event.element.as_str(),
+                event.property.as_str()
+            ),
+        )),
+        (Some(actual), _) if actual.start_ms != event.start_ms || actual.end_ms != event.end_ms => {
+            out.push(event_critique(
+                event,
+                "start",
+                actual.start_ms,
+                MeasureUnit::Ms,
+                format!(
+                    "{}.{} runs {}–{} ms; the plan wants {}–{} ms",
+                    event.element.as_str(),
+                    event.property.as_str(),
+                    ms(actual.start_ms),
+                    ms(actual.end_ms),
+                    ms(event.start_ms),
+                    ms(event.end_ms)
+                ),
+            ));
+        }
+        (Some(actual), _) if actual.curve != event.curve => out.push(event_critique(
+            event,
+            "curve",
+            Rational { num: 0, den: 1 },
+            MeasureUnit::Count,
+            format!(
+                "{}.{} runs on {:?}; the plan wants {:?}",
+                event.element.as_str(),
+                event.property.as_str(),
+                actual.curve,
+                event.curve
+            ),
+        )),
+        (Some(_), _) => {}
+    }
 }
 
 /// The judge's side of a pairwise comparison (ADR 0053).
@@ -1211,7 +1239,7 @@ fn bound_word(bound: Bound) -> &'static str {
 }
 
 /// A rational as text: `120`, `3333.33`, `-50`.
-fn ms(r: Rational) -> String {
+pub(crate) fn ms(r: Rational) -> String {
     if r.den == 1 {
         return r.num.to_string();
     }
@@ -1225,13 +1253,13 @@ fn ms(r: Rational) -> String {
 
 /// The ids and descriptions this module writes are fixed words and formatted numbers; they
 /// obey the grammars by construction, and a test keeps it so.
-fn id(s: &str) -> Id {
+pub(crate) fn id(s: &str) -> Id {
     Id::new(s).unwrap_or_else(|e| panic!("`{s}`: {e}"))
 }
 
-fn description(s: String) -> Description {
-    let mut s = s;
-    s.truncate(500);
+pub(crate) fn description(s: impl Into<String>) -> Description {
+    // At most 500 scalar values, cut on a character, never inside one.
+    let s: String = s.into().chars().take(500).collect();
     Description::new(s.clone()).unwrap_or_else(|e| panic!("`{s}`: {e}"))
 }
 
@@ -1243,7 +1271,7 @@ fn gcd(mut a: i128, mut b: i128) -> i128 {
 }
 
 /// `a − b` in lowest terms, `den ≥ 1`.
-fn sub(a: Rational, b: Rational) -> Rational {
+pub(crate) fn sub(a: Rational, b: Rational) -> Rational {
     let num = i128::from(a.num) * i128::from(b.den) - i128::from(b.num) * i128::from(a.den);
     let den = i128::from(a.den) * i128::from(b.den);
     let g = gcd(num, den).max(1);
@@ -1259,8 +1287,40 @@ fn sub(a: Rational, b: Rational) -> Rational {
     }
 }
 
-fn cmp(a: &Rational, b: &Rational) -> Ordering {
+pub(crate) fn cmp(a: &Rational, b: &Rational) -> Ordering {
     (i128::from(a.num) * i128::from(b.den)).cmp(&(i128::from(b.num) * i128::from(a.den)))
+}
+
+/// `num / den` in lowest terms, `den ≥ 1`; saturating where a film time could not reach.
+pub(crate) fn rational(num: i128, den: i128) -> Rational {
+    let (num, den) = if den < 0 { (-num, -den) } else { (num, den) };
+    let g = gcd(num, den).max(1);
+    let clamp = |v: i128| i64::try_from(v).unwrap_or(if v < 0 { i64::MIN } else { i64::MAX });
+    Rational {
+        num: clamp(num / g),
+        den: clamp(den / g).max(1),
+    }
+}
+
+/// A motion token in the motion spec's words: the curve class a plan names and a measurement
+/// reads (`None` for a token that is not a curve).
+#[must_use]
+pub fn curve_class(token: &Token) -> Option<CurveClass> {
+    match token {
+        Token::Spring(s) => Some(CurveClass::Spring {
+            duration_ms: s.duration_ms,
+            bounce_milli: s.bounce_milli,
+        }),
+        Token::Bezier(b) => Some(CurveClass::Bezier {
+            x1_milli: b.x1_milli,
+            y1_milli: b.y1_milli,
+            x2_milli: b.x2_milli,
+            y2_milli: b.y2_milli,
+        }),
+        Token::ExpIn(e) => Some(CurveClass::ExpIn { tau_ms: e.tau_ms }),
+        Token::Linear(_) => Some(CurveClass::Linear),
+        _ => None,
+    }
 }
 
 #[cfg(test)]

@@ -8,7 +8,7 @@ Render'sız motor çekirdeği, her ev sahibi için (A4.2): kabul hattının tek 
 |---|---|
 | `accept` | `hooks` (yayımlanmış sözleşmeler + çözücü), `birth` (boş duruma bir kayıt), `log` (dal günlüğünü baştan oynatır, sonucu sonuncunun) |
 | `timeline` | Her çapanın tam milisaniyesi ve yapıştırmalar; ya da çözülemezlik raporu |
-| `lint` | `atelier_perception::lint` bulguları JSON olarak |
+| `lint` | `atelier_perception::lint` bulguları JSON olarak: kural, seviye, kanıt, yol, açıklama (ADR 0083) |
 | `agent` | `AgentOutput`'u Rust tipiyle okur, rota/çekim listesi/görünüş kapısını koşar; `diff`, `claim` |
 | `call` | Tek JSON giriş noktası: ad + JSON metin → JSON metin (`FUNCTIONS`) |
 | `wasm` | Yalnızca wasm32: `atelier_alloc`, `atelier_free`, `atelier_call`; içe aktarım yok |
@@ -19,7 +19,7 @@ Render'sız motor çekirdeği, her ev sahibi için (A4.2): kabul hattının tek 
 - **Saf fonksiyon.** Saat, G/Ç, rastgelelik, sırasız iterasyon yok; aynı bayt girer, aynı bayt çıkar, her ev sahibinde.
 - **Hiçbir girdi paniğe yol açmaz.** Okunamayan girdi `{"invalid": [Issue…]}`, bilinmeyen ad `{"unknown": …}` döner; `every_function_answers_an_unknown_input_with_a_value` bunu tarar.
 - **`unsafe` yalnızca `wasm` modülünde,** FFI sınırında, her blok `// SAFETY:` yorumuyla ve modül düzeyinde `#![expect(unsafe_code, …)]` ile.
-- **wasm32'ye girmeyen bağımlılık eklenmez.** `atelier-eval` (QuickJS'in C kaynağı) bu yüzden burada değil; telemetri gelince karar ADR 0074'ün yeniden açma koşuludur.
+- **wasm32'ye girmeyen bağımlılık eklenmez.** `atelier-eval` (QuickJS'in C kaynağı) bu yüzden burada değil: telemetri beyinde yerli süreçtedir (`atelier-telemetry`, [ADR 0082](../../docs/adr/0082-telemetri-beyinde-yerli-surecte.md)). `atelier-perception`'ı `eval` özelliği olmadan alır.
 
 ## Komutlar
 

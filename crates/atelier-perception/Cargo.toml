@@ -9,8 +9,38 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+# Telemetry from the evaluator (ADR 0081, 0082): the sampler and its process. The evaluator runs
+# code-backed primitives in QuickJS, whose C source does not build for wasm32, so the brain's
+# WebAssembly core (atelier-core) takes this crate without it.
+default = ["eval"]
+eval = ["dep:atelier-eval", "dep:atelier-text", "dep:blake3", "dep:skrifa", "dep:usvg"]
+
 [dependencies]
 atelier-doc.workspace = true
+# ADR 0041: a token's colour in 8-bit H.264, analytically.
+atelier-media.workspace = true
 atelier-motion.workspace = true
+# The curves a measured motion is read against (classification replays them).
+atelier-solver.workspace = true
 schemars.workspace = true
 serde.workspace = true
+atelier-eval = { workspace = true, optional = true }
+# Text bounds come from the same setting the renderer draws (ADR 0036).
+atelier-text = { workspace = true, optional = true }
+# Asset bytes are named by their BLAKE3 (spec/05 §2).
+blake3 = { workspace = true, optional = true }
+# A font's family name, for TYP-10 (the same skrifa atelier-text reads outlines with).
+skrifa = { workspace = true, optional = true }
+# A mark's bounds, as the renderer reads its SVG (ADR 0031).
+usvg = { workspace = true, optional = true }
+
+[[test]]
+name = "telemetry"
+path = "tests/telemetry/main.rs"
+required-features = ["eval"]
+
+[[bin]]
+name = "atelier-telemetry"
+path = "src/bin/atelier-telemetry.rs"
+required-features = ["eval"]
