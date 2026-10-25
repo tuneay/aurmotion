@@ -98,6 +98,11 @@ Küçük yükte daha ekonomik bir başlangıç için aynı Postgres sürümüyle
 | **Kimlik** | WorkOS AuthKit | Masaüstü için PKCE ile tarayıcı tabanlı giriş, ekipler, kurumsal SSO ve SCIM; B2B'nin olgun çözümü |
 | **Ödeme** | Stripe | Kredi paketleri ve abonelikler. **Kredi defteri bizim veritabanımızda**; Stripe yalnızca ödeme olaylarını iletir |
 
+**A8.2'de kuruldu** ([ADR 0079](adr/0079-kimlik-akisi-ve-belirtec-saklama.md), [0080](adr/0080-api-yeri-kimlik-veri-modeli-ve-migrasyonlar.md)):
+- **Masaüstü girişi:** masaüstü AuthKit'in sayfasını sistem tarayıcısında PKCE ile açar ve cevabı `127.0.0.1` üzerinden bekler. Kodu doğrudan WorkOS'a götürür. Yenileme belirteci anahtar zincirinde, erişim belirteci bellekte durur.
+- **API:** API `services/api-brain`'in içinde, ayrı bir giriş noktasıyla (`scripts/serve.ts`) çalışır. Her isteğin belirtecini JWKS ile kendisi doğrular.
+- **Web:** web kaydı ve girişi AuthKit'in barındırılan sayfalarıyla yapılır; kendi web uygulaması A9'dadır.
+
 ---
 
 ## 3. Masaüstü uygulaması ve arayüz

@@ -19,6 +19,7 @@ import { writeFilm } from "./agents/motion-designer.ts";
 import { type SwapVerdict, swapGate } from "./agents/swap.ts";
 import { animatic } from "./animatic.ts";
 import type { Core } from "./engine/core.ts";
+import { type Principal, actorOf as userActor } from "./identity/session.ts";
 import { EFFORT, MODEL, type Model } from "./model/client.ts";
 import { actorOf } from "./model/prompt.ts";
 import { FilmSession } from "./tools/session.ts";
@@ -28,6 +29,10 @@ export const SWAP_REWRITES = 2;
 
 /** The record of one film's making. */
 export interface Provenance {
+  /** Who asked for the film (ADR 0079): the user and the organization it is made for. */
+  readonly requestedBy:
+    | { readonly kind: "user"; readonly id: string; readonly organization: string | undefined }
+    | undefined;
   readonly brief: Brief & { readonly hash: string };
   readonly directives: {
     readonly set: string;
@@ -76,6 +81,8 @@ export async function makeFilm(options: {
   readonly brandKit: string;
   readonly dir: string;
   readonly route?: (routes: Routes) => Route;
+  /** The person behind the request, when the API asks; the scripts ask as nobody. */
+  readonly requestedBy?: Principal;
 }): Promise<Provenance> {
   const { model, core, set, brief, dir } = options;
   const save = (name: string, value: unknown): void =>
@@ -134,7 +141,10 @@ export async function makeFilm(options: {
     returns = { lint: session.lint(), telemetry: session.telemetry() };
   }
 
+  const by = options.requestedBy;
   const provenance: Provenance = {
+    requestedBy:
+      by === undefined ? undefined : { ...userActor(by), organization: by.organization?.id },
     brief: { ...brief, hash },
     directives: {
       set: set.hash,

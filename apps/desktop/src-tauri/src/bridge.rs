@@ -50,6 +50,50 @@ pub struct Projection {
     pub canvas: CanvasState,
     /// The linters' findings and the director's open suggestions, for the status bar.
     pub findings: Vec<FindingView>,
+    /// Who is signed in, if anyone (ADR 0079). The app works without it; the cloud does not.
+    pub account: AccountView,
+}
+
+/// Who is signed in (ADR 0079): the title bar's account control and the status bar read it.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(tag = "state", rename_all = "snake_case", deny_unknown_fields)]
+pub enum AccountView {
+    /// Signing in is not set up in this build (no WorkOS client id): the cloud is off.
+    #[default]
+    Unconfigured,
+    /// Nobody is signed in; the app works, the cloud does not.
+    SignedOut {
+        /// Why the last sign in or sign out did not finish, if it did not.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        problem: Option<ProblemView>,
+    },
+    /// The browser is open on the sign in (or sign up) page; the app waits for its answer.
+    SigningIn {
+        /// `sign_in` or `sign_up`.
+        screen: String,
+    },
+    /// Signed in, but the cloud does not answer: the session is kept and tried again.
+    Offline,
+    /// Signed in.
+    SignedIn {
+        /// The person's name, or their email if they gave none.
+        name: String,
+        /// Their email.
+        email: String,
+        /// The organization the session acts for.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        organization: Option<OrganizationView>,
+    },
+}
+
+/// An organization the person is a member of, and their role in it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct OrganizationView {
+    /// Its name.
+    pub name: String,
+    /// `owner`, `editor` or `commenter` (urun-akisi.md §7).
+    pub role: String,
 }
 
 /// The selection, the history and the proof (ADR 0073).
@@ -564,6 +608,14 @@ pub enum Command {
         /// Input to the paint after the answer, milliseconds.
         ms: f64,
     },
+    /// Open the browser on the sign in page (PKCE, ADR 0079).
+    SignIn,
+    /// Open the browser on the sign up page.
+    SignUp,
+    /// Stop waiting for the browser's answer.
+    CancelSignIn,
+    /// End the session: the cloud forgets it, the keychain forgets the token.
+    SignOut,
     /// The panel's own measurement for the report: its first animation frame at a size.
     Report {
         /// What was measured.

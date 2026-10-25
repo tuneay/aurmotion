@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs exactly the checks CI runs (.github/workflows/ci.yml), so a green local run means a green CI run.
-# Usage: scripts/check.sh [rust|media|ts|types|tokens|refs|brain|all]
+# Usage: scripts/check.sh [rust|media|ts|types|tokens|refs|brain|api|all]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -110,6 +110,15 @@ brain() {
   pnpm --filter @atelier/api-brain --silent test:engine
 }
 
+# The API (ADR 0079, 0080): identity against a real Postgres, the migrations, row-level security,
+# the mirror, the routes and the end-to-end sign in on a fake WorkOS. CI gives a service container
+# (ATELIER_TEST_DATABASE_URL); elsewhere the tests start a cluster of their own with initdb in a
+# temporary folder and remove it after, so an installed Postgres 17 is enough.
+api() {
+  pnpm install --frozen-lockfile --reporter=silent
+  pnpm --filter @atelier/api-brain --silent test:api
+}
+
 # The catalog builder validates every meta.json and rewrites the generated files.
 # If rewriting changes them, the committed catalog was stale.
 refs() {
@@ -135,6 +144,7 @@ case "${1:-all}" in
   tokens) tokens ;;
   refs) refs ;;
   brain) brain ;;
+  api) api ;;
   # Separate statements, not `rust && ts && refs`: bash ignores `set -e` inside a function
   # that runs as part of an `&&` list, which let a failing check inside `ts` pass silently.
   all)
@@ -145,9 +155,10 @@ case "${1:-all}" in
     tokens
     refs
     brain
+    api
     ;;
   *)
-    echo "usage: $0 [rust|media|ts|types|tokens|refs|brain|all]" >&2
+    echo "usage: $0 [rust|media|ts|types|tokens|refs|brain|api|all]" >&2
     exit 2
     ;;
 esac

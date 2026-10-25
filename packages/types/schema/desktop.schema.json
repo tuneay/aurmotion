@@ -1,5 +1,98 @@
 {
   "$defs": {
+    "AccountView": {
+      "description": "Who is signed in (ADR 0079): the title bar's account control and the status bar read it.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Signing in is not set up in this build (no WorkOS client id): the cloud is off.",
+          "properties": {
+            "state": {
+              "const": "unconfigured",
+              "type": "string"
+            }
+          },
+          "required": ["state"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Nobody is signed in; the app works, the cloud does not.",
+          "properties": {
+            "problem": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/ProblemView"
+                }
+              ],
+              "description": "Why the last sign in or sign out did not finish, if it did not."
+            },
+            "state": {
+              "const": "signed_out",
+              "type": "string"
+            }
+          },
+          "required": ["state"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The browser is open on the sign in (or sign up) page; the app waits for its answer.",
+          "properties": {
+            "screen": {
+              "description": "`sign_in` or `sign_up`.",
+              "type": "string"
+            },
+            "state": {
+              "const": "signing_in",
+              "type": "string"
+            }
+          },
+          "required": ["state", "screen"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Signed in, but the cloud does not answer: the session is kept and tried again.",
+          "properties": {
+            "state": {
+              "const": "offline",
+              "type": "string"
+            }
+          },
+          "required": ["state"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Signed in.",
+          "properties": {
+            "email": {
+              "description": "Their email.",
+              "type": "string"
+            },
+            "name": {
+              "description": "The person's name, or their email if they gave none.",
+              "type": "string"
+            },
+            "organization": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/OrganizationView"
+                }
+              ],
+              "description": "The organization the session acts for."
+            },
+            "state": {
+              "const": "signed_in",
+              "type": "string"
+            }
+          },
+          "required": ["state", "name", "email"],
+          "type": "object"
+        }
+      ]
+    },
     "AssetView": {
       "additionalProperties": false,
       "description": "An asset slot and whether its file came with the document.",
@@ -487,6 +580,54 @@
         },
         {
           "additionalProperties": false,
+          "description": "Open the browser on the sign in page (PKCE, ADR 0079).",
+          "properties": {
+            "kind": {
+              "const": "sign_in",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Open the browser on the sign up page.",
+          "properties": {
+            "kind": {
+              "const": "sign_up",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Stop waiting for the browser's answer.",
+          "properties": {
+            "kind": {
+              "const": "cancel_sign_in",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "End the session: the cloud forgets it, the keychain forgets the token.",
+          "properties": {
+            "kind": {
+              "const": "sign_out",
+              "type": "string"
+            }
+          },
+          "required": ["kind"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
           "description": "The panel's own measurement for the report: its first animation frame at a size.",
           "properties": {
             "height": {
@@ -917,6 +1058,22 @@
       "required": ["ms"],
       "type": "object"
     },
+    "OrganizationView": {
+      "additionalProperties": false,
+      "description": "An organization the person is a member of, and their role in it.",
+      "properties": {
+        "name": {
+          "description": "Its name.",
+          "type": "string"
+        },
+        "role": {
+          "description": "`owner`, `editor` or `commenter` (urun-akisi.md §7).",
+          "type": "string"
+        }
+      },
+      "required": ["name", "role"],
+      "type": "object"
+    },
     "ParamView": {
       "additionalProperties": false,
       "description": "A parameter's schema (`spec/02` §10.1), as the inspector reads it.",
@@ -991,6 +1148,14 @@
       "additionalProperties": false,
       "description": "Everything the panels see. Emitted whole; the panels keep no copy of the document.",
       "properties": {
+        "account": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/AccountView"
+            }
+          ],
+          "description": "Who is signed in, if anyone (ADR 0079). The app works without it; the cloud does not."
+        },
         "cached": {
           "allOf": [
             {
@@ -1055,7 +1220,7 @@
           "description": "The frame on the canvas, with its proof."
         }
       },
-      "required": ["playback", "cached", "edit", "canvas", "findings"],
+      "required": ["playback", "cached", "edit", "canvas", "findings", "account"],
       "type": "object"
     },
     "ProofView": {

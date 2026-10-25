@@ -1,17 +1,23 @@
-// The key reaches the Anthropic SDK through `ANTHROPIC_API_KEY` and nowhere else: from the
-// environment, or from the repository's `.env` (ignored by git) when there is one. Nothing here
-// prints, logs or stores it.
+// Keys and secrets reach the service through the environment and nowhere else: from the
+// environment itself, or from the repository's `.env` (ignored by git) when there is one, or
+// from the file `ATELIER_ENV_FILE` names. Nothing here prints, logs or stores them.
 
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const ENV_FILE = fileURLToPath(new URL("../../../.env", import.meta.url));
 
-/** Loads `.env` when present and stops the run when the key is missing. */
-export function requireKey(): void {
-  if (existsSync(ENV_FILE)) {
-    process.loadEnvFile(ENV_FILE);
+/** Loads the `.env` file (or `ATELIER_ENV_FILE`) when present; the environment wins. */
+export function loadEnv(): void {
+  const file = process.env["ATELIER_ENV_FILE"] ?? ENV_FILE;
+  if (existsSync(file)) {
+    process.loadEnvFile(file);
   }
+}
+
+/** Loads `.env` when present and stops the run when the Anthropic key is missing. */
+export function requireKey(): void {
+  loadEnv();
   const { ANTHROPIC_API_KEY: key } = process.env;
   if (key === undefined || key === "") {
     process.stderr.write(

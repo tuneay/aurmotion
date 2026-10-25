@@ -6,6 +6,7 @@
 // and the shell's (ADR 0043, ADR 0068); the holes in the middle and along the bottom are under
 // the surface.
 import type {
+  AccountView,
   DocumentView,
   LayerView,
   MotionView,
@@ -14,6 +15,7 @@ import type {
   PropValue,
 } from "@atelier/types/desktop";
 import {
+  Avatar,
   Button,
   EmptyState,
   Icon,
@@ -23,7 +25,9 @@ import {
   LayerRow,
   List,
   Menu,
+  MenuGroup,
   MenuItem,
+  MenuSeparator,
   MenuTrigger,
   Popover,
   Proof,
@@ -45,6 +49,7 @@ import {
   useState,
 } from "react";
 import { setInteractionModality } from "react-aria-components";
+import { cloudStatus, memberRoleName, personColor } from "./account";
 import { onFocusBack, send, useLayout, useProjection } from "./bridge";
 import { around, command, type DragTarget, focusedKind, inDragRegion } from "./keys";
 import { rendered } from "./latency";
@@ -222,9 +227,85 @@ function Titlebar({ projection }: { readonly projection: Projection }) {
             </IconButton>
           </span>
         ) : null}
+        <Account account={projection.account} />
       </span>
     </header>
   );
+}
+
+/**
+ * Who is signed in (ADR 0079), at the title bar's end: a menu to sign in or sign up, the wait
+ * for the browser, or the person's avatar with their organization, role and sign out. The menu
+ * opens down into the inspector's column, never over the canvas.
+ */
+function Account({ account }: { readonly account: AccountView }) {
+  switch (account.state) {
+    case "unconfigured":
+      return null;
+    case "signing_in":
+      return (
+        <span className="d-account-wait">
+          <span>
+            {account.screen === "sign_up" ? "Tarayıcıda hesabını oluştur" : "Tarayıcıda giriş yap"}
+          </span>
+          <Button variant="ghost" onPress={() => send({ kind: "cancel_sign_in" })}>
+            Vazgeç
+          </Button>
+        </span>
+      );
+    case "signed_out":
+      return (
+        <MenuTrigger>
+          <Button variant="ghost">Giriş yap</Button>
+          <Popover placement="bottom end">
+            <Menu onAction={(key) => send({ kind: key === "sign_up" ? "sign_up" : "sign_in" })}>
+              <MenuItem id="sign_in">Giriş yap…</MenuItem>
+              <MenuItem id="sign_up">Hesap oluştur…</MenuItem>
+            </Menu>
+          </Popover>
+        </MenuTrigger>
+      );
+    case "offline":
+      return (
+        <MenuTrigger>
+          <Button variant="ghost">Çevrimdışı</Button>
+          <Popover placement="bottom end">
+            <Menu onAction={() => send({ kind: "sign_out" })}>
+              <MenuItem id="sign_out">Çıkış yap</MenuItem>
+            </Menu>
+          </Popover>
+        </MenuTrigger>
+      );
+    case "signed_in": {
+      const org = account.organization;
+      return (
+        <MenuTrigger>
+          <Button variant="ghost" aria-label={`Hesap: ${account.name}`}>
+            <Avatar person={{ name: account.name, color: personColor(account.email) }} />
+          </Button>
+          <Popover placement="bottom end">
+            <Menu
+              disabledKeys={["email", "organization"]}
+              onAction={(key) => {
+                if (key === "sign_out") send({ kind: "sign_out" });
+              }}
+            >
+              <MenuGroup title={account.name}>
+                <MenuItem id="email">{account.email}</MenuItem>
+                {org ? (
+                  <MenuItem id="organization" textValue={org.name}>
+                    {org.name} · {memberRoleName(org.role)}
+                  </MenuItem>
+                ) : null}
+              </MenuGroup>
+              <MenuSeparator />
+              <MenuItem id="sign_out">Çıkış yap</MenuItem>
+            </Menu>
+          </Popover>
+        </MenuTrigger>
+      );
+    }
+  }
 }
 
 function Scenes({
@@ -679,6 +760,7 @@ function Status({ projection }: { readonly projection: Projection }) {
   const { proof } = edit;
   const director = findings.filter((f) => f.source === "director").length;
   const lint = findings.filter((f) => f.source === "lint");
+  const cloud = cloudStatus(projection.account);
   return (
     <StatusBar>
       {error ? (
@@ -717,6 +799,11 @@ function Status({ projection }: { readonly projection: Projection }) {
         </StatusItem>
       ))}
       <StatusSpacer />
+      {cloud ? (
+        <StatusItem {...(cloud.error ? { state: "error" as const } : {})}>
+          <span title={cloud.detail}>{cloud.text}</span>
+        </StatusItem>
+      ) : null}
       {shown ? (
         <StatusItem>
           kare {whole.format(shown.frame)} ·{" "}

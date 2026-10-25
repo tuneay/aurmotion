@@ -113,4 +113,5 @@ const EMPTY: Projection = {
   edit: { can_undo: false, can_redo: false, entries: 0, seq: 0, proof: { state: "none" } },
   canvas: { ground: "black", tool: "select", zoom: "%100", fit: true, role_tints: true },
   findings: [],
+  account: { state: "unconfigured" },
 };

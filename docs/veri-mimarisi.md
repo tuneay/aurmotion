@@ -121,6 +121,17 @@ Belgenin kendisi bir operasyon dizisidir. Karar ve gerekçesi `docs/cekirdek-mim
 | `credit_accounts`, `credit_entries`, `usage_events`, `price_books` | Kredi defteri ve ölçüm (§6) | |
 | `eval_sets`, `eval_runs` | Altın set ve değerlendirmeler | direktif/model sürümü, sonuçlar |
 
+**Kimlik (A8.2, [ADR 0080](adr/0080-api-yeri-kimlik-veri-modeli-ve-migrasyonlar.md)):**
+- `organizations`, `users` ve `memberships` WorkOS'un yansımasıdır. Kimliğin ve rollerin sahibi WorkOS'tur. Rol slug'ları `owner`, `editor` ve `commenter`'dır; varsayılan rol `editor`'dür.
+- Yanlarında iki tablo daha var:
+  - `sessions`: oturumun WorkOS kimliği ve bitişi; belirteç tutmaz.
+  - `workos_events`: uygulanmış olayların kimliği; yükü tutmaz.
+- Silinen nesne mezar taşı olarak kalır ve kişisel verisi silinir.
+- Okumalar satır düzeyinde güvenlikle, `atelier_app` rolüyle yapılır.
+- Davetsiz kayıt olan kişiye bir organizasyon yapılır ve kişi onun sahibidir.
+- Kredi hesabı (`credit_accounts`, A8.5) organizasyon başına birdir.
+- Şema `services/api-brain/migrations/` altındaki düz SQL dosyalarındadır.
+
 ### 5.1 Provenance: bir render neyle üretildi?
 Her `renders` kaydı şunları taşır:
 - belge durum hash'i ve `seq`
