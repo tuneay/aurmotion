@@ -63,7 +63,7 @@ Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar A
 
 - **`main`'de:** 0001–0043, 0045–0083 ve 0087–0092 (0092: P11 dördüncü tur, kurucunun site oturumu). **0044 kullanılmadı** (dizinde notu var).
 - **Dalda bekleyen:** yok.
-- **Ayrılmış** (dizinde satırı var): A3.3 0084–0086. **Sıradaki boş numara:** 0093. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
+- **Ayrılmış** (dizinde satırı var): A3.3 0084–0086, A7.3 0093–0094. **Sıradaki boş numara:** 0095. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
 
 ## 5. Temizlik
 
