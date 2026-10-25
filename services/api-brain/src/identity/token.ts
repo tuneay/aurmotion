@@ -1,6 +1,8 @@
 // AuthKit access tokens (ADR 0079): RS256 JWTs signed by the WorkOS environment's keys, which it
 // publishes as a JWKS. The API verifies each request's token itself: the signature with the key
-// its `kid` names (fetched once and kept; an unknown `kid` refetches, at most once a minute), the
+// its `kid` names (fetched once and kept; an unknown `kid` refetches, at most once a minute;
+// requests that arrive while the keys load wait for that one load; a failed load is retried by
+// the next request), the
 // algorithm (only RS256; `none` and HMAC are refused before any key is looked at), the issuer,
 // the expiry with a small leeway, and the claims the API needs. Nothing here logs a token.
 
@@ -57,6 +59,7 @@ export class Jwks {
   readonly #now: () => number;
   #keys = new Map<string, KeyObject>();
   #fetchedAt = Number.NEGATIVE_INFINITY;
+  #loading: Promise<void> | undefined;
 
   constructor(url: string, fetchJson: FetchJson, now: () => number = Date.now) {
     this.#url = url;
@@ -68,9 +71,27 @@ export class Jwks {
   async key(kid: string): Promise<KeyObject> {
     const known = this.#keys.get(kid);
     if (known !== undefined) return known;
-    if (this.#now() - this.#fetchedAt < REFETCH_MS) throw new TokenError("unknown_key");
-    this.#fetchedAt = this.#now();
-    const body = await this.#fetch(this.#url);
+    if (this.#loading === undefined) {
+      if (this.#now() - this.#fetchedAt < REFETCH_MS) throw new TokenError("unknown_key");
+      this.#fetchedAt = this.#now();
+      this.#loading = this.#load().finally(() => {
+        this.#loading = undefined;
+      });
+    }
+    await this.#loading;
+    const key = this.#keys.get(kid);
+    if (key === undefined) throw new TokenError("unknown_key");
+    return key;
+  }
+
+  async #load(): Promise<void> {
+    let body: unknown;
+    try {
+      body = await this.#fetch(this.#url);
+    } catch (e) {
+      this.#fetchedAt = Number.NEGATIVE_INFINITY;
+      throw e;
+    }
     const keys = new Map<string, KeyObject>();
     for (const jwk of isObject(body) && Array.isArray(body["keys"]) ? body["keys"] : []) {
       if (!isObject(jwk) || jwk["kty"] !== "RSA" || typeof jwk["kid"] !== "string") continue;
@@ -78,9 +99,6 @@ export class Jwks {
       keys.set(jwk["kid"], createPublicKey({ key: jwk as JsonWebKey, format: "jwk" }));
     }
     this.#keys = keys;
-    const key = keys.get(kid);
-    if (key === undefined) throw new TokenError("unknown_key");
-    return key;
   }
 }
 

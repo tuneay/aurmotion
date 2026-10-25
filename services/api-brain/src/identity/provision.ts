@@ -10,7 +10,7 @@
 
 import { ApiError } from "../api/errors.ts";
 import type { Mirror } from "./mirror.ts";
-import { displayName, type IdentityStore } from "./store.ts";
+import { displayName, type IdentityStore, isRole } from "./store.ts";
 import { type Workos, WorkosError } from "./workos.ts";
 
 /** The WorkOS `external_id` of a person's own organization. */
@@ -30,8 +30,9 @@ export async function ensureWorkspace(
     const user = await mirror.user(tx, workosUserId);
     if (user.deleted || user.email === null) return false;
     if ((await store.activeMemberships(tx, user.id)) > 0) return false;
-    // WorkOS may know memberships the mirror has not heard of yet (an invitation accepted).
-    const known = await workos.memberships(workosUserId);
+    // WorkOS may know memberships the mirror has not heard of yet (an invitation accepted). One
+    // with a role that is not ours is the webhook's to refuse, not this person's sign in.
+    const known = (await workos.memberships(workosUserId)).filter((m) => isRole(m.role));
     for (const m of known) await mirror.membership(tx, m);
     if (known.some((m) => m.status === "active")) return false;
     const externalId = personalExternalId(workosUserId);

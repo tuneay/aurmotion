@@ -98,7 +98,7 @@ Belirleyici gerekçe: belgeler API ile beyni tek serviste toplar ve kimlik beyni
 
 - **Ölçüldü** (Apple M5 Pro, Postgres 17.11, 2026-10-25):
   - 15 API testi geçici kümede 0,94 sn'de geçiyor (`initdb` dahil, üç koşuda 0,94–0,95 sn): uçtan uca akış, gizli değer taraması, rotaların retleri, webhook imzası, web girişi, sırasız, yinelenen ve silinen olaylar, uygulanamayan olayın iz bırakmaması, çekme, dört eşzamanlı hazırlamadan tek organizasyon, satır düzeyinde güvenlik, migrasyonların sabitlenmesi ve geri alınması.
-  - 27 birim testi geçiyor; 6'sı yeni (belirteç doğrulama, webhook imzası, günlüğün sansürü, aktörün dilbilgisi).
+  - 28 birim testi geçiyor; 7'si yeni (belirteç doğrulama, anahtarların tek yüklemesi ve yeniden denenmesi, webhook imzası, günlüğün sansürü, aktörün dilbilgisi).
   - İlk koşu bir yarış buldu: beş test dosyası küme çapındaki rolü aynı anda yaratmaya çalıştı ve hatadan sonra açık kalan bağlantılar süreci asılı bıraktı. Rol yaratma yarışa dayanıklı yapıldı, bağlantılar hata durumunda kapanıyor ve koşucuya `--test-force-exit` eklendi.
 - **Kazanç:**
   - Her gelecek tablo (projeler, kredi hesabı, belgeler) `organizations.id` ve `users.id`'ye bağlanır ve aynı RLS kalıbını kullanır.

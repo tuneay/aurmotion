@@ -10,6 +10,7 @@ import { IdentityStore } from "../identity/store.ts";
 import { Jwks } from "../identity/token.ts";
 import { type Fetch, Workos } from "../identity/workos.ts";
 import type { Config } from "./config.ts";
+import { ApiError } from "./errors.ts";
 import type { Log } from "./log.ts";
 import { createApi } from "./server.ts";
 
@@ -39,8 +40,13 @@ export function buildApi(config: Config, log: Log, fetchImpl?: Fetch): Api {
   });
   const mirror = new Mirror(store, workos, log);
   const jwks = new Jwks(workos.jwksUrl, async (url) => {
-    const response = await (fetchImpl ?? fetch)(url, { signal: AbortSignal.timeout(15_000) });
-    if (!response.ok) throw new Error(`JWKS ${response.status}`);
+    let response: Response;
+    try {
+      response = await (fetchImpl ?? fetch)(url, { signal: AbortSignal.timeout(15_000) });
+    } catch (e) {
+      throw new ApiError("unavailable", `JWKS: ${e instanceof Error ? e.name : "error"}`);
+    }
+    if (!response.ok) throw new ApiError("unavailable", `JWKS ${response.status}`);
     return (await response.json()) as unknown;
   });
   const sessions = new Sessions({ jwks, issuers: config.issuers, store, mirror });

@@ -6,7 +6,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{Read as _, Write as _};
-use std::net::{TcpListener, TcpStream};
+use std::net::TcpStream;
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use base64::Engine as _;
@@ -332,9 +332,11 @@ impl Browser for InstantBrowser {
     }
 }
 
-/// Serves `cloud` over HTTP on `127.0.0.1`, for the system's client; returns its base URL.
+/// Serves `cloud` over HTTP on `127.0.0.1`, for the system's client (macOS); returns its base
+/// URL.
+#[cfg(target_os = "macos")]
 pub(super) fn serve(cloud: Arc<FakeCloud>) -> String {
-    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let port = listener.local_addr().unwrap().port();
     std::thread::spawn(move || {
         for stream in listener.incoming() {

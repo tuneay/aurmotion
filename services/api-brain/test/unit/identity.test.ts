@@ -158,3 +158,20 @@ test("what a person writes is written by our user id, in the log's Source gramma
   assert.match(actor.id, /^[a-z0-9_.:@/-]{1,128}$/);
   assert.doesNotMatch("user_01JBZ3Q4K7M9N2P5R8S1T4V7W0", /^[a-z0-9_.:@/-]{1,128}$/);
 });
+
+test("requests that arrive while the keys load share one load, and a failed load is retried", async () => {
+  let calls = 0;
+  let fail = true;
+  const set = new Jwks("https://api.workos.com/sso/jwks/client_1", async () => {
+    calls += 1;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    if (fail) throw new Error("unreachable");
+    return { keys: [{ ...keys.publicKey.export({ format: "jwk" }), kid: "k1", use: "sig" }] };
+  });
+  await assert.rejects(set.key("k1"), /unreachable/);
+  fail = false;
+  const token = jwt(good);
+  const results = await Promise.all([1, 2, 3, 4].map(() => fault(token, [ISS], set)));
+  assert.deepEqual(results, ["accepted", "accepted", "accepted", "accepted"]);
+  assert.equal(calls, 2, "one failed load, then one load for four requests");
+});
