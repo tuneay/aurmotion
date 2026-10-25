@@ -479,3 +479,160 @@ fn every_remedy_is_writable_and_breaks_its_cycle() {
         assert!(seen >= least, "{seen} options");
     }
 }
+
+// ---- space (`spec/03` §10.6) ----
+
+fn space_edge(from: &str, to: &str, bound: i64, sources: &[&str]) -> atelier_doc::SpaceEdge {
+    atelier_doc::SpaceEdge {
+        from: from.into(),
+        to: to.into(),
+        bound_px: r(bound, 1),
+        sources: sources.iter().map(|&s| s.to_owned()).collect(),
+    }
+}
+
+/// `ornekler/07` with the label written at x = 1900: past the title-safe right line (1824).
+fn label_too_far_right() -> Document {
+    let mut doc = example("07-uzamsal");
+    let Some(Node::Layer(label)) = doc.nodes.get_mut("label") else {
+        unreachable!()
+    };
+    label
+        .props
+        .insert(Id::new("x").unwrap(), atelier_doc::PropValue::Px(1900));
+    doc
+}
+
+/// `spec/ornekler/README.md` §07, the conflict variant: the whole report.
+#[test]
+fn ornek_07_the_spatial_report() {
+    let e = solve(&label_too_far_right()).unwrap_err();
+    assert_eq!(e.issues.len(), 1);
+    assert_eq!(e.issues[0].code, Code::SpaceInfeasible);
+    assert!(e.conflict.is_none());
+    let want = atelier_doc::SpaceConflict {
+        excess_px: r(76, 1),
+        cycle: vec![
+            space_edge("film.left", "label.x", 1900, &["position:label.x"]),
+            space_edge(
+                "label.x",
+                "film.safe_right",
+                0,
+                &["constraint:label_safe_right"],
+            ),
+            space_edge(
+                "film.safe_right",
+                "film.left",
+                -1824,
+                &["canvas:safe_right"],
+            ),
+        ],
+        remedies: vec![
+            remedy(
+                0,
+                "position:label.x",
+                vec![fix("nodes/label/props/x", Change::AtMostPx(1824))],
+            ),
+            remedy(
+                1,
+                "constraint:label_safe_right",
+                vec![
+                    fix("constraints/label_safe_right/min_px", Change::AtMostPx(-76)),
+                    fix("constraints/label_safe_right", Change::Remove),
+                ],
+            ),
+        ],
+    };
+    assert_eq!(e.space_conflict.as_deref(), Some(&want));
+}
+
+/// Two `align`s that disagree: the cycle runs through both, from the canvas.
+#[test]
+fn two_placements_that_disagree() {
+    let mut doc = example("07-uzamsal");
+    let second = r#"{"kind":"align","from":"film.safe_left","to":"title.x","delta_px":0,"cause":"Sola yaslı"}"#;
+    doc.constraints.insert(
+        Id::new("title_left").unwrap(),
+        atelier_doc::from_value(&atelier_doc::parse(second.as_bytes()).unwrap()).unwrap(),
+    );
+    let e = solve(&doc).unwrap_err();
+    assert_eq!(e.issues[0].code, Code::SpaceInfeasible);
+    let report = e.space_conflict.unwrap();
+    // centre (960) and safe left (96) both place the title: 864 px apart.
+    assert_eq!(report.excess_px, r(864, 1));
+    let sources: Vec<&str> = report
+        .cycle
+        .iter()
+        .flat_map(|e| e.sources.iter().map(String::as_str))
+        .collect();
+    assert!(
+        sources.contains(&"constraint:title_centered"),
+        "{sources:?}"
+    );
+    assert!(sources.contains(&"constraint:title_left"), "{sources:?}");
+}
+
+/// The x axis is solved, and reported, before the y axis (`spec/03` §10.5).
+#[test]
+fn the_x_axis_reports_first() {
+    let mut doc = label_too_far_right();
+    let Some(Node::Layer(label)) = doc.nodes.get_mut("label") else {
+        unreachable!()
+    };
+    label
+        .props
+        .insert(Id::new("y").unwrap(), atelier_doc::PropValue::Px(1070));
+    let bottom =
+        r#"{"kind":"gap","from":"label.y","to":"film.safe_bottom","min_px":0,"cause":"Alt sınır"}"#;
+    doc.constraints.insert(
+        Id::new("label_safe_bottom").unwrap(),
+        atelier_doc::from_value(&atelier_doc::parse(bottom.as_bytes()).unwrap()).unwrap(),
+    );
+    let report = solve(&doc).unwrap_err().space_conflict.unwrap();
+    assert!(
+        report
+            .cycle
+            .iter()
+            .all(|e| e.from.split_once('.').is_some_and(|(_, n)| n != "y")),
+        "{report:?}"
+    );
+}
+
+#[test]
+fn space_range() {
+    let mut doc = example("07-uzamsal");
+    let Some(Constraint::Align(mark)) = doc.constraints.get_mut("mark_safe_right") else {
+        unreachable!()
+    };
+    mark.delta_px = 65_536;
+    let e = solve(&doc).unwrap_err();
+    assert_eq!(e.issues[0].code, Code::SpaceRange);
+    assert_eq!(e.issues[0].path, "nodes/mark");
+    assert!(e.space_conflict.is_none());
+}
+
+#[test]
+fn every_spatial_remedy_is_writable_and_breaks_its_cycle() {
+    let doc = label_too_far_right();
+    let conflict = solve(&doc).unwrap_err().space_conflict.unwrap();
+    let mut born = Branch::new();
+    assert_eq!(
+        born.submit(crate::common::proposal_at(2, 1, birth(&doc)), unsolved()),
+        Outcome::Accepted(1)
+    );
+    let mut seen = 0;
+    for remedy in &conflict.remedies {
+        for option in &remedy.options {
+            let mut branch = born.clone();
+            let op = remedy_op(&doc, option);
+            let outcome = branch.submit(crate::common::proposal_at(2, 2, op), unsolved());
+            assert_eq!(outcome, Outcome::Accepted(2), "{option:?}");
+            let after = branch.state().unwrap().document().unwrap();
+            if let Err(e) = solve(&after) {
+                panic!("{option:?}: {:?}", e.issues);
+            }
+            seen += 1;
+        }
+    }
+    assert_eq!(seen, 3);
+}

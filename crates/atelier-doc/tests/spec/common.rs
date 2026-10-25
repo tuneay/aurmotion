@@ -7,13 +7,15 @@ use atelier_doc::{
     Proposal, Set, Solvability, Source, Unsolvable, Uuid, Value, to_value,
 };
 
-/// The five example documents of `spec/ornekler/`, by file stem.
-pub(crate) const EXAMPLES: [&str; 5] = [
+/// The example documents of `spec/ornekler/`, by file stem: five of schema 1, two of schema 2.
+pub(crate) const EXAMPLES: [&str; 7] = [
     "01-tek-baslik",
     "02-kart-basliktan-sonra",
     "03-m2-0001-54-67",
     "04-celiski",
     "05-elle-sabitleme",
+    "06-veri-tablosu",
+    "07-uzamsal",
 ];
 
 pub(crate) fn example_bytes(name: &str) -> Vec<u8> {
@@ -82,6 +84,14 @@ pub(crate) fn proposal(n: u64, kind: ActorKind, op: Op) -> Proposal {
         },
         schema_ver: 1,
         op,
+    }
+}
+
+/// The birth record of `doc`, written at the document's own schema version.
+pub(crate) fn birth_proposal(n: u64, kind: ActorKind, doc: &Document) -> Proposal {
+    Proposal {
+        schema_ver: doc.schema,
+        ..proposal(n, kind, birth(doc))
     }
 }
 

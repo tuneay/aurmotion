@@ -1,0 +1,252 @@
+{
+  "schema": 2,
+  "nodes": {
+    "film": {
+      "kind": "film",
+      "genre": "feature",
+      "narrative_contract": "Kullanıcı 8 bit H.264'e verir, aurmotion gradyanı ölçülmüş dither'la kodlar, bant görünmez.",
+      "language": "tr",
+      "canvas": { "width_px": 1920, "height_px": 1080 },
+      "fps": { "num": 60, "den": 1 },
+      "background": "color.paper",
+      "grain": { "sigma_milli": 770, "seed": 1 },
+      "timing": { "mode": "hug" },
+      "arrange": "sequence"
+    },
+    "s1": {
+      "kind": "scene",
+      "parent": "film",
+      "order": "a",
+      "intent": "Dither'ın bantı sıfırladığını ölçümün kendi sayılarıyla göster",
+      "product_truth": "aurmotion 8 bit H.264'te durağan mavi gürültüyle gradyanı bantsız kodlar (ADR 0069)",
+      "timing": { "mode": "hug" },
+      "arrange": "parallel"
+    },
+    "title": {
+      "kind": "layer",
+      "parent": "s1",
+      "order": "a",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": { "mode": "hug" },
+      "props": {
+        "text": { "text": "8 bit H.264'te görünür bant" },
+        "style": { "token": "type.display" },
+        "color": { "token": "color.ink" },
+        "align": { "enum": "center" },
+        "x": { "px": 960 },
+        "y": { "px": 300 }
+      },
+      "motions": {
+        "enter": {
+          "role": "enter",
+          "curve": "spring.smooth",
+          "cause": "Soru sahneye yerleşir; sayılar ona cevap verir",
+          "props": { "style": { "enum": "reveal" } }
+        },
+        "exit": {
+          "role": "exit",
+          "curve": "ease.exit",
+          "duration": { "ms": 300 },
+          "cause": "Başlık satırlarla birlikte hızlanarak çıkar",
+          "props": { "style": { "enum": "accelerate_out" } }
+        }
+      },
+      "keyframes": {}
+    },
+    "row1": {
+      "kind": "layer",
+      "parent": "s1",
+      "order": "b",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": { "mode": "hug" },
+      "props": {
+        "text": { "text": "Yuvarlama: 4.992 bant" },
+        "style": { "token": "type.body" },
+        "color": { "token": "color.ink" },
+        "align": { "enum": "start" },
+        "x": { "px": 480 },
+        "y": { "px": 480 }
+      },
+      "motions": {
+        "enter": {
+          "role": "enter",
+          "curve": "spring.smooth",
+          "cause": "Tablonun ilk satırı: dithersiz yuvarlamanın bant sayısı",
+          "props": { "style": { "enum": "reveal" } }
+        },
+        "exit": {
+          "role": "exit",
+          "curve": "ease.exit",
+          "duration": { "ms": 300 },
+          "cause": "Satırlar başlıkla aynı karede çıkar",
+          "props": { "style": { "enum": "accelerate_out" } }
+        }
+      },
+      "keyframes": {}
+    },
+    "row2": {
+      "kind": "layer",
+      "parent": "s1",
+      "order": "c",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": { "mode": "hug" },
+      "props": {
+        "text": { "text": "Mavi gürültü, her kare yeni: 142 bant" },
+        "style": { "token": "type.body" },
+        "color": { "token": "color.ink" },
+        "align": { "enum": "start" },
+        "x": { "px": 480 },
+        "y": { "px": 600 }
+      },
+      "motions": {
+        "enter": {
+          "role": "enter",
+          "curve": "spring.smooth",
+          "cause": "Tablonun ikinci satırı: kareden kareye değişen desen",
+          "props": { "style": { "enum": "reveal" } }
+        },
+        "exit": {
+          "role": "exit",
+          "curve": "ease.exit",
+          "duration": { "ms": 300 },
+          "cause": "Satırlar başlıkla aynı karede çıkar",
+          "props": { "style": { "enum": "accelerate_out" } }
+        }
+      },
+      "keyframes": {}
+    },
+    "row3": {
+      "kind": "layer",
+      "parent": "s1",
+      "order": "d",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": { "mode": "hug" },
+      "props": {
+        "text": { "text": "Mavi gürültü, durağan: 0 bant" },
+        "style": { "token": "type.body" },
+        "color": { "token": "color.ink" },
+        "align": { "enum": "start" },
+        "x": { "px": 480 },
+        "y": { "px": 720 }
+      },
+      "motions": {
+        "enter": {
+          "role": "enter",
+          "curve": "spring.smooth",
+          "cause": "Tablonun son satırı: ürünün seçtiği yöntem, sıfır bant",
+          "props": { "style": { "enum": "reveal" } }
+        },
+        "exit": {
+          "role": "exit",
+          "curve": "ease.exit",
+          "duration": { "ms": 300 },
+          "cause": "Satırlar başlıkla aynı karede çıkar",
+          "props": { "style": { "enum": "accelerate_out" } }
+        }
+      },
+      "keyframes": {}
+    }
+  },
+  "constraints": {
+    "row1_after_title": {
+      "kind": "offset",
+      "from": "title.enter.start",
+      "to": "row1.enter.start",
+      "delta": { "ms": 240 },
+      "cause": "İlk satır başlığın girişinden iki kademe (240 ms) sonra girer; başlık yerleşmeden cevap başlar"
+    },
+    "row2_staggered": {
+      "kind": "offset",
+      "from": "row1.enter.start",
+      "to": "row2.enter.start",
+      "delta": { "ms": 120 },
+      "cause": "Satırlar 120 ms kademeyle girer; kademe 150 ms'nin altında kalır"
+    },
+    "row3_staggered": {
+      "kind": "offset",
+      "from": "row2.enter.start",
+      "to": "row3.enter.start",
+      "delta": { "ms": 120 },
+      "cause": "Satırlar 120 ms kademeyle girer; kademe 150 ms'nin altında kalır"
+    },
+    "longest_row_hold": {
+      "kind": "order",
+      "from": "row2.enter.end",
+      "to": "row2.exit.start",
+      "min_gap": { "ms": 2200 },
+      "cause": "En uzun satır (37 karakter), okuma süresinin uyarı eşiğinin (2176 ms) üstünde ekranda kalır"
+    },
+    "row1_exits_with_title": {
+      "kind": "offset",
+      "from": "title.exit.start",
+      "to": "row1.exit.start",
+      "delta": { "ms": 0 },
+      "cause": "Başlık ve satırlar tek blok olarak çıkar"
+    },
+    "row2_exits_with_title": {
+      "kind": "offset",
+      "from": "title.exit.start",
+      "to": "row2.exit.start",
+      "delta": { "ms": 0 },
+      "cause": "Başlık ve satırlar tek blok olarak çıkar"
+    },
+    "row3_exits_with_title": {
+      "kind": "offset",
+      "from": "title.exit.start",
+      "to": "row3.exit.start",
+      "delta": { "ms": 0 },
+      "cause": "Başlık ve satırlar tek blok olarak çıkar"
+    }
+  },
+  "tokens": {
+    "spring.smooth": {
+      "kind": "spring",
+      "duration_ms": 500,
+      "bounce_milli": 0,
+      "source": "atelier.motion@1"
+    },
+    "ease.exit": {
+      "kind": "exp_in",
+      "tau_ms": 125,
+      "min_ms": 270,
+      "max_ms": 700,
+      "source": "atelier.motion@1"
+    },
+    "type.display": {
+      "kind": "type",
+      "font": "font_display",
+      "size_px": 96,
+      "weight": 600,
+      "tracking_milli_em": -15,
+      "line_height_milli": 1050,
+      "source": "document"
+    },
+    "type.body": {
+      "kind": "type",
+      "font": "font_display",
+      "size_px": 48,
+      "weight": 500,
+      "tracking_milli_em": 0,
+      "line_height_milli": 1200,
+      "source": "document"
+    },
+    "color.paper": { "kind": "color", "srgb": "#f2efe8", "source": "document" },
+    "color.ink": { "kind": "color", "srgb": "#141311", "source": "document" }
+  },
+  "assets": {
+    "font_display": {
+      "kind": "font",
+      "note": "Görüntü yazısı; P2'de doğrulanan çekirdek aileden atanacak"
+    },
+    "dither_bands": {
+      "kind": "table",
+      "hash": "62d9288be2fb97d410b5b678ab09f88a219395032502ee84cadb651dd02fbf03",
+      "note": "ADR 0069'un ölçümü: 640×64×3 rampada görünür bant ve marka rengi ΔE, üç yöntem; spec/ornekler/tablolar/06-dither-bantlari.json"
+    }
+  },
+  "locks": {}
+}

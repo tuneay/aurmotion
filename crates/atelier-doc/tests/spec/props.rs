@@ -10,7 +10,9 @@ use atelier_doc::{
 };
 use proptest::prelude::*;
 
-use crate::common::{EXAMPLES, birth, example, example_bytes, hooks, proposal, set};
+use crate::common::{
+    EXAMPLES, birth, birth_proposal, example, example_bytes, hooks, proposal, set,
+};
 
 fn born(name: &str) -> &'static State {
     static STATES: OnceLock<BTreeMap<&'static str, State>> = OnceLock::new();
@@ -19,7 +21,7 @@ fn born(name: &str) -> &'static State {
             .iter()
             .map(|&name| {
                 let mut branch = Branch::new();
-                branch.submit(proposal(1, ActorKind::User, birth(&example(name))), hooks());
+                branch.submit(birth_proposal(1, ActorKind::User, &example(name)), hooks());
                 (name, branch.state().unwrap().clone())
             })
             .collect()

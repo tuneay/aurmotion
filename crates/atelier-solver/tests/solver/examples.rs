@@ -196,3 +196,98 @@ fn a_fixed_scene_in_beats_keeps_its_beats() {
     // 6.5 beats at 90 BPM.
     assert_eq!(span(&s, "s20.start", "s20.end"), r(13_000, 3));
 }
+
+#[test]
+fn ornek_06_data_table() {
+    let s = solve(&example("06-veri-tablosu")).unwrap();
+    let f = |n| [(FPS60, n)];
+    at(&s, "title.enter.start", r(0, 1), &f(0));
+    at(&s, "title.enter.end", r(500, 1), &f(30));
+    // Rows 240 ms after the title, then a 120 ms stagger; instants quantize, not durations.
+    at(&s, "row1.enter.start", r(240, 1), &f(14));
+    at(&s, "row2.enter.start", r(360, 1), &f(22));
+    at(&s, "row3.enter.start", r(480, 1), &f(29));
+    at(&s, "row3.enter.end", r(980, 1), &f(59));
+    // The hold of the longest row decides the common exit: 860 + 2200.
+    for layer in ["title", "row1", "row2", "row3"] {
+        at(&s, &format!("{layer}.exit.start"), r(3060, 1), &f(184));
+    }
+    for a in ["title.end", "s1.end", "film.end"] {
+        at(&s, a, r(3360, 1), &f(202));
+    }
+    for (layer, window) in [
+        ("title", 2560),
+        ("row1", 2320),
+        ("row2", 2200),
+        ("row3", 2080),
+    ] {
+        let w = span(
+            &s,
+            &format!("{layer}.enter.end"),
+            &format!("{layer}.exit.start"),
+        );
+        assert_eq!(w, r(window, 1), "{layer}");
+    }
+    // No spatial constraint: no spatial values.
+    assert_eq!(s.space_anchors().count(), 0);
+}
+
+#[test]
+fn ornek_07_space() {
+    let s = solve(&example("07-uzamsal")).unwrap();
+    let px = |a: &str| s.px(a).unwrap_or_else(|| panic!("{a}"));
+    // Placed: the title on the centre, the block 60 px above the middle; the mark on the
+    // title-safe corner, its 160 px shape's centre 80 px inside.
+    assert_eq!(px("title.x"), r(960, 1));
+    assert_eq!(px("title.y"), r(480, 1));
+    assert_eq!(px("subtitle.x"), r(960, 1));
+    assert_eq!(px("mark.x"), r(1744, 1));
+    assert_eq!(px("mark.y"), r(946, 1));
+    // Pushed: the subtitle from 560 to 120 below the title; the label from 40 into the safe area.
+    assert_eq!(px("subtitle.y"), r(600, 1));
+    assert_eq!(px("label.x"), r(96, 1));
+    // Written: the label's y is inside the safe area already.
+    assert_eq!(px("label.y"), r(120, 1));
+    assert_eq!(px("film.safe_right"), r(1824, 1));
+    assert_eq!(px("film.safe_bottom"), r(1026, 1));
+    // Time is untouched by space.
+    for a in ["title.end", "s1.end", "film.end"] {
+        at(&s, a, r(1000, 1), &[(FPS60, 60)]);
+    }
+}
+
+#[test]
+fn ornek_07_resolves_on_a_vertical_canvas() {
+    let mut doc = example("07-uzamsal");
+    let Some(atelier_doc::Node::Film(film)) = doc.nodes.get_mut("film") else {
+        unreachable!()
+    };
+    film.canvas = atelier_doc::Canvas {
+        width_px: 1080,
+        height_px: 1920,
+    };
+    let s = solve(&doc).unwrap();
+    let px = |a: &str| s.px(a).unwrap();
+    assert_eq!(px("title.x"), r(540, 1));
+    assert_eq!(px("title.y"), r(900, 1));
+    assert_eq!(px("subtitle.y"), r(1020, 1));
+    assert_eq!(px("mark.x"), r(946, 1));
+    assert_eq!(px("mark.y"), r(1744, 1));
+    assert_eq!(px("label.x"), r(54, 1));
+    assert_eq!(px("label.y"), r(120, 1));
+}
+
+#[test]
+fn ornek_07_safe_area_is_exact_on_an_odd_canvas() {
+    let mut doc = example("07-uzamsal");
+    let Some(atelier_doc::Node::Film(film)) = doc.nodes.get_mut("film") else {
+        unreachable!()
+    };
+    film.canvas.width_px = 1366;
+    let s = solve(&doc).unwrap();
+    // 1366 / 20 = 68.3 px, above the written 40.
+    assert_eq!(s.px("label.x"), Some(r(683, 10)));
+    assert_eq!(s.px("title.x"), Some(r(683, 1)));
+    // 1366 − 68.3 − 80.
+    assert_eq!(s.px("mark.x"), Some(r(12_177, 10)));
+}

@@ -12,8 +12,8 @@ use crate::model::{
     Arrange, Asset, AssetKind, Bond, Constraint, Document, Film, Keyframe, KeyframeValue, Layer,
     Motion, Node, PropValue, Role, Tempo, Time, Timing, Token,
 };
-use crate::scalar::{Anchor, Id, Order};
-use crate::text::AnchorParts;
+use crate::scalar::{Anchor, Id, Order, SpaceAnchor};
+use crate::text::{AnchorParts, SpaceAnchorParts};
 use crate::time::{self, DIVISORS};
 
 /// The structural findings for `doc`, unordered.
@@ -35,6 +35,7 @@ pub fn validate(doc: &Document) -> Vec<Issue> {
     for (id, constraint) in &doc.constraints {
         v.constraint(id, constraint);
     }
+    v.placement_roots();
     for (id, token) in &doc.tokens {
         v.token(id.as_str(), token);
     }
@@ -48,6 +49,8 @@ struct Validator<'a> {
 }
 
 const MAX_MS: i64 = 3_600_000;
+/// The largest |px| of a spatial difference or position (`spec/03` §10.4–§10.5).
+const MAX_PX: i64 = 65_536;
 
 impl<'a> Validator<'a> {
     fn push(&mut self, code: Code, path: impl Into<String>, detail: impl Into<String>) {
@@ -337,6 +340,15 @@ impl<'a> Validator<'a> {
             self.range(&tp, "origin_ms", t.origin_ms, -MAX_MS, MAX_MS);
             self.range(&tp, "beats_per_bar", t.beats_per_bar, 1, 16);
         }
+        if let Some(shutter) = &film.shutter {
+            let sp = format!("{p}/shutter");
+            self.range(&sp, "angle_mdeg", shutter.angle_mdeg, 1, 360_000);
+        }
+        if let Some(grain) = &film.grain {
+            let gp = format!("{p}/grain");
+            self.range(&gp, "sigma_milli", grain.sigma_milli, 1, 3_800);
+            self.range(&gp, "seed", grain.seed, 0, i64::from(u32::MAX));
+        }
     }
 
     fn layer(&mut self, base: &str, layer: &Layer) {
@@ -598,6 +610,146 @@ impl<'a> Validator<'a> {
                 self.anchor(&format!("{p}/anchor"), &c.anchor);
                 self.range(&format!("{p}/at_ms"), "at_ms", c.at_ms, 0, MAX_MS);
             }
+            Constraint::Align(c) => {
+                let from = self.space_anchor(&format!("{p}/from"), &c.from);
+                let to = self.space_anchor(&format!("{p}/to"), &c.to);
+                self.range(
+                    &format!("{p}/delta_px"),
+                    "delta_px",
+                    c.delta_px,
+                    -MAX_PX,
+                    MAX_PX,
+                );
+                if to.is_some_and(|t| !t.is_position()) {
+                    self.push(
+                        Code::SpacePlacement,
+                        format!("{p}/to"),
+                        "a canvas line is fixed; an `align` places a layer's position",
+                    );
+                }
+                self.same_axis(&p, from, to);
+            }
+            Constraint::Gap(c) => {
+                let from = self.space_anchor(&format!("{p}/from"), &c.from);
+                let to = self.space_anchor(&format!("{p}/to"), &c.to);
+                self.range(&format!("{p}/min_px"), "min_px", c.min_px, -MAX_PX, MAX_PX);
+                self.same_axis(&p, from, to);
+            }
+        }
+    }
+
+    // ---- space (`spec/03` §10) ----
+
+    /// The anchor's parts if it points at a canvas line of `film` or at a layer's `px`
+    /// position; reports `dangling_reference` and `space_keyframed`.
+    fn space_anchor<'s>(
+        &mut self,
+        path: &str,
+        anchor: &'s SpaceAnchor,
+    ) -> Option<SpaceAnchorParts<'s>> {
+        let parts = anchor.parts()?;
+        if !resolves(self.doc, parts) {
+            self.push(
+                Code::DanglingReference,
+                path,
+                format!("spatial anchor `{anchor}` points at nothing"),
+            );
+            return None;
+        }
+        let keyframed = match self.doc.nodes.get(parts.node) {
+            Some(Node::Layer(l)) if parts.is_position() => l
+                .keyframes
+                .values()
+                .any(|k| k.property.as_str() == parts.name),
+            _ => false,
+        };
+        if keyframed {
+            self.push(
+                Code::SpaceKeyframed,
+                path,
+                format!(
+                    "keyframes manage `{}`'s `{}`; the position comes from either keyframes or constraints",
+                    parts.node, parts.name
+                ),
+            );
+        }
+        Some(parts)
+    }
+
+    fn same_axis(
+        &mut self,
+        path: &str,
+        from: Option<SpaceAnchorParts<'_>>,
+        to: Option<SpaceAnchorParts<'_>>,
+    ) {
+        if let (Some(from), Some(to)) = (from, to)
+            && from.axis != to.axis
+        {
+            self.push(
+                Code::SpaceAxis,
+                path,
+                format!(
+                    "`{}.{}` and `{}.{}` are on different axes",
+                    from.node, from.name, to.node, to.name
+                ),
+            );
+        }
+    }
+
+    /// `space_placement`: every position must be reachable from its axis's root through the
+    /// constraint graph (`spec/03` §10.5). Canvas lines and unplaced positions are roots;
+    /// `align` connects both ways, `gap` forward. Structural: values do not matter.
+    fn placement_roots(&mut self) {
+        let doc: &'a Document = self.doc;
+        let usable = |a: &'a SpaceAnchor| a.parts().filter(|p| resolves(doc, *p));
+        let mut edges: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+        let mut placed: BTreeMap<&str, &Id> = BTreeMap::new();
+        let mut positions: BTreeSet<&str> = BTreeSet::new();
+        for (id, constraint) in &doc.constraints {
+            let (from, to, align) = match constraint {
+                Constraint::Align(c) => (&c.from, &c.to, true),
+                Constraint::Gap(c) => (&c.from, &c.to, false),
+                _ => continue,
+            };
+            match (usable(from), usable(to)) {
+                (Some(f), Some(t)) if f.axis == t.axis => {}
+                _ => continue,
+            }
+            for a in [from, to] {
+                if a.parts().is_some_and(|p| p.is_position()) {
+                    positions.insert(a.as_str());
+                }
+            }
+            edges.entry(from.as_str()).or_default().push(to.as_str());
+            if align {
+                edges.entry(to.as_str()).or_default().push(from.as_str());
+                placed.entry(to.as_str()).or_insert(id);
+            }
+        }
+        // The roots: canvas lines and unplaced positions.
+        let is_root = |a: &str| !positions.contains(a) || !placed.contains_key(a);
+        let mut stack: Vec<&str> = edges
+            .keys()
+            .chain(&positions)
+            .copied()
+            .filter(|a| is_root(a))
+            .collect();
+        let mut reached: BTreeSet<&str> = BTreeSet::new();
+        while let Some(a) = stack.pop() {
+            if reached.insert(a) {
+                stack.extend(edges.get(a).into_iter().flatten().copied());
+            }
+        }
+        for (anchor, id) in placed {
+            if !reached.contains(anchor) {
+                self.push(
+                    Code::SpacePlacement,
+                    format!("constraints/{id}/to"),
+                    format!(
+                        "`{anchor}` has no position: its placements reach neither a canvas line nor an unplaced position"
+                    ),
+                );
+            }
         }
     }
 
@@ -656,6 +808,17 @@ impl<'a> Validator<'a> {
                 }
             }
         }
+    }
+}
+
+/// Whether a spatial anchor points at something: a canvas line of `film`, or a layer's `x` or
+/// `y` that is a `px` parameter (`spec/03` §10.1).
+fn resolves(doc: &Document, parts: SpaceAnchorParts<'_>) -> bool {
+    match doc.nodes.get(parts.node) {
+        Some(Node::Layer(l)) if parts.is_position() => {
+            matches!(l.props.get(parts.name), Some(PropValue::Px(_)))
+        }
+        _ => !parts.is_position() && parts.node == "film",
     }
 }
 

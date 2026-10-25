@@ -1,6 +1,6 @@
 # atelier-doc
 
-Niyet belgesi: tipler, ayrıştırma, kanonik kodlama, operasyonlar, kabul hattı, durum hash'i (A1.2). Bağlayıcı tanım [`spec/`](../../spec/README.md); kod ile şartname ayrışırsa hata koddadır. Ayrıştırıcı kararı: [ADR 0022](../../docs/adr/0022-niyet-belgesi-ayristiricisi.md).
+Niyet belgesi: tipler, ayrıştırma, kanonik kodlama, operasyonlar, kabul hattı, durum hash'i (A1.2); şema 2, göç ve tablo varlığı (A1.5, ADR 0087–0089). Bağlayıcı tanım [`spec/`](../../spec/README.md); kod ile şartname ayrışırsa hata koddadır. Ayrıştırıcı kararı: [ADR 0022](../../docs/adr/0022-niyet-belgesi-ayristiricisi.md).
 
 ## Yapı
 
@@ -17,7 +17,8 @@ Niyet belgesi: tipler, ayrıştırma, kanonik kodlama, operasyonlar, kabul hatt�
 | `accept` | Kabul hattı, dal (`Branch`), anlık görüntü, yeniden oynatma | 04 §4–§6 |
 | `hash` | Durum hash'i | 05 §1 |
 | `time` | Tam sayı tikler | 01 §6.3 |
-| `conflict` | Çelişki raporunun tipleri; `Rejection` taşır, `atelier-solver` doldurur (ADR 0027) | 03 §7.4–§7.5 |
+| `conflict` | Çelişki raporlarının tipleri: zaman (`Conflict`) ve uzay (`SpaceConflict`); `Rejection` taşır, `atelier-solver` doldurur (ADR 0027) | 03 §7.4–§7.5, §10.6 |
+| `table` | Tablo varlığı `atelier.table@1`: kanonik bayt, tipleme, kurallar, yuvaya karşı hash | 02 §8.1 |
 | `schema` | JSON Schema; `packages/types` bundan üretilir | ADR 0016 |
 
 ## Kurallar
@@ -25,6 +26,8 @@ Niyet belgesi: tipler, ayrıştırma, kanonik kodlama, operasyonlar, kabul hatt�
 - **Durum bir `Value` ağacıdır.** `set`/`unset` ağaca uygulanır. 4. adım sonucu baytlara yazıp yeniden okur, sonra tipler. Böylece kodda kurulan değer de ayrıştırma kurallarından geçer.
 - **Etiketli birlikler `de::tagged` ile okunur, serde derive ile değil.** serde'nin ara tamponu dizi biçimli kaydı kabul eder ve hata yolunu kaybeder. Serileştirme ve şema derive'dan gelir.
 - **Yeni alan, `model`'e ve `path`'teki tabloya birlikte eklenir.** `ops::every_writable_path_round_trips` ikisini aynı tutar.
+- **İki şema sürümü okunur, yalnızca güncel olan yazılır** (`SCHEMA` = 2, `SCHEMAS` = [1, 2]; spec/05 §3.5). Şema 2 yalnızca ekler, tipler ikisinde ortaktır. Şema 1 belgesi şema 2 yapısı taşıyamaz: `accept::decode`'un kapısı onu yapının yolunda `schema_version` ile reddeder. Yeni bir şema 2 yapısı eklenirse kapıya da eklenir.
+- **Göç iki saf işlevdir** (spec/05 §3.4): durum göçü `migrate_schema` operasyonundadır (`accept::apply`), kayıt göçü `migrate_proposal`'dadır. 1 → 2'de değişen tek bayt sürümdür.
 - **Ret sırası:** Ayrıştırma ilk hatada durur. Yapısal hatalar toplanır ve yol, sonra kod sırasıyla sıralanır; ret kodu ilk hatanınkidir (spec/04 §4).
 - **Unicode sürümü sabittir.** `unicode-normalization` ve `unicode-properties` güncellenirse `text::tests::unicode_tables_are_16_0_0` kırılır. Yükseltme yeni şema sürümüdür.
 - **Hattın iki adımı bu crate'te değil:**
@@ -42,9 +45,11 @@ Niyet belgesi: tipler, ayrıştırma, kanonik kodlama, operasyonlar, kabul hatt�
 
 - **Birim:** her modülün kendi testleri. JSON okuyucu, metin kuralları, BLAKE3 `derive_key` resmî test vektörleri, tikler.
 - **Entegrasyon:** tek bir test ikilisi, `tests/spec/`:
-  - `golden`: beş örneğin kanonik baytları (`tests/golden/`, Biome dışında) ve hash'leri; tek doğuş batch'i.
+  - `golden`: yedi örneğin kanonik baytları (`tests/golden/`, Biome dışında) ve hash'leri; tek doğuş batch'i; şema 1 → 2 göçü ve kayıt göçü; örnek 06'nın tablosu yuvasına karşı.
   - `rules`: her ayrıştırma ve yapısal ret kodu.
   - `ops`: operasyon kodları, kilitler, atomiklik, idempotency, son yazan kazanır, anlık görüntü.
   - `props`: özellik tabanlı testler.
-  - `fuzz`: kararlı araç zincirinde proptest ile bulanık girdi.
+  - `fuzz`: kararlı araç zincirinde proptest ile bulanık girdi; belgeler, kayıtlar ve tablolar.
 - **Altın değerler** `spec/05` §1'de de yazılı. Değişmeleri biçim değişikliğidir: yeni şema sürümü ya da yeni hash yapısı gerekir. Testi gevşetme.
+  - Şema 1'in beş örneği `tests/golden/`, şema 2'nin iki örneği (06, 07) de orada; beşinin göçten sonraki baytları `tests/golden/sema-2/`.
+  - Örnek 06'nın tablo dosyası `spec/ornekler/tablolar/` altında, kanonik baytlarıyla; Biome o klasörü biçimlendirmez.

@@ -5,7 +5,7 @@ use std::fmt;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::conflict::Conflict;
+use crate::conflict::{Conflict, SpaceConflict};
 use crate::scalar::Uuid;
 
 macro_rules! codes {
@@ -67,7 +67,10 @@ codes! {
     SyntaxId = "syntax_id",
     /// A rational that is not in lowest terms.
     NotReduced = "not_reduced",
-    /// A schema version this engine does not know, or a record for another version.
+    /// Bytes that parse but are not the canonical encoding (a table asset, `spec/02` §8.1).
+    NotCanonical = "not_canonical",
+    /// A schema version this engine does not know, a record for another version, or a
+    /// construct of a later version in an earlier one (`spec/02` §0).
     SchemaVersion = "schema_version",
     /// The root node is missing or malformed.
     Root = "root",
@@ -105,6 +108,12 @@ codes! {
     Range = "range",
     /// A fixed reading window shorter than the text's hard reading time (A1.4).
     ReadingWindow = "reading_window",
+    /// A spatial constraint whose two ends are on different axes (`spec/03` §10.1).
+    SpaceAxis = "space_axis",
+    /// A spatial anchor whose position hand-pinned keyframes manage (`spec/02` §11).
+    SpaceKeyframed = "space_keyframed",
+    /// An `align` that places a canvas line, or a position no root reaches (`spec/03` §10.5).
+    SpacePlacement = "space_placement",
     /// An agent record touches a locked path.
     Locked = "locked",
     /// An actor that may not send this operation.
@@ -133,6 +142,10 @@ codes! {
     KeyframeOrder = "keyframe_order",
     /// An anchor beyond one hour (A1.3).
     TimeRange = "time_range",
+    /// The spatial constraints cannot all hold (`spec/03` §10.6).
+    SpaceInfeasible = "space_infeasible",
+    /// A spatial position beyond ±65 536 px (`spec/03` §10.5).
+    SpaceRange = "space_range",
 }
 
 impl fmt::Display for Code {
@@ -253,6 +266,9 @@ pub struct Rejection {
     /// The conflict report, for `infeasible` and `snap_blocked` (`spec/03` §7.4).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub conflict: Option<Box<Conflict>>,
+    /// The spatial conflict report, for `space_infeasible` (`spec/03` §10.6).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub space_conflict: Option<Box<SpaceConflict>>,
 }
 
 impl Rejection {
@@ -264,6 +280,7 @@ impl Rejection {
             code: issues.code(),
             issues: issues.into_vec(),
             conflict: None,
+            space_conflict: None,
         }
     }
 }

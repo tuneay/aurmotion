@@ -11,6 +11,7 @@ use crate::json::Value;
 use crate::model::Document;
 use crate::op::{Proposal, Record};
 use crate::ser::{SerError, to_value};
+use crate::table::Table;
 
 impl JsonSchema for Value {
     fn schema_name() -> Cow<'static, str> {
@@ -98,8 +99,8 @@ fn distribute(map: &mut std::collections::BTreeMap<String, Value>) {
     }
 }
 
-/// The schema bundle: `Document` at the root; `Proposal`, `Record` and `Rejection` (and every
-/// type they use) under `$defs`.
+/// The schema bundle: `Document` at the root; `Proposal`, `Record`, `Rejection` and the table
+/// asset's `Table` (and every type they use) under `$defs`.
 ///
 /// # Errors
 ///
@@ -109,6 +110,7 @@ pub fn json_schema() -> Result<Value, SerError> {
     generator.subschema_for::<Proposal>();
     generator.subschema_for::<Record>();
     generator.subschema_for::<Rejection>();
+    generator.subschema_for::<Table>();
     let schema = generator.into_root_schema_for::<Document>();
     let mut value = to_value(&schema)?;
     tidy(&mut value);

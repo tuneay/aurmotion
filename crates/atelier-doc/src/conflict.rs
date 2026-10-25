@@ -1,6 +1,6 @@
-//! The conflict report (`spec/03` §7.4–§7.5). `atelier-solver` fills it; it lives here because
-//! a [`crate::Rejection`] carries it back to the sender, and `packages/types` is generated from
-//! this crate (ADR 0027).
+//! The conflict reports: time (`spec/03` §7.4–§7.5) and space (`spec/03` §10.6).
+//! `atelier-solver` fills them; they live here because a [`crate::Rejection`] carries them back
+//! to the sender, and `packages/types` is generated from this crate (ADR 0027).
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -61,6 +61,34 @@ pub struct CycleEdge {
     pub sources: Vec<String>,
 }
 
+/// The smallest positive cycle among the spatial constraints of one axis and what would
+/// break it (`spec/03` §10.6): the time report's language, in pixels.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct SpaceConflict {
+    /// The missing room: the cycle's total weight, > 0.
+    pub excess_px: Rational,
+    /// The cycle, from its byte-order smallest anchor, in edge direction.
+    pub cycle: Vec<SpaceEdge>,
+    /// Single changes that break this cycle, by edge.
+    pub remedies: Vec<Remedy>,
+}
+
+/// One edge of a spatial cycle: `to ≥ from + bound_px`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct SpaceEdge {
+    /// The anchor the bound starts from.
+    pub from: String,
+    /// The bounded anchor.
+    pub to: String,
+    /// The bound, in design pixels.
+    pub bound_px: Rational,
+    /// Every rule or constraint that gives this bound, by priority, then label bytes:
+    /// `constraint:<id>`, `position:<layer>.<x|y>`, `canvas:<line>`.
+    pub sources: Vec<String>,
+}
+
 /// The snap a `snap_blocked` report is about.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -116,6 +144,11 @@ pub enum Change {
     AtMostMs(i64),
     /// Make the millisecond count at `path` (`at_ms`) this or more.
     AtLeastMs(i64),
+    /// Make the pixel count at `path` this or less: an integer field (`delta_px`, `min_px`)
+    /// or a `px` parameter's value.
+    AtMostPx(i64),
+    /// Make the pixel count at `path` this or more.
+    AtLeastPx(i64),
     /// Choose a spring token for the curve at `path` whose T is this many ms or less.
     SpringAtMost(i64),
     /// Choose a spring token for the curve at `path` whose T is this many ms or more.
@@ -173,6 +206,8 @@ mod tests {
                     fix(Change::FixedAtLeast(Time::beats(1, 2))),
                     fix(Change::AtMostMs(1)),
                     fix(Change::AtLeastMs(2)),
+                    fix(Change::AtMostPx(-76)),
+                    fix(Change::AtLeastPx(8)),
                     fix(Change::SpringAtMost(3)),
                     fix(Change::SpringAtLeast(4)),
                     fix(Change::ShortenText(Shorten {

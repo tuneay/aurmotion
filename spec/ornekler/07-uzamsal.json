@@ -1,0 +1,196 @@
+{
+  "schema": 2,
+  "nodes": {
+    "film": {
+      "kind": "film",
+      "genre": "brand",
+      "narrative_contract": "Kullanıcı yerleşimi niyetle yazar, aurmotion konumları çözer, kanvas değişince düzen kendini yeniden kurar.",
+      "language": "tr",
+      "canvas": { "width_px": 1920, "height_px": 1080 },
+      "fps": { "num": 60, "den": 1 },
+      "background": "color.paper",
+      "shutter": { "angle_mdeg": 180000 },
+      "timing": { "mode": "hug" },
+      "arrange": "sequence"
+    },
+    "s1": {
+      "kind": "scene",
+      "parent": "film",
+      "order": "a",
+      "intent": "Yerleşimin niyetten geldiğini tek karede göster",
+      "product_truth": "aurmotion konumları hizalama, boşluk ve güvenli alan kısıtlarından çözer",
+      "timing": { "mode": "hug" },
+      "arrange": "parallel"
+    },
+    "title": {
+      "kind": "layer",
+      "parent": "s1",
+      "order": "a",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": { "mode": "hug" },
+      "props": {
+        "text": { "text": "Konum niyetten gelir" },
+        "style": { "token": "type.display" },
+        "color": { "token": "color.ink" },
+        "align": { "enum": "center" },
+        "x": { "px": 200 },
+        "y": { "px": 200 }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "subtitle": {
+      "kind": "layer",
+      "parent": "s1",
+      "order": "b",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": { "mode": "fill" },
+      "props": {
+        "text": { "text": "Çözücü yerleştirir" },
+        "style": { "token": "type.body" },
+        "color": { "token": "color.ink" },
+        "align": { "enum": "center" },
+        "x": { "px": 200 },
+        "y": { "px": 560 }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "label": {
+      "kind": "layer",
+      "parent": "s1",
+      "order": "c",
+      "use": "text@1",
+      "text_role": "read",
+      "timing": { "mode": "fill" },
+      "props": {
+        "text": { "text": "Şema 2" },
+        "style": { "token": "type.body" },
+        "color": { "token": "color.ink" },
+        "align": { "enum": "start" },
+        "x": { "px": 40 },
+        "y": { "px": 120 }
+      },
+      "motions": {},
+      "keyframes": {}
+    },
+    "mark": {
+      "kind": "layer",
+      "parent": "s1",
+      "order": "d",
+      "use": "mark@1",
+      "text_role": "none",
+      "timing": { "mode": "fill" },
+      "props": {
+        "shape": { "asset": "logo_mark" },
+        "color": { "token": "color.ink" },
+        "size": { "px": 160 },
+        "scale": { "milli": 1000 },
+        "x": { "px": 960 },
+        "y": { "px": 540 }
+      },
+      "motions": {},
+      "keyframes": {}
+    }
+  },
+  "constraints": {
+    "title_centered": {
+      "kind": "align",
+      "from": "film.center_x",
+      "to": "title.x",
+      "delta_px": 0,
+      "cause": "Başlık kanvasın yatay ortasında durur; tek odak ortadadır"
+    },
+    "title_above_center": {
+      "kind": "align",
+      "from": "film.center_y",
+      "to": "title.y",
+      "delta_px": -60,
+      "cause": "Başlık ve alt başlık dikeyde ortalanmış bir blok kurar: başlık 120 px'lik bloğun yarısı kadar ortanın üstünde"
+    },
+    "subtitle_under_title": {
+      "kind": "align",
+      "from": "title.x",
+      "to": "subtitle.x",
+      "delta_px": 0,
+      "cause": "Alt başlık başlıkla aynı eksende ortalanır"
+    },
+    "subtitle_below": {
+      "kind": "gap",
+      "from": "title.y",
+      "to": "subtitle.y",
+      "min_px": 120,
+      "cause": "Alt başlık başlığın en az 120 px altında kalır: 96 px'lik başlığın satır adımı (1050‰, yaklaşık 101 px) ve bir nefes"
+    },
+    "label_safe_left": {
+      "kind": "gap",
+      "from": "film.safe_left",
+      "to": "label.x",
+      "min_px": 0,
+      "cause": "Etiket başlık güvenli alanının solundan taşmaz (GRS-12)"
+    },
+    "label_safe_top": {
+      "kind": "gap",
+      "from": "film.safe_top",
+      "to": "label.y",
+      "min_px": 0,
+      "cause": "Etiket başlık güvenli alanının üstünden taşmaz (GRS-12)"
+    },
+    "label_safe_right": {
+      "kind": "gap",
+      "from": "label.x",
+      "to": "film.safe_right",
+      "min_px": 0,
+      "cause": "Etiketin başlangıcı güvenli alanın sağ çizgisini geçmez (GRS-12)"
+    },
+    "mark_safe_right": {
+      "kind": "align",
+      "from": "film.safe_right",
+      "to": "mark.x",
+      "delta_px": -80,
+      "cause": "İşaret güvenli alanın sağ çizgisine yaslanır; 160 px'lik şeklin merkezi çizginin 80 px solundadır"
+    },
+    "mark_safe_bottom": {
+      "kind": "align",
+      "from": "film.safe_bottom",
+      "to": "mark.y",
+      "delta_px": -80,
+      "cause": "İşaret güvenli alanın alt çizgisine yaslanır"
+    }
+  },
+  "tokens": {
+    "type.display": {
+      "kind": "type",
+      "font": "font_display",
+      "size_px": 96,
+      "weight": 600,
+      "tracking_milli_em": -15,
+      "line_height_milli": 1050,
+      "source": "document"
+    },
+    "type.body": {
+      "kind": "type",
+      "font": "font_display",
+      "size_px": 48,
+      "weight": 500,
+      "tracking_milli_em": 0,
+      "line_height_milli": 1200,
+      "source": "document"
+    },
+    "color.paper": { "kind": "color", "srgb": "#f2efe8", "source": "document" },
+    "color.ink": { "kind": "color", "srgb": "#141311", "source": "document" }
+  },
+  "assets": {
+    "font_display": {
+      "kind": "font",
+      "note": "Görüntü yazısı; P2'de doğrulanan çekirdek aileden atanacak"
+    },
+    "logo_mark": {
+      "kind": "vector",
+      "note": "aurmotion işareti; A6.1'in logo yönünden gelecek"
+    }
+  },
+  "locks": {}
+}

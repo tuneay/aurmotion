@@ -200,6 +200,64 @@ pub fn anchor_parts(s: &str) -> Option<AnchorParts<'_>> {
     }
 }
 
+/// An axis of the canvas: x to the right, y down (`spec/03` §10.1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Axis {
+    /// Horizontal.
+    X,
+    /// Vertical.
+    Y,
+}
+
+/// The film's canvas lines and their axes (`spec/03` §10.1); `left` and `top` are the roots.
+pub const CANVAS_LINES: [(&str, Axis); 10] = [
+    ("left", Axis::X),
+    ("center_x", Axis::X),
+    ("right", Axis::X),
+    ("safe_left", Axis::X),
+    ("safe_right", Axis::X),
+    ("top", Axis::Y),
+    ("center_y", Axis::Y),
+    ("bottom", Axis::Y),
+    ("safe_top", Axis::Y),
+    ("safe_bottom", Axis::Y),
+];
+
+/// A spatial anchor's parts (`spec/03` §10.1): `<node>.x`, `<node>.y` or `<node>.<line>`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SpaceAnchorParts<'a> {
+    /// The node id; `film` for a canvas line.
+    pub node: &'a str,
+    /// `x`, `y` or a canvas line's name.
+    pub name: &'a str,
+    /// The axis the name is on.
+    pub axis: Axis,
+}
+
+impl SpaceAnchorParts<'_> {
+    /// Whether this names a layer's position (`x` or `y`) rather than a canvas line.
+    #[must_use]
+    pub fn is_position(&self) -> bool {
+        matches!(self.name, "x" | "y")
+    }
+}
+
+/// Splits a spatial anchor; `None` if it breaks the grammar. Which node may carry which name
+/// (lines on `film`, positions on layers) is a structural rule, not grammar.
+#[must_use]
+pub fn space_anchor_parts(s: &str) -> Option<SpaceAnchorParts<'_>> {
+    let (node, name) = s.split_once('.')?;
+    if !is_id(node) {
+        return None;
+    }
+    let axis = match name {
+        "x" => Axis::X,
+        "y" => Axis::Y,
+        _ => CANVAS_LINES.iter().find(|(line, _)| *line == name)?.1,
+    };
+    Some(SpaceAnchorParts { node, name, axis })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -299,5 +357,23 @@ mod tests {
         assert_eq!(anchor_parts("title.middle"), None);
         assert_eq!(anchor_parts("a.b.c.start"), None);
         assert_eq!(anchor_parts("start"), None);
+    }
+
+    #[test]
+    fn space_anchors() {
+        let title = space_anchor_parts("title.x").unwrap();
+        assert_eq!(
+            (title.node, title.name, title.axis),
+            ("title", "x", Axis::X)
+        );
+        assert!(title.is_position());
+        let line = space_anchor_parts("film.safe_bottom").unwrap();
+        assert_eq!((line.node, line.axis), ("film", Axis::Y));
+        assert!(!line.is_position());
+        assert_eq!(space_anchor_parts("title.start"), None);
+        assert_eq!(space_anchor_parts("title.z"), None);
+        assert_eq!(space_anchor_parts("title.x.y"), None);
+        assert_eq!(space_anchor_parts("Title.x"), None);
+        assert_eq!(space_anchor_parts("x"), None);
     }
 }

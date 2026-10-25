@@ -20,6 +20,8 @@
 
 **Bağlam dizgesi şema sürümüyle değişmez.** Şema sürümü zaten hash'lenen baytların içindedir (`schema` alanı). Dizge yalnızca hash'in **yapısı** değişirse değişir; o zaman sonundaki `v1`, `v2` olur.
 
+**Şema 2'de de aynıdır:** kanonik kodlama ([01](01-kanonik-kodlama.md) §7), işlev, bağlam dizgesi ve kapsam değişmez. Şema 2'nin yeni alanları (`film.shutter`, `film.grain`, `table` türündeki varlık yuvası, `align` ve `gap` kısıtları) belgenin öbür alanları gibi hash'e girer. Aynı içerik şema 1'de ve şema 2'de farklı hash verir, çünkü `schema` alanı farklıdır (§3.1).
+
 **Bağımsız doğrulama:**
 1. Belgenin kanonik baytlarını bir JCS uygulamasıyla üret ([01](01-kanonik-kodlama.md) §7).
 2. Şu komutu çalıştır:
@@ -43,13 +45,29 @@ b3sum --derive-key "atelier 2026-10-23 intent document state hash v1" belge.kano
 
 | Belge | Kanonik bayt | Durum hash'i |
 |---|---|---|
-| `01-tek-baslik` | 2053 | `46c3adfa046a1903aa735b28e1d897f3a761bd4f80a83e8f3871765692c6e60d` |
-| `02-kart-basliktan-sonra` | 4185 | `fc959ba571e97c0a77898e3b50e62a99e599db060f25d559229a22dd53e54a9e` |
-| `03-m2-0001-54-67` | 10 058 | `6fb370bd07261235938e931cd2124d6c823c1031900b241a2895fdbbd1038b67` |
-| `04-celiski` | 4185 | `5b3b9e657fa592c2139a0ec9905d0b875c2259afc7551705b78544c24a7815bf` |
-| `05-elle-sabitleme` | 2942 | `54294d4ef9b580d68408227c8768dedc41b43462b58b02795e7f34610813bfcf` |
+| `01-tek-baslik` | 2069 | `46c3adfa046a1903aa735b28e1d897f3a761bd4f80a83e8f3871765692c6e60d` |
+| `02-kart-basliktan-sonra` | 4201 | `fc959ba571e97c0a77898e3b50e62a99e599db060f25d559229a22dd53e54a9e` |
+| `03-m2-0001-54-67` | 10 074 | `6fb370bd07261235938e931cd2124d6c823c1031900b241a2895fdbbd1038b67` |
+| `04-celiski` | 4201 | `5b3b9e657fa592c2139a0ec9905d0b875c2259afc7551705b78544c24a7815bf` |
+| `05-elle-sabitleme` | 2958 | `54294d4ef9b580d68408227c8768dedc41b43462b58b02795e7f34610813bfcf` |
 
-- **Kanonik baytlar bağımsız doğrulandı:** Python'un sıralı anahtarlı, boşluksuz JSON çıktısı (JCS'nin bu alandaki eşdeğeri) beş belgede de bayt bayt aynı çıktı.
+Bayt sayıları A1.5'te düzeltildi (2026-10-25): tablo A2.2'den önceki sayıları gösteriyordu; `"language":"tr",` her belgeye 16 bayt ekledi, hash'ler o gün yenilenmişti. Altın dosyalar ve hash'ler değişmedi.
+
+**Şema 2'nin altın değerleri** (A1.5, 2026-10-25): iki yeni örnek ve beş örneğin göçten sonraki hâli (§3.4). Göçürülmüş baytlar `crates/atelier-doc/tests/golden/sema-2/` altında; şema 1 baytlarından tek farkları `"schema":2`'dir.
+
+| Belge | Kanonik bayt | Durum hash'i |
+|---|---|---|
+| `06-veri-tablosu` | 5506 | `6f6dcd66a19908c0972de60e23091158dbb8eef60a033f2953539fb2bc44dd19` |
+| `07-uzamsal` | 4090 | `527c65e72ac505b92e7fe66468fffc0fa827f091eac192c8485852e22b86d2aa` |
+| `01-tek-baslik`, göçten sonra | 2069 | `5bea752096f1f334d7dc7abae23311f6e019d78490a15392100fa7082b7344ae` |
+| `02-kart-basliktan-sonra`, göçten sonra | 4201 | `8f5e274f69e42cca57bdd1db4e88f503ba3814a4aab734c6148bed1249eced78` |
+| `03-m2-0001-54-67`, göçten sonra | 10 074 | `57379d53d8e3edcbb6d5a4b42eb789c54da01f168f8dffd97abb80f99da60441` |
+| `04-celiski`, göçten sonra | 4201 | `32750bc889c9cf713afe7023171422a931bf2d32af36486ee04deec272e2f997` |
+| `05-elle-sabitleme`, göçten sonra | 2958 | `72c4c1541bb08c487284c4d327890b1764f8e64d2d2546a7ea7cbdee3fcef87b` |
+
+Örnek 06'nın tablo varlığı (`ornekler/tablolar/06-dither-bantlari.json`, 263 bayt) düz BLAKE3 ile `62d9288be2fb97d410b5b678ab09f88a219395032502ee84cadb651dd02fbf03`'tür; belgedeki `assets/dither_bands/hash` budur.
+
+- **Kanonik baytlar bağımsız doğrulandı:** Python'un sıralı anahtarlı, boşluksuz JSON çıktısı (JCS'nin bu alandaki eşdeğeri) yedi belgede ve tablo dosyasında da bayt bayt aynı çıktı.
 - **Hash işlevi doğrulandı:** Kullanılan BLAKE3 uygulaması, BLAKE3'ün resmî `derive_key` test vektörlerini veriyor. `b3sum` bu makinede kurulu değildi; komutla bağımsız doğrulama henüz yapılmadı.
 
 ## 2. Hash alanları
@@ -59,6 +77,7 @@ Her hash türü kendi alanındadır. Yeni bir tür kendi bağlam dizgesini alır
 | Ne | Girdi | İşlev | Sahibi |
 |---|---|---|---|
 | Varlık | Dosyanın baytları | Düz BLAKE3 (`b3sum`'ın varsayılanı) | `veri-mimarisi.md` §2 |
+| Tablo varlığı (şema 2) | Tablonun kanonik baytları ([02](02-belge-modeli.md) §8.1) | Düz BLAKE3; öbür varlıklarla aynı alan | [02](02-belge-modeli.md) §8.1 |
 | Belge durumu | Kanonik baytlar | `derive_key`, `atelier 2026-10-23 intent document state hash v1` | Bu bölüm |
 | Kare | Karenin boyutu ve 16 bit sRGB kodları | `derive_key`, `atelier 2026-10-24 frame hash v1` | Aşağıda; [ADR 0050](../docs/adr/0050-kare-hashi-ve-hash-raporu.md) |
 
@@ -98,7 +117,7 @@ Bir test aynı yolu izler: FFmpeg PNG'yi çözer, baytlar boyutla birlikte hash'
 
 ### 3.1 `schema` alanı
 
-Pozitif bir tam sayıdır; bu şartname **1**'dir. Hash'e girer. Aynı içerik farklı şema sürümünde farklı bir belgedir, çünkü aynı alanlar farklı anlamlara gelebilir.
+Pozitif bir tam sayıdır; bu şartname **2**'dir, motor **1**'i de okur. Hash'e girer. Aynı içerik farklı şema sürümünde farklı bir belgedir, çünkü aynı alanlar farklı anlamlara gelebilir.
 
 ### 3.2 Ne zaman yeni sürüm
 
@@ -132,6 +151,19 @@ N'den N+1'e her geçiş, iki saf işlevle birlikte yayımlanır:
 - **Sunucu:** Belgenin güncel sürümünden farklı sürümlü bir kaydı reddeder. Eski sürümdeki bir istemci önce güncellenir, sonra bekleyen kayıtlarını kayıt göçüyle çevirir.
 - **Test:** Her göç altın testle gelir. `ornekler/` ve altın setteki her N belgesi, beklenen N+1 belgesine bayt bayt dönüşmelidir.
 
+#### Şema 1 → 2
+
+Şema 2 yalnızca ekler ([02](02-belge-modeli.md) §0): isteğe bağlı iki film alanı, bir varlık türü, iki kısıt türü. Şema 1'in hiçbir alanı kaldırılmaz, yeniden adlandırılmaz, anlamı değişmez. Bu yüzden iki göç de en küçük biçimindedir ([ADR 0087](../docs/adr/0087-sema-2-icerik-ve-goc.md)):
+
+| İşlev | Ne yapar |
+|---|---|
+| **Durum göçü** | `schema` alanını `1`'den `2`'ye çevirir; başka hiçbir bayta dokunmaz. Kanonik baytlarda değişen tek şey `"schema":1` → `"schema":2`'dir |
+| **Kayıt göçü** | Kaydın `schema_ver`'ini `1`'den `2`'ye çevirir; operasyon aynı kalır. Şema 1'in her operasyonu, her yolu ve her değeri şema 2'de aynı anlamdadır. `migrate_schema` kaydı göçürülmez: göç bir kez, sunucuda yazılır |
+
+- **Toplamlık:** Geçerli ve çözülebilir her şema 1 belgesi, göçten sonra geçerli ve çözülebilir bir şema 2 belgesidir ve **aynı çözümü** verir: şema 2'nin yapılarından hiçbirini taşımaz, şema 1'in kuralları değişmedi. Kabul hattı göç kaydını öbür kayıtlar gibi doğrular ve çözer ([04](04-operasyonlar.md) §4).
+- **Geri göç yok.** Şema 2 belgesi şema 1'e çevrilmez; yeni bir yapı taşıyorsa çevrilemez de.
+- **Altın test:** beş örneğin şema 2 baytları ve hash'leri §1'de; göç kaydının çıktısı bunlara bayt bayt eşittir.
+
 ### 3.5 Tarihî hash'ler
 
 - Adlandırılmış bir sürüm ("müşteriye gönderilen") bir `seq`'e ve o andaki durum hash'ine bağlıdır.
@@ -143,3 +175,4 @@ N'den N+1'e her geçiş, iki saf işlevle birlikte yayımlanır:
 | Sürüm | Tarih | Değişiklik |
 |---|---|---|
 | 1 | 2026-10-23 | İlk sürüm (A1.1) |
+| 2 | 2026-10-25 | Obtüratör (`film.shutter`), film geneli gren (`film.grain`), tablo varlığı (`table`, `atelier.table@1`), uzamsal fark kısıtları (`align`, `gap`); göç §3.4 (A1.5, ADR [0087](../docs/adr/0087-sema-2-icerik-ve-goc.md)–[0089](../docs/adr/0089-tablo-varligi-ve-bicimi.md)) |

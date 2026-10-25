@@ -1,6 +1,6 @@
 # Örnek Belgeler
 
-> Elle yazılmış beş niyet belgesi ve beklenen çözümleri. A1.2 bunları ayrıştırma, kanonik kodlama ve hash için; A1.3 çözücü için **altın test** olarak kullanır.
+> Elle yazılmış yedi niyet belgesi ve beklenen çözümleri: beşi şema 1, ikisi şema 2 (A1.5). A1.2 bunları ayrıştırma, kanonik kodlama ve hash için; A1.3 çözücü için **altın test** olarak kullanır.
 > Beklenen değerler, şartnamenin anlamını uygulayan geçici bir referans çözücüyle kesin rasyonel aritmetikle hesaplandı ve elle doğrulandı. Bu çözücü depoya girmedi; `atelier-solver` A1.3'te aynı sonuçları vermelidir.
 > Dosyalar okunur bir alan sırasıyla yazıldı. Kanonik biçim, anahtarları sıralanmış ve boşlukları atılmış hâlleridir ([01](../01-kanonik-kodlama.md) §7).
 
@@ -11,6 +11,8 @@
 | [`03-m2-0001-54-67.json`](03-m2-0001-54-67.json) | **M2:** 0001'in 54–67 sn bölümünün zanaatı, kendi markamızla. Kelime takası, iris, nesne itişi, kenardan çöküş, kilit, kararma; 9 açık kısıt, kilit, hash'siz varlık yuvaları |
 | [`04-celiski.json`](04-celiski.json) | `02`'nin tek satırlık değişikliği; çelişki döngüsü raporu ve öneriler |
 | [`05-elle-sabitleme.json`](05-elle-sabitleme.json) | `pin` ile elle sabitlenmiş an, ona bağlanan bir çıkış ve çapaya binen elle sabitlenmiş anahtar kareler |
+| [`06-veri-tablosu.json`](06-veri-tablosu.json) | **Şema 2:** içerik hash'li tablo varlığı ([02](../02-belge-modeli.md) §8.1) ve film geneli gren. Tablo, ADR 0069'un kendi ölçümüdür: [`tablolar/06-dither-bantlari.json`](tablolar/06-dither-bantlari.json) |
+| [`07-uzamsal.json`](07-uzamsal.json) | **Şema 2:** uzamsal fark kısıtları ([03](../03-kisit-dili.md) §10): ortalama, yerleştirme, boşluk, güvenli alan; obtüratör. Çelişki çeşidi ve raporu |
 
 ## Primitif sözleşmeleri
 
@@ -45,6 +47,13 @@ Taslak sözleşmelerde **bütün parametreler zorunludur**; isteğe bağlı para
 | `03-m2-0001-54-67` | `6fb370bd07261235938e931cd2124d6c823c1031900b241a2895fdbbd1038b67` |
 | `04-celiski` | `5b3b9e657fa592c2139a0ec9905d0b875c2259afc7551705b78544c24a7815bf` |
 | `05-elle-sabitleme` | `54294d4ef9b580d68408227c8768dedc41b43462b58b02795e7f34610813bfcf` |
+
+**Şema 2'nin altın değerleri** (A1.5, 2026-10-25; [05](../05-hash-ve-surumleme.md) §1): 06 ve 07 doğuş `batch`'iyle `schema_ver` 2'de kurulur. Beş şema 1 örneği `migrate_schema` kaydıyla şema 2'ye göçer; baytlarında değişen tek şey `"schema":2`'dir ve çözümleri aynı kalır.
+
+| Belge | Durum hash'i |
+|---|---|
+| `06-veri-tablosu` | `6f6dcd66a19908c0972de60e23091158dbb8eef60a033f2953539fb2bc44dd19` |
+| `07-uzamsal` | `527c65e72ac505b92e7fe66468fffc0fa827f091eac192c8485852e22b86d2aa` |
 
 Tablolarda zamanlar film başından ms'dir. Rasyonel değerler kesirle birlikte verilir; kareler [01](../01-kanonik-kodlama.md) §6.4'e göre nicelenmiştir.
 
@@ -221,3 +230,90 @@ Döngü 8 kenarlıdır; daha kısa bir pozitif döngü yoktur. Ağırlıklar top
 - **Sabitleme:** `hero_lands`, işaretin inişini 2000 ms'ye sabitler. `title_clears_for_hero`, cümlenin çıkışını o ana bağlar. Sabitleme olmasaydı en erken çözüm cümleyi 1350 ms'de bitirirdi (500 + 550 + 300); sabitleme onun tutuşunu 1200 ms'ye uzatır. Okuma: 11 karakter, sert 550, uyarı 833,33 ✓.
 - **Anahtar kareler:** Elle kontrol `scale`'i bütün düğüm boyunca alır ([02](../02-belge-modeli.md) §6). Değer 2000–2400 ms arasında 900‰'den 1000‰'e `ease.glide` ile çıkar; 400 ms, token'ın 360–780 aralığında. 2400'den sonra son anahtarın değeri, 1000‰ tutulur. `scale` parametresinin statik değeri belgede kalır ama bu düğümde geçersizdir; anahtar kareler silinirse yeniden geçerli olur. İşaret başka bir ana sabitlenirse anahtar kareler onunla kayar.
 - **Sabitlemenin sınırı:** `at_ms` 1300 olursa cümlenin okuma penceresi 500 ms'ye iner; sert eşik 550 ms'dir. Rapor 8 kenarlı bir döngü ve 50 ms eksik verir. Döngü şudur: `film.start` → sahne → cümlenin girişi (500) → okuma (550) → çıkışı (300) → `title_clears_for_hero` → `hero_lands` (−1300) → `film.start`.
+
+## 06 · Veri tablosu (şema 2)
+
+Bir özellik filmi çekimi: "8 bit H.264'te görünür bant" sorusu ve üç satırlık cevabı. Sayılar uydurma değildir; ADR 0069'un kendi ölçüm tablosundan, 640×64×3 rampanın sütunundan alındı.
+
+**Tablo varlığı** (`assets/dither_bands`, tür `table`):
+
+| `method` (metin) | `bands` (sayı, `scale` 0) | `delta_e` (sayı, `scale` 2) |
+|---|---|---|
+| Yuvarlama | 4992 | 89 → 0,89 |
+| Mavi gürültü, her kare yeni | 142 | 194 → 1,94 |
+| Mavi gürültü, durağan | 0 | 89 → 0,89 |
+
+- Dosya [`tablolar/06-dither-bantlari.json`](tablolar/06-dither-bantlari.json), kanonik baytlarıyla (263 bayt). Biome bu klasörü biçimlendirmez: biçimlendirmek baytları ve hash'i değiştirirdi.
+- Hash `62d9288be2fb97d410b5b678ab09f88a219395032502ee84cadb651dd02fbf03`; `verify_table` baytları yuvaya karşı doğrular.
+- **Tabloyu okuyan primitif henüz yok.** Satırlar bugün `text@1` katmanlarıdır ve sayılarını metin olarak taşır. Tabloyu bir parametreyle alan veri primitifi (çubuk, sayaç) A3.3'ün ya da P9'un işidir ([ADR 0089](../../docs/adr/0089-tablo-varligi-ve-bicimi.md)); o gelince GRS-16 linter'ı satırların sayısını tabloyla karşılaştırır (A3.2).
+- **Gren:** `sigma_milli` 770: ADR 0049'un teslim sonrası hedefi, 0,77 kod. Kaynaktaki son değer T04'ün kör testiyle seçilecek.
+
+**Zamanlar:**
+
+| Çapa | ms | 60 fps |
+|---|---|---|
+| `title.enter.start` | 0 | 0 |
+| `row1.enter.start` (başlığın girişi + 240) | 240 | 14 |
+| `row2.enter.start` (+ 120 kademe) | 360 | 22 |
+| `row3.enter.start` (+ 120 kademe) | 480 | 29 |
+| `title.enter.end` | 500 | 30 |
+| `row3.enter.end` | 980 | 59 |
+| Bütün `exit.start`'lar | 3060 | 184 |
+| `title.end` = `s1.end` = `film.end` | 3360 | 202 |
+
+- **Kademe:** 120 ms, kare hızında 7,2 kare; anlar nicelendiği için 14 → 22 → 29 (8 ve 7 kare). Süreler değil anlar nicelenir ([01](../01-kanonik-kodlama.md) §6.4).
+- **Ortak çıkış:** satırlar başlıkla aynı anda çıkar (`row*_exits_with_title`). O anı en uzun satırın tutuşu belirler: `row2` (37 karakter) 860'ta oturur, `longest_row_hold` onu 2200 ms tutar: 3060.
+- **Okuma pencereleri:**
+
+  | Katman | n | Pencere | Sert | Uyarı |
+  |---|---|---|---|---|
+  | `title` | 27 | 2560 | 1350 | 1588,24 ✓ |
+  | `row1` | 21 | 2320 | 1050 | 1235,29 ✓ |
+  | `row2` | 37 | 2200 | 1850 | 2176,47 ✓ |
+  | `row3` | 29 | 2080 | 1450 | 1705,88 ✓ |
+
+  Tutuş olmasaydı `row2`'nin penceresi sert eşikte, 1850 ms'de kalırdı ve linter uyarı verirdi; 01'deki gibi, uzun tutuş yazılı bir karardır.
+
+## 07 · Uzamsal (şema 2)
+
+Tek çekim, dört katman: başlık, alt başlık, güvenli alanın sol üstünde bir etiket, sağ altında işaret. Konumların hiçbiri elle hesaplanmadı; kısıtlar yazıldı, çözücü konumu verdi ([03](../03-kisit-dili.md) §10). Kanvas 1920×1080: `film.safe_left` = 96, `film.safe_right` = 1824, `film.safe_top` = 54, `film.safe_bottom` = 1026, merkez (960, 540). Obtüratör 180°.
+
+**Konumlar** (tasarım pikseli):
+
+| Konum | Yazılı | Çözüm | Neden |
+|---|---|---|---|
+| `title.x` | 200 | 960 | `title_centered` yerleştirir: `film.center_x` |
+| `title.y` | 200 | 480 | `title_above_center` yerleştirir: `film.center_y` − 60 |
+| `subtitle.x` | 200 | 960 | `subtitle_under_title` yerleştirir: `title.x` |
+| `subtitle.y` | 560 | 600 | `subtitle_below` iter: `title.y` + 120 > 560 |
+| `label.x` | 40 | 96 | `label_safe_left` iter: güvenli alanın solu |
+| `label.y` | 120 | 120 | Yazıldığı yerde; güvenli alanın üstü (54) zaten aşılmıyor |
+| `mark.x` | 960 | 1744 | `mark_safe_right` yerleştirir: 1824 − 80 |
+| `mark.y` | 540 | 946 | `mark_safe_bottom` yerleştirir: 1026 − 80 |
+
+- **Yerleştirilen konumun yazılı değeri geçersizdir** ama belgede kalır: başlığın 200'leri kısıt kaldırılınca yeniden geçerli olur. Anahtar karenin statik değeri geçersiz kılması gibi ([02](../02-belge-modeli.md) §6).
+- **Blok ortada:** başlık ile alt başlık 480 ve 600'de; ikisinin ortası kanvasın ortası, 540. Orta bir oran olduğu için çözücü onu yazmaz; yazar 60'ı hesaplayıp `align`'a koydu (§10.7).
+- **Zaman:** uzamsal kısıtlar zamana dokunmaz. Başlığın okuma süresi (20 karakter, 1000 ms) sahneyi ve filmi 1000 ms'de bitirir (60 fps'te kare 60); öbür katmanlar `fill`'dir.
+- **Kanvas değişince:** aynı belge 1080×1920'de (dikey) yeniden çözülür: başlık (540, 900), alt başlık y 1020, işaret (946, 1744), etiket (54, 120). Hiçbir konum elle düzeltilmez.
+- **Kesirli güvenli alan:** 1366 px genişliğinde `film.safe_left` 68,3 px'tir; etiket 683/10 px'e itilir. Çözücü kesin rasyonel konum verir.
+
+**Çelişki çeşidi:** etiketin `x`'i 1900 yazılırsa `label_safe_right` (etiket, güvenli alanın sağ çizgisini geçmez) tutmaz. En erken çözüm bir konumu geri çekemez (§10.3); rapor gelir.
+
+- Kod `space_infeasible`; rapor reddin `space_conflict` alanında, `excess_px` = 76.
+
+| # | from | to | bound_px | sources |
+|---|---|---|---|---|
+| 1 | `film.left` | `label.x` | 1900 | `position:label.x` |
+| 2 | `label.x` | `film.safe_right` | 0 | `constraint:label_safe_right` |
+| 3 | `film.safe_right` | `film.left` | −1824 | `canvas:safe_right` |
+
+- **Öneriler:**
+
+  | Kenar | Öneri |
+  |---|---|
+  | 1 | `nodes/label/props/x`: en çok 1824 |
+  | 2 | `constraints/label_safe_right/min_px`: en çok −76 (76 px taşmaya izin ver) ya da kısıtı kaldır |
+
+  3 numaralı kenar kanvastır, yapısaldır.
+- **İnsan dilinde:** "Etiket 1900 px'te yazılı, ama güvenli alanın sağ çizgisi 1824 px'te. 76 px taşıyor. Etiketi en çok 1824'e al ya da sınırı kaldır."
+

@@ -45,15 +45,21 @@ pub(crate) enum Rule {
     Containment { node: Id, motion: Option<Id> },
     /// R2.
     Span(Id),
+    /// S3: a written position's lower bound (`spec/03` §10.3); `axis` is `x` or `y`.
+    Position { node: Id, axis: &'static str },
+    /// S2: a canvas line (`spec/03` §10.3).
+    Canvas(&'static str),
 }
 
 impl Rule {
-    /// The priority of `spec/03` §7.2; 10 (`root`) is never an edge.
+    /// The priority of `spec/03` §7.2; 10 (`root`) is never an edge. A spatial graph has its
+    /// own table (`spec/03` §10.6): constraint 1, position 2, canvas 3; the two kinds of graph
+    /// never share an edge, so only the order within each matters.
     pub(crate) fn priority(&self) -> u8 {
         match self {
             Rule::Constraint(_) => 1,
-            Rule::Timing(_) => 2,
-            Rule::Sequence { .. } => 3,
+            Rule::Timing(_) | Rule::Position { .. } => 2,
+            Rule::Sequence { .. } | Rule::Canvas(_) => 3,
             Rule::MotionDuration { .. } => 4,
             Rule::MotionRole { .. } => 5,
             Rule::Reading(_) => 6,
@@ -78,6 +84,8 @@ impl Rule {
                 motion: Some(m),
             } => format!("containment:{node}.{m}"),
             Rule::Span(n) => format!("span:{n}"),
+            Rule::Position { node, axis } => format!("position:{node}.{axis}"),
+            Rule::Canvas(line) => format!("canvas:{line}"),
         }
     }
 }
@@ -125,8 +133,18 @@ pub(crate) struct Graph {
 }
 
 impl Graph {
-    /// Merges raw edges over `anchors`. Every endpoint must be one of `anchors`.
+    /// Merges raw edges over `anchors`, measured from `film.start`. Every endpoint must be one
+    /// of `anchors`.
     pub(crate) fn new(anchors: &[String], raw: &[RawEdge]) -> Result<Graph, Issue> {
+        Graph::rooted(anchors, raw, ORIGIN)
+    }
+
+    /// Merges raw edges over `anchors`, measured from `origin`.
+    pub(crate) fn rooted(
+        anchors: &[String],
+        raw: &[RawEdge],
+        origin: &str,
+    ) -> Result<Graph, Issue> {
         let mut sorted = anchors.to_vec();
         sorted.sort();
         sorted.dedup();
@@ -176,7 +194,7 @@ impl Graph {
         edges.sort_by(|a, b| {
             (a.sources[0].key(), a.from, a.to).cmp(&(b.sources[0].key(), b.from, b.to))
         });
-        let origin = find(ORIGIN)?;
+        let origin = find(origin)?;
         Ok(Graph {
             anchors: sorted,
             edges,
@@ -419,6 +437,8 @@ impl<'a> Model<'a> {
                 self.ticks(&c.shift, &format!("{p}/shift"))?;
                 self.snaps.push((id, c));
             }
+            // Space has its own graphs (`crate::space`).
+            Constraint::Align(_) | Constraint::Gap(_) => {}
         }
         Ok(())
     }

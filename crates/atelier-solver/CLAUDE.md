@@ -1,6 +1,6 @@
 # atelier-solver
 
-Zaman çözücü (A1.3): en erken çözüm, vuruşa yapıştırma, çelişki raporu, kareye niceleme ve eğri değerlendirmesi. Bağlayıcı tanım [`spec/03`](../../spec/03-kisit-dili.md) ve [`spec/01`](../../spec/01-kanonik-kodlama.md) §6; kod ile şartname ayrışırsa hata koddadır. Kararlar: [ADR 0018](../../docs/adr/0018-kisit-dili-fark-kisitlari.md), [ADR 0027](../../docs/adr/0027-zaman-cozucusu.md), [ADR 0028](../../docs/adr/0028-primitif-sozlesmesi-ve-hareket-kutuphanesi.md).
+Zaman çözücü (A1.3): en erken çözüm, vuruşa yapıştırma, çelişki raporu, kareye niceleme ve eğri değerlendirmesi. Şema 2'de aynı dil uzayda: uzamsal fark kısıtları (A1.5, ADR 0088). Bağlayıcı tanım [`spec/03`](../../spec/03-kisit-dili.md) ve [`spec/01`](../../spec/01-kanonik-kodlama.md) §6; kod ile şartname ayrışırsa hata koddadır. Kararlar: [ADR 0018](../../docs/adr/0018-kisit-dili-fark-kisitlari.md), [ADR 0027](../../docs/adr/0027-zaman-cozucusu.md), [ADR 0028](../../docs/adr/0028-primitif-sozlesmesi-ve-hareket-kutuphanesi.md).
 
 ## Yapı
 
@@ -15,12 +15,14 @@ Zaman çözücü (A1.3): en erken çözüm, vuruşa yapıştırma, çelişki rap
 | `solve` | Sıra: çöz, aralık, yapıştır, anahtar kare denetimleri; `Solution` | 03 §6, §7.6 |
 | `frame` | Tik → ms ve kare | 01 §6.3–§6.4 |
 | `curve` | Yay, bezier, `exp_in`, doğrusal; kare-saf | 01 §6.4–§6.5, 02 §7 |
+| `space` | Uzamsal fark kısıtları: eksen başına grafik (kanvas çizgileri, yazılı konumlar, `align`, `gap`), en erken çözüm, `space_range`, uzamsal rapor ve öneriler | 03 §10 |
 
 Rapor tipleri (`Conflict`, `Remedy`, `Change`…) `atelier-doc`'un `conflict` modülündedir. `Rejection` onları taşır ve `packages/types` oradan üretilir (ADR 0027).
 
 ## Kurallar
 
-- **Kayan nokta yalnızca `curve`'de.** Çapalar, kareler ve raporlar tam sayı tiktir (i128).
+- **Kayan nokta yalnızca `curve`'de.** Çapalar, kareler ve raporlar tam sayı tiktir (i128). Uzamsal değerler de: pikselin 1/20'si (`SPACE_TICKS_PER_PX`), böylece kanvas çizgileri (W/2, W/20) tam sayıdır.
+- **Uzay zamanın makinesini kullanır:** `Graph::rooted`, `Search`, `smallest_positive` ikisinde ortaktır; her eksen ayrı bir grafiktir (kök `film.left` ya da `film.top`). Uzayın kaynak etiketleri `constraint:`, `position:`, `canvas:`; öncelikleri kendi tablolarındadır (03 §10.6). Uzay zamandan sonra çözülür ve ona dokunmaz; x eksenininki y'ninkinden önce raporlanır.
 - **Sonuç graf tanımına bağlıdır, algoritmaya değil.** Kuyruk sırası, kenar sırası ya da `BTreeMap` dışı bir koleksiyon sonucu değiştirmemeli. Sıraya bağlı tek yer §5'in 2. adımı ve §7.3'ün "kenar sırasında ilk"idir.
 - **Artımlı arama** şu değişmeze dayanır: önceki çözüm bütün eski kenarları karşılar. Kenar yalnızca eklenir. Kenar silen ya da gevşeten bir değişiklik baştan çözülür.
 - **Primitif bilgisi yalnızca sözleşmeden gelir** (`atelier_motion::contract`). Çözücüde primitif adı ya da parametre adı yazılmaz; okuma penceresinin metni de, R11'in sınırı da sözleşmenin adlandırdığı parametredir.
@@ -40,4 +42,5 @@ Rapor tipleri (`Conflict`, `Remedy`, `Change`…) `atelier-doc`'un `conflict` mo
   - `conflicts`: 04'ün raporunun tamamı, 05'in sabitleme sınırı, `snap_blocked`, `time_range`, `keyframe_*`; her önerinin uygulanabilirliği
   - `pipeline`: çözücü kabul hattında, gerçek sözleşme denetimiyle
   - `props`, `fuzz`: rastgele filmler (`films`; her katman sözleşmesine uyar, uymazsa üretici hatasıdır) ve düzenlenmiş örnekler. Her sonuç ya bağımsız bir kural denetçisinden (`oracle`) geçer ya da kodlu ve tutarlı bir rapordur.
+  - `space`: `ornekler/07`'nin katmanları üstünde rastgele yerleşimler. Çözülen her yerleşim `oracle::space`'in bağımsız Bellman–Ford değerlerine eşittir; çelişen her yerleşimin raporu tutarlıdır ve her önerisi döngüyü kırar.
 - **Altın değerler** `spec/ornekler/README.md`'dedir. Değişmeleri şartname değişikliğidir. Testi gevşetme.
