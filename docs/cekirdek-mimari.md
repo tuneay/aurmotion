@@ -121,7 +121,7 @@ Motor ve arayüz masaüstünde çalışır; yapay zekâ orkestrasyonu bulutta.
 - **Uygulama güncellemesi gerekmez:** Model, direktif ve eleştirmen iyileştirmeleri anında herkese ulaşır.
 - **Ağır işler buluta:** Paralel varyantlar ve 4K final render çiftlikte üretilir; kullanıcının bilgisayarı yorulmaz.
 - **Çevrimdışı mod:** Elle düzenleme, önizleme ve yerel render tamamen çalışır. Yalnızca yapay zekâ özellikleri bağlantı ister.
-- **Motor çekirdeği beyinde de koşar (WASM):** `atelier-doc`, `atelier-solver`, `atelier-motion`, `atelier-eval` ve `atelier-perception` beyinde WASM olarak çalışır. Claude'un yazdığı betik beyinde derlenir ve kum havuzunda çalışır; kabul hattı, çözücü, linter ve analitik telemetri masaüstüne gidip gelmeden döner ([ADR 0051](adr/0051-film-yazim-sdk.md)). Render (`wgpu`) beyinde yoktur; kare ve klip render işçisinden gelir.
+- **Motor çekirdeği beyinde de koşar:** `atelier-doc`, `atelier-solver`, `atelier-motion` ve `atelier-perception`'ın linter'ları ve ajan kapıları beyinde WASM olarak çalışır; değerlendirici (`atelier-eval`) ve analitik telemetri beyinde render'ın derlemesiyle aynı yerli bir süreçte (`atelier-telemetry`, [ADR 0082](adr/0082-telemetri-beyinde-yerli-surecte.md)). Claude'un yazdığı betik beyinde derlenir ve kum havuzunda çalışır; kabul hattı, çözücü, linter ve telemetri masaüstüne gidip gelmeden döner ([ADR 0051](adr/0051-film-yazim-sdk.md)). Render (`wgpu`) beyinde yoktur; kare ve klip render işçisinden gelir.
 
 Masaüstü motor, gerektiğinde buluta belge anlık görüntüsünü, telemetriyi, hareket şartnamesini ve seçili kareleri gönderir; bulut, motora operasyon `batch`'leri, öneri dalları ve köken (betik) döner.
 
