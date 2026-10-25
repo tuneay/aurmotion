@@ -1,6 +1,6 @@
-# 0076. Düzeltme döngüsü deneyi: ilk ölçümde SDK denemeyi düşürmedi; araç düzeltilince 22'ye 23 ve doğrulukta önde; 0051'in akıbeti kurucunun
+# 0076. Düzeltme döngüsü deneyi: ilk ölçümde SDK denemeyi düşürmedi; araç düzeltilince 22'ye 23 ve doğrulukta önde; 0051 kalır, SDK birincil arayüz
 
-- **Durum:** Önerildi (ikinci ölçüm yapıldı; karar kurucuda)
+- **Durum:** Kabul edildi (2026-10-25; kurucu kararı oturuma devretti: "kararları kendileri alsınlar")
 - **Tarih:** 2026-10-25
 - **Kaynak:** [`a4.2-duzeltme-dongusu-raporu.md`](../a4.2-duzeltme-dongusu-raporu.md) §2–§4; [0051](0051-film-yazim-sdk.md) (yeniden açma koşulu), [0062](0062-sdk-esigi-olcume-gore-duzeltildi.md) §3–§4, [0075](0075-arac-yuzeyi-ve-onbellek-duzeni.md); `services/api-brain/src/experiment/`, `services/api-brain/experiment/a4.2/`
 
@@ -72,7 +72,7 @@ Düzenek raporun §2'sindedir:
 
 **A4.2'nin önerisi: 4.** Ölçülen farkın kaynağı tanımlı ve dar (aracın adreslemesi), doğruluk SDK lehine. Ama önceden yazılmış ölçütü tutmayan bir biçimi ölçüm olmadan kabul etmek cırcıra aykırı.
 
-## Karar
+## Kurucunun ara kararı
 
 **Kurucu 4. seçeneği seçti** (2026-10-25): "ADR 0076 için 4. yolu seçiyorum: revise'ın adreslemesi düzeltilsin ve aynı ölçütle yeniden ölçülsün (yaklaşık 11 USD); 0051 o ölçüme kadar açık."
 
@@ -121,11 +121,25 @@ Düzenek değişikliği koşudan önce commit'lendi (45170b3; rapor §3.5):
 - Önceden yazılmış ölçüt tam olarak tutar: SDK bir deneme az (22 < 23) ve doğruluğu bozmadı (20/20).
 - Fark tek bir deneme. Ölçülemeyen adım çıkarılınca eşit, ve iki kol da en düşük olası sayıya (20) yakın.
 - Bu ölçüm "SDK denemeyi belirgin biçimde düşürür" demez. "Araç düzeltilince SDK ham operasyondan geri kalmaz, doğruluğu daha iyi korur, doğuşu daha kısa ve kolu daha ucuzdur" der.
-- **A4.2'nin önerisi: 0051 kalır.** Karar kurucunundur.
-- 0051 kalırsa iki düzenek değişikliği ürünün araç yüzeyine taşınır: `revise`'ın kaçış okuması zaten `FilmSession`'da; ayrı `claims` aracı ürüne girer. ADR 0075 kabul edildiği için bu yeni bir ADR ister.
+- A4.2'nin önerisi: 0051 kalır.
+
+## Karar
+
+Kurucu kararı oturuma devretti (2026-10-25, sabah): "yarım kalan şeyleri bitirelim … kararları kendileri alsınlar. Yarım kalanlar bitsin bitince bana söyle".
+
+1. **0051 kalır: SDK, Claude'un filmi yazdığı birincil arayüzdür.** Doğuş da düzenleme de SDK betiğiyle yazılır.
+   - Ham operasyon motorun dilidir ve öyle kalır (`spec/04`); SDK ona derlenir.
+   - Gerekçe: ikinci ölçümde önceden yazılmış ölçüt tuttu (22 < 23) ve SDK doğruluğu bozmadı (20/20'ye 18/20). Doğuş 1,31–1,49× daha kısa, kol daha ucuz (5,23'e 6,82 USD), çelişki raporu betik satırına bağlı.
+   - Fark tek bir deneme. Bu yüzden karar "SDK ham operasyondan geri kalmaz ve doğruluğu daha iyi korur" okumasına dayanır, "denemeyi belirgin biçimde düşürür" okumasına değil.
+2. **0062'nin yeniden açma koşulu bu ölçümle kapandı.**
+   - §3'ün ölçütü (deneme ve yama doğruluğu) ikinci ölçümde tuttu.
+   - §4'ün koşulu (gerçek tokenizer tahmini 1,5×'ten fazla şişirirse) tetiklenmedi: 1,79× ve 1,36×, tahmin 1,91× ve 1,53×.
+3. **Sıradaki karar, bu adımda yapılmadı:** ikinci ölçümün `claims` aracının ürüne alınması.
+   - Ürünün araç yüzeyini (ADR 0075, kabul edildi) değiştirir ve yeni bir ADR ister. A4.3 promptunda ve raporda "sıradaki karar" olarak yazılı.
+   - `revise`'ın kaçış okuması ürünün `FilmSession`'ındadır; ayrıca karar istemez.
 
 ## Sonuçlar
 
 - Ölçüm ve kayıtlar `services/api-brain/experiment/a4.2/runs/` altında (ilk ölçüm `exp3-*`, `exp4-*`; ikinci ölçüm `exp5-*`, `exp6-*`; önyargılı ve durdurulan tekrarlar da). Düzenek yeniden koşturulabilir (`scripts/experiment.ts`, `--from`, `--after`).
 - Deneyin dışında görülenler raporun §5'indedir. Örnekler: bağsız bir filmin linter'dan geçmesi (`SRK-01` belgede denetlenmiyor), `spec/04`'ün yol tablosundaki `transition_in` eksiği, strict dizelerde kontrol karakteri.
-- **Yeniden açma koşulu:** kurucu kararıyla belirlenir.
+- **Yeniden açma koşulu:** aynı ölçüt (önceden yazılmış düzenlemelerde kabul hattına kadar deneme ve yama doğruluğu) bir sonraki ölçümde ham operasyon lehine dönerse 0051 yeniden açılır. Bir sonraki ölçüm, örneğin A4.3'ün kodlu yazımında ya da eleştirmen döngüsünde gelir. Ölçümler bugünkü düzenekle ve gerçek tokenizer'la yapılır.

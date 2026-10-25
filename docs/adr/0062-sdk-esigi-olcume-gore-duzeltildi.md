@@ -1,6 +1,6 @@
 # 0062. Film yazım SDK'sının eşiği ölçüme göre düzeltildi: hacim cırcırla korunur, asıl ölçüt düzeltme döngüsü
 
-- **Durum:** Kabul edildi (2026-10-24, kullanıcı kararı: deney raporunun A yolu)
+- **Durum:** Kabul edildi (2026-10-24, kullanıcı kararı: deney raporunun A yolu). Yeniden açma koşulu A4.2'nin ölçümüyle kapandı: [0076](0076-duzeltme-dongusu-deneyi-ve-0051in-akibeti.md) (2026-10-25; §3'ün ölçütü ikinci ölçümde tuttu, §4 tetiklenmedi)
 - **Tarih:** 2026-10-24
 - **Kaynak:** [0051](0051-film-yazim-sdk.md) (yeniden açma koşulu), [`a4.0-sdk-deney-raporu.md`](../a4.0-sdk-deney-raporu.md) §3–§6, [0058](0058-film-yazim-sdk-bicimi.md), [0059](0059-kabul-hatti-kablolamasi-ve-sdk-yuvarlak-yolculugu.md); [`oneriler/2026-10-mimari-sicrama.md`](../oneriler/2026-10-mimari-sicrama.md) §4 Ö1
 
