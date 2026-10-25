@@ -55,7 +55,7 @@ Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar A
 
 2. **A7.3** · Doğrudan düzenleme, sürüm ağacı, önce/sonra, hash raporu (`apps/desktop`), prompt `docs/oturumlar/a7.3-dogrudan-duzenleme.md` (A7.2 yazdı, koordinatör notu eklendi), ADR 0093–0094. 2026-10-25 öğle: koordinatör kart olarak önerdi, kurucu başlattı: `local_425b0e1f-07e5-4fa3-bfb8-a8cc29118b60`, dal `a7.3-direct-editing` (çalışma kopyası `.claude/worktrees/agitated-khorana-a49c0d`, tabanı fb71f0a, yani güncel `main`). Ürün hattının tek yazarı. Not: otomatik olayla başlayan turda `start_session` reddedilir, kart önerilir.
 
-**Sırada (motor hattı tek sıra):** A3.3 → **3.3b** (şema 2'nin motor okuyucuları: `Solution::px`, `film.shutter`, `film.grain`; yol haritası §2'de satırı var, promptu koordinatör yazar) → P9 ve P7 → A3.4 (M2 denemesi) ve A3.5 → A4.3 (P7, P9 ve P10'dan sonra). Ürün hattı (tek yazar): A7.3 (paket manifestinin şema göçü notu 7.3'e yazıldı), A8.1 (AWS hesabı kurucudan), A8.5 (Stripe; A8.2'den sonra). P10 kurucunun model bütçesini ve Figma hesabını ister.
+**Sırada (motor hattı tek sıra):** A3.3 → **3.3b** (şema 2'nin motor okuyucuları; prompt `docs/oturumlar/a3.3b-motor-sema-2yi-okur.md`, ADR 0095) → **3.3c** (film kamerası; kurucu A3.3 oturumunda istedi, 2026-10-25; prompt `docs/oturumlar/a3.3c-film-kamerasi.md`, ADR 0096–0097; 3.3b ile aynı dosyalar) → A3.4 (M2 denemesi; promptu A3.3 yazdı, `a3.4-m2-denemesi.md`) → P9 ve P7 → A3.5 → A4.3 (P7, P9 ve P10'dan sonra). Her biri öncekinin birleşmesini bekler. Ürün hattı (tek yazar): A7.3 (paket manifestinin şema göçü notu 7.3'e yazıldı), A8.1 (AWS hesabı kurucudan), A8.5 (Stripe; A8.2'den sonra). P10 kurucunun model bütçesini ve Figma hesabını ister.
 
 **Birleştirme notu (2026-10-25):** A8.2 + A7.2 + A3.2 + A1.5 tek deneme dalında (`coord/merge-a82`) üst üste birleşti; kurucunun site oturumu `main`'de çalıştığı için ff onun commit'ini bekledi. Yakalanan anlam çakışmaları: `shell.rs` `handle()` too_many_lines (iki tuval komutu ayrı fonksiyona), `bridge.rs` `Command` birleşimi ve `packages/types`'ın yeniden üretimi, `package.rs`'teki manifest testi A1.5 şemayı 2 yapınca sabite bağlandı. Tablolar `scripts/coord/merge_table_rows.py` ile; iki taraf da ⏳ ise betik `main`'i seçer, dalın satırı elle alınır.
 
@@ -65,7 +65,7 @@ Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar A
 
 - **`main`'de:** 0001–0043, 0045–0083 ve 0087–0092 (0092: P11 dördüncü tur, kurucunun site oturumu). **0044 kullanılmadı** (dizinde notu var).
 - **Dalda bekleyen:** yok.
-- **Ayrılmış** (dizinde satırı var): A3.3 0084–0086, A7.3 0093–0094. **Sıradaki boş numara:** 0095. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
+- **Ayrılmış** (dizinde satırı var): A3.3 0084–0086, A7.3 0093–0094, 3.3b 0095, 3.3c 0096–0097. **Sıradaki boş numara:** 0098. Numarası koda ya da belgeye girmiş bir ADR kaydırılmaz; çakışırsa henüz birleşmemiş olan kaydırılır.
 
 ## 5. Temizlik
 
@@ -83,6 +83,6 @@ Açık kurucu kararları: teslim formatı ProRes 422 HQ mı 4444 mü (sayılar A
 ```
 Sen aurmotion'ın yeni koordinatör oturumusun. Önce CLAUDE.md'yi, sonra docs/oturumlar/koordinator-devir.md'yi oku; belgeleri baştan sona okuma. Kurucu devri geçerli (§2): oturumlar kendi adımlarının kararlarını alır ve ADR'lerini kendileri kabul eder, sen birleştirmede inceler ve kurucuya toplu rapor verirsin; kurucuya yalnızca push, para ve dış hizmet sorulur. Sırayla:
 1. A3.3'ün (`claude/a3-3-primitives-0db624`) biten dalını §2'deki yöntemle deneme dalında doğrula (fontları önce rsync'le; anlam çakışması bekle), main'e birleştir; push etme.
-2. 3.3b'nin promptunu yaz (yol haritası §2'deki satır; ADR 0087 §Karar "Kim okur") ve Opus'la kendi çalışma kopyasında başlat; ardından §3'teki sıra: P9 ve P7, A3.4 ve A3.5; ürün hattında A7.3.
+2. A3.3 birleşince 3.3b'yi (`a3.3b-motor-sema-2yi-okur.md`), o birleşince 3.3c'yi (`a3.3c-film-kamerasi.md`) Opus'la kendi çalışma kopyasında başlat; ardından §3'teki sıra: A3.4, P9 ve P7, A3.5. Ürün hattında A7.3 çalışıyor; bitince birleştir, 7.4'ü başlat.
 3. Her yeni oturuma ADR aralığını §4'ten ver ve dizine "Ayrıldı" satırı yaz; birleşince satırı düşür, §4'ü güncelle.
 ```
