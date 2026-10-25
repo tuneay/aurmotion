@@ -260,15 +260,15 @@ impl Script {
                                 };
                                 Some(Stage::Feel(feel, steps.parse().unwrap_or(1)))
                             }
-                            "try" => arg.parse().ok().map(Stage::Try),
+                            "try" => suggestion_of(arg).map(Stage::Try),
                             "take" => {
                                 let (n, pieces) = arg.split_once(':').unwrap_or((arg, ""));
                                 let pieces = (!pieces.is_empty()).then(|| {
                                     pieces.split('+').filter_map(|p| p.parse().ok()).collect()
                                 });
-                                n.parse().ok().map(|n| Stage::Take(n, pieces))
+                                suggestion_of(n).map(|n| Stage::Take(n, pieces))
                             }
-                            "reject" => arg.parse().ok().map(Stage::Reject),
+                            "reject" => suggestion_of(arg).map(Stage::Reject),
                             _ => None,
                         }
                     })
@@ -300,6 +300,18 @@ impl Script {
         unit
     }
 }
+
+/// A scripted stage's suggestion: its index, or `last`, the newest ([`LAST`]).
+fn suggestion_of(arg: &str) -> Option<usize> {
+    if arg == "last" {
+        Some(LAST)
+    } else {
+        arg.parse().ok()
+    }
+}
+
+/// The newest suggestion, in a scripted stage: worked out when the stage runs.
+const LAST: usize = usize::MAX;
 
 /// What a press-and-drag on the surface does.
 #[derive(Clone, Debug, PartialEq)]
@@ -2485,6 +2497,11 @@ impl Shell {
     /// The scripted run's director stages (ADR 0098–0099): with recorded replies
     /// (`ATELIER_BRAIN_REPLAY`) they cost nothing.
     fn script_director(&mut self, stage: &Stage, elapsed: f64) -> bool {
+        let newest = self
+            .film
+            .as_ref()
+            .map_or(0, |f| f.session.branches.len().saturating_sub(1));
+        let index = |n: usize| if n == LAST { newest } else { n };
         match stage {
             Stage::Ask(words) => {
                 if elapsed == 0.0 {
@@ -2514,20 +2531,25 @@ impl Shell {
             }
             Stage::Try(n) => {
                 if elapsed == 0.0 {
-                    self.try_suggestion(*n);
+                    self.try_suggestion(index(*n));
                 }
                 let proved = self.film.as_ref().is_some_and(|f| f.trying_since.is_none());
                 proved || elapsed > 60.0
             }
             Stage::Take(n, pieces) => {
                 if elapsed == 0.0 {
+                    let n = index(*n);
                     let all = self
                         .film
                         .as_ref()
-                        .and_then(|f| f.session.branches.get(*n))
+                        .and_then(|f| f.session.branches.get(n))
                         .map_or(0, |b| b.pieces.len());
-                    let changes = pieces.clone().unwrap_or_else(|| (0..all).collect());
-                    self.take_suggestion(*n, changes);
+                    let changes = pieces
+                        .clone()
+                        .map(|p| p.into_iter().filter(|&i| i < all).collect::<Vec<_>>())
+                        .filter(|p| !p.is_empty())
+                        .unwrap_or_else(|| (0..all).collect());
+                    self.take_suggestion(n, changes);
                 }
                 let moving = self
                     .film
@@ -2536,7 +2558,7 @@ impl Shell {
                 !moving || elapsed > 30.0
             }
             Stage::Reject(n) => {
-                self.reject_suggestion(*n);
+                self.reject_suggestion(index(*n));
                 true
             }
             _ => true,
