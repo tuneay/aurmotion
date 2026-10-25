@@ -25,6 +25,7 @@ directives/
   schemas/README.md    ← ajan çıktı şemaları üretilir; burada kopya yok
   ci/                  ← direktif CI'ı (TypeScript): manifest, brief'ler, değerlendirme, cırcır
   calibration/         ← hakem kalibrasyon düzeneği (TypeScript): çiftler, kör görünüm, istatistik, kapı
+  drafts/              ← önerilen direktif sürümleri; taslak, sete girmez (drafts/README.md)
   fixtures/  test/     ← testler ve fikstürler
 ```
 
