@@ -72,6 +72,7 @@ mod macos {
             found: Vec::new(),
             open_ms: 0.0,
             notes: None,
+            provided: Vec::new(),
         }
     }
 

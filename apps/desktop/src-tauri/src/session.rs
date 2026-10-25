@@ -486,8 +486,28 @@ impl Session {
             }
         }
         s.take_critiques(critiques);
+        s.provide(&opened.provided)?;
         s.refresh_suggestions();
         Ok(s)
+    }
+
+    /// Writes the requested assets a given file provides (`spec/02` §8): each slot's hash as the
+    /// user's record, one history entry each, so it is undone, saved and kept like any edit.
+    fn provide(&mut self, provided: &[(String, String)]) -> Result<(), String> {
+        for (id, hash) in provided {
+            let change = self
+                .editor
+                .set(
+                    &format!("varlık: {id}"),
+                    &format!("assets/{id}/hash"),
+                    Value::String(hash.clone()),
+                    0.0,
+                )
+                .map_err(|e| e.words())?;
+            self.editor.end_run();
+            self.take(change)?;
+        }
+        Ok(())
     }
 
     /// The critiques beside the document: each one's fix that is one `set` becomes a suggestion
@@ -2090,6 +2110,7 @@ mod tests {
             found: Vec::new(),
             open_ms: 0.0,
             notes: None,
+            provided: Vec::new(),
             supplied: BTreeSet::new(),
             doc: Arc::new(doc),
             view,
@@ -2486,12 +2507,76 @@ mod tests {
         };
         let o = opened(FIRST);
         let mut s = Session::open(&o, Path::new("/x/doc.json"), Vec::new(), None).unwrap();
-        let request = s.ask(Ask::Say { words: "sağa".into() }, "sağa", 0).unwrap();
+        let request = s
+            .ask(
+                Ask::Say {
+                    words: "sağa".into(),
+                },
+                "sağa",
+                0,
+            )
+            .unwrap();
         let made = s.answer(&request.id, proposals, &reply.cost).unwrap();
         assert_eq!(made.len(), 2);
-        assert!(s.branches[0].title.starts_with("Örnek cevap"), "a stand-in says so");
+        assert!(
+            s.branches[0].title.starts_with("Örnek cevap"),
+            "a stand-in says so"
+        );
         assert_eq!(s.branches[0].pieces.len(), 2);
-        assert!(s.branches.iter().all(|b| b.over.as_ref().unwrap().head.is_ok()));
+        assert!(
+            s.branches
+                .iter()
+                .all(|b| b.over.as_ref().unwrap().head.is_ok())
+        );
+    }
+
+    #[test]
+    fn a_requested_asset_a_file_provides_is_the_users_record() {
+        // The brain's film names its font without a hash (requested, `spec/02` §8).
+        let doc = String::from_utf8(TEXT.to_vec()).unwrap();
+        let value: serde_json::Value = serde_json::from_str(&doc).unwrap();
+        let (id, hash) = value["assets"]
+            .as_object()
+            .unwrap()
+            .iter()
+            .find_map(|(k, a)| Some((k.clone(), a["hash"].as_str()?.to_owned())))
+            .unwrap();
+        let requested = doc.replace(&format!(r#""hash": "{hash}","#), "");
+        let requested = requested.replace(&format!(r#""hash":"{hash}","#), "");
+        assert_ne!(requested, doc, "the fixture's hash came out");
+        let parsed = atelier_doc::parse_document(requested.as_bytes()).unwrap();
+        assert!(parsed.assets.values().all(|a| a.hash.is_none()));
+        assert_eq!(
+            crate::engine::requested_slot(&parsed, atelier_doc::AssetKind::Font, &[]),
+            Some(id.clone())
+        );
+        assert_eq!(
+            crate::engine::requested_slot(
+                &parsed,
+                atelier_doc::AssetKind::Font,
+                &[(id.clone(), hash.clone())]
+            ),
+            None,
+            "a slot is provided once"
+        );
+        let mut o = opened(requested.as_bytes());
+        o.provided = vec![(id.clone(), hash.clone())];
+        let s = Session::open(&o, Path::new("/x/doc.json"), Vec::new(), None).unwrap();
+        assert_eq!(s.last.as_ref().unwrap().label, format!("varlık: {id}"));
+        let written = s
+            .editor
+            .value()
+            .and_then(|v| v.get("assets"))
+            .and_then(|a| a.get(&id))
+            .and_then(|a| a.get("hash"))
+            .cloned();
+        assert_eq!(written, Some(Value::String(hash)));
+        assert_eq!(s.editor.edits(), 1, "the user's: a save is asked for");
+        assert_eq!(
+            crate::engine::kind_of(Path::new("/f/Fraunces.TTF")),
+            Some(atelier_doc::AssetKind::Font)
+        );
+        assert_eq!(crate::engine::kind_of(Path::new("/f/clip.mov")), None);
     }
 
     #[test]

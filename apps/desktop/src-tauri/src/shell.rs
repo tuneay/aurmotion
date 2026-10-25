@@ -905,11 +905,8 @@ thread_local! {
 
 /// The words for a document whose asset files were not all supplied, or none.
 fn missing_assets(doc: &crate::bridge::DocumentView) -> Option<ProblemView> {
-    let missing: Vec<&crate::bridge::AssetView> = doc
-        .assets
-        .iter()
-        .filter(|a| !a.supplied && a.hash.is_some())
-        .collect();
+    let missing: Vec<&crate::bridge::AssetView> =
+        doc.assets.iter().filter(|a| !a.supplied).collect();
     if missing.is_empty() {
         return None;
     }
@@ -1244,7 +1241,7 @@ impl Shell {
         let names: Vec<String> = doc
             .assets
             .iter()
-            .filter(|a| !a.supplied && a.hash.is_some())
+            .filter(|a| !a.supplied)
             .map(|a| format!("{} ({}): {}", a.id, kind_name(&a.kind), a.note))
             .collect();
         if names.is_empty() {

@@ -66,6 +66,41 @@ pub struct Opened {
     /// What the open noticed and repaired that the user should know (a package's damaged
     /// snapshot or history, a damaged asset file), said in words.
     pub notes: Option<ProblemView>,
+    /// Requested assets (a slot without a hash, `spec/02` §8) a given file provides: the slot
+    /// and the file's hash. The session writes each as the user's record
+    /// (`assets/<id>/hash`).
+    pub provided: Vec<(String, String)>,
+}
+
+/// The asset kind a file is, by its name: the kinds the desktop draws. Another file is not
+/// offered to a requested slot.
+#[must_use]
+pub fn kind_of(path: &Path) -> Option<atelier_doc::AssetKind> {
+    let ext = path.extension()?.to_string_lossy().to_lowercase();
+    match ext.as_str() {
+        "ttf" | "otf" => Some(atelier_doc::AssetKind::Font),
+        "svg" => Some(atelier_doc::AssetKind::Vector),
+        _ => None,
+    }
+}
+
+/// The requested slot (no hash yet) a file of `kind` provides: the only requested slot of that
+/// kind not provided already; `None` when there is none or more than one (nothing is guessed).
+#[must_use]
+pub fn requested_slot(
+    doc: &Document,
+    kind: atelier_doc::AssetKind,
+    taken: &[(String, String)],
+) -> Option<String> {
+    let mut slots = doc
+        .assets
+        .iter()
+        .filter(|(id, a)| {
+            a.hash.is_none() && a.kind == kind && !taken.iter().any(|(t, _)| t == id.as_str())
+        })
+        .map(|(id, _)| id.to_string());
+    let first = slots.next()?;
+    slots.next().is_none().then_some(first)
 }
 
 /// A scene's first frame as a PNG data URL, for its row.
@@ -757,13 +792,22 @@ fn open_document(
         }
     }
     let mut refused: Vec<&Path> = Vec::new();
+    let mut provided: Vec<(String, String)> = Vec::new();
     for path in &request.assets {
         let bytes = read(path)?;
         let hash = blake3::hash(&bytes).to_hex().to_string();
-        if declared.contains(&hash) {
+        // A file no slot names may provide a requested slot (no hash yet) of its kind, when
+        // there is exactly one: the user's choice is the slot's file (`spec/02` §8).
+        let slot = (!declared.contains(&hash))
+            .then(|| kind_of(path).and_then(|k| requested_slot(&doc, k, &provided)))
+            .flatten();
+        if declared.contains(&hash) || slot.is_some() {
             if let Some(dir) = &store {
                 package::store_asset(dir, &bytes)
                     .map_err(|e| ProblemView::new(e.text, e.detail))?;
+            }
+            if let Some(slot) = slot {
+                provided.push((slot, hash.clone()));
             }
             if supplied.insert(hash) {
                 assets.insert(bytes);
@@ -839,6 +883,7 @@ fn open_document(
         found,
         open_ms: 0.0,
         notes: join_notes(&notes),
+        provided,
     };
     Ok((Open { generation, assets }, opened, loaded))
 }
