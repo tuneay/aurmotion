@@ -65,7 +65,7 @@ Alt seçimler:
 - **Ölçüldü (test):**
   - `ornekler/07`'nin sekiz konumu; dikey kanvasta ve 1366 px'te (68,3 px) yeniden çözüm.
   - 76 px'lik çelişki raporu ve iki önerisi, ikisi de döngüyü kırıyor.
-  - Rastgele yerleşimler: 2 000 planın 824'ü geçerli; 447'si çözülüyor ve bağımsız Bellman–Ford'la bit bit aynı; 377'si tutarlı rapor veriyor.
+  - Rastgele yerleşimler (`tests/solver/space.rs`, proptest): çözülen her yerleşim bağımsız Bellman–Ford'la bit bit aynı, çelişen her biri tutarlı rapor veriyor ve her önerisi döngüyü kırıyor. Üreticinin anlamlı olduğu bir kez sayıldı (geçici sayaç, tohum 12345, depoda değil): 2 000 planın 824'ü geçerli, 447'si çözülüyor, 377'si rapor veriyor.
 - **Kazanç:**
   - Hizalama, boşluk ve güvenli alan niyet olarak yazılır.
   - Kanvas değişince düzen kendini yeniden kurar.
